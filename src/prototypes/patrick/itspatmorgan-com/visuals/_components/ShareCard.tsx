@@ -20,7 +20,7 @@ export function ShareCard({ path, title, line, size = 'text-[5.75rem] leading-[0
   children: ReactNode;
 }) {
   return (
-    <Frame format="share-card" className="bg-background text-foreground">
+    <Frame format="link-preview" className="bg-background text-foreground">
       <div className="flex h-full">
         <div className="flex min-w-0 flex-1 flex-col justify-between p-14">
           <p className="flex items-center gap-3.5 text-[1.375rem] text-muted-foreground"><Mark framed={false} className="size-8 text-foreground" />itspatmorgan.com{path}</p>

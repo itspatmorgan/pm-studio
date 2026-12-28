@@ -37,6 +37,8 @@ export class Turntable {
     this.on = on;
     this.seconds = seconds;
     this.el = new Audio();
+    // The published studio plays it from another address, and silences it here unless it's asked for this way.
+    this.el.crossOrigin = 'anonymous';
     this.el.src = src;
     this.el.preload = 'auto';
     this.needle = ctx.createGain();

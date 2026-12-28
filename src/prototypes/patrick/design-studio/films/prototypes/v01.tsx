@@ -1,13 +1,15 @@
 /** @studio-id 1wkyz3khgvfk708d */
-import { Frame, Storyboard, defineVisual, useFormat } from '@module/visuals';
+import { Storyboard } from '@module/film';
+import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
+import film from '../../hosted-media/films/prototypes-v01.json?url';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', film: { 'video-screen': '/films/home-prototypes/screen-board-v02.json' } });
+export const visual = defineVisual({ format: 'video-screen', type: 'reel' });
 
 export default function HomePrototypesStoryboard() {
   const format = useFormat(visual);
   return (
     <Frame format={format}>
-      <Storyboard format={format} film={visual.film} />
+      <Storyboard src={film} size={formatOf(format)} />
     </Frame>
   );
 }

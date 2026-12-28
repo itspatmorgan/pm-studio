@@ -191,7 +191,7 @@ export function FirstChange() {
         onPointerCancel={drop}
       />
       <audio ref={song} src={mix} preload="metadata" onEnded={lift} />
-      <video ref={reel} src={film} muted playsInline preload="metadata" hidden />
+      <video ref={reel} crossOrigin="anonymous" src={film} muted playsInline preload="metadata" hidden />
       {failed ? (
         <p className={css.failed}>This room could not be drawn here.</p>
       ) : (

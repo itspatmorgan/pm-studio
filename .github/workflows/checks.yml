@@ -61,8 +61,7 @@ jobs:
       cancel-in-progress: true
     permissions:
       contents: read
-      # Lets the build show the media gateway (src/modules/media) a token naming this repository, to pull hosted files.
-      # A fork's pull request never gets one.
+      # Lets the build download files the studio keeps outside Git (src/platform/modules/media/README.md, Publishing).
       id-token: write
     steps:
       - uses: actions/checkout@v7

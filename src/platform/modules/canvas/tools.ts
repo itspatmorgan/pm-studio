@@ -46,7 +46,7 @@ export type ArtifactInfo = {
   // default). Absent for other artifacts.
   screens?: readonly Screen[];
 };
-// A screen with a height is a fixed size (a visual at its format): it's shown whole, not cropped to a window.
+// A screen with a height is a fixed size (a banner, a share card): it's shown whole, not cropped to a window.
 export type Screen = { name: string; width: number; height?: number };
 export type Ctx = {
   // The canvas’s own permanent prototype address.

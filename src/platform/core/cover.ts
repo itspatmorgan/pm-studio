@@ -100,19 +100,20 @@ export type CoverRequest = {
   whole?: boolean;
   /** Taken before the rest: a gallery's own card, which more people meet than any one prototype's Overview. */
   first?: boolean;
-  /** A page of the studio itself to take instead of a view's: a document's or canvas's own, or, for a share picture, the
-   *  one a screen shows. It's taken in the picture's colour mode (?studio-theme=). */
-  page?: string;
+  /** Taken on its own page in the studio, without the studio around it, rather than on the preview page a view has: a
+   *  document, a diagram or a canvas. */
+  page?: true;
 };
 
-/** A picture a module's build asks for, of a file in a prototype or one of its section's items (ModuleBuild.manifest `covers`). The
- * platform finishes it: the item's page address, and a key that also follows the item's system and the app's styles. */
+/** A picture a module's build asks for, of a file in a prototype it adds artifacts to (ModuleBuild.manifest `covers`). The
+ * platform finishes it: its page's address, and a key that also follows the prototype's system and the app's styles. */
 export type ModuleCoverRequest = {
-  /** The permanent ID of the prototype or section item the file is in. */
-  item: string;
+  /** The permanent ID of the prototype the file is in. */
+  prototype: string;
   artifact: { path: string; studioId: string };
   width: number;
   height: number;
+  /** Seconds to let it move before it's taken, for a drawing whose best moment isn't its first. */
   still?: number;
   /** What else the picture depends on that isn't a file, such as a fingerprint of the drawing alone. */
   parts?: unknown[];

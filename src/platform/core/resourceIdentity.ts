@@ -35,34 +35,26 @@ export function createResourceId(): ResourceId {
 
 // Public addresses use IDs, but filesystem access must resolve through an inventory.
 // Never use an untrusted route parameter as a repository path.
-// An item is a prototype, or an item of a module's section; `section` is the key it's addressed under (itemSection,
-// roots.ts): /prototypes/<id>, /<section>/<id>, and /…/artifacts/<id> for one of its files.
-export function itemAddress(section: string, id: ResourceId, artifact?: ResourceId): string {
-  const item = `/${section}/${resourceId(id)}`;
-  return artifact === undefined ? item : `${item}/artifacts/${resourceId(artifact)}`;
+export function prototypeAddress(id: ResourceId): string {
+  return `/prototypes/${resourceId(id)}`;
 }
 
-export const prototypeAddress = (id: ResourceId): string => itemAddress('prototypes', id);
-
-export const artifactAddress = (prototype: ResourceId, artifact: ResourceId): string =>
-  itemAddress('prototypes', prototype, artifact);
+export function artifactAddress(prototype: ResourceId, artifact: ResourceId): string {
+  return `${prototypeAddress(prototype)}/artifacts/${resourceId(artifact)}`;
+}
 
 export function systemAddress(id: ResourceId): string {
   return `/systems/${resourceId(id)}`;
 }
 
 // This pre-release cutover recognizes permanent addresses exclusively.
-export function parseItemAddress(
-  path: string,
-  section: string,
-): { prototypeId: ResourceId; artifactId?: ResourceId } | null {
-  const [root, key, id, folder, artifact, ...rest] = path.replace(/\/$/, '').split('/');
-  if (root !== '' || key !== section || !isResourceId(id) || rest.length) return null;
-  if (folder === undefined) return { prototypeId: id };
-  return folder === 'artifacts' && isResourceId(artifact) ? { prototypeId: id, artifactId: artifact } : null;
+export function parsePrototypeAddress(path: string): { prototypeId: ResourceId; artifactId?: ResourceId } | null {
+  const match =
+    /^\/prototypes\/([0-9abcdefghjkmnpqrstvwxyz]{16})(?:\/artifacts\/([0-9abcdefghjkmnpqrstvwxyz]{16}))?\/?$/.exec(
+      path,
+    );
+  return match ? { prototypeId: resourceId(match[1]), ...(match[2] && { artifactId: resourceId(match[2]) }) } : null;
 }
-
-export const parsePrototypeAddress = (path: string) => parseItemAddress(path, 'prototypes');
 
 export type IdentityMetadata = {
   read(source: string): ResourceId | null;

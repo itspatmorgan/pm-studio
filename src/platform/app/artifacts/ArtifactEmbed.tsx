@@ -8,7 +8,7 @@ import { inspectArtifact } from './resolveArtifact';
 // The embed's border, which the body sits inside (EmbedFrame).
 const BORDER = 2;
 
-// A file embedded in a document fills the column. A file drawn at one fixed size (a visual at its format: its one screen,
+// A file embedded in a document fills the column. A file drawn at one fixed size (such as a banner: its one screen,
 // with a height) is laid out at that size and shown whole at the column's width, so the frame is its exact shape, as on a
 // canvas (screenBox in the canvas tools). Anything else is a box 0.6 of the column's width tall, 220 to 440px, at its
 // system's default screen.

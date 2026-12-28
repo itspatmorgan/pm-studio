@@ -1,13 +1,15 @@
 /** @studio-id c4gpw7mpcnwyxv4f */
-import { Frame, Video, defineVisual, useFormat } from '@module/visuals';
+import { Film } from '@module/film';
+import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
+import film from '../../hosted-media/films/visuals-v02.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 20.9, direction: 'Nobody knows what ‘the street’ is. Share Rua dos Azulejos for what people can do in it: explore the historic tile designs and add a house of their own.', film: { 'video-screen': '/films/home-visuals/screen-rough-v02.mp4' } });
+export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 20.9, direction: 'Nobody knows what ‘the street’ is. Share Rua dos Azulejos for what people can do in it: explore the historic tile designs and add a house of their own.' });
 
 export default function HomeVisualsRoughCut() {
   const format = useFormat(visual);
   return (
     <Frame format={format}>
-      <Video format={format} film={visual.film} label='What Visuals lets you do in Design Studio: a rough cut' />
+      <Film src={film} size={formatOf(format)} still={visual.still} label='What Visuals lets you do in Design Studio: a rough cut' />
     </Frame>
   );
 }

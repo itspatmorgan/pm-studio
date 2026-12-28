@@ -54,16 +54,8 @@ function run(out, only) {
 export async function buildDownload(out) {
   const { build: viteBuild } = await import('vite');
   const { buildManifest } = await import('../../../node/build/build-manifest.js');
-  const {
-    COVERS_DIR,
-    captureCovers,
-    fetchCovers,
-    missingPictures,
-    pageHeights,
-    pictureNames,
-    readyCovers,
-    serveBuild,
-  } = await import('../../../node/lib/cover-pictures.ts');
+  const { COVERS_DIR, captureCovers, missingPictures, pageHeights, pictureNames, readyCovers, serveBuild } =
+    await import('../../../node/lib/cover-pictures.ts');
   const { manifest, errors, coverRequests } = buildManifest({ deploy: true, write: false, quiet: true });
   if (errors) throw new Error('The prototype has problems; run pnpm build to see them.');
   await viteBuild({
@@ -85,7 +77,6 @@ export async function buildDownload(out) {
   // draws its page.
   const pictured = coverRequests.filter(r => r.kind !== 'share');
   const quiet = { log() {}, warn: message => console.warn(message) };
-  await fetchCovers(pictured, quiet);
   const missing = pictured.filter(r => missingPictures([r]).length);
   if (missing.length) {
     fs.mkdirSync(path.join(out, 'prototypes'), { recursive: true });

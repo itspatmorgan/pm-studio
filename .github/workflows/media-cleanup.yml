@@ -1,9 +1,11 @@
 name: Clean up hosted media
 
-# Deletes from the media bucket what nothing reaches any more (`pnpm media prune --apply`, src/modules/media/node/cleanup.ts):
-# a stored file no branch, no commit from the last `keepDays` days (config.json) and nothing younger than that uses. So a
-# file deleted from the studio is gone from the bucket too, a few weeks later. The gateway lets this workflow delete only
-# when it runs from the default branch, so a branch can't change what it deletes.
+# Deletes from the media bucket what nothing reaches any more (`pnpm media prune --apply`,
+# src/platform/modules/media/README.md, Deleting): a stored file no branch, no commit from the last `keepDays` days
+# (media.config.json) and nothing younger than that uses, and cards' pictures no card wants. So a file deleted from the
+# studio is gone from the bucket too, a few weeks later. The gateway lets this workflow delete only when it runs from the
+# default branch, so a branch can't change what it deletes. `pnpm media setup` wrote this file, and the studio's own from
+# then on.
 
 on:
   schedule:
@@ -30,12 +32,5 @@ jobs:
           # Every branch and its whole history: what cleanup keeps is read from them.
           fetch-depth: 0
       - uses: jdx/mise-action@v5
-      - name: Locate dependency store
-        id: store
-        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
-        with:
-          path: ${{ steps.store.outputs.path }}
-          key: pnpm-12-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'patches/**') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm media prune --apply

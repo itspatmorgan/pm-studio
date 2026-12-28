@@ -5,7 +5,7 @@ import { Still } from '@/systems/uads/components/theme-hooks';
 import { serif, statement } from '@/systems/uads/components/type';
 
 // The name over the drawing the home page opens with.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview' });
+export const visual = defineVisual({ format: 'link-preview', type: 'link-preview' });
 
 export default function Version() {
   return (

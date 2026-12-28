@@ -4,7 +4,7 @@
 // the group class "card-wrap", not inside the link.
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { usePrototypeActions } from '@/platform/modules/prototypes/viewer/usePrototypeActions';
-import { ActionMenu } from '#studio/ui';
+import { ActionMenu } from '@/platform/app/items/ActionMenu';
 
 // By default it sits in the card's top right corner; `inline` leaves it where it is drawn, for a row that places it itself.
 export default function PrototypeCardMenu({ proto, inline }: { proto: PrototypeInfo; inline?: boolean }) {

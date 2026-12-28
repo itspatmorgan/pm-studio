@@ -515,7 +515,6 @@ test('the canvas check asks every view to say which screen it is shown at', asyn
     contributor: 'pat',
     id: 'demo',
     studioId: '3456789abcdefghj',
-    address: '/prototypes/3456789abcdefghj',
     artifacts: [
       { studioId: 'abcdefghjkmnpqrs', systemUsage: 'assigned' as const },
       { studioId: 'bcdefghjkmnpqrst', systemUsage: 'independent' as const },
@@ -540,47 +539,6 @@ test('the canvas check asks every view to say which screen it is shown at', asyn
     /1 view doesn't say/,
   );
   assert.deepEqual(canvasType.check!({ source: source(390), frontmatter: null, prototype }), []);
-});
-
-test("the canvas check reads a module section item's own address, and still refuses another item's", async () => {
-  const { default: canvasType } = await import('./type.ts');
-  const prototype = {
-    contributor: 'boards',
-    id: 'launch',
-    studioId: '3456789abcdefghj',
-    address: '/boards/3456789abcdefghj',
-    artifacts: [{ studioId: 'abcdefghjkmnpqrs', systemUsage: 'assigned' as const }],
-  };
-  const source = (link: string, viewport?: number) =>
-    JSON.stringify({
-      type: 'excalidraw',
-      elements: [{ type: 'embeddable', link, customData: { viewport } }],
-      files: {},
-    });
-  assert.deepEqual(
-    canvasType.check!({
-      source: source('/boards/3456789abcdefghj/artifacts/abcdefghjkmnpqrs', 800),
-      frontmatter: null,
-      prototype,
-    }),
-    [],
-  );
-  assert.match(
-    canvasType.check!({
-      source: source('/boards/3456789abcdefghj/artifacts/abcdefghjkmnpqrs'),
-      frontmatter: null,
-      prototype,
-    }).join(' '),
-    /1 view doesn't say/,
-  );
-  assert.match(
-    canvasType.check!({
-      source: source('/boards/bcdefghjkmnpqrst/artifacts/abcdefghjkmnpqrs', 800),
-      frontmatter: null,
-      prototype,
-    }).join(' '),
-    /links to another prototype/,
-  );
 });
 
 test('a fixed size (a screen with a height) is shown whole at the default width; a system screen keeps its window', () => {

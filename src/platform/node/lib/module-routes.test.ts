@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { writeProfiles } from './fixtures/contributors.js';
 import { callRoute } from './module-routes.ts';
+import { writeProfiles } from './fixtures/contributors.js';
 import { defineRoutes, objectInput, RouteError } from '../../core/modules/routes.ts';
 
 const ADMIN = { key: 'ada', id: 'a'.repeat(16), role: 'admin' as const };
@@ -139,23 +139,7 @@ test('an error from another copy of RouteError (a route loaded through Vite) kee
   });
 });
 
-test('a route asks whether another module is on: the studio’s settings, or the modules a call names', async () => {
-  const asks = defineRoutes({
-    on: {
-      allow: 'anyone',
-      input: () => ({}),
-      run: ({ isEnabled }) => ({ media: isEnabled('media'), visuals: isEnabled('visuals') }),
-    },
-  });
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-routes-'));
-  const named = await callRoute(asks, 'on', { root, asker: NOBODY, body: null, enabled: ['visuals'] });
-  assert.deepEqual(named.body, { media: false, visuals: true });
-  const settings = await callRoute(asks, 'on', { root, asker: NOBODY, body: null });
-  assert.equal(typeof (settings.body as { media: unknown }).media, 'boolean');
-});
-
-// A module with a folder artifact works in prototypes, which are their owner's and the Admins' to change.
-const inPrototype = defineRoutes({
+const inItem = defineRoutes({
   note: {
     allow: 'item-editor',
     item: (input: { item: string }) => input.item,
@@ -175,6 +159,47 @@ const inPrototype = defineRoutes({
     },
   },
 });
+
+test('an item’s files are written by its maintainers, whatever the route allows, and never its meta.json', async () => {
+  const { root, section } = repo();
+  const call = (name: string, asker: typeof ADMIN | typeof MEMBER, body: object) =>
+    callRoute(inItem, name, { root, section, asker, body: { item: ITEM_ID, ...body } });
+  assert.deepEqual(await call('note', MEMBER, { file: 'a/note.md' }), {
+    status: 200,
+    body: { path: 'src/things/alpha' },
+  });
+  assert.equal(fs.readFileSync(path.join(root, 'src/things/alpha/a/note.md'), 'utf8'), 'noted');
+  // Without item-editor the route runs, but the item's files still refuse a write.
+  assert.equal((await call('read', ADMIN, {})).status, 403);
+  assert.equal(fs.existsSync(path.join(root, 'src/things/alpha/sneaky.md')), false);
+  for (const file of ['meta.json', 'Meta.JSON', '../beta/meta.json', '/etc/x', 'a/../../b'])
+    assert.notEqual((await call('note', MEMBER, { file })).status, 200, file);
+});
+
+test('a route that names an item needs a section, and one that allows something unknown is refused', async () => {
+  const { root, section } = repo();
+  const body = { item: ITEM_ID, file: 'a.md' };
+  assert.equal((await callRoute(inItem, 'note', { root, asker: MEMBER, body })).status, 500);
+  const stale = { note: { ...inItem.note, allow: 'item-maintainer' } } as unknown as typeof inItem;
+  assert.equal((await callRoute(stale, 'note', { root, section, asker: MEMBER, body })).status, 500);
+});
+
+test('a route asks whether another module is on: the studio’s settings, or the modules a call names', async () => {
+  const asks = defineRoutes({
+    on: {
+      allow: 'anyone',
+      input: () => ({}),
+      run: ({ isEnabled }) => ({ media: isEnabled('media'), charts: isEnabled('charts') }),
+    },
+  });
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-routes-'));
+  const named = await callRoute(asks, 'on', { root, asker: NOBODY, body: null, enabled: ['charts'] });
+  assert.deepEqual(named.body, { media: false, charts: true });
+  const settings = await callRoute(asks, 'on', { root, asker: NOBODY, body: null });
+  assert.equal(typeof (settings.body as { media: unknown }).media, 'boolean');
+});
+
+// A module with a folder artifact works in prototypes, which are their owner's and the Admins' to change.
 const OWNER_ID = 'm'.repeat(16);
 const PROTOTYPE_ID = 'p'.repeat(16);
 function prototypes(t: TestContext) {
@@ -188,7 +213,7 @@ function prototypes(t: TestContext) {
     JSON.stringify({ studioId: PROTOTYPE_ID, ownerContributorId: OWNER_ID, title: 'Launch' }),
   );
   const call = (name: string, asker: typeof ADMIN | typeof MEMBER | typeof NOBODY, body: object, on = true) =>
-    callRoute(inPrototype, name, { root, prototypes: on, asker, body: { item: PROTOTYPE_ID, ...body } });
+    callRoute(inItem, name, { root, prototypes: on, asker, body: { item: PROTOTYPE_ID, ...body } });
   return { folder, call };
 }
 
@@ -232,8 +257,8 @@ test('a prototype copied into someone else’s folder is nobody’s to change th
 
 test('a route that allows something this platform doesn’t know is refused, not let through', async t => {
   const { call } = prototypes(t);
-  const { note } = inPrototype;
-  const stale = { note: { ...note, allow: 'item-maintainer' } } as unknown as typeof inPrototype;
+  const { note } = inItem;
+  const stale = { note: { ...note, allow: 'item-maintainer' } } as unknown as typeof inItem;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-routes-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const answer = await callRoute(stale, 'note', {

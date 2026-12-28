@@ -6,10 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { filmOf, inStep, takesOf } from '../edit.ts';
 import type { Track } from '../take.ts';
-import { scriptsOf, share, storyboard, undrawn } from './board.ts';
+import { type Board, scriptsOf, share, storyboard, undrawn } from './board.ts';
 import { SHAPES } from './cut.ts';
 
-const FILMS = fileURLToPath(new URL('../../../../films/', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+const FILMS = path.join(ROOT, 'films');
 const HYPERFRAMES = path.join(FILMS, 'node_modules', '.bin', 'hyperframes');
 const ROUGH_FPS = 15;
 
@@ -21,6 +22,7 @@ const HELP = `node src/modules/film/node/make.ts <film> <stage>
   --clear                deletes its footage, once the film is done. Making it again films every take
 
   --as v02               keeps this storyboard or rough cut under its own name, so the rounds before it stay: <shape>-board-v02.json
+  --to ada/launch/hero-v02   also puts what it made in that prototype's hosted-media/films/, under that name. One shape at a time
   --shape wide,tall      only these edits (all of them unless set)
   --refilm rua,studio    film these again though their scripts haven't changed ("all" for every take)
   --url <studio>         the running studio (http://localhost:5173)
@@ -128,6 +130,23 @@ async function make(dir: string, shapes: string[], { rough, as, refilm, url }: {
   }
 }
 
+const TO = /^([a-z0-9][\w-]*\/[a-z0-9][\w-]*)\/([a-z0-9][\w-]*)$/;
+
+/** Puts a cut or a storyboard in a prototype's hosted-media/films/, where a view imports it. A storyboard takes its pictures in with it. */
+function place(made: string, to: string) {
+  const [, prototype, name] = TO.exec(to)!;
+  const folder = path.join(ROOT, 'src', 'prototypes', prototype, 'hosted-media', 'films');
+  const file = path.join(folder, `${name}${path.extname(made)}`);
+  fs.mkdirSync(folder, { recursive: true });
+  if (made.endsWith('.json')) {
+    const board = JSON.parse(fs.readFileSync(made, 'utf8')) as Board;
+    for (const shot of board.shots)
+      shot.picture = `data:image/jpeg;base64,${fs.readFileSync(path.join(path.dirname(made), path.basename(shot.picture))).toString('base64')}`;
+    fs.writeFileSync(file, JSON.stringify(board));
+  } else fs.copyFileSync(made, file);
+  console.log(`${here(file)}, ${size(file)}.`);
+}
+
 function clear(dir: string, shapes: string[]) {
   fs.rmSync(path.join(dir, 'out'), { recursive: true, force: true });
   for (const shape of shapes) fs.rmSync(path.join(dir, shape, 'assets', 'footage'), { recursive: true, force: true });
@@ -137,7 +156,7 @@ function clear(dir: string, shapes: string[]) {
 try {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { as: { type: 'string' }, shape: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
+    options: { as: { type: 'string' }, to: { type: 'string' }, shape: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
   });
   const [film] = positionals;
   if (values.help || !film) console.log(HELP);
@@ -150,6 +169,11 @@ try {
     const stages = (['board', 'rough', 'final', 'clear'] as const).filter(stage => values[stage]);
     if (stages.length !== 1) throw new Error('Name one stage: --board, --rough, --final or --clear.');
     if (values.as && !((values.board || values.rough) && /^[a-z][\w-]*$/.test(values.as))) throw new Error('--as names a storyboard or a rough cut, such as --board --as v02.');
+    if (values.to) {
+      if (!TO.test(values.to)) throw new Error('--to names a prototype and a file, such as ada/launch/hero-v02.');
+      if (!fs.existsSync(path.join(ROOT, 'src', 'prototypes', TO.exec(values.to)![1], 'meta.json'))) throw new Error(`There's no prototype at ${TO.exec(values.to)![1]}.`);
+      if (values.clear || shapes.length !== 1) throw new Error('--to puts one shape in a prototype: name it with --shape.');
+    }
     const refilm = values.refilm?.split(',') ?? [];
     if (values.board) {
       const edits = editsOf(dir, shapes);
@@ -159,6 +183,8 @@ try {
     }
     else if (values.clear) clear(dir, all);
     else await make(dir, shapes, { rough: values.rough, as: values.as, refilm, url: values.url });
+    const round = values.as ? `-${values.as}` : '';
+    if (values.to) place(path.join(dir, 'renders', `${shapes[0]}${values.board ? `-board${round}.json` : values.rough ? `-rough${round}.mp4` : '.mp4'}`), values.to);
   }
 } catch (error) {
   console.error((error as Error).message);

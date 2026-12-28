@@ -1,5 +1,5 @@
 // The "…" menu on an item's card, row or page header: a trigger and its actions in groups, with a divider between
-// groups. Any item uses it (a prototype, a system, a module's own item or part of one); what it offers is the caller's,
+// groups. Any item uses it (a prototype, a system, a module's own item); what it offers is the caller's,
 // decided by who may do what, so only actions that apply are passed (false, null and undefined are dropped, then empty
 // groups, as menuGroups does). Actions run after the menu has closed, so a dialog they open isn't closed by the same
 // click. Dialogs an action opens go in `children`.

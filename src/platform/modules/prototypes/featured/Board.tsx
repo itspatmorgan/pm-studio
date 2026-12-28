@@ -87,7 +87,7 @@ function whenDrawn(el: () => HTMLElement | null, signal: { cancelled: boolean })
       const frame = el()?.querySelector('iframe');
       let drawn = false;
       try {
-        drawn = Boolean(frame?.contentDocument?.querySelector('[data-visual-format], [data-preview-state="ready"]'));
+        drawn = Boolean(frame?.contentDocument?.querySelector('[data-preview-state="ready"]'));
       } catch {
         drawn = true; // a preview served from elsewhere can't be looked into; show it
       }

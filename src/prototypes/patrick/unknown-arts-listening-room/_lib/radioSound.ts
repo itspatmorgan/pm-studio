@@ -163,6 +163,8 @@ export class RadioSound {
 
     const play = (at: number, src: string): Playing => {
       const audio = new Audio();
+      // As the turntable does: the published studio plays it from another address.
+      audio.crossOrigin = 'anonymous';
       audio.preload = 'auto';
       audio.loop = true;
       audio.src = src;

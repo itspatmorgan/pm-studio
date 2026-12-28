@@ -41,14 +41,16 @@ When the person asks for a document inside a prototype, read [src/platform/modul
 When the person asks to add or change the human Manual, read [src/platform/modules/documentation/skills/write-manual/SKILL.md](src/platform/modules/documentation/skills/write-manual/SKILL.md).
 When the person asks for a video, clip, reel or screen recording of a prototype or a Studio page, read [src/modules/film/skills/film-take/SKILL.md](src/modules/film/skills/film-take/SKILL.md).
 When the person asks for a prototype to call a model or another service with a secret key, or to run code on a server, read [src/modules/functions/skills/write-function/SKILL.md](src/modules/functions/skills/write-function/SKILL.md).
-When the person adds large media (video, recordings, big images, exports) or asks about hosted media, read [src/modules/media/skills/use-media/SKILL.md](src/modules/media/skills/use-media/SKILL.md).
+When the person adds large media (video, recordings, big images, exports) or asks about hosted media, read [src/platform/modules/media/skills/use-media/SKILL.md](src/platform/modules/media/skills/use-media/SKILL.md).
+When the person asks to set up Media, or it has to be set up before large files can be kept out of Git, read [src/platform/modules/media/skills/set-up-media/SKILL.md](src/platform/modules/media/skills/set-up-media/SKILL.md).
 When the person asks for a first tour of the studio or help getting started after installation, read [src/platform/modules/onboarding/skills/use-onboarding/SKILL.md](src/platform/modules/onboarding/skills/use-onboarding/SKILL.md).
 When the person asks to create or edit interactive prototype views, read [src/platform/modules/prototypes/skills/build-prototype/SKILL.md](src/platform/modules/prototypes/skills/build-prototype/SKILL.md).
 When the person asks to rename, move, duplicate, archive, restore, download, or remove a prototype, read [src/platform/modules/prototypes/skills/organize-prototype/SKILL.md](src/platform/modules/prototypes/skills/organize-prototype/SKILL.md).
 When the person asks to show a studio page on a canvas or map a studio journey, read [src/modules/screens/skills/use-screens/SKILL.md](src/modules/screens/skills/use-screens/SKILL.md).
+When the person asks for a case study’s or a product page’s prototype, its storyboard or its story, read [src/modules/story/skills/write-story/SKILL.md](src/modules/story/skills/write-story/SKILL.md).
 When the person asks to curate, assess, import, replace, or adapt a design system, read [src/platform/modules/systems/skills/setup-design-system/SKILL.md](src/platform/modules/systems/skills/setup-design-system/SKILL.md).
 When the person asks to import or document a system component, read [src/platform/modules/systems/skills/document-component/SKILL.md](src/platform/modules/systems/skills/document-component/SKILL.md).
-When the person asks to make a visual, add a format, or draw a view at a format, read [src/modules/visuals/skills/use-visuals/SKILL.md](src/modules/visuals/skills/use-visuals/SKILL.md).
+When the person asks to make a visual, add a format, or draw a view at a format, read [src/platform/modules/visuals/skills/use-visuals/SKILL.md](src/platform/modules/visuals/skills/use-visuals/SKILL.md).
 <!-- /studio:modules -->
 
 # Team guidance
@@ -64,7 +66,7 @@ This is Patrick's personal studio, and it doubles as the lab for Design Studio (
 
 [`UPSTREAM.md`](UPSTREAM.md) lists every change this studio carries to upstream-owned paths, grouped into packages in the order to propose them, and what stays here. Read it before merging a Design Studio release, changing a platform file, or proposing something upstream, and update it in the same change.
 
-Platform code, comments and documents name no team module (Visuals, Media, Screens, Film, Functions) and nothing about Patrick's content. When the platform needs to know something a module decides, add a declaration to the module contract (`src/platform/context/modules.md`) instead of naming the module.
+Platform code, comments and documents name no team module (Screens, Film, Functions, Story, Public shelf) and nothing about Patrick's content. When the platform needs to know something a module decides, add a declaration to the module contract (`src/platform/context/modules.md`) instead of naming the module.
 
 ## PM Studio's own identity
 

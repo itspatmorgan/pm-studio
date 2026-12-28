@@ -80,8 +80,6 @@ export type PlatformReferenceGroup = {
 };
 
 export type Manifest = {
-  // What the front page's board shows, in order (src/platform/modules/prototypes/featured/featured.ts).
-  featured: FeaturedItem[];
   prototypes: PrototypeRef[];
   sections: Record<string, PrototypeRef[]>;
   // What each enabled module's build.ts adds, by module ID (src/platform/core/modules/index.ts, ModuleBuild). Read it with `contribution`.
@@ -92,8 +90,10 @@ export type Manifest = {
   systemContent: Prototype[];
   systemContentMaps: Record<string, SystemContentMap>;
   platformReferences: PlatformReferenceGroup[];
+  // What the front page's board shows, in order (src/platform/modules/prototypes/featured/featured.ts).
+  featured: FeaturedItem[];
   // The cover pictures there are, as their key by the permanent ID of the file each is of, served at
-  // <base>covers/<key>-<theme>.webp (src/platform/node/lib/covers.ts). Read it with `coverPicture`.
+  // <base>covers/<key>-<theme>.webp (src/platform/node/lib/covers.ts).
   covers: Record<string, string>;
   // How tall the page of each view shown whole is, by its picture's place in `covers` (core/cover.ts embedPictureId).
   pages: Record<string, number>;
@@ -142,6 +142,6 @@ export type DesignSystem = {
   label: string;
   dir: string; // where its components live, e.g. "src/platform/systems/studio/components/"
   scopeClass: string; // the class its theme is set under, or "" when it's set on the page (studio)
-  intro?: ReactNode; // optional system-owned content, shown first on the overview
+  intro?: ReactNode; // optional system-owned content shown directly below the overview
   icons?: { library: string; href: string; snippet: string; grid: ReactNode };
 };

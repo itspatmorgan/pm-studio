@@ -22,26 +22,8 @@ export default {
   section: {
     key: 'prototypes',
     folder: 'src/prototypes',
-    // Each person's prototypes, in their own folder (src/prototypes/<person>/<id>/), changed by that person.
-    items: {
-      noun: { one: 'prototype', many: 'prototypes' },
-      authority: 'owner',
-      grouping: 'by-person',
-      system: 'assigned',
-      actions: [
-        'openInEditor',
-        'reveal',
-        'copyLink',
-        'copyPath',
-        'download',
-        'rename',
-        'duplicate',
-        'archive',
-        'delete',
-        'showAllFiles',
-      ],
-      files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
-    },
+    items: 'prototypes',
+    byPerson: true,
     // What the front page's board shows (featured/featured.ts): the Admins'.
     owns: ['featured.json'],
   },

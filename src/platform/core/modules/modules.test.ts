@@ -80,64 +80,78 @@ test('modules cannot replace the core settings page', () => {
   assert.match(listProblems([{ ...examples, section: { key: 'settings' } }]).join(' '), /reserved core page key/);
 });
 
-test('a policy is "open", for a section without items', () => {
+test('a policy must be one a section can have', () => {
   assert.deepEqual(
-    moduleProblems({ ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'open' } }, 'examples'),
+    moduleProblems(
+      { ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'maintainers' } },
+      'examples',
+    ),
     [],
   );
   assert.match(
     moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'maintainers' as 'open' } },
+      { ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'owner' as 'open' } },
       'examples',
     )[0],
     /section\.policy/,
   );
+});
+
+test('a section that still declares standalone is told where that moved', () => {
+  const section = { key: 'examples', folder: 'src/examples', items: 'prototypes', standalone: true };
   assert.match(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', items: items(), policy: 'open' } },
-      'examples',
-    )[0],
-    /items\.authority/,
+    moduleProblems({ ...examples, section: section as typeof examples.section }, 'examples').join(' '),
+    /standalone was removed.*"frame"/,
   );
 });
 
-test('an item type writes out every field, in a folder under src named for its key', () => {
-  const section = (over: object) => ({ ...examples, section: { key: 'examples', folder: 'src/examples', ...over } });
-  assert.deepEqual(moduleProblems(section({ items: items() }), 'examples'), []);
+test('files a section owns are named once each, at the top of its folder', () => {
+  const owning = (owns: unknown, folder: string | undefined = 'src/examples') =>
+    moduleProblems(
+      { ...examples, section: { key: 'examples', ...(folder && { folder }), owns } as typeof examples.section },
+      'examples',
+    );
+  assert.deepEqual(owning(['featured.json']), []);
+  for (const owns of [[], 'featured.json', ['a/b.json'], ['../x.json'], ['meta.json'], ['a.json', 'a.json']])
+    assert.match(owning(owns).join(' '), /section\.owns/, JSON.stringify(owns));
+  assert.match(owning(['featured.json'], '').join(' '), /section\.owns/);
+});
+
+test('items must be a known kind, in a folder directly under src', () => {
   assert.deepEqual(
-    moduleProblems(section({ items: items({ authority: 'owner', grouping: 'by-person' }) }), 'examples'),
+    moduleProblems(
+      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'prototypes' } },
+      'examples',
+    ),
     [],
   );
-  assert.match(moduleProblems(section({ items: 'prototypes' }), 'examples')[0], /section\.items declares/);
-  assert.match(moduleProblems(section({ items: items({ authority: 'owner' }) }), 'examples').join(' '), /by-person/);
-  assert.match(
-    moduleProblems(section({ items: items({ actions: ['reveal', 'publish'] as never }) }), 'examples').join(' '),
-    /actions lists/,
-  );
-  assert.match(
-    moduleProblems(section({ items: items({ system: 'some' as 'none' }) }), 'examples').join(' '),
-    /system is/,
-  );
   assert.match(
     moduleProblems(
-      section({ items: items({ files: { offer: 'all', last: [], heading: 'Files', data: ['meta.json'] } }) }),
-      'examples',
-    ).join(' '),
-    /data files its build reads/,
-  );
-  const { files: _files, ...missing } = items();
-  assert.match(moduleProblems(section({ items: missing }), 'examples').join(' '), /files says/);
-  assert.match(moduleProblems(section({ byPerson: true }), 'examples').join(' '), /byPerson is now declared/);
-  assert.match(
-    moduleProblems(section({ items: { ...items(), standalone: true } as ItemType }), 'examples').join(' '),
-    /standalone was removed/,
-  );
-  assert.match(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/platform/examples', items: items() } },
+      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'files' as 'prototypes' } },
       'examples',
     )[0],
-    /under its own key/,
+    /section\.items/,
+  );
+  assert.deepEqual(
+    moduleProblems(
+      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'prototypes', byPerson: true } },
+      'examples',
+    ),
+    [],
+  );
+  assert.match(
+    moduleProblems(
+      { ...examples, section: { key: 'examples', folder: 'src/examples', byPerson: true } },
+      'examples',
+    )[0],
+    /byPerson/,
+  );
+  assert.match(
+    moduleProblems(
+      { ...examples, section: { key: 'examples', folder: 'src/platform/examples', items: 'prototypes' } },
+      'examples',
+    )[0],
+    /directly under src/,
   );
 });
 
@@ -209,18 +223,6 @@ test('host declarations require ownership, explicit scopes, and one claim per su
 });
 
 import { optimizedDependencies } from './index.ts';
-import type { ItemType } from './index.ts';
-
-// An item type with every field written out, as module.ts declares one.
-const items = (over: Partial<ItemType> = {}): ItemType => ({
-  noun: { one: 'example', many: 'examples' },
-  authority: 'maintainers',
-  grouping: 'none',
-  system: 'assigned',
-  actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
-  files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
-  ...over,
-});
 test('module dependency optimization uses enabled compatible declarations and validates roots', () => {
   const spec = {
     id: 'probe',

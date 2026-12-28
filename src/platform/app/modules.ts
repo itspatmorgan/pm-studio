@@ -83,8 +83,8 @@ export type ModuleApp = {
   // Where its overview sits on the front page, low first, when that differs from `order`: while you run the app locally
   // (where your own work comes first) and on the deployed site (where what colleagues come for does).
   homeOrder?: { local?: number; deployed?: number };
-  // Groups of its own in the palette, drawn with PaletteItem. Its section is already among the palette's places, which
-  // are the navigation's (src/platform/app/shell/places.ts).
+  // Groups of its own in the palette, in the modules' `order`, each entry a PaletteItem. The shell lists every place on the
+  // rail itself.
   palette?: ComponentType<PaletteContext>;
   // The browser half of its folder artifact (ModuleSpec.folderArtifact). `Page` opens one, in place of the viewer, at the
   // address of any of its files (`item`), beside the prototype's navigation. `create` makes one, from the "+" over a

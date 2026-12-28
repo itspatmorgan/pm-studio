@@ -1,6 +1,6 @@
 // Keeps the manifest live during `pnpm dev`, without reloading the page.
 //
-// Vite already watches every file. When something under src/prototypes/, a module's content folder, src/platform/, the system roots (src/platform/systems/ and src/systems/), the module roots (src/platform/modules/ and src/modules/, Markdown only), the folders a module's build.ts watches (the Manual's pages, src/platform/modules/documentation/pages/), the files a module keeps at the top of its section (section.owns), or a module contract
+// Vite already watches every file. When something under src/prototypes/, a module's content folder, src/platform/, the system roots (src/platform/systems/ and src/systems/), the module roots (src/platform/modules/ and src/modules/, Markdown only), the folders a module's build.ts watches (the Manual's pages, src/platform/modules/documentation/pages/), or a module contract
 // changes (from the app, an agent, or your editor), this rebuilds the manifest in-process
 // and pushes it to the app over Vite's dev connection. The app swaps it in and refreshes
 // only the routes that use it (see router.tsx), so the open view and scroll position stay.
@@ -31,22 +31,11 @@ const OWNED = new Set(
     m.section?.folder ? (m.section.owns ?? []).map(name => path.join(ROOT, m.section.folder, name)) : [],
   ),
 );
-// The files inside each item that a module's build reads (ItemType.files.data for a section's, ModuleSpec.folderArtifact
-// for a prototype's), by the folder the items are in: an edit to one rebuilds the manifest, as an edit to an item's
-// meta.json does.
-const ITEM_DATA = ENABLED_MODULES.flatMap(m =>
-  m.section?.folder && m.section.items?.files.data.length
-    ? [{ dir: path.join(ROOT, m.section.folder), names: new Set(m.section.items.files.data) }]
-    : [],
-);
+// The files beside a prototype's meta.json that a module's build reads (ModuleSpec.folderArtifact): an edit to one
+// rebuilds the manifest, as an edit to meta.json does.
 const PROTOTYPE_DATA = new Set(ENABLED_MODULES.flatMap(m => m.folderArtifact?.data ?? []));
-const isItemData = file => {
-  const items = path.dirname(path.dirname(file));
-  return (
-    ITEM_DATA.some(({ dir, names }) => items === dir && names.has(path.basename(file))) ||
-    (path.dirname(items) === PROTOS && PROTOTYPE_DATA.has(path.basename(file)))
-  );
-};
+const isPrototypeData = file =>
+  PROTOTYPE_DATA.has(path.basename(file)) && path.dirname(path.dirname(path.dirname(file))) === PROTOS;
 // Where systems live: the supplied root (inside src/platform) and the team's.
 const SYSTEMS = SYSTEM_ROOTS.map(systemsRoot => path.join(ROOT, systemsRoot));
 // Where modules live: the supplied root (inside src/platform) and the team's.
@@ -66,7 +55,7 @@ export function publishManifest(server, manifest, origin) {
 const inside = (dir, file) => file === dir || file.startsWith(dir + path.sep);
 
 // Adding or removing anything can change the list of views; editing a file only matters
-// for meta.json, Manual frontmatter, contributor names, and a file that can be lofi (a view says so
+// for meta.json, a file a module reads (section.owns, folderArtifact.data), Manual frontmatter, contributor names, and a file that can be lofi (a view says so
 // in its own text). Other edits to a view's code are left to Vite's hot reload.
 function relevant(file, kind) {
   if (inside(CONTRIBUTORS_DIR, file) || file === AGENTS) return true;
@@ -87,7 +76,7 @@ function relevant(file, kind) {
     kind !== 'change' ||
     path.basename(file) === 'meta.json' ||
     OWNED.has(file) ||
-    isItemData(file) ||
+    isPrototypeData(file) ||
     hasFidelity(file) ||
     lacksIdentity(file)
   );

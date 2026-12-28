@@ -1,5 +1,5 @@
 {
-  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/platform/modules/media/README.md.",
   "files": {
     "patterns/cells-dark.webp": {
       "sha256": "4c6201d3f1d7882765cc9bb2245c822e7f739e7bf452775c6ef44f5a39f9b658",

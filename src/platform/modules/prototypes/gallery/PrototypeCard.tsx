@@ -1,14 +1,14 @@
 import { CursorInWindowIcon } from '@hugeicons/core-free-icons';
 import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
 import { CollectionCard } from '@/platform/app/items/CollectionCard';
-import { CoverIcon, ItemCover, drawsCovers } from '@/platform/app/items/ItemCover';
+import { CoverIcon, ItemCover } from '@/platform/app/items/ItemCover';
 import { ItemRow } from '@/platform/app/items/ItemRow';
 import { formatDate, prototypeLink } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import PrototypeCardMenu from './PrototypeCardMenu';
 
 /** Whether a list of prototypes shows covers: when any of them has one. */
-export const showsCovers = (prototypes: readonly PrototypeInfo[]) => drawsCovers && prototypes.some(p => p.cover);
+export const showsCovers = (prototypes: readonly PrototypeInfo[]) => prototypes.some(p => p.cover);
 
 const nameOf = (p: PrototypeInfo) => p.contributor || p.contributorKey;
 

@@ -11,10 +11,10 @@ import {
   COVERS_DIR,
   captureCovers,
   fetchPublished,
-  keepAsTaken,
   lastCovers,
   pageHeights,
   publishCovers,
+  savingAsTaken,
 } from './cover-pictures.ts';
 
 // Keys no real cover has: each is a hash, and these are one character over and over.
@@ -93,17 +93,17 @@ test('a published studio that does not answer leaves cards to draw their pages',
   assert.equal(said.length, 1);
 });
 
-test('pictures are kept as they are taken, and trying stops once they are refused', async () => {
-  const kept: string[][] = [];
-  const keeping = keepAsTaken(quiet, async names => kept.push(names) > 0);
-  for (let n = 0; n < 60; n++) keeping.add(`${n}`);
+test('pictures are saved for everyone while more are taken, and trying stops once they are refused', async () => {
+  const saved: string[][] = [];
+  const saving = savingAsTaken(quiet, async names => saved.push(names) > 0);
+  for (let n = 0; n < 60; n++) saving.add(`${n}`);
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(kept.flat().length, 48, 'before taking them ends');
-  assert.equal(await keeping.done(), true);
-  assert.equal(kept.flat().length, 60);
+  assert.equal(saved.flat().length, 48, 'before the last is taken');
+  assert.equal(await saving.done(), true);
+  assert.equal(saved.flat().length, 60);
 
   let tries = 0;
-  const refused = keepAsTaken(quiet, async () => (tries++, false));
+  const refused = savingAsTaken(quiet, async () => (tries++, false));
   for (let n = 0; n < 60; n++) refused.add(`${n}`);
   assert.equal(await refused.done(), false);
   assert.equal(tries, 1);
@@ -169,7 +169,7 @@ test('a document gives both colour modes from one load, a view one each, and eac
   });
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const [view, broken] = [request('view', keys[0]), request('broken', keys[1])];
-  const document = { ...request('document', keys[2]), page: '/index.html?studio-frame=alone' };
+  const document = { ...request('document', keys[2]), href: '/index.html?document', page: true as const };
   const { written, failed } = await captureCovers(url, [view, document, broken], quiet, { atOnce: 1 });
   assert.equal(written.length, 4);
   assert.deepEqual(failed, [broken]);

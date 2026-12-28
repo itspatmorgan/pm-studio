@@ -14,20 +14,18 @@
   // each `wrangler deploy` resets the dashboard toggles to match this file.
   "workers_dev": false,
   "preview_urls": true,
-  // Answers for prototypes' published functions (src/modules/functions/README.md), for videos and sound, in the parts
-  // Safari asks for, and for the app's addresses, which aren't files. Bundling the functions comes first.
+  // Answers for prototypes' published functions (src/modules/functions/README.md), for the videos and sound it carries, in
+  // the parts Safari asks for, and for the app's addresses, which aren't files. Bundling the functions comes first.
   "main": "./site-worker.js",
   "build": { "command": "node src/modules/functions/node/published.ts" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/__functions/*", "/hosted/*", "/*.mp4", "/*.webm", "/*.m4a", "/*.mp3"],
+    "run_worker_first": ["/__functions/*", "/*.mp4", "/*.webm", "/*.m4a", "/*.mp3"],
     // A request that matches no file goes to site-worker.js, which serves the app for its addresses, such as a direct
     // prototype link, and a 404 for a missing file. Cloudflare's "single-page-application" would answer both with the app.
     "not_found_handling": "none"
   },
-  // The studio's private media bucket (src/modules/media/config.json). The site reads only the files its pages play from it.
-  "r2_buckets": [{ "binding": "HOSTED", "bucket_name": "pm-studio-media" }],
   // What published functions save. The ID isn't a secret: only this account can open it.
   "d1_databases": [
     {
@@ -42,7 +40,6 @@
   // Lets each pull request get a preview (`wrangler preview`). It shares the database, and what's sent from it is marked as
   // a preview's, so it never reaches what the live site was sent.
   "previews": {
-    "r2_buckets": [{ "binding": "HOSTED", "bucket_name": "pm-studio-media" }],
     "d1_databases": [
       {
         "binding": "FUNCTIONS",

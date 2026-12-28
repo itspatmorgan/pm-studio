@@ -27,12 +27,11 @@ import {
   useMe,
 } from '@/platform/app/data/files';
 import { downloaded } from '@/platform/app/data/downloaded';
-import type { MenuAction } from '#studio/ui';
-import type { ItemAction } from '#studio/module';
+import type { MenuAction } from '@/platform/app/items/ActionMenu';
+import { isSectionKey } from '@/platform/core/roots';
 import { prototypeLink } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { extensions } from '@/platform/app/extensions';
-import { offersAction } from '#studio/data';
 import { toast } from '@/platform/systems/studio/components/toast';
 import { useFeatureAction } from '@/platform/modules/prototypes/featured/feature';
 import RenamePrototypeDialog from '@/platform/modules/prototypes/viewer/RenamePrototypeDialog';
@@ -91,77 +90,43 @@ export function usePrototypeActions(proto: PrototypeInfo) {
 
   // The groups of a menu, in the order they appear (see menuGroups.ts): reach it; change it; put it on the front
   // page; delete it, last and alone.
-  // Each platform action shows when the item's type lists it (ItemType.actions) and you may do it.
-  const offers = (action: ItemAction) => offersAction(proto.contributorKey, action);
   const groups: (Action | false)[][] = archived
     ? [
         [],
-        [
-          editable &&
-            offers('archive') && { label: 'Restore', icon: ArchiveRestoreIcon, onSelect: () => setArchived(false) },
-        ],
-        [
-          editable &&
-            offers('delete') && {
-              label: 'Delete',
-              icon: Delete02Icon,
-              onSelect: () => setDeleting(true),
-              destructive: true,
-            },
-        ],
+        [editable && { label: 'Restore', icon: ArchiveRestoreIcon, onSelect: () => setArchived(false) }],
+        [editable && { label: 'Delete', icon: Delete02Icon, onSelect: () => setDeleting(true), destructive: true }],
       ]
     : [
         [
-          local &&
-            offers('openInEditor') && {
-              label: 'Open in editor',
-              icon: FileEditIcon,
-              onSelect: () => openInEditor(proto, ''),
-            },
-          local &&
-            offers('reveal') && {
-              label: 'Reveal in Finder',
-              icon: Folder01Icon,
-              onSelect: () => revealInFinder(proto, ''),
-            },
+          local && { label: 'Open in editor', icon: FileEditIcon, onSelect: () => openInEditor(proto, '') },
+          local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, '') },
           // A downloaded prototype has no address to share.
-          !downloaded && offers('copyLink') && { label: 'Copy link', icon: Link01Icon, onSelect: copyLink },
-          local &&
-            offers('copyPath') && {
-              label: 'Copy path',
-              icon: Copy01Icon,
-              onSelect: () => {
-                navigator.clipboard.writeText(repoPath(proto, ''));
-                toast.add({ title: 'Path copied' });
-              },
+          !downloaded && { label: 'Copy link', icon: Link01Icon, onSelect: copyLink },
+          local && {
+            label: 'Copy path',
+            icon: Copy01Icon,
+            onSelect: () => {
+              navigator.clipboard.writeText(repoPath(proto, ''));
+              toast.add({ title: 'Path copied' });
             },
+          },
           // Anyone running Studio can download any prototype; it needs the dev server, not ownership.
-          import.meta.env.DEV && offers('download') && { label: 'Download', icon: Download01Icon, onSelect: download },
+          import.meta.env.DEV &&
+            !isSectionKey(proto.contributorKey) && { label: 'Download', icon: Download01Icon, onSelect: download },
         ],
         [
+          editable && { label: 'Rename', icon: PencilEdit02Icon, onSelect: () => setRenaming(true) },
           editable &&
-            offers('rename') && { label: 'Rename', icon: PencilEdit02Icon, onSelect: () => setRenaming(true) },
-          // A duplicate goes into your own folder, so you duplicate what's yours.
-          editable &&
-            offers('duplicate') &&
             proto.contributorKey === me && {
               label: 'Duplicate',
               icon: Copy01Icon,
               onSelect: () => setDuplicating(true),
             },
-          editable && offers('archive') && { label: 'Archive', icon: Archive02Icon, onSelect: () => setArchived(true) },
+          editable && { label: 'Archive', icon: Archive02Icon, onSelect: () => setArchived(true) },
           ...contributed.filter(action => !action.display),
         ],
         [feature],
-        [
-          editable &&
-            offers('delete') && {
-              label: 'Delete',
-              icon: Delete02Icon,
-              onSelect: () => setDeleting(true),
-              destructive: true,
-            },
-        ],
+        [editable && { label: 'Delete', icon: Delete02Icon, onSelect: () => setDeleting(true), destructive: true }],
       ];
 
   // The dialogs those actions open. Render them anywhere under the menu.

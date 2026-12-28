@@ -2,7 +2,7 @@ name: Deploy to Cloudflare
 
 # Builds the studio and deploys it to Cloudflare Workers (wrangler.jsonc): main to studio.itspatmorgan.com, and each pull
 # request from this repository to its own preview URL. It runs here rather than in Cloudflare's Workers Builds because the
-# build pulls hosted media (src/modules/media) first, and a GitHub Actions job can show the media gateway a token naming
+# build pulls hosted media (src/platform/modules/media) first, and a GitHub Actions job can show the media gateway a token naming
 # this repository (id-token: write) where Cloudflare's builder has no GitHub credential at all.
 #
 # Cards' pictures (src/platform/node/lib/covers.ts) are ready when a deploy goes live. Each is taken once, when what it

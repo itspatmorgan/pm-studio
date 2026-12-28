@@ -14,9 +14,9 @@ import { CaptureUpdateAction, exportScene, getCommonBounds, restoreElements } fr
 import type { ExcalidrawElement, NonDeletedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import { artifactLabel } from '@/platform/app/data/manifest';
-import { repoPath } from '@/platform/app/data/files';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
-import { appPathOf, artifactPath, itemAddress } from '@/platform/app/artifacts/artifactLinks';
+import { appPathOf, artifactPath } from '@/platform/app/artifacts/artifactLinks';
+import { prototypeAddress, resourceId } from '#studio/files';
 import { boundsOf } from './elements';
 import { help, run, ToolError, type Ctx, type El, type ArtifactInfo } from './tools';
 
@@ -51,11 +51,10 @@ export function createCanvasAgent({ api, proto, item, manifest, editable, persis
 
   const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}`;
   const origin = window.location.origin;
-  // Where the canvas is in the repository, wherever its prototype lives (src/prototypes/ or a module's section).
-  const file = repoPath(proto, item.path);
+  const file = `src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`;
 
   const ctx: Ctx = {
-    base: itemAddress(proto),
+    base: prototypeAddress(resourceId(proto.studioId)),
     artifact(path) {
       const resolution = inspectArtifact({ reference: path, origin: { proto, item }, surface: 'canvas' }, manifest());
       if (resolution.state !== 'resolved') return null;

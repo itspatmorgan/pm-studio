@@ -15,22 +15,16 @@ export type {
   RouteContext,
   RouteItem,
 } from '../core/modules/routes.ts';
-/** A section's kind of item, as module.ts declares it, and the platform's item actions an item type can list. */
-export type { ItemAction, ItemType } from '../core/modules/index.ts';
 /** The default export of a module's check.ts, run by pnpm check while the module is enabled. */
 export type { ModuleCheck } from '../core/modules/index.ts';
 /** The default export of a module's uses.ts: what still needs the module, which keeps it from being turned off or removed. */
 export type { ModuleUses } from '../core/modules/index.ts';
 /** The default export of a module's build.ts: the data it adds to the manifest, folders the dev server watches, and the source files it exposes. */
-export type {
-  ArtifactDescription,
-  CoverStore,
-  FolderArtifact,
-  ModuleBuild,
-  PlacedFolderArtifact,
-} from '../core/modules/index.ts';
-/** A picture of a section item's file that a module's cards show instead of drawing it live (ModuleBuild.manifest). */
+export type { ArtifactDescription, FolderArtifact, ModuleBuild, PlacedFolderArtifact } from '../core/modules/index.ts';
+/** A picture a module's build asks for, of a file in a prototype it adds artifacts to. */
 export type { ModuleCoverRequest } from '../core/cover.ts';
+/** A module's build.ts `pictures`: cards' pictures kept for everyone, somewhere besides Git. */
+export type { PictureStore } from '../core/modules/index.ts';
 /** The platform contract version this copy offers; a module's `requires` names the oldest it works with. */
 export { PLATFORM_VERSION } from '../core/modules/index.ts';
 /** The resolved studio configuration used by settings clients and validators. */

@@ -27,44 +27,6 @@ export function preferenceProblems(value: unknown, schema: PreferenceSpec): stri
   );
 }
 
-// The platform's actions on an item, as its menus offer them (the item menu and its navigation's header). An item type
-// lists the ones it offers, so a platform action added later never appears on an item type that didn't ask for it.
-const ITEM_ACTIONS = [
-  'openInEditor',
-  'reveal',
-  'copyLink',
-  'copyPath',
-  'download',
-  'rename',
-  'duplicate',
-  'archive',
-  'delete',
-  'showAllFiles',
-] as const;
-export type ItemAction = (typeof ITEM_ACTIONS)[number];
-
-// A section's kind of item, declared in module.ts as literal data, so Node and CI read it as the app does.
-export type ItemType = {
-  // What one item is called, and many: "project", "projects".
-  noun: { one: string; many: string };
-  // Who may change an item: its "owner" (the person whose folder holds it, for a section grouped by person), or its
-  // "maintainers" (the people its meta.json lists, as it was before the change).
-  authority: 'owner' | 'maintainers';
-  // "by-person" groups items in their owners' folders (src/prototypes/<person>/<id>/, opening at
-  // /prototypes/<person>/<id>); "none" keeps one folder per item (src/examples/<id>/, opening by its permanent ID).
-  grouping: 'by-person' | 'none';
-  // Whether an item is drawn with a design system it's assigned ("assigned", shown and chosen like a prototype's), or
-  // uses none ("none": no system to show or choose).
-  system: 'assigned' | 'none';
-  // The platform's item actions its menus offer (ITEM_ACTIONS), in any order; the menus keep their own.
-  actions: readonly ItemAction[];
-  // What an item's navigation offers to make and how it arranges files: "all" the file types that can be made, or the
-  // ones listed (file type IDs, and "folder"); folders kept last and fixed in place, like exports/; the heading over its
-  // files; and `data`, the files beside its meta.json that the module's build reads (a board's references.json), so an
-  // edit to one rebuilds the manifest as an edit to meta.json does.
-  files: { offer: 'all' | readonly string[]; last: readonly string[]; heading: string; data: readonly string[] };
-};
-
 export type ModuleSpec = {
   id: string; // the folder's name
   label: string; // "Examples"
@@ -84,21 +46,23 @@ export type ModuleSpec = {
   settings?: { group: 'prototyping' | 'systems' | 'team'; order: number };
   // The top-level area the module adds: its address in the app (/examples) and, if it keeps content, the folder
   // that content lives in, relative to the repo root. The key can't also be a contributor's folder, since both are addresses.
-  // `items` declares the section's item type, for a folder of prototype-shaped folders (src/examples/<id>/), each one an
-  // item the app opens: what an item is called, who may change one, how they're grouped, which of the platform's item
-  // actions its menus offer, and which files it offers to make (ItemType). Every field is written out. Leave `items` out
-  // when the module reads its own files.
-  // `policy` is for a section without items: "open" lets anyone running the app change its files (a pull request reviews
-  // it). Without one, nobody can: the module's files are changed in the repo. An item section's authority is its
-  // item type's.
-  // `owns` names files at the top of the section folder that the module keeps (what it features): studio-wide
+  // `items` says the folder holds files the app opens as items, so each file type lists them (globs.ts):
+  // "prototypes" for a folder of prototype-shaped folders, one per id (src/examples/<id>/).
+  // Leave it out when the module reads its own files.
+  // `policy` says who may change the section's files from the app (src/platform/core/permissions.ts): "maintainers"
+  // (the people listed in an item's meta.json) or "open" (anyone running the app; a pull request reviews
+  // it). Without one, nobody can: the module's files are changed in the repo.
+  // `byPerson` is for the one section whose folders are grouped by the person who owns them
+  // (src/prototypes/<person>/<id>/, opening at /prototypes/<person>/<id>), where the others have one folder per id.
+  // `owns` names files at the top of the section folder that the module keeps, such as what it features: studio-wide
   // files only the studio's Admins change, in the app, in its routes (content, routes.ts) and in CI (check-scope.js).
   // An edit to one rebuilds the manifest in the dev server, as an edit to an item's meta.json does.
   section?: {
     key: string;
     folder?: string;
-    items?: ItemType;
-    policy?: 'open';
+    items?: 'prototypes';
+    policy?: 'maintainers' | 'open';
+    byPerson?: boolean;
     owns?: readonly string[];
   };
   // An artifact type the module adds to prototypes that is a folder of files rather than one file, such as an animation
@@ -149,7 +113,7 @@ export type BuildAsset = {
 /** What one of a section item's files is where it's shown elsewhere (an embed, a canvas): its name, and for a file
  *  drawn at one fixed size, that size. A module's build gives them by the file's permanent ID (ModuleBuild.manifest). */
 export type ArtifactDescription = {
-  /** The file's name where it's shown on its own, such as "Bot Signals · v01" for a visual's version. */
+  /** The file's name where it's shown on its own, such as "Hero · Frame 02". */
   label?: string;
   /** The fixed canvas it's drawn on, in CSS pixels, for a file that is drawn at one size. */
   size?: { name: string; width: number; height: number };
@@ -164,9 +128,9 @@ export type FolderArtifact = {
   /** The permanent ID of the file that stands for it (leadOf): the one its row and card open, that its picture is of, and
    *  that its prototype's cover shows and address opens when this artifact comes first. */
   lead: string;
-  /** Its name in the navigation, where a word for its kind may come first: "Scene · Hero". */
+  /** Its name in the navigation, where a word for its kind may come first: "Animation · Hero". */
   label: string;
-  /** What it is, in a few words, under its name on a card: "Product scene · 1120×720". */
+  /** What it is, in a few words, under its name on a card: "Animation · 1120×720". */
   description: string;
   /** Where it stands, in a few words, at a card's foot: "Picked v03, live · 8 versions". */
   standing: string;
@@ -212,55 +176,56 @@ export type ModuleBuild<Data = unknown> = {
    *  working tree, such as downloading files kept outside Git that other modules' builds check for. */
   prepare?(context: {
     root: string;
+    /** This build is for publishing, so it should stop, by throwing, rather than go on without something. */
+    deploy: boolean;
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void };
   }): void | Promise<void>;
   assets?: Record<string, BuildAsset>;
   manifest?(context: {
     root: string;
     enabled: string[];
-    /** Whether what's being built has an item, by its permanent ID: the published site leaves archived ones out, and a
-     *  download has one prototype. What a module adds about an item goes out with it. */
+    /** Whether what's being built has a prototype or section item, by its permanent ID: the published site leaves archived
+     *  ones out, and a download has one prototype. What a module adds about one goes out with it. */
     includes(studioId: string): boolean;
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
   }): {
     data: Data;
     errors: number;
-    describes?: Record<string, ArtifactDescription>;
     /** The folders of prototypes that are one of the module's artifacts (ModuleSpec.folderArtifact), by the prototype's
      *  permanent ID. */
     folders?: Record<string, FolderArtifact[]>;
-    /** Pictures its cards show instead of drawing these files live (src/platform/node/lib/covers.ts), read from the
-     *  manifest's `covers` by the file's permanent ID. */
+    /** What the places that show one of these files elsewhere say of it, by the file's permanent ID. */
+    describes?: Record<string, ArtifactDescription>;
+    /** The pictures its folder artifacts' cards show (src/platform/node/lib/covers.ts), which the manifest lists in
+     *  `covers` by the file's permanent ID. */
     covers?: ModuleCoverRequest[];
-    /** The picture a link to each of its items shows when shared (src/platform/core/share.ts), in place of a picture of
-     *  its first view at its screen's width, for an item whose meta.json leaves "share" as "auto". One per item, drawn at
-     *  its size and fitted to the card's. */
+    /** The picture a link to a prototype shows when it's shared (src/platform/core/share.ts), where its meta.json leaves
+     *  "share" as "auto" and that would show one of the module's folder artifacts. One per prototype, at its own size,
+     *  fitted to the card's. */
     shares?: ModuleCoverRequest[];
   };
   watch?: string[];
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];
   /** A folder name whose files it keeps somewhere besides Git, and the file in such a folder that says what they are,
-   *  which Git holds. Where the platform fingerprints a folder (a cover's key), that file stands for the rest, since a
+   *  which Git holds. Where the platform fingerprints a folder (a picture's key), that file stands for the rest, since a
    *  clone may not have them all. `takesFiles` says whether a file put in such a folder now would be kept, such as once
    *  its bucket is set up: the platform then saves an image given to the app there, and commits it otherwise. */
   keeps?: { folder: string; manifest: string; takesFiles(): boolean };
-  /** Keeps captured cover pictures for everyone, somewhere besides Git (src/platform/node/lib/cover-pictures.ts), such as
-   *  a bucket. `fetch` writes the named pictures it has into `dir` and says how many; `save` keeps the named pictures from
-   *  `dir` and says whether it has them all, or keeps none here. Both may skip what they can't do (no access) and say so through `out`. */
-  covers?: CoverStore;
+  /** Keeps cards' pictures for everyone, somewhere besides Git (src/platform/node/lib/cover-pictures.ts), such as a bucket. */
+  pictures?: PictureStore;
 };
 
-export type CoverStore = {
-  fetch(context: {
-    names: string[];
-    dir: string;
-    out: { log(message: string): void; warn(message: string): void };
-  }): Promise<number>;
-  save(context: {
-    names: string[];
-    dir: string;
-    out: { log(message: string): void; warn(message: string): void };
-  }): Promise<boolean>;
+type Pictures = {
+  names: string[];
+  dir: string;
+  out: { log(message: string): void; warn(message: string): void };
+};
+/** `fetch` writes the named pictures it has into `dir` and says how many. `save` keeps the named pictures from `dir` and
+ *  says whether it has them all now; `taken` ones are new, and replace any it has by the same name. Neither has to: what
+ *  one can't do, it says through `out`, and the studio takes the picture again. */
+export type PictureStore = {
+  fetch(wanted: Pictures): Promise<number>;
+  save(here: Pictures & { taken: boolean }): Promise<boolean>;
 };
 
 const ID = /^[a-z][a-z0-9-]*$/;
@@ -329,13 +294,9 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
           !Array.isArray(host.scopes) ||
           !host.scopes.length ||
           host.scopes.some((scope: string) => !['prototype', 'systemContent'].includes(scope)) ||
-          new Set(host.scopes).size !== host.scopes.length ||
-          (host.fileTypes !== undefined &&
-            (!Array.isArray(host.fileTypes) || host.fileTypes.some((type: unknown) => !ID.test(String(type)))))
+          new Set(host.scopes).size !== host.scopes.length
         )
-          problems.push(
-            `${where}: hosts need an owner-prefixed ID, unique scopes, same-prototype references, and file type IDs if they list any.`,
-          );
+          problems.push(`${where}: hosts need an owner-prefixed ID, unique scopes, and same-prototype references.`);
       }
   }
   if (m.instructions !== undefined) {
@@ -401,97 +362,48 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
     if (dir !== undefined && (typeof dir !== 'string' || !dir || dir.startsWith('/') || dir.split('/').includes('..')))
       problems.push(`${where}: section.folder should be a folder inside the repo, like src/examples.`);
     const policy = (m.section as { policy?: unknown }).policy;
+    if (policy !== undefined && policy !== 'maintainers' && policy !== 'open')
+      problems.push(`${where}: section.policy should be "maintainers" or "open", or left out.`);
     const items = (m.section as { items?: unknown }).items;
-    if (policy !== undefined && (policy !== 'open' || items !== undefined))
+    if (items !== undefined && items !== 'prototypes') problems.push(`${where}: section.items should be "prototypes".`);
+    else if (items !== undefined && dir === undefined)
+      problems.push(`${where}: a section with items needs a folder to keep them in, like src/examples.`);
+    else if (items !== undefined && !(typeof dir === 'string' && /^src\/[a-z0-9][a-z0-9-]*$/.test(dir)))
+      problems.push(`${where}: a section with items keeps them in a folder directly under src/, like src/examples.`);
+    else if (items === 'prototypes' && dir !== `src/${(m.section as { key?: string }).key}`)
       problems.push(
-        `${where}: section.policy is "open", and only for a section without items; an item section declares items.authority.`,
+        `${where}: a section of prototype-shaped folders keeps them in src/ under its own key, like src/examples for "examples".`,
       );
-    if ('byPerson' in m.section)
-      problems.push(`${where}: section.byPerson is now declared in section.items (ItemType).`);
-    if (items !== undefined) {
-      problems.push(...itemTypeProblems(items, `${where}: section.items`));
-      if (dir === undefined)
-        problems.push(`${where}: a section with items needs a folder to keep them in, like src/examples.`);
-      else if (dir !== `src/${(m.section as { key?: string }).key}`)
-        problems.push(
-          `${where}: a section of prototype-shaped folders keeps them in src/ under its own key, like src/examples for "examples".`,
-        );
-    }
+    const byPerson = (m.section as { byPerson?: unknown }).byPerson;
+    if (byPerson !== undefined && (byPerson !== true || items !== 'prototypes'))
+      problems.push(`${where}: section.byPerson is true, and only for a section with items: "prototypes".`);
     const owns = (m.section as { owns?: unknown }).owns;
     if (
       owns !== undefined &&
-      (dir === undefined ||
+      (typeof dir !== 'string' ||
         !Array.isArray(owns) ||
         !owns.length ||
         owns.some(
-          name => typeof name !== 'string' || !/^[a-z0-9][a-z0-9.-]*\.[a-z]+$/.test(name) || name === 'meta.json',
+          name => typeof name !== 'string' || !/^[a-z0-9][a-z0-9.-]*\.[a-z0-9]+$/.test(name) || name === 'meta.json',
         ) ||
         new Set(owns).size !== owns.length)
     )
       problems.push(
         `${where}: section.owns lists file names at the top of the section folder, like ["featured.json"], once each.`,
       );
+    if ('standalone' in m.section)
+      problems.push(
+        `${where}: section.standalone was removed: a page opens on its own in the immersive frame, which studio.config.json "frame" declares.`,
+      );
   }
   return problems;
 }
 
-const NOUN = /^[a-z][a-z -]{0,30}$/;
-const nounDeclared = (value: unknown) => {
-  const noun = value as { one?: unknown; many?: unknown } | null | undefined;
-  return [noun?.one, noun?.many].every(word => typeof word === 'string' && NOUN.test(word));
-};
 // Names of files kept beside a meta.json, once each, and never meta.json itself.
 const fileNames = (value: unknown) =>
   Array.isArray(value) &&
   value.every(x => typeof x === 'string' && /^[a-z0-9][a-z0-9.-]*\.[a-z]+$/.test(x) && x !== 'meta.json') &&
   new Set(value).size === value.length;
-const TYPE_ID = /^[a-z][a-z0-9-]*$/;
-
-// What is wrong with an item type (ItemType), each as a sentence that says what to fix. Every field is required.
-function itemTypeProblems(value: unknown, where: string): string[] {
-  if (!value || typeof value !== 'object' || Array.isArray(value))
-    return [`${where} declares the item type: { noun, authority, grouping, system, actions, files }.`];
-  const t = value as Record<string, unknown>;
-  const problems: string[] = [];
-  if (!nounDeclared(t.noun))
-    problems.push(
-      `${where}.noun names one item and many in lowercase words, like { one: 'project', many: 'projects' }.`,
-    );
-  if (t.authority !== 'owner' && t.authority !== 'maintainers')
-    problems.push(`${where}.authority is "owner" or "maintainers".`);
-  if (t.grouping !== 'by-person' && t.grouping !== 'none') problems.push(`${where}.grouping is "by-person" or "none".`);
-  if (t.authority === 'owner' && t.grouping !== 'by-person')
-    problems.push(
-      `${where}: an item's owner is the person whose folder holds it, so "owner" needs grouping "by-person".`,
-    );
-  if ('standalone' in t)
-    problems.push(
-      `${where}.standalone was removed: a page opens on its own in the immersive frame, which studio.config.json "frame" declares.`,
-    );
-  if (t.system !== 'assigned' && t.system !== 'none') problems.push(`${where}.system is "assigned" or "none".`);
-  if (
-    !Array.isArray(t.actions) ||
-    t.actions.some(a => !(ITEM_ACTIONS as readonly unknown[]).includes(a)) ||
-    new Set(t.actions).size !== t.actions.length
-  )
-    problems.push(
-      `${where}.actions lists the platform's item actions it offers, once each: ${ITEM_ACTIONS.join(', ')}.`,
-    );
-  const files = t.files as { offer?: unknown; last?: unknown; heading?: unknown; data?: unknown } | undefined;
-  const names = (v: unknown) => Array.isArray(v) && v.every(x => typeof x === 'string' && TYPE_ID.test(x));
-  if (
-    !files ||
-    !(files.offer === 'all' || names(files.offer)) ||
-    !names(files.last) ||
-    !fileNames(files.data) ||
-    typeof files.heading !== 'string' ||
-    !files.heading.trim()
-  )
-    problems.push(
-      `${where}.files says what an item offers to make ("all", or file type IDs and "folder"), the folders kept last ([] for none), the heading over its files, and the data files its build reads in each item, like ["references.json"] ([] for none).`,
-    );
-  return problems;
-}
 
 // Where a module may live. A module's id is its folder name in whichever root holds it, so an id found in both roots
 // is ambiguous: a team module must not reuse the id of a supplied one. `found` lists every folder with a module.ts,
@@ -545,9 +457,9 @@ export function listProblems(specs: readonly ModuleSpec[]): string[] {
 export const sectionKeys = (specs: readonly ModuleSpec[]): string[] =>
   specs.flatMap(m => (m.section ? [m.section.key] : []));
 
-// The folders (relative to the repo) of the modules whose sections hold items.
-export const itemFolders = (specs: readonly ModuleSpec[]): string[] =>
-  specs.flatMap(m => (m.section?.items && m.section.folder ? [m.section.folder] : []));
+// The folders (relative to the repo) of the modules whose sections hold items of this kind.
+export const itemFolders = (specs: readonly ModuleSpec[], items: 'prototypes'): string[] =>
+  specs.flatMap(m => (m.section?.items === items && m.section.folder ? [m.section.folder] : []));
 
 const parts = (v: string) => v.split('.').map(Number);
 // Whether a module works with this platform: it asks for no newer a version than the platform's.

@@ -128,7 +128,3 @@ export { useFileStatus } from '../app/extensions.ts';
 export type { FileStatus } from '../app/modules.ts';
 /** Puts an artifact into another file of the same prototype whose type can take it, such as a version onto a canvas. */
 export { placeArtifact } from '../app/data/placeArtifact.ts';
-/** Whether someone is one of this studio's Admins, who decide what the whole studio shows, such as its front page. */
-export { isAdmin } from '../app/data/files.ts';
-/** The section an item is in and its type (its section's ItemType), by the key it's under, and whether its menus offer one of the platform's item actions. */
-export { itemSectionKey, itemTypeOf, offersAction } from '../app/data/modules.ts';

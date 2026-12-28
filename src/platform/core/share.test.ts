@@ -16,7 +16,7 @@ test('a missing or "auto" setting shows its cover, or its first view', () => {
     view: 'cccccccccccccccc',
     auto: true,
   });
-  // A cover that isn't a view (a screen) leaves the first view.
+  // A cover that isn't a view leaves the first view.
   assert.deepEqual(resolveShare('auto', artifacts, coverOf, 'aaaaaaaaaaaaaaaa'), {
     view: 'bbbbbbbbbbbbbbbb',
     auto: true,

@@ -1,13 +1,15 @@
 /** @studio-id tvxf86a06v3p2n0r */
-import { Frame, Video, defineVisual, useFormat } from '@module/visuals';
+import { Film } from '@module/film';
+import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
+import film from '../../hosted-media/films/visuals-v03.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 20.9, status: 'selected', film: { 'video-screen': '/films/home-visuals/screen.mp4' } });
+export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 20.9, status: 'selected' });
 
 export default function HomeVisualsRoughCut() {
   const format = useFormat(visual);
   return (
     <Frame format={format}>
-      <Video format={format} film={visual.film} label='What Visuals lets you do in Design Studio: the final cut' />
+      <Film src={film} size={formatOf(format)} still={visual.still} label='What Visuals lets you do in Design Studio: the final cut' />
     </Frame>
   );
 }

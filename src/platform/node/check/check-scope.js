@@ -133,7 +133,7 @@ const OWNED = new Set(
   ),
 );
 const MAINTAINED = beforeModules
-  .filter(m => m?.section?.items?.authority === 'maintainers' && m.section.folder)
+  .filter(m => m?.section?.policy === 'maintainers' && m.section.items === 'prototypes' && m.section.folder)
   .map(m => m.section.folder);
 function toolMeta(ref, folder, id) {
   const file = `${folder}/${id}/meta.json`;

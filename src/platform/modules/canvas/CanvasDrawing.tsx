@@ -57,7 +57,7 @@ export function CanvasDrawing({ proto, item, width, height }: EmbedProps) {
             if (picture) return { ...element, fileId: drawnId(canvas, picture) } as SceneElement;
             if (element.type !== 'embeddable') return element;
             const view = inspect(manifest, element.link, proto);
-            const name = view.state === 'resolved' ? (view.label ?? artifactLabel(view.target.item.path)) : 'File';
+            const name = view.state === 'resolved' ? artifactLabel(view.target.item.path) : 'File';
             return block(element, name);
           }) as never,
           appState: { viewBackgroundColor: scene.background } as never,

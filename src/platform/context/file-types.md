@@ -87,7 +87,7 @@ A type whose files show views at a screen's width, as a canvas does, can declare
 
 ### Covers
 
-A type whose file can be an item's cover declares `cover` (left out, it can't be one). `"preview"` is the file's own preview page, as a view has. A function reads the source and returns the studio address to picture and its width, or `null` when it names none. See the [Prototypes module](../modules/prototypes/README.md) (Covers).
+A type whose file can be a prototype's cover declares `cover: "preview"`, meaning the file's own preview page, as a view has. Left out, it can't be one. See the [Prototypes module](../modules/prototypes/README.md#covers).
 
 ### Module-owned actions
 
@@ -137,7 +137,7 @@ Follow the [module contract](modules.md) for installation, disabling, removal, a
 
 Disabling a prototype file type preserves its files as plain files. Normal navigation hides them unless Show all files is selected.
 
-The first available artifact in navigation order opens by default. Disabling a file type removes its artifacts from that order.
+A prototype opens on its Overview, which shows its artifacts in navigation order. Disabling a file type removes its artifacts from it.
 
 Required types cannot be disabled or removed with studio commands. Required types may be imported by the platform and other modules.
 
@@ -157,6 +157,6 @@ The mixed-artifact conformance fixture lives in `node/lib/fixtures/artifacts.js`
 
 `#studio/data` provides `inspectArtifact(request, manifest)` for synchronous metadata decisions and `resolveArtifact(request, { manifest, signal })` for lazy inventory completion. Both validate the current origin and use one reference/scope/availability policy. Inspection does not import format renderers. Permanent addresses survive source moves; source-relative references stay within their origin prototype and exclude helper files. Published inventories omit disabled content, so an absent ID is unavailable without asserting why.
 
-The shared Markdown reader owns the `document` host independently of the optional Document file type. Canvas declares its `canvas` host in `module.ts`. Other hosts declare `hosts: [{ id: "owner/surface", scopes: ["prototype"], references: "same-prototype" }]`. A host may also name the types it shows live with `fileTypes: ["view"]`, beside the types that name it in `embeds`, so a platform file type never has to know a team module's host. Missing or disabled hosts make presentation unavailable; retained capability references remain valid. Malformed, foreign-owned, and duplicate declarations fail validation. Cross-prototype reference policies require a separate architecture decision.
+The shared Markdown reader owns the `document` host independently of the optional Document file type. Canvas declares its `canvas` host in `module.ts`. Other hosts declare `hosts: [{ id: "owner/surface", scopes: ["prototype"], references: "same-prototype" }]`. Missing or disabled hosts make presentation unavailable; retained capability references remain valid. Malformed, foreign-owned, and duplicate declarations fail validation. Cross-prototype reference policies require a separate architecture decision.
 
 `#studio/ui` exports `ArtifactHost`. It owns shared frames, cards, lazy renderer preparation, pending feedback, and error containment. Callers supply dimensions, interaction mode, presentation preference, admission, visibility, and stillness. `still` (default `false`) reaches the Embed as `EmbedProps.still`: the surface wants a still picture, so an Embed with motion may hold it once rendered. An optional `viewport` reaches it as `EmbedProps.viewport`, the screen width a surface asks a view to lay out at; without it, a view uses its prototype's default screen (`Prototype.screens`). `standin` is what the frame shows in place of the preview until it's admitted and has drawn, such as a picture of it; the preview then fades in over it. Hidden previews remain mounted; a card preference cannot force an unavailable preview. The shared Markdown reader supplies current origin metadata through its private context and retains responsive measurement. Format modules continue to own source and displayed-output lifecycle evidence.

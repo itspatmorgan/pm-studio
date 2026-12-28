@@ -1,5 +1,5 @@
 // A prototype's file drawn live in a box: over its picture until it has drawn, then in its place. For a page that plays the
-// work itself (the front page's board, a visual's page), where a card shows only the picture (ItemCover).
+// work itself (the front page's board, a folder artifact's page), where a card shows only the picture (ItemCover).
 import { useRef } from 'react';
 import { ArtifactHost } from '@/platform/app/artifacts/ArtifactHost';
 import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';

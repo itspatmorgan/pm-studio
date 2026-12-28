@@ -3,7 +3,7 @@ import { defineVisual, useFormat } from '@module/visuals';
 import { RepositoryCard } from '../../_components/RepositoryCard';
 
 // The mark in ink on the page's paper, with the thread in sand.
-export const visual = defineVisual({ format: 'repository-card', alsoAt: ['share-card'], type: 'link-preview' });
+export const visual = defineVisual({ format: 'repository-preview', alsoAt: ['link-preview'], type: 'link-preview' });
 
 export default function Version() {
   return <RepositoryCard format={useFormat(visual)} on="paper" />;
