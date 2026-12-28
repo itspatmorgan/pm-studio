@@ -1,3 +1,4 @@
+import { bigMark, markComingLoose } from './big-mark';
 import { braille } from './braille';
 import { crossfade } from './crossfade';
 import { inOrder } from './in-order';
@@ -6,6 +7,7 @@ import { openWings } from './open-wings';
 import { planToFeathers } from './plan-to-feathers';
 import { planToLines } from './plan-to-lines';
 import { planToWings } from './plan-to-wings';
+import { ruledToRibbon } from './ruled-to-ribbon';
 import { thread } from './thread';
 import { twoInFlight } from './two-in-flight';
 import { wingsToTheRight } from './wings-to-the-right';
@@ -26,5 +28,10 @@ export const banners = {
   planToFeathers: { draw: planToFeathers(), on: 'paper' },
   crossfade: { draw: crossfade({ along: 0.36, across: 0.15, long: 0.32 }), on: 'paper' },
   crossfadeToPlumage: { draw: crossfade({ along: 0.2, across: 0.085, long: 0.38 }), on: 'paper' },
+  ruledToRibbon: { draw: ruledToRibbon, on: 'paper' },
+  ribbonOnSand: { draw: ruledToRibbon, on: 'sand' },
+  ribbonAtNight: { draw: ruledToRibbon, on: 'night' },
+  bigMark: { draw: bigMark, on: 'sand' },
+  markComingLoose: { draw: markComingLoose, on: 'sand' },
   flight: { draw: twoInFlight, on: 'night' },
 } satisfies Record<string, { draw: Draw; on: Sheet['id'] }>;
