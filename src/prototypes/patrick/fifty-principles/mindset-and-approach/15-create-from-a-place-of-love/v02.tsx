@@ -1,3 +1,4 @@
+/** @studio-id v0erkdfxn3mybg0z */
 import { defineVisual } from '@module/visuals';
 import { pen, type Drawing, type Stroke } from '@/systems/uads/components/principle-drawing';
 import { Plate } from '../../_components/Plate';
