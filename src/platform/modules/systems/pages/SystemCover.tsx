@@ -11,7 +11,7 @@ import {
 import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeScope } from '#studio/systems';
 import { arrivalClass, useArrival, whole } from '@/platform/app/items/arrival';
-import { useNear, useSize } from '@/platform/app/items/LivePreview';
+import { useNear, useSize } from '@/platform/app/items/onScreen';
 import { systemFolder } from '@/platform/core/roots';
 import { loadExamples } from '../data/loadDocs';
 import type { SystemComponentDoc } from '../docs';

@@ -47,15 +47,24 @@ type PrototypeEntry = {
   screens: { width: number }[];
   artifacts: { path: string; studioId?: string; fileType: string }[];
   folders?: readonly PlacedFolderArtifact[];
+  systemMissing?: unknown;
 };
 
 // The width a document is pictured at: its column with a margin, so its words are large enough to tell on a card.
 const READING = 860;
 
+// The images a document or a canvas shows by their path from it, such as "./images/wall.webp", that are in its prototype.
+const IMAGE_PATH = /\.{1,2}\/[^"()<>\n]+?\.(?:png|jpe?g|webp|gif|avif|svg)(?=[")>\s])/gi;
+const imagesIn = (text: string, source: string, dir: string) =>
+  [...new Set(text.match(IMAGE_PATH))]
+    .map(image => path.resolve(path.dirname(source), image))
+    .filter(image => image.startsWith(dir + path.sep) && fs.existsSync(image))
+    .sort();
+
 /** The pictures of a prototype read from `dir`: one of each of its artifacts, for their cards on its Overview, its cover's
  * among them (ItemCover), each at its first screen's width, cropped to the card's shape.
  * - A view is drawn as the app embeds it. A file that is a page of its own (a document, a canvas) is pictured as that page,
- *   alone, and follows the file and the artifacts it names.
+ *   alone, and follows the file and the artifacts and images it names.
  * - A file that stands for a page of the studio itself (FileTypeSpec.cover as a function) follows no folder, so its card
  *   stays live. A plain file has only its type's icon.
  * - The files of a folder that is one artifact (ModuleSpec.folderArtifact) are pictured by its module, besides a cover. */
@@ -67,12 +76,17 @@ export function pictureRequests(entry: PrototypeEntry, dir: string, aspect = 16 
     const cover = coverOf(fileType);
     const source = path.join(dir, file);
     if (cover === 'preview')
-      return itemCoverRequest(entry, { path: file, studioId }, { ...size, inputs: [source] }) ?? [];
+      return (
+        (!entry.systemMissing && itemCoverRequest(entry, { path: file, studioId }, { ...size, inputs: [source] })) || []
+      );
     const spec = (FILE_TYPES as Record<string, FileTypeSpec>)[fileType];
     if (cover || !spec || spec.fallback) return [];
     const text = fs.readFileSync(source, 'utf8');
-    const named = entry.artifacts.filter(a => a.studioId && a.studioId !== studioId && text.includes(a.studioId));
-    const inputs = [source, ...named.map(a => path.join(dir, a.path))];
+    // A canvas names an artifact by its permanent ID, and a document may name one by its file.
+    const named = entry.artifacts.filter(
+      a => a.studioId && a.studioId !== studioId && (text.includes(a.studioId) || text.includes(path.basename(a.path))),
+    );
+    const inputs = [source, ...named.map(a => path.join(dir, a.path)), ...imagesIn(text, source, dir)];
     const request = itemCoverRequest(
       entry,
       { path: file, studioId },
@@ -114,7 +128,7 @@ const EMBED_RECIPE = 'embed/1 webp q82 1x + quarter';
  * image file or the studio's card needs no picture taken. */
 export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest | undefined {
   const picked = entry.share && 'view' in entry.share ? entry.share.view : undefined;
-  const file = picked ? entry.artifacts.find(a => a.studioId === picked) : undefined;
+  const file = picked && !entry.systemMissing ? entry.artifacts.find(a => a.studioId === picked) : undefined;
   if (!file?.studioId) return undefined;
   const artifact = { path: file.path, studioId: file.studioId };
   const drawn = (width: number) => ({ width, height: Math.round((width * SHARE_HEIGHT) / SHARE_WIDTH) });

@@ -28,6 +28,7 @@ export default function PreviewHost({
   surface,
   still,
   interactive: takesPointer = false,
+  reduced = false,
   width,
   height,
 }: {
@@ -39,6 +40,8 @@ export default function PreviewHost({
   still: boolean;
   // An embed that takes the pointer (its host asked for it). Otherwise an embed is inert.
   interactive?: boolean;
+  /** Drawn at under half its size, as on a card. */
+  reduced?: boolean;
   width?: number;
   height?: number;
 }) {
@@ -89,6 +92,7 @@ export default function PreviewHost({
     surface,
     still: surface === 'embed' && still,
     inert: surface === 'embed' && !takesPointer,
+    reduced: surface === 'embed' && reduced,
   };
   const current = useRef(config);
   current.current = config;
@@ -123,7 +127,7 @@ export default function PreviewHost({
   }, [identity]);
   // A moved or renamed view keeps its identity and address but not its path, which the preview loads and verifies.
   const targetPath = JSON.stringify([target.contributor, target.prototype, target.artifact]);
-  useEffect(send, [identity, targetPath, currentHref, dark, config.still]);
+  useEffect(send, [identity, targetPath, currentHref, dark, config.still, config.reduced]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const arm = () => {

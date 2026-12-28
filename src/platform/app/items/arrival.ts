@@ -1,6 +1,6 @@
 // How a picture on a card arrives, the same on every index: its box is there from the start, and it fades in over the box
 // once it's whole, so nothing pops, fills in from the top or shows half drawn. One already seen since the app opened is
-// simply there, so going back to an index doesn't play it all again. What plays on a page (LivePreview, ItemCover's live
+// simply there, so going back to an index doesn't play it all again. What's drawn live (LivePreview, ItemCover's live
 // cover, a system's cover) waits the same way for the pictures and type in it.
 import { useCallback, useEffect, useState, type RefObject } from 'react';
 

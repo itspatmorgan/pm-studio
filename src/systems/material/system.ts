@@ -15,6 +15,7 @@ export default {
     { name: 'Phone', width: 390 },
   ],
   docs: 'strict',
+  stories: false,
   libraries: [
     {
       kind: 'source',

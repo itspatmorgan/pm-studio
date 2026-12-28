@@ -54,7 +54,9 @@ export function validConfig(value: unknown): value is Config {
     typeof value.still === 'boolean' &&
     !(value.surface === 'page' && value.still) &&
     typeof value.inert === 'boolean' &&
-    !(value.surface === 'page' && value.inert)
+    !(value.surface === 'page' && value.inert) &&
+    typeof value.reduced === 'boolean' &&
+    !(value.surface === 'page' && value.reduced)
   );
 }
 function envelope(value: unknown): value is Record<string, unknown> & Envelope {

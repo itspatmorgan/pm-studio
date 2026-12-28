@@ -41,7 +41,8 @@ export { CollectionCard } from '../app/items/CollectionCard.tsx';
 export { CoverPicture, useCoverPicture } from '../app/items/ItemCover.tsx';
 /** A prototype's file drawn live in a box, over its picture until it has drawn, for a page that plays the work itself; and
  * the hooks such a page needs: its box's size, whether it's near the screen, and whether there's a pointer. */
-export { LivePreview, useHover, useNear, useSize } from '../app/items/LivePreview.tsx';
+export { LivePreview } from '../app/items/LivePreview.tsx';
+export { useHover, useNear, useSize } from '../app/items/onScreen.ts';
 /** The grid of cards a collection's index draws, for a page that shows only cards. Its children are <li>s, one card each. */
 export { ItemGrid } from '../app/items/ItemGrid.tsx';
 /** One item in a Collection's list view, or in a home block. */

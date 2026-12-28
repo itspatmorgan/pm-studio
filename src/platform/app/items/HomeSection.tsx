@@ -3,6 +3,11 @@ import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 
+// One line of grey text for a section with nothing in it yet, on the same left edge as the heading above it.
+export function HomeHint({ children }: { children: ReactNode }) {
+  return <p className='px-1 text-sm text-muted-foreground'>{children}</p>;
+}
+
 // A block of the front page, below its search: a heading, then what the module chose to show, across the page. With `to`,
 // the heading links to the module's own page (the chevron says so), and `action` sits across from it. A module's `overview` (src/platform/app/modules.ts)
 // draws one or more of these, so every block shares one width, edge and heading.

@@ -64,6 +64,7 @@ export default function ViewEmbed({
             surface='embed'
             still={still}
             interactive={interactive}
+            reduced={scale < 0.5}
             width={screen}
             height={height / scale}
           />
