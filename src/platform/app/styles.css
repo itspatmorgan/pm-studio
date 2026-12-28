@@ -55,12 +55,12 @@
   background-color: color-mix(in oklab, var(--muted) 50%, transparent);
   color: var(--foreground);
 }
-/* Code highlighting in shared Markdown (Shiki), following the color mode. */
+/* Code highlighting in shared Markdown (Shiki), following the nearest color mode, local scopes included. */
 [data-rehype-pretty-code-figure] code span {
   color: var(--shiki-light);
-}
-.dark [data-rehype-pretty-code-figure] code span {
-  color: var(--shiki-dark);
+  @variant dark {
+    color: var(--shiki-dark);
+  }
 }
 
 /* The shell owns scrolling; keep the document and navigation anchored to the viewport. */
@@ -123,4 +123,9 @@ html.dark {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* While a picture of a page is taken for its card (cover-pictures.ts), what floats over the work goes. */
+[data-picturing] [data-picture-hidden] {
+  display: none !important;
 }

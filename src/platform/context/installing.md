@@ -8,7 +8,7 @@ Design Studio lives in an ordinary folder on your computer. Install it once, the
 
 These are the installation steps for both you and your agent. If you want your agent to handle them, use a session that can create files and run commands on your computer and ask:
 
-> Install Design Studio from release v0.7.1 using https://github.com/itspatmorgan/design-studio/blob/v0.7.1/src/platform/context/installing.md. Use the repository installation guide without a plugin installer. Help me choose a folder, preserve existing files, and verify the running preview. Then help me open the Design Studio folder in my agent harness.
+> Install Design Studio from release v0.8.0 using https://github.com/itspatmorgan/design-studio/blob/v0.8.0/src/platform/context/installing.md. Use the repository installation guide without a plugin installer. Help me choose a folder, preserve existing files, and verify the running preview. Then help me open the Design Studio folder in my agent harness.
 
 ## 1. Prepare your computer
 
@@ -21,7 +21,7 @@ Install [Git](https://git-scm.com/downloads) and [mise](https://mise.jdx.dev/get
 Open a terminal in the folder where you keep your projects. Run:
 
 ```sh
-git clone --filter=blob:none --branch v0.7.1 https://github.com/itspatmorgan/design-studio.git design-studio
+git clone --filter=blob:none --branch v0.8.0 https://github.com/itspatmorgan/design-studio.git design-studio
 cd design-studio
 git remote rename origin upstream
 git switch -c main
@@ -29,7 +29,7 @@ git switch -c main
 
 Design Studio is installed in the `design-studio` folder. You can choose a different name. If the folder already exists, choose another name or open the existing studio; do not replace its files.
 
-These commands install release `v0.7.1` and preserve the history needed for future updates.
+These commands install release `v0.8.0` and preserve the history needed for future updates.
 
 ## 3. Install dependencies and open the preview
 
@@ -51,13 +51,14 @@ You can explore the examples before configuring anything. The browser shows your
 
 Open the `design-studio` folder as your agent harness's project or workspace. Use a coding agent that can read files and run commands in that folder. Opening the browser preview alone does not select the folder for your agent.
 
-Codex, Claude Code, and Cursor use the same owned folder and commands:
+Every agent uses the same owned folder and commands. For example:
 
 | Harness | Open the studio | Repository instructions |
 | --- | --- | --- |
 | Codex | Open the folder as a Codex project, or run `codex` from it. | `AGENTS.md` and generated `.agents/skills/` adapters. |
 | Claude Code | Run `claude` from the folder. | `CLAUDE.md` imports `AGENTS.md`; generated `.claude/skills/` adapters link to the canonical procedures. |
-| Cursor | Open the folder in Cursor, then use Agent with that workspace selected. | `AGENTS.md` and generated `.agents/skills/` adapters. |
+| Grok Build (formerly Cursor) | Open the folder in the desktop app, or run `grok` from it. | `AGENTS.md`, with generated `.agents/skills/` adapters in the app and `.claude/skills/` in the terminal. |
+| Google Antigravity | Open the folder as an Antigravity workspace. | `AGENTS.md` and generated `.agents/skills/` adapters. |
 
 Ask:
 

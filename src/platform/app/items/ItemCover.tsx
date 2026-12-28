@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { CursorInWindowIcon } from '@hugeicons/core-free-icons';
 import { ArtifactHost } from '@/platform/app/artifacts/ArtifactHost';
 import { embeddedPicture } from '@/platform/app/data/downloaded';
 import { arrivalClass, useArrival, useDrawn } from '@/platform/app/items/arrival';
+import { useNear, useSize } from '@/platform/app/items/onScreen';
 import { withItems } from '@/platform/app/data/manifest';
 import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
 import type { PrototypeInfo } from '@/platform/app/data/types';
@@ -105,26 +106,11 @@ function LiveCover({
   icon,
   aspect,
 }: Required<Pick<ItemCoverProps, 'item' | 'icon' | 'aspect'>> & { file?: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  const [near, setNear] = useState(false);
+  const [box, { width }] = useSize<HTMLDivElement>();
+  const near = useNear(box, { release: true });
   const [origin, setOrigin] = useState<ArtifactContext>();
   const [settled, setSettled] = useState(false);
   const [playing, setPlaying] = useState(false);
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const measure = () => setWidth(el.clientWidth);
-    measure();
-    const size = new ResizeObserver(measure);
-    size.observe(el);
-    const seen = new IntersectionObserver(([entry]) => entry && setNear(entry.isIntersecting), { rootMargin: '200px' });
-    seen.observe(el);
-    return () => {
-      size.disconnect();
-      seen.disconnect();
-    };
-  }, []);
   useEffect(() => {
     if (!near || origin || !shown) return;
     let live = true;

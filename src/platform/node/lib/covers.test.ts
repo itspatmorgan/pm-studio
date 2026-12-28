@@ -115,6 +115,17 @@ test("each of a prototype's artifacts wants a picture, at its first screen, in a
     const naming = canvasKey();
     write('main.tsx', 'export default () => <b />;');
     assert.notEqual(canvasKey(), naming);
+    // An image it shows by path, replaced under the same name, changes it too.
+    write('wall.webp', 'one');
+    write('flow.excalidraw', '{"elements":[{"type":"image","fileId":"./wall.webp"}]}');
+    const showing = canvasKey();
+    write('wall.webp', 'another');
+    assert.notEqual(canvasKey(), showing);
+    // A view waits for its design system to be back, and anything else is pictured without it.
+    assert.deepEqual(
+      pictureRequests({ ...prototype, systemMissing: { label: 'Gone' } }, dir).map(r => r.target.artifact),
+      ['flow.excalidraw'],
+    );
     // A screen shows the studio itself, which no folder stands for.
     assert.deepEqual(pictureRequests(entry('screens'), dir), []);
     // No picture taken yet: the card draws its page.

@@ -445,6 +445,11 @@
   overscroll-behavior: none;
 }
 
+/* A picture of a canvas (cover-pictures.ts) shows what's on it, without the tools. */
+[data-picturing] .canvas .excalidraw .layer-ui__wrapper {
+  display: none;
+}
+
 /* Opened alone, inside another site's page, a canvas is only to look around: its zoom stays and its menu, which is the
    studio's, goes. */
 .canvas[data-alone] .excalidraw .main-menu-trigger {

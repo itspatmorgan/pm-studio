@@ -45,7 +45,7 @@ The build can include active prototypes, system pages and context, and the Manua
 
 Archived prototypes and systems are excluded. Disabling an artifact module hides that capability. Home is a selection of links, not a control over what the build includes.
 
-Reviewers can open the site on a phone. There, navigation sits behind the menu button in a top bar, and a view made only for wider screens shows its whole layout scaled to fit; pinch to look closer. A system that declares a phone screen shows its views live at the phone's width.
+Reviewers can open the site on a phone. There, navigation sits behind a button in the small bar at the top, and a view made only for wider screens shows its whole layout scaled to fit; pinch to look closer. A system that declares a phone screen shows its views live at the phone's width.
 
 Studio has no built-in sign-in. Restricted access depends on the hosting service. Contributor permissions do not restrict published viewers.
 

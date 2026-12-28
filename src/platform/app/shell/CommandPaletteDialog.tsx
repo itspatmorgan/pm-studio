@@ -58,8 +58,7 @@ function usePaletteContext(
 }
 
 // What the palette lists: every place the navigation goes to (places.ts), each module's groups in the same order, then
-// Appearance. The
-// shell draws the dividers between groups, so every group gets one whatever module draws it; one that draws nothing
+// Appearance. The shell draws the dividers between groups, so every group gets one whatever module draws it; one that draws nothing
 // leaves two dividers together, which draw as one (CommandSeparator).
 function PaletteGroups({ close, ...context }: PaletteContext & { close: () => void }) {
   const { go } = context;

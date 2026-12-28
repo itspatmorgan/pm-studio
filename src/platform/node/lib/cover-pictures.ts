@@ -43,9 +43,8 @@ const QUIET_MS = 15_000;
 // How long a page is given to change colour mode, any fade included.
 const THEME_MS = 600;
 
-// An embed still drawing (PreviewHost, CanvasEmbed), and the controls over a canvas or diagram, which a picture leaves out.
+// Something on a page that is still drawing (PreviewHost, a canvas or its embed).
 const DRAWING = '[data-preview-state="loading"], [data-canvas-opening="loading"]';
-const CONTROLS = '.excalidraw .layer-ui__wrapper, [data-diagram-zoom]';
 
 type Out = { log(message: string): void; warn(message: string): void };
 
@@ -453,7 +452,7 @@ async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, r
     await page.waitForLoadState('networkidle', { timeout: QUIET_MS }).catch(() => {});
     // What it embeds (a document's or canvas's views) is on it once each says it has drawn.
     await page.waitForFunction(`!document.querySelector('${DRAWING}')`, null, { timeout: DRAW_MS }).catch(() => {});
-    await page.addStyleTag({ content: `${CONTROLS} { display: none !important; }` });
+    await page.evaluate("document.documentElement.dataset.picturing = ''");
   } else {
     // Moving, so it reaches its still moment, and inert, so nothing on it reacts to the pointer.
     const config: Config = {
@@ -463,6 +462,7 @@ async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, r
       surface: 'embed',
       still: false,
       inert: true,
+      reduced: false,
     };
     await page.goto(previewUrl(config, `cover-${request.key.slice(0, 12)}`, new URL('index.html', root).href));
     // The preview page marks its state when it has drawn (main.tsx), as it tells a host that embeds it.

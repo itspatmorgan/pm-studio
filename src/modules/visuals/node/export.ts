@@ -105,6 +105,7 @@ export async function drawVisuals({ base, what, saving, ...settings }: DrawOptio
           surface: 'embed',
           still: false,
           inert: true,
+          reduced: false,
         };
         await page.goto(previewUrl(config, `export-${version.studioId}`, new URL('index.html', root).href), { waitUntil: 'networkidle' });
         const frame = page.locator(`[data-visual-format="${format}"]`).first();
