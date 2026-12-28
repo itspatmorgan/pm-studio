@@ -72,11 +72,11 @@ function Hero() {
             <StudioMark label="" className="-my-2 -mr-2 -ml-2.5 size-10" />
             <span className={`${serif} text-[1.25rem] leading-none [text-box:trim-both_cap_alphabetic]`}>Design Studio <span className="text-muted-foreground">Beta</span></span>
           </p>
-          {/* The page title every page has, with room between its two sentences. It's closer to what's around it than on other pages: the product's own name is over it, and what to do comes next. */}
+          {/* The page title every page has, with room between its lines. It's closer to what's around it than on other pages: the product's own name is over it, and what to do comes next. */}
           <div className="[--opening:0px] [--section:3rem] [--title-gap:1.25rem] [--title-lines:1.2] md:[--section:4rem] lg:[--title-gap:1.5rem]">
-            {/* A shade smaller on a phone, so each sentence keeps to its line. */}
-            <PageTitle title={<span className="max-md:text-[0.95em]">Design with intent.<br />Build with an agent.</span>}>
-              An open-source prototype sandbox for designers and product managers who build with agents.
+            {/* A shade smaller than on other pages, so its two lines stop before the drawing. A phone has it full size, on three. */}
+            <PageTitle title={<span className="block sm:text-[0.84em] sm:whitespace-nowrap">The open‑source home <br className="max-sm:hidden" />for all your prototypes</span>}>
+              Design Studio gives you and your agent one place to sketch, build, compare and share.
             </PageTitle>
           </div>
           <div className="mt-10 flex flex-wrap gap-3 md:mt-12">
