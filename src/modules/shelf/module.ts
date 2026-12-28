@@ -7,7 +7,7 @@ export default {
   id: 'shelf',
   label: 'Public shelf',
   version: '0.1.0',
-  requires: '0.8.0',
+  requires: '0.9.0',
   description: 'Releases hosted files to a public address, for a site that installs a design system from this studio.',
   optional: true,
 } satisfies ModuleSpec;

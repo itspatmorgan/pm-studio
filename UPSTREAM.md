@@ -2,7 +2,7 @@
 
 This studio is the lab for [Design Studio](https://github.com/itspatmorgan/design-studio). These are the changes it carries on purpose to upstream-owned paths, grouped into packages in the order to propose them, easiest first. Each package is one upstream pull request unless it says otherwise, and lists what it needs, where it lives and what to settle first. What a change does and why is in the documents each package names; this file only says how to lift it out.
 
-- **When merging a release**, go through the packages that touch the conflicting files. A package that arrived upstream comes off this list.
+- **When merging a release**, go through the packages that touch the conflicting files. A package that arrived upstream comes off this list. `pnpm-workspace.yaml` has one `overrides` list here, with our linked kits and Design Studio's security fixes: Git can add a second without a conflict, and pnpm then reads neither.
 - **When a platform file changes here**, add it to its package, or add a package.
 - **When proposing one**, take its files from this list, leave out hunks that belong to other packages (shared files are listed in each), and add the changelog entry and Manual changes upstream asks for.
 
