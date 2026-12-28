@@ -3,63 +3,87 @@ import { C, L, P, R, TAU, clip, curve, ease, mix, n, poly, range, spread, type D
 // A drawing for each of the fifty principles. Every one is a function of a single number from 0 to 1, so it draws itself as it's
 // come to, and then the visitor runs it back and forth by moving along it. Each returns strokes on a 120 by 90 sheet.
 
-const many = spread(4, 70);
-const sky = spread(12, 34);
-const bits = spread(31, 18);
-
 export const drawings: Drawing[] = [
-  // 1. Quantity is the path to quality: lopsided circles, until one is right.
-  t => [
-    ...range(Math.round(t * 69) + 1).map((i): Stroke => {
-      const [x, y] = [9 + (i % 10) * 11.4, 11 + Math.floor(i / 10) * 11.4];
-      const off = (1 - i / 69) * 2.6;
-      return [curve(u => { const r = 4.2 + off * (0.5 * Math.sin(u * TAU * 2 + many[i][0] * 9) + 0.3 * Math.sin(u * TAU * 3 + many[i][1] * 9)); return [x + Math.cos(u * TAU) * r, y + Math.sin(u * TAU) * r]; }, 1 - off * 0.05, 32), 0.6, 0.75];
-    }),
-    [t > 0.98 ? C(9 + 9 * 11.4, 11 + 6 * 11.4, 4.4) : '', 'fill'],
-  ],
+  // 1. Closed loops, a little rounder each time, until one is right.
+  (() => {
+    const wobble = spread(4, 48);
+    const loop = (x: number, y: number, r: number, a: number, b: number, off: number) => curve(u => {
+      const q = r * (1 + off * (0.5 * Math.sin(u * TAU * 2 + a * 9) + 0.35 * Math.sin(u * TAU * 3 + b * 9)));
+      return [x + Math.cos(u * TAU) * q, y + Math.sin(u * TAU) * q];
+    }) + 'z';
+    return t => range(t * 47 + 1).map((i): Stroke => {
+      const [x, y] = [11 + (i % 8) * 14, 10 + Math.floor(i / 8) * 14];
+      return i === 47 ? [C(x, y, 5.2), 'fill'] : [loop(x, y, 4.8, wobble[i][0], wobble[i][1], 0.62 * (1 - i / 47)), 0.8];
+    });
+  })(),
   // 2. Daily: a small mark for each day.
   t => range(35).map(i => [R(13 + (i % 7) * 14, 11 + Math.floor(i / 7) * 14.5, 10, 10), 0.5, 0.5] as Stroke).concat(range(t * 35).map(i => [R(13 + (i % 7) * 14, 11 + Math.floor(i / 7) * 14.5 + 7.5, 10, 2.5), 'fill'])),
-  // 3. Make first: the thing stands before anyone has measured it.
+  // 3. The thing stands, solid, and only then is it measured.
   t => [
-    ...[[46, 66, 28, 12], [50, 54, 20, 12], [42, 44, 36, 10], [56, 28, 9, 16], [52, 20, 17, 8]].map(([x, y, w, h], i): Stroke => [R(x, y - 26 * (1 - ease(clip(t, i * 0.1, i * 0.1 + 0.16))), w, t > i * 0.1 ? h : 0), 1.1]),
-    ...[[86, 20, 78], [93, 44, 78]].map(([x, a, b], i): Stroke => [t > 0.62 ? `${L(x, a, x, mix(a, b, clip(t, 0.62 + i * 0.14, 0.82 + i * 0.16)))}${L(x - 2, a, x + 2, a)}${t > 0.96 ? L(x - 2, b, x + 2, b) : ''}` : '', 0.5]),
-    [L(20, 78, 100, 78), 0.5],
+    ...[[38, 56, 34, 20], [44, 34, 22, 22.2], [34, 20, 42, 14.2]].map(([x, y, w, h], i): Stroke => [t > i * 0.16 ? R(x, y - 16 * (1 - ease(clip(t, i * 0.16, i * 0.16 + 0.2))), w, h) : '', 'fill']),
+    [L(16, 76, 104, 76), 0.8],
+    [t > 0.6 ? `${L(90, 20, 90, mix(20, 76, clip(t, 0.6, 0.95)))}${[20, 34, 56].filter(y => mix(20, 76, clip(t, 0.6, 0.95)) >= y).map(y => L(86.5, y, 93.5, y)).join('')}` : '', 0.8],
   ],
-  // 4. Published beats perfect: a circle not quite closed, already on its way.
-  t => [
-    [R(14, 18, 44, 54), 0.6],
-    [curve(u => [mix(36, 88, ease(t)) + Math.cos(-1.2 + u * TAU * 0.9) * 14, 45 + Math.sin(-1.2 + u * TAU * 0.9) * 14]), 2],
-    ...range(5).map((i): Stroke => [L(mix(36, 62, t) - 4, 37 + i * 4, mix(36, 70, t) - 2, 37 + i * 4), 0.5, t * 0.7]),
-  ],
-  // 5. Ideas need air: let out, they grow.
-  t => [
-    [curve(u => [32 + Math.cos(-0.5 + u * 5.5) * 17, 58 + Math.sin(-0.5 + u * 5.5) * 17]), 1.1],
-    ...range(7).map((i): Stroke => {
-      const k = clip(t * 1.5 - i * 0.1);
-      return [C(mix(32, 48 + i * 10, k), mix(58, 47 - i * 5.4, k), mix(1, 2 + i * 1.5, k)), i === 6 ? 'fill' : 0.7];
-    }),
-  ],
-  // 6. The extremes inform the mean: reach further out, and the middle moves.
-  t => {
-    const at = mix(44, 66, ease(t));
-    const bell = (u: number): [number, number] => [8 + u * 104, 70 - 46 * Math.exp(-(((8 + u * 104 - at) / mix(9, 20, t)) ** 2))];
-    return [[L(8, 70, 112, 70), 0.5], [curve(bell), 1.2], [L(at, 70, at, 18), 0.5], [C(mix(30, 13, t), 70, 2.6), 'fill'], [C(mix(58, 107, t), 70, 2.6), 'fill']];
-  },
-  // 7. Effort, performance, recovery, a little higher each time round.
-  t => {
-    const f = (u: number): [number, number] => [8 + u * 104, 68 - u * 34 - Math.max(0, Math.sin(u * TAU * 4)) * 18 + Math.max(0, -Math.sin(u * TAU * 4)) * 5];
-    return [[L(8, 68, 112, 34), 0.5, 0.5], [curve(f, t, 160), 1.4], [C(...f(Math.round(t * 160) / 160), 2.4), 'fill']];
-  },
-  // 8. The gap between what you can see and what you can make yet.
-  t => {
-    const taste = (u: number): [number, number] => [10 + u * 100, 40 - u * 24];
-    const hand = (u: number): [number, number] => [10 + u * 100, 80 - 62 * u ** 2.2];
-    return [...range(t * 34).map((i): Stroke => [P([taste(i / 34), hand(i / 34)]), 0.5, 0.7]), [curve(taste), 1], [curve(hand, t), 1.8]];
-  },
+  // 4. The perfect one is still in its box. The rough one got out.
+  (() => {
+    const rough = (x: number, y: number) => curve(u => {
+      const r = 14 * (1 + 0.11 * Math.sin(u * TAU * 2 + 3.15) + 0.077 * Math.sin(u * TAU * 3 + 7.2));
+      return [x + Math.cos(u * TAU) * r, y + Math.sin(u * TAU) * r];
+    }) + 'z';
+    return t => [[R(10, 19, 48, 52), 0.8], [C(34, 45, 14), 0.8], [rough(mix(34, 94, ease(t)), 45), 'fill']];
+  })(),
+  // 5. Shut in, it stays a dot. Let out, it grows.
+  (() => {
+    const sizes = [2.8, 4.6, 7.4, 11.5];
+    return t => {
+      let far = 10;
+      return [[C(24, 66, 10), 0.9], [C(24, 66, 1.8), 'fill'], ...sizes.map((r, i): Stroke => {
+        const at = far + 3 + r;
+        far = at + r;
+        return [C(24 + Math.cos(-0.5) * at, 66 + Math.sin(-0.5) * at, r * ease(clip(t, i * 0.22, i * 0.22 + 0.3))), i === 3 ? 'fill' : 0.9];
+      })];
+    };
+  })(),
+  // 6. Right round the outside first, and then in to the middle.
+  (() => {
+    const line = (pts: number[][]) => {
+      const long = pts.slice(1).map((p, i) => Math.abs(p[0] - pts[i][0]) + Math.abs(p[1] - pts[i][1]));
+      // Drawn as far as `k`, with the point it has reached last.
+      return (k: number) => {
+        let far = k * long.reduce((a, b) => a + b, 0);
+        const out = [pts[0]];
+        long.forEach((l, i) => {
+          if (far <= 0) return;
+          const u = Math.min(1, far / l);
+          out.push([mix(pts[i][0], pts[i + 1][0], u), mix(pts[i][1], pts[i + 1][1], u)]);
+          far -= l;
+        });
+        return out;
+      };
+    };
+    const edge = line([[14, 78], [14, 12], [106, 12], [106, 78], [14, 78]]);
+    const inside = line([[25, 78], [25, 21], [95, 21], [95, 69], [36, 69], [36, 30], [84, 30], [84, 60], [47, 60], [47, 39], [73, 39], [73, 50], [60, 50]]);
+    return t => {
+      const [round, on] = [edge(clip(t, 0, 0.5)), inside(clip(t, 0.5, 1))];
+      const [x, y] = t < 0.5 ? round[round.length - 1] : on[on.length - 1];
+      return [[P(round, t >= 0.5), 3], [t > 0.5 ? P(on) : '', 0.8], [C(x, y, 3.2), 'fill']];
+    };
+  })(),
+  // 7. Push, peak, rest, and each round starts a little higher.
+  (() => {
+    const f = (u: number): [number, number] => [10 + u * 100, 70 - u * 32 - 13 * (1 - Math.cos(u * TAU * 3)) + 0.5];
+    return t => [[curve(f, t, 180), 2], ...range(3).map((i): Stroke => [C(f((i + 0.5) / 3)[0], f((i + 0.5) / 3)[1], 4 * clip(t, (i + 0.5) / 3 - 0.02, (i + 0.5) / 3 + 0.06)), 'fill'])];
+  })(),
+  // 8. What you can see, what you can make, and the gap closing between them.
+  (() => {
+    const taste = (u: number): [number, number] => [10 + u * 100, 32 - u * 18];
+    const hand = (u: number): [number, number] => [10 + u * 100, 78 - 54 * u ** 2];
+    return t => [...range(20 * t + 1).map((i): Stroke => [P([taste(i / 20), hand(i / 20)]), 0.5]), [curve(taste), 0.9], [curve(hand, t), 2.4]];
+  })(),
   // 9. Toward where the lines get close and dark.
   t => [...range(42).map((i): Stroke => [L(112 - i * i * 0.061, 12, 112 - i * i * 0.061, 78), 0.7]), [C(mix(10, 104, ease(t)), 45, 6.5), 'fill'], [C(mix(10, 104, ease(t)), 45, 6.5), 1.2]],
-  // 10. A nobody: one leaves the crowd.
-  t => [...range(40).filter(i => i !== 22).map((i): Stroke => [C(12 + (i % 8) * 8, 18 + Math.floor(i / 8) * 13, 2.8), 'fill']), [C(mix(60, 104, ease(t)), mix(44, 45, t), 2.8), 1]],
+  // 10. One leaves the crowd, and has nothing yet.
+  t => [...range(30).filter(i => i !== 17).map((i): Stroke => [C(14 + (i % 6) * 11, 23 + Math.floor(i / 6) * 11, 3.6), 'fill']), [C(mix(69, 106, ease(t)), 45, 3.6), 1.1]],
   // 11. Belief bends what's around it.
   t => {
     const bend = (x: number, y: number) => {
@@ -69,14 +93,16 @@ export const drawings: Drawing[] = [
     };
     return [...range(12).map((i): Stroke => [P(range(41).map(k => bend(10 + i * 9.1, 8 + k * 1.85))), 0.6]), ...range(9).map((i): Stroke => [P(range(51).map(k => bend(10 + k * 2, 8 + i * 9.25))), 0.6]), [C(60, 45, 1 + t * 3), 'fill']];
   },
-  // 12. Curation: a few, chosen and put in order.
-  t => many.slice(0, 48).map(([x, y], i): Stroke => {
-    const chosen = i % 8 === 3;
-    const k = ease(t);
-    const [a, b] = [10 + x * 100, 10 + y * 70];
-    const [p, q] = chosen ? [mix(a, 20 + Math.floor(i / 8) * 16, k), mix(b, 45, k)] : [a, b];
-    return [R(p - (chosen ? mix(2, 5, k) : 2), q - (chosen ? mix(2, 5, k) : 2), chosen ? mix(4, 10, k) : 4, chosen ? mix(4, 10, k) : 4), chosen ? 'fill' : 0.5, chosen ? 1 : 1 - k * 0.75];
-  }),
+  // 12. Five are taken from the field and put in order. Their places stay empty.
+  (() => {
+    const picks = [3, 11, 25, 29, 36];
+    return t => range(40).map((i): Stroke => {
+      const [x, y] = [12 + (i % 10) * 10.67, [12, 23, 67, 78][Math.floor(i / 10)]];
+      const [k, to] = [ease(t), picks.indexOf(i)];
+      const s = to < 0 ? 2 : mix(2, 6, k);
+      return to < 0 ? [R(x - s, y - s, 4, 4), 0.7] : [R(mix(x, 20 + to * 20, k) - s, mix(y, 45, k) - s, 2 * s, 2 * s), 'fill'];
+    });
+  })(),
   // 13. A place only one thing fits.
   t => [...range(24).filter(i => i !== 9).map((i): Stroke => [R(24 + (i % 6) * 12, 26 + Math.floor(i / 6) * 12, 12, 12), 0.6]), [R(60, mix(2, 38, ease(t)), 12, 12), 'fill']],
   // 14. Where two fields overlap.
@@ -85,77 +111,143 @@ export const drawings: Drawing[] = [
     const h = Math.sqrt(Math.max(0, 24 * 24 - d * d));
     return [[C(60 - d, 45, 24), 1], [C(60 + d, 45, 24), 1], [d < 24 ? `M60 ${n(45 - h)}A24 24 0 0 1 60 ${n(45 + h)}A24 24 0 0 1 60 ${n(45 - h)}z` : '', 'fill']];
   },
-  // 15. Love goes out and out.
-  t => range(9).map((i): Stroke => {
-    const s = (i + 1) * mix(0.3, 1, t) * 0.235;
-    return [curve(u => [60 + 16 * Math.sin(u * TAU) ** 3 * s, 42 - (13 * Math.cos(u * TAU) - 5 * Math.cos(2 * u * TAU) - 2 * Math.cos(3 * u * TAU) - Math.cos(4 * u * TAU)) * s]), i ? 0.7 : 'fill'];
+  // 15. It starts small and solid, and goes out and out.
+  t => range(5).map((i): Stroke => {
+    const s = i ? mix(0.42, 0.42 + i * 0.42, ease(t)) : 0.42;
+    return [curve(u => [60 + 16 * Math.sin(u * TAU) ** 3 * s, 50 - (5 + 13 * Math.cos(u * TAU) - 5 * Math.cos(2 * u * TAU) - 2 * Math.cos(3 * u * TAU) - Math.cos(4 * u * TAU)) * s]) + 'z', i ? 0.9 : 'fill'];
   }),
   // 16. Talent is the layer at the bottom.
   t => [[R(28, 66, 64, 10), 'fill'], ...range(5).map((i): Stroke => [t > i * 0.18 ? R(28 + (1 - ease(clip(t, i * 0.18, i * 0.18 + 0.22))) * 40, 56 - i * 10.5, 64, 9) : '', 0.8])],
-  // 17. The sweet spot, between too far and not far enough.
+  // 17. As high as it will go, and still tied to the ground.
   t => {
-    const f = (u: number): [number, number] => [10 + u * 100, 74 - 52 * Math.sin(u * Math.PI)];
-    const at = 0.06 + 0.44 * ease(t);
-    return [[curve(f), 1.1], [L(10, 74, 110, 74), 0.5], [C(f(at)[0], f(at)[1] - 4.4, 4.4), 'fill'], [L(f(at)[0], f(at)[1], f(at)[0], 74), 0.5]];
+    const [x, y] = [mix(34, 88, ease(t)), mix(66, 25, ease(t))];
+    const [ux, uy] = [0.6, -0.8];
+    const at = (a: number, b: number) => [x + ux * a - uy * b, y + uy * a + ux * b];
+    const tail = at(-20, 0);
+    return [
+      [L(10, 80, 110, 80), 1],
+      [`M22 80Q${n(mix(28, 62, ease(t)))} ${n(mix(80, 74, t))} ${n(tail[0])} ${n(tail[1])}`, 0.9],
+      // Four panels, with the kite's two sticks showing between them.
+      [[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => P([at(a * 0.7, b * 0.7), at(a > 0 ? 13.5 : -20, b * 0.7), at(a * 0.7, b * 12)], true)).join(''), 'fill'],
+      [C(22, 80, 2.6), 'fill'],
+    ];
   },
-  // 18. Everyone turns. You don't have to.
-  t => range(13).map((i): Stroke => {
-    const own = i === 6;
-    return [curve(u => [10 + u * 100, 25 + i * 4.8 + (own ? 0 : -21 * ease(clip(u, 0.4, 0.75)) * t)]), own ? 2.4 : 0.6];
+  // 18. Everyone else turns. You keep going.
+  t => range(10).map((i): Stroke => {
+    const own = i === 9;
+    return [curve(u => [10 + u * 100, 32 + i * 5 - (own ? 0 : 24 * ease(clip(u, 0.38, 0.78)) * ease(t))]), own ? 3 : 0.7];
   }),
   // 19. A pattern, noticed, and played up.
   t => range(45).map((i): Stroke => [C(12 + (i % 9) * 12, 13 + Math.floor(i / 9) * 16, i % 4 === 2 ? mix(2, 6.4, ease(t)) : 2), i % 4 === 2 ? 'fill' : 0.6]),
-  // 20. All the way across.
-  t => [[R(10, 10, 100, 70), 0.6], [P([[10, 80], [mix(10, 110, t), mix(80, 10, t)]]), mix(1, 13, t)]],
-  // 21. One line gets there. The other finds things on the way.
-  t => [[L(10, 72, 10 + 100 * t, 72), 2], [curve(u => [10 + u * 100 + Math.sin(u * 21) * 9, 38 + Math.sin(u * 13) * 15 + Math.cos(u * 30) * 8], t, 240), 0.8], [C(10, 72, 2), 'fill']],
-  // 22. Downhill to the work.
+  // 20. From one corner to the other, edge to edge.
   t => {
-    const f = (u: number): [number, number] => [12 + u * 92, 26 + 48 * ease(u)];
-    const at = ease(t) * 0.94;
-    return [[curve(f), 1.2], ...range(15).map((i): Stroke => [P([f(i / 15), [f(i / 15)[0], 80]]), 0.4, 0.6]), [C(f(at)[0] + 2, f(at)[1] - 6.4, 5.6), 'fill'], [L(12, 80, 104, 80), 0.5]];
+    const [w, h, a, b] = [92, 64, 26, 18];
+    const [x, y] = [14, 77];
+    const k = clip(t, 0, 0.999);
+    // The band fills its frame's two corners exactly, and grows along the diagonal.
+    const lead = k * 2;
+    const cut = (px: number, py: number) => px / w + py / h;
+    const shape = [[0, 0], [a, 0], [w, h - b], [w, h], [w - a, h], [0, b]];
+    const kept: number[][] = [];
+    shape.forEach((p, i) => {
+      const q = shape[(i + 1) % shape.length];
+      const [c, d] = [cut(p[0], p[1]), cut(q[0], q[1])];
+      if (c <= lead) kept.push(p);
+      if (c <= lead !== d <= lead) kept.push([mix(p[0], q[0], (lead - c) / (d - c)), mix(p[1], q[1], (lead - c) / (d - c))]);
+    });
+    return [[R(x, y - h, w, h), 0.9], [P((t > 0.998 ? shape : kept).map(([p, q]) => [x + p, y - q]), true), 'fill']];
   },
-  // 23. Inside a box, a line has to get interesting.
-  t => {
-    const fold = (v: number, w: number) => w - Math.abs((v % (2 * w)) - w);
-    return [[R(26, 11, 68, 68), 1.6], [P(range(t * 1500 + 1).map(i => [26 + fold(i * 1.0 + 9, 68), 11 + fold(i * 0.73 + 31, 68)])), 0.5]];
-  },
+  // 21. One line, with a detour exactly as long as the road.
+  (() => {
+    const r = 100 / TAU;
+    const at = (s: number): [number, number] => (s < 50 ? [10 + s, 62] : s < 150 ? [60 + Math.sin((s - 50) / r) * r, 62 - r + Math.cos((s - 50) / r) * r] : [s - 90, 62]);
+    return t => [[curve(u => at(u * 200), t, 200), 2.4]];
+  })(),
+  // 22. The slope does the work.
+  (() => {
+    const f = (u: number): [number, number] => [12 + u * 96, 24 + 50 * ease(u)];
+    return t => {
+      const u = mix(0.07, 0.93, ease(t));
+      const [a, b] = [f(u - 0.005), f(u + 0.005)];
+      const turn = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      return [[curve(f), 1.6], ...range(17).map((i): Stroke => [P([f(i / 16), [f(i / 16)[0], 80]]), 0.5]), [L(12, 80, 108, 80), 0.8], [C(f(u)[0] + Math.sin(turn) * 7.2, f(u)[1] - Math.cos(turn) * 7.2, 6.4), 'fill']];
+    };
+  })(),
+  // 23. Four walls, and a line that makes something of them.
+  (() => {
+    const fold = (v: number) => Math.abs((((v % 2) + 2) % 2) - 1);
+    return t => [[R(27, 12, 66, 66), 2.4], [curve(u => [27 + 66 * fold(u * 10), 12 + 66 * fold(u * 14 + 0.5)], t, 280), 0.7]];
+  })(),
   // 24. Like with like.
-  t => bits.map(([x, y], i): Stroke => {
-    const kind = i % 3;
-    const row = Math.floor(i / 3);
-    const k = ease(t);
-    const [p, q] = [mix(14 + x * 92, 24 + kind * 32 + (row % 2) * 10, k), mix(12 + y * 66, 30 + Math.floor(row / 2) * 13, k)];
-    return [kind === 0 ? C(p, q, 4) : kind === 1 ? R(p - 3.6, q - 3.6, 7.2, 7.2) : poly(p, q, 4.6, 3, -Math.PI / 2), kind === 1 ? 'fill' : 0.9];
-  }),
+  (() => {
+    const from = spread(31, 18);
+    return t => from.map(([x, y], i): Stroke => {
+      const [kind, row, k] = [i % 3, Math.floor(i / 3), ease(t)];
+      const [p, q] = [mix(14 + x * 92, 20 + kind * 34 + (row % 2) * 12, k), mix(14 + y * 62, 32 + Math.floor(row / 2) * 13, k)];
+      return [kind === 0 ? C(p, q, 4.4) : kind === 1 ? R(p - 4.2, q - 4.2, 8.4, 8.4) : P([[p, q - 4.4], [p + 5, q + 4.2], [p - 5, q + 4.2]], true), kind === 1 ? 'fill' : 1];
+    });
+  })(),
   // 25. Wins, tallied.
   t => range(t * 40).map((i): Stroke => {
     const [g, k] = [Math.floor(i / 5), i % 5];
     const [x, y] = [14 + (g % 4) * 25, 20 + Math.floor(g / 4) * 30];
     return [k < 4 ? L(x + k * 4.4, y, x + k * 4.4 - 0.6, y + 19) : L(x - 3.5, y + 14, x + 16.5, y + 5), 1.2];
   }),
-  // 26. Put enough near enough, and things meet.
-  t => [...sky.flatMap(([x, y], i) => sky.slice(i + 1).map(([p, q]): Stroke => [Math.hypot((x - p) * 104, (y - q) * 74) < t * 25 ? L(8 + x * 104, 8 + y * 74, 8 + p * 104, 8 + q * 74) : '', 0.5])), ...sky.map(([x, y, s]): Stroke => [C(8 + x * 104, 8 + y * 74, 1 + s * 1.6), 'fill'])],
-  // 27. A steady hand, and everything flows round it.
-  t => {
-    const [x, y] = [mix(30, 88, t), 45 - Math.sin(t * Math.PI) * 14];
-    return [...range(16).map((i): Stroke => [curve(u => {
-      const [a, b] = [6 + u * 108, 9 + i * 4.8];
-      const d = Math.hypot(a - x, (b - y) * 1.2);
-      return [a, b + Math.sign(b - y || 1) * 12 * Math.exp(-((d / 15) ** 2))];
-    }), 0.7]), [C(x, y, 6), 'fill']];
-  },
-  // 28. Two hands, one freehand and one stepped, changing places.
-  t => {
-    const wave = (u: number) => Math.sin(u * TAU * 1.75);
-    return [[curve(u => [8 + u * 104, 45 - wave(u) * 22], t, 160), 2], [P(range(27 * t + 1).flatMap(i => [[8 + i * 3.85, 45 + wave(i / 27) * 22], [8 + (i + 1) * 3.85, 45 + wave(i / 27) * 22]])), 0.9]];
-  },
-  // 29. One idea, in every shape it can take.
-  t => {
-    const k = ease(t);
-    const out = [[26, 22], [94, 22], [26, 68], [94, 68]];
-    return [...out.map(([x, y]): Stroke => [L(60, 45, mix(60, x, k), mix(45, y, k)), 0.5, 0.6]), [C(60, 45, 6), 'fill'], ...(k > 0.6 ? ([[`M16 14h20v16h-20z`, 0.9], [curve(u => [82 + u * 24, 22 + Math.sin(u * 26) * 8 * Math.sin(u * Math.PI)]), 0.9], [range(4).map(i => L(16, 61 + i * 4.6, i === 3 ? 28 : 36, 61 + i * 4.6)).join(''), 0.9], ['M84 60h20v16h-20zM91 64l7 4l-7 4z', 0.9]] as Stroke[]) : [])];
-  },
+  // 26. You set the pegs. Where it lands is luck.
+  (() => {
+    const [wide, tall, rows] = [15, 13, 5];
+    /** The side it falls to at each peg. */
+    const falls = [1, 1, -1, 1, 1];
+    const over = falls.map((_, i) => 60 + (wide / 2) * falls.slice(0, i).reduce((a, b) => a + b, 0));
+    const last = over[rows - 1] + (wide / 2) * falls[rows - 1];
+    const [top, off] = [16, 6.6];
+    // Dropped on the first peg, it hops from each to the next, and drops between two posts.
+    const ball = (u: number): [number, number] => {
+      const at = Math.min(rows, Math.floor(u * (rows + 1)));
+      const v = u * (rows + 1) - at;
+      if (at === 0) return [60, mix(0, top - off, v * v)];
+      const next = at === rows ? last : over[at];
+      const [from, to] = [top + (at - 1) * tall - off, at === rows ? 78.5 : top + at * tall - off];
+      return [mix(over[at - 1], next, Math.min(1, v * (at === rows ? 1.6 : 1))), mix(from, to, v) - 14 * v * (1 - v)];
+    };
+    return t => [
+      ...range(rows).flatMap(r => range(r % 2 ? 6 : 7).map((i): Stroke => [C(60 + (i - (r % 2 ? 2.5 : 3)) * wide, top + r * tall, 1.6), 'fill'])),
+      [range(7).map(i => L(60 + (i - 3) * wide, 68, 60 + (i - 3) * wide, 84)).join('') + L(60 - 3 * wide, 84, 60 + 3 * wide, 84), 1],
+      [curve(ball, t, 280), 1.4],
+      [C(ball(t)[0], ball(t)[1], 5), 'fill'],
+    ];
+  })(),
+  // 27. Firm banks, and a line free to wander between them.
+  (() => {
+    const s = (u: number) => 45 - 17 * Math.sin(u * TAU * 0.95);
+    const bank = (d: number) => curve(u => [10 + u * 100, s(u) + d]);
+    const way = (u: number): [number, number] => [10 + u * 100, s(u) + 7.5 * Math.sin(u * 34) * Math.sin(Math.PI * clip(u, -0.05, 1.05))];
+    return t => [[bank(-15), 2.6], [bank(15), 2.6], [curve(way, t, 200), 0.9], [C(way(t)[0], way(t)[1], 2.8), 'fill']];
+  })(),
+  // 28. One smooth, one stepped, taking turns to lead.
+  (() => {
+    const wave = (u: number) => 23 * Math.sin(u * TAU * 1.5);
+    return t => {
+      const k = range(26 * t);
+      return [
+        [curve(u => [8 + u * 104, 45 - wave(u)], t, 180), 2.6],
+        [P([[8, 45], ...k.flatMap(i => { const y = 45 + wave((i + 0.5) / 26); return [[8 + i * 4, y], [12 + i * 4, y]]; }), ...(t === 1 ? [[112, 45]] : [])]), 1],
+      ];
+    };
+  })(),
+  // 29. One circle, said four ways.
+  (() => {
+    const r = 17;
+    const half = (d: number) => Math.sqrt(Math.max(0, r * r - d * d));
+    const lines = range(8).map(i => -14.7 + i * 4.2);
+    const ways: Stroke[] = [
+      [C(38, 25, r), 'fill'],
+      [lines.map(d => L(82 - half(d), 25 + d, 82 + half(d), 25 + d)).join(''), 1.2],
+      [range(64).map(i => { const [x, y] = [((i % 8) - 3.5) * 4.2, (Math.floor(i / 8) - 3.5) * 4.2]; return Math.hypot(x, y) < r - 0.8 ? C(38 + x, 65 + y, 1.25) : ''; }).join(''), 'fill'],
+      [lines.map(d => L(82 + d, 65 - half(d), 82 + d, 65 + half(d))).join(''), 2.2],
+    ];
+    return t => ways.map(([d, w], i): Stroke => [d, w, i ? clip(t, i * 0.25, i * 0.25 + 0.12) : 1]);
+  })(),
   // 30. A feather, barb by barb, and then with less and less until one line is enough.
   t => range(4).flatMap((i): Stroke[] => {
     const k = ease(clip(t, i * 0.16, i * 0.16 + 0.34));
@@ -169,115 +261,140 @@ export const drawings: Drawing[] = [
     if (i === 3) return [[curve(u => on(u), k), 2.2]];
     return [[curve(u => on(u), k), i ? 0.9 : 0.7], [edge(-6.5) + edge(9.5), [0.7, 0.8, 1.1][i]], [i === 0 ? barbs(40, [-6.5, 9.5]) : i === 1 ? barbs(13, [9.5]) : '', i ? 0.6 : 0.4]];
   }),
-  // 31. One, then as many as you like.
-  t => range(8).flatMap(i => {
-    const s = 40 * 0.72 ** i;
-    const x = 8 + (40 * (1 - 0.72 ** i)) / 0.28 * 0.76;
-    const k = Math.min(2 ** i, 24);
-    const tall = 70 / k;
-    return t * 8 >= i ? range(k).map((j): Stroke => [R(x, 10 + j * tall + tall * 0.08, s * 0.66, tall * 0.84), i ? 0.5 : 'fill']) : [];
-  }),
-  // 32. What comes up, comes up. Tend the ground.
-  t => [[L(8, 64, 112, 64), 1.2], ...range(17).map((i): Stroke => {
-    const tall = (i === 11 ? 48 : 4 + many[i][0] * 15) * ease(clip(t, many[i][1] * 0.4, 1));
-    return [`${L(12 + i * 6, 64, 12 + i * 6, 64 - tall)}${C(12 + i * 6, 64 - tall, i === 11 ? 4.4 * t : 0)}`, i === 11 ? 1.8 : 0.8];
-  }), ...range(17).map((i): Stroke => [C(12 + i * 6, 69 + many[i][2] * 11, 1.1), 'fill', 0.6])],
-  // 33. Ride the one that's carrying you.
+  // 31. One, and every step after is free.
+  (() => {
+    const widths = [32, 22, 14, 9, 6];
+    return t => widths.flatMap((w, i) => {
+      const [many, gap] = [2 ** i, [0, 3, 2.4, 1.8, 1.3][i]];
+      const h = (70 - gap * (many - 1)) / many;
+      const x = 10 + widths.slice(0, i).reduce((a, b) => a + b + 3.6, 0);
+      return t * 5 >= i ? range(many).map((j): Stroke => [R(x, 10 + j * (h + gap), w, h), i ? 0.8 : 'fill']) : [];
+    });
+  })(),
+  // 32. Most stay small. One comes up, and you couldn't have said which.
+  (() => {
+    const seeds = spread(4, 17);
+    return t => [
+      [L(8, 76, 112, 76), 1.4],
+      ...range(17).map((i): Stroke => [L(12 + i * 6, 76, 12 + i * 6, 76 - (i === 11 ? 54 : 4 + seeds[i][0] * 12) * ease(clip(t, seeds[i][1] * 0.4, 1))), i === 11 ? 2 : 0.9]),
+      [C(78, 76 - 54 * ease(clip(t, seeds[11][1] * 0.4, 1)), 7 * t), 'fill'],
+    ];
+  })(),
+  // 33. The wave does the carrying.
+  (() => {
+    const bez = (p: number[][], u: number) => range(2).map(k => (1 - u) ** 3 * p[0][k] + 3 * (1 - u) ** 2 * u * p[1][k] + 3 * (1 - u) * u * u * p[2][k] + u ** 3 * p[3][k]);
+    // Up its back, over the lip, back under it, and down its face.
+    const parts = [[[8, 74], [36, 74], [42, 14], [74, 14]], [[74, 14], [92, 14], [100, 28], [92, 38]], [[92, 38], [88, 27], [76, 26], [70, 38]], [[70, 38], [62, 56], [80, 74], [112, 74]]];
+    return t => {
+      // It gets bigger as it comes in.
+      const k = mix(0.3, 1, ease(t));
+      const wave = (u: number): [number, number] => { const i = Math.min(3, Math.floor(u * 4)); const [x, y] = bez(parts[i], u * 4 - i); return [mix(40 + 60 * t, 112, k) - (112 - x) * k, 74 - (74 - y) * k]; };
+      const [a, b] = [wave(0.86), wave(0.88)];
+      const turn = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      return [[L(8, 74, wave(0)[0], 74) + L(wave(1)[0], 74, 112, 74), 2], [curve(wave, 1, 160), 2], [C(a[0] + Math.sin(turn) * 6.4, a[1] - Math.cos(turn) * 6.4, 5), 'fill']];
+    };
+  })(),
+  // 34. What you can do now, and one step outside it.
   t => {
-    const f = (u: number, p: number): [number, number] => [6 + u * 108, 56 - 30 * Math.exp(-(((u - p) / 0.17) ** 2)) + Math.sin(u * 20) * 1.2];
-    const p = 0.2 + t * 0.56;
-    const at = f(p + 0.075, p);
-    return [...range(7).map((i): Stroke => [curve(u => [f(u, p)[0], f(u, p - i * 0.016)[1] + i * 4.2]), i ? 0.5 : 1.4]), [P([[at[0] - 7, at[1] - 5], [at[0] + 6, at[1] + 4]]), 2.2], [C(at[0] + 1.5, at[1] - 7, 3), 'fill']];
+    const r = mix(0, 35, ease(t));
+    return [[C(60, 45, 25), 2.6], [C(60, 45, 35), 0.7], [C(60 + Math.cos(-0.75) * r, 45 + Math.sin(-0.75) * r, 5), 'fill']];
   },
-  // 34. Just past the edge, until it isn't the edge.
-  t => [...range(6).map((i): Stroke => [C(60, 45, 6 + i * 6.4), 0.5, i < 1 + t * 5 ? 1 : 0.25]), [C(60, 45, 9 + t * 25), 1.6], [C(60 + (13 + t * 25) * Math.cos(-0.7), 45 + (13 + t * 25) * Math.sin(-0.7), 3.2), 'fill']],
-  // 35. What you read fades. What you made stays.
-  t => [[L(10, 78, 110, 78), 0.5], [curve(u => [10 + u * 100, 76 - 58 * Math.exp(-u * 4)], t), 0.8], [curve(u => [10 + u * 100, 76 - 58 * Math.min(1, 0.68 + 0.32 * Math.exp(-u * 3))], t), 2.2]],
-  // 36. The step is there once you've put your foot out.
+  // 35. What's read fades. What's made stays.
+  t => range(6).flatMap((i): Stroke[] => (t * 6 > i - 0.01 ? [[R(10 + i * 17.2, 28, 14, 14), 'fill', [1, 0.6, 0.36, 0.2, 0.1, 0.05][i]], [R(10 + i * 17.2, 48, 14, 14), 'fill']] : [])),
+  // 36. Off the last step, and the next one only just there.
   t => {
-    const at = t * 6;
-    return [...range(7).map((i): Stroke => [L(12 + i * 14, 74 - i * 9, 26 + i * 14, 74 - i * 9), 1.6, clip(at - i + 1)]), [C(19 + at * 14, 69 - at * 9 - Math.abs(Math.sin(at * Math.PI)) * 5, 3.8), 'fill']];
+    const at = t * 4;
+    return [
+      ...range(4).map((i): Stroke => [L(12 + i * 19, 76 - i * 13, 31 + i * 19, 76 - i * 13), 3]),
+      [L(88, 24, 107, 24), 0.7, clip(t, 0.75, 1)],
+      [C(21.5 + at * 19, 68 - at * 13 - Math.abs(Math.sin(at * Math.PI)) * 6 - 3 * clip(at, 3, 4), 6), 'fill'],
+    ];
   },
-  // 37. A scene: everyone joined to everyone.
-  t => {
-    const at = range(13).map(i => [60 + Math.cos((i / 13) * TAU) * 34, 45 + Math.sin((i / 13) * TAU) * 34]);
-    return [...at.flatMap((a, i) => at.slice(i + 1).map((b, j): Stroke => [(i * 5 + j * 3) % 24 < t * 24 ? P([a, b]) : '', 0.4])), ...at.map(([x, y]): Stroke => [C(x, y, 2.5), 'fill'])];
-  },
+  // 37. Many small ones, and the big thing they make.
+  (() => {
+    const crowd = range(11).flatMap(j => range(12).map(i => [60 + (i - 5.75 + (j % 2) / 2) * 6.6, 45 + (j - 5) * 5.72])).filter(([x, y]) => Math.hypot(x - 60, y - 45) < 32);
+    const from = spread(9, crowd.length);
+    return t => crowd.map(([x, y], i): Stroke => [C(mix(8 + from[i][0] * 104, x, ease(t)), mix(8 + from[i][1] * 74, y, ease(t)), 2.2), 'fill']);
+  })(),
   // 38. Everything in, and one way forward.
   t => [...range(19).map((i): Stroke => [curve(u => [8 + u * 60, mix(8 + i * 4.1, 45, ease(u))], clip(t, 0, 0.75)), 0.6]), [t > 0.7 ? L(68, 45, mix(68, 108, clip(t, 0.7, 1)), 45) : '', 2.4], [C(68, 45, 3.2 * clip(t, 0.6, 0.75)), 'fill']],
-  // 39. One way is shut. Look at the rest.
+  // 39. Shut. So, round it, two ways.
   t => {
-    const out: Stroke[] = [];
-    const grow = (x: number, y: number, dir: number, deep: number, shut: boolean) => {
-      const k = clip(t * 5 - deep);
-      if (k <= 0 || deep > 4) return;
-      const [p, q] = [x + 22, y + dir];
-      out.push([P([[x, y], [mix(x, p, k), mix(y, q, k)]]), shut ? 0.6 : 1.1]);
-      if (shut) return void (k === 1 && out.push([L(p, q - 6, p, q + 6), 3]));
-      if (k === 1) [-1, 1].forEach(s => grow(p, q, (s * 18) / (deep + 1), deep + 1, deep === 1 && s === -1 && dir < 0));
+    const to = clip(t, 0, 0.35);
+    const go = (s: number) => {
+      const far = clip(t, 0.35, 1) * 88;
+      return P([[52, 45], [52, 45 + s * Math.min(31, far)], ...(far > 31 ? [[52 + far - 31, 45 + s * 31]] : [])]);
     };
-    grow(6, 45, 0, 0, false);
-    return out;
+    return [[L(10, 45, mix(10, 52, to), 45), 2.2], [R(62, 25, 9, 40), 'fill'], [t > 0.35 ? go(-1) + go(1) : '', 2.2]];
   },
   // 40. The road you're shown, and the one that's yours.
   t => [...range(11).map((i): Stroke => [L(20 + i * 8, 24, 24 + i * 8, 24), 0.9, 0.7]), [curve(u => [16 + u * 92, 24 + 48 * ease(u) + Math.sin(u * 9) * 7 * (1 - u)], t), 2.2], [C(108, 24, 3), 0.7], [C(108, 72, 4 * clip(t, 0.85, 1)), 'fill']],
-  // 41. Things that mean something, kept close.
-  t => {
-    const turn = t * 1.4 - 1.4;
-    const on = (i: number) => [60 + Math.cos(turn + (i / 8) * TAU) * 32, 45 + Math.sin(turn + (i / 8) * TAU) * 32];
-    return [[C(60, 45, 32), 0.4, 0.5], [C(60, 45, 5), 'fill'], ...range(8).map((i): Stroke => {
-      const [x, y] = on(i);
-      return [[C(x, y, 5), R(x - 4.4, y - 4.4, 8.8, 8.8), poly(x, y, 6, 3, -1.57), poly(x, y, 5.6, 6), `${C(x, y, 5)}${C(x, y, 2)}`, poly(x, y, 6, 4), `${L(x - 5, y, x + 5, y)}${L(x, y - 5, x, y + 5)}`, poly(x, y, 5.6, 5, -1.57)][i], 1.1];
-    })];
-  },
+  // 41. Each thing you keep has a piece of you in it.
+  t => [[C(60, 45, 6), 'fill'], ...range(6).flatMap((i): Stroke[] => {
+    const g = -Math.PI / 2 + (i / 6) * TAU;
+    const [x, y, k] = [60 + Math.cos(g) * 30, 45 + Math.sin(g) * 30, ease(t)];
+    return [
+      [[C(x, y, 7.4), R(x - 6.6, y - 6.6, 13.2, 13.2), P([[x, y - 9], [x + 8.6, y + 6], [x - 8.6, y + 6]], true), poly(x, y, 8.8, 4), poly(x, y, 8, 6), poly(x, y, 8.2, 5, -Math.PI / 2)][i], 1],
+      [C(mix(60, x, k), mix(45, y, k), 2.5), 'fill'],
+    ];
+  })],
   // 42. Nothing is pushed, and everything turns to it.
   t => {
-    const [x, y] = [mix(14, 106, t), 45 + Math.sin(t * TAU) * 16];
+    const [x, y] = [mix(20, 84, ease(t)), 45 - Math.sin(t * Math.PI) * 18 - 8 * t];
     return [...range(117).map((i): Stroke => {
-      const [a, b] = [12 + (i % 13) * 8, 9 + Math.floor(i / 13) * 9];
+      const [a, b] = [12 + (i % 13) * 8, 13 + Math.floor(i / 13) * 8];
       const g = Math.atan2(y - b, x - a);
-      return [L(a - Math.cos(g) * 3, b - Math.sin(g) * 3, a + Math.cos(g) * 3, b + Math.sin(g) * 3), 0.8];
-    }), [C(x, y, 4.6), 'fill']];
+      return [Math.hypot(x - a, y - b) < 9 ? '' : L(a - Math.cos(g) * 2.8, b - Math.sin(g) * 2.8, a + Math.cos(g) * 2.8, b + Math.sin(g) * 2.8), 0.9];
+    }), [C(x, y, 6), 'fill']];
   },
-  // 43. A scribble, then a loop, then a thing.
-  t => [[curve(u => [24 + Math.sin(u * 31) * 12 + Math.cos(u * 17) * 4, 45 + Math.cos(u * 23) * 13 + Math.sin(u * 41) * 4], clip(t, 0, 0.4), 200), 0.7], [curve(u => [60 + Math.cos(u * TAU * 3) * (13 - u * 2), 45 + Math.sin(u * TAU * 3) * (13 - u * 2)], clip(t, 0.35, 0.7), 140), 0.9], [R(83, 32, 26, 26 * clip(t, 0.7, 1)), 'fill']],
-  // 44. One thing, and then the others.
-  t => [...range(60).map((i): Stroke => {
-    const [x, y] = [9 + (i % 10) * 11.3, 11 + Math.floor(i / 10) * 13.6];
-    return [Math.hypot(x - 66, y - 45) > 4 + t * 22 ? C(x, y, 2.6) : '', 0.6];
-  }), [C(66, 45, 2.6 + t * 18), 'fill']],
-  // 45. New enough to notice, familiar enough to want.
-  t => range(7).map((i): Stroke => {
-    const on = Math.round(t * 4) === i;
-    const r = 6.4 * (on ? 1.35 : 1);
-    return [P(range(72).map(k => {
-      const g = (k / 72) * TAU;
-      const square = r / Math.max(Math.abs(Math.cos(g)), Math.abs(Math.sin(g)));
-      return [15 + i * 15 + Math.cos(g) * mix(square * 0.9, r * (1 + 0.42 * Math.sin(g * 5 + i)), i / 6), 45 + Math.sin(g) * mix(square * 0.9, r * (1 + 0.42 * Math.sin(g * 5 + i)), i / 6)];
-    }), true), on ? 'fill' : 0.8];
-  }),
-  // 46. Aim past it.
-  t => [[R(96, 46, 5, 32), 0.7], [L(8, 78, 112, 78), 0.5], ...range(5).map((i): Stroke => [curve(u => [12 + u * 86, 78 - Math.sin(u * 1.9) * (14 + i * 12.5)]), 0.4, 0.4]), [curve(u => [12 + u * 86, 78 - Math.sin(u * 1.9) * 70], t), 1.8], [C(12 + t * 86, 78 - Math.sin(t * 1.9) * 70, 3), 'fill']],
+  // 43. A scribble, then a loop, then a thing. All one size.
+  t => [
+    [curve(u => [24 + 14 * Math.sin(u * TAU * 5 + 0.6) * (0.75 + 0.25 * Math.cos(u * TAU * 2)), 45 + 14 * Math.cos(u * TAU * 4) * (0.8 + 0.2 * Math.sin(u * TAU * 3))], clip(t, 0, 0.4), 260), 0.8],
+    [t > 0.35 ? curve(u => [60 + Math.sin(u * TAU) * 14, 45 - Math.cos(u * TAU) * 14], clip(t, 0.35, 0.65)) : '', 2],
+    [R(82, 59 - 28 * ease(clip(t, 0.65, 0.95)), 28, 28 * ease(clip(t, 0.65, 0.95))), 'fill'],
+  ],
+  // 44. One thing, and room made for it.
+  t => {
+    const r = mix(2.6, 20, ease(t));
+    return [...range(63).map((i): Stroke => {
+      const [x, y] = [16 + (i % 9) * 11, 12 + Math.floor(i / 9) * 11];
+      return [Math.hypot(x - 60, y - 45) > r + 3 ? C(x, y, 2.6) : '', 0.8];
+    }), [C(60, 45, r), 'fill']];
+  },
+  // 45. Three corners you know, and one you don't.
+  t => {
+    const r = 46 * ease(t);
+    return [[R(31, 16, 58, 58), 0.8], [`M31 74V16H${n(89 - r)}${r ? `A${n(r)} ${n(r)} 0 0 1 89 ${n(16 + r)}` : ''}V74z`, 'fill']];
+  },
+  // 46. Everyone stops at the bar. One doesn't.
+  t => [
+    [L(8, 46, 112, 46), 0.9],
+    ...range(8).map((i): Stroke => { const [x, own] = [12 + i * 12.6, i === 5]; const top = own ? mix(80, 8, ease(t)) : mix(80, 49, ease(clip(t * 1.6))); return [R(x, top, 7.8, 80 - top), own ? 'fill' : 0.9]; }),
+  ],
   // 47. An hour for an hour, or something that keeps going.
   t => [[L(10, 78, 10 + 100 * t, 78 - 20 * t), 0.9], [curve(u => [10 + u * 100, 78 - 2 * (Math.exp(u * 3.55) - 1)], t), 2.2], [`${L(10, 78, 110, 78)}${L(10, 78, 10, 10)}`, 0.4]],
   // 48. Nothing, nothing, nothing, and then.
-  t => [...range(9).map((i): Stroke => [C(11 + i * 9.4, 45, 2.8), 0.7, t * 9 >= i ? 1 : 0.2]), [C(99, 45, 4.4 * clip(t, 0.88, 1)), 'fill'], ...range(12).map((i): Stroke => [P([[99 + Math.cos((i / 12) * TAU) * 7, 45 + Math.sin((i / 12) * TAU) * 7], [99 + Math.cos((i / 12) * TAU) * mix(7, 14, clip(t, 0.9, 1)), 45 + Math.sin((i / 12) * TAU) * mix(7, 14, clip(t, 0.9, 1))]]), 0.9, clip(t, 0.9, 0.94)])],
+  t => [...range(8).map((i): Stroke => [C(11 + i * 10.4, 45, 3.5), 0.9, t * 9 >= i ? 1 : 0.2]), [C(103, 45, 9.5 * ease(clip(t, 0.8, 1))), 'fill']],
   // 49. One whole thing after another.
   t => range(6).flatMap((i): Stroke[] => [[R(10 + i * 16.6, 12 + i * 11.4, 16.6, 9), 0.6], [R(10 + i * 16.6, 12 + i * 11.4, 16.6 * clip(t * 6 - i), 9), 'fill']]),
-  // 50. A way out of the labyrinth.
-  t => {
-    const ring = (i: number) => 8 + i * 6.4;
+  // 50. A way out of the labyrinth, and on into what's outside.
+  (() => {
+    const ring = (i: number) => 8 + i * 6.8;
     const gap = (i: number) => i * 2.3 + 0.6;
-    const way: number[][] = [];
+    const way: number[][] = [[60, 45]];
     range(5).forEach(i => {
-      const r = i ? ring(i - 1) + 3.2 : 0;
-      const [from, to] = [i ? gap(i - 1) : gap(0), gap(i)];
-      range(16).forEach(k => way.push([60 + Math.cos(mix(from, to, k / 15)) * r, 45 + Math.sin(mix(from, to, k / 15)) * r]));
+      const far = ring(i) + (i === 4 ? 9 : 3.4);
+      const on = (g: number) => [60 + Math.cos(g) * far, 45 + Math.sin(g) * far];
+      way.push(on(gap(i)));
+      if (i < 4) range(24).forEach(k => way.push(on(mix(gap(i), gap(i + 1), (k + 1) / 24))));
     });
-    const [gx, gy] = [Math.cos(gap(4)), Math.sin(gap(4))];
-    way.push([60 + gx * 40, 45 + gy * 40], [60 + gx * 44, 45 + gy * 44]);
-    const seen = way.slice(0, Math.max(1, Math.round(way.length * t)));
-    const [x, y] = seen[seen.length - 1];
-    return [...range(5).map((i): Stroke => [curve(u => [60 + Math.cos(gap(i) + 3 / ring(i) + u * (TAU - 6 / ring(i))) * ring(i), 45 + Math.sin(gap(i) + 3 / ring(i) + u * (TAU - 6 / ring(i))) * ring(i)]), 1]), [P(seen), 0.7], [C(x, y, 2.4), 'fill']];
-  },
+    return t => {
+      const seen = way.slice(0, Math.max(1, Math.round(way.length * t)));
+      const [x, y] = seen[seen.length - 1];
+      return [...range(5).map((i): Stroke => {
+        const h = 3 / ring(i);
+        return [curve(u => { const g = gap(i) + h + u * (TAU - 2 * h); return [60 + Math.cos(g) * ring(i), 45 + Math.sin(g) * ring(i)]; }), 0.7];
+      }), [P(seen), 2.2], [C(x, y, 3.8), 'fill']];
+    };
+  })(),
 ];
