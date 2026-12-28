@@ -9,15 +9,15 @@
       "fontFamily": 6,
       "fontSize": 80,
       "height": 100,
-      "id": "my7i0dvoafiwdx",
+      "id": "my7iivqnbo347m",
       "lineHeight": 1.25,
       "originalText": "Designing a house for the street",
-      "seed": 68408103,
+      "seed": 352669782,
       "text": "Designing a house for the street",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 843209533,
+      "versionNonce": 336362264,
       "verticalAlign": "top",
       "width": 1800,
       "x": 0,
@@ -28,16 +28,16 @@
       "fontFamily": 6,
       "fontSize": 36,
       "height": 45,
-      "id": "my7i0dvp108cbv",
+      "id": "my7iivqn485f6k",
       "lineHeight": 1.25,
       "originalText": "From arriving on Rua dos Azulejos to a house of your own next door, sent in to join the street.",
-      "seed": 419227065,
+      "seed": 2087252512,
       "strokeColor": "#868e96",
       "text": "From arriving on Rua dos Azulejos to a house of your own next door, sent in to join the street.",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 1206402176,
+      "versionNonce": 1661396466,
       "verticalAlign": "top",
       "width": 2200,
       "x": 4,
@@ -46,7 +46,7 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvq13lr14",
+          "id": "my7iivqr2tlp2t",
           "type": "arrow"
         }
       ],
@@ -56,13 +56,13 @@
         "viewport": 1440
       },
       "height": 300,
-      "id": "my7i0dvpnb4fti",
+      "id": "my7iivqnuygjq9",
       "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6",
-      "seed": 1371676578,
+      "seed": 362124645,
       "strokeColor": "transparent",
       "type": "embeddable",
       "version": 2,
-      "versionNonce": 1557956085,
+      "versionNonce": 1833637235,
       "width": 480,
       "x": 0,
       "y": 0
@@ -70,26 +70,26 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvq13lr14",
+          "id": "my7iivqr2tlp2t",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvq4s6tsq",
+          "id": "my7iivqrqgzk1p",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/tradition.webp",
       "height": 300,
-      "id": "my7i0dvpckz8ls",
+      "id": "my7iivqnog0jyi",
       "scale": [
         1,
         1
       ],
-      "seed": 1447241025,
+      "seed": 1884192226,
       "status": "saved",
       "type": "image",
       "version": 3,
-      "versionNonce": 692580208,
+      "versionNonce": 671826065,
       "width": 480,
       "x": 800,
       "y": 0
@@ -97,30 +97,30 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvq4s6tsq",
+          "id": "my7iivqrqgzk1p",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvq8ikvt3",
+          "id": "my7iivqszgruuu",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvqclbq1f",
+          "id": "my7iivqu5jjbhk",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/picture.webp",
       "height": 300,
-      "id": "my7i0dvp94xfmi",
+      "id": "my7iivqor8hswm",
       "scale": [
         1,
         1
       ],
-      "seed": 77059515,
+      "seed": 232739551,
       "status": "saved",
       "type": "image",
       "version": 4,
-      "versionNonce": 2058835845,
+      "versionNonce": 24177839,
       "width": 480,
       "x": 1600,
       "y": 0
@@ -128,30 +128,30 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvq8ikvt3",
+          "id": "my7iivqszgruuu",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvqtto117",
+          "id": "my7iivqssf64tv",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvrmuuicn",
+          "id": "my7iivqvkx8aew",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/colors.webp",
       "height": 300,
-      "id": "my7i0dvplwj5q",
+      "id": "my7iivqonl5pyp",
       "scale": [
         1,
         1
       ],
-      "seed": 1924190815,
+      "seed": 2045862942,
       "status": "saved",
       "type": "image",
       "version": 4,
-      "versionNonce": 1929445725,
+      "versionNonce": 1425580665,
       "width": 480,
       "x": 2400,
       "y": 0
@@ -159,26 +159,26 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqtto117",
+          "id": "my7iivqssf64tv",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvqs60b1u",
+          "id": "my7iivqtucm8hs",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/your-house.webp",
       "height": 300,
-      "id": "my7i0dvpmmi1a0",
+      "id": "my7iivqozcwua2",
       "scale": [
         1,
         1
       ],
-      "seed": 714150345,
+      "seed": 1330920659,
       "status": "saved",
       "type": "image",
       "version": 3,
-      "versionNonce": 487214369,
+      "versionNonce": 713965428,
       "width": 480,
       "x": 3200,
       "y": 0
@@ -186,47 +186,47 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvpmq8kke",
+          "id": "my7iivqobyokje",
           "type": "text"
         },
         {
-          "id": "my7i0dvqs60b1u",
+          "id": "my7iivqtucm8hs",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvqbiqfml",
+          "id": "my7iivqu7j1ns",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvralu0se",
+          "id": "my7iivqvmk5zcx",
           "type": "arrow"
         }
       ],
       "height": 200,
-      "id": "my7i0dvpe9jk0c",
-      "seed": 501854683,
+      "id": "my7iivqoe56y4o",
+      "seed": 1617312201,
       "type": "diamond",
       "version": 4,
-      "versionNonce": 1738655953,
+      "versionNonce": 1010362847,
       "width": 260,
       "x": 4040,
       "y": 50
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvpe9jk0c",
+      "containerId": "my7iivqoe56y4o",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 60,
-      "id": "my7i0dvpmq8kke",
+      "id": "my7iivqobyokje",
       "lineHeight": 1.25,
       "originalText": "Did it send?",
-      "seed": 472262953,
+      "seed": 1187612515,
       "text": "Did it\nsend?",
       "textAlign": "center",
       "type": "text",
       "version": 1,
-      "versionNonce": 1495402538,
+      "versionNonce": 1548060206,
       "verticalAlign": "middle",
       "width": 65.4,
       "x": 4137.3,
@@ -235,26 +235,26 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqbiqfml",
+          "id": "my7iivqu7j1ns",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvqos05i3",
+          "id": "my7iivquhmduva",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/sent.webp",
       "height": 300,
-      "id": "my7i0dvq3kdbwz",
+      "id": "my7iivqov1kvsa",
       "scale": [
         1,
         1
       ],
-      "seed": 919705588,
+      "seed": 389715197,
       "status": "saved",
       "type": "image",
       "version": 3,
-      "versionNonce": 385536936,
+      "versionNonce": 1840527112,
       "width": 480,
       "x": 4560,
       "y": 0
@@ -262,26 +262,26 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqos05i3",
+          "id": "my7iivquhmduva",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvrnhc1x0",
+          "id": "my7iivqw8djug4",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/next-door.webp",
       "height": 300,
-      "id": "my7i0dvq1w5nmo",
+      "id": "my7iivqo623hu1",
       "scale": [
         1,
         1
       ],
-      "seed": 104437315,
+      "seed": 1743143083,
       "status": "saved",
       "type": "image",
       "version": 3,
-      "versionNonce": 1536320703,
+      "versionNonce": 151771508,
       "width": 480,
       "x": 5320,
       "y": 0
@@ -289,27 +289,27 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqclbq1f",
+          "id": "my7iivqu5jjbhk",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvrmuuicn",
+          "id": "my7iivqvkx8aew",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/draw-your-own.webp",
-      "frameId": "my7i0dvq1o0hr4",
+      "frameId": "my7iivqop0zwla",
       "height": 300,
-      "id": "my7i0dvq59hkdn",
+      "id": "my7iivqop7s0mt",
       "scale": [
         1,
         1
       ],
-      "seed": 550690361,
+      "seed": 296453280,
       "status": "saved",
       "type": "image",
       "version": 4,
-      "versionNonce": 1782921491,
+      "versionNonce": 621043770,
       "width": 480,
       "x": 1600,
       "y": 620
@@ -317,27 +317,27 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvralu0se",
+          "id": "my7iivqvmk5zcx",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvr4iuw5w",
+          "id": "my7iivqvs2l4oa",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/not-sent.webp",
-      "frameId": "my7i0dvqly25yg",
+      "frameId": "my7iivqos4phl8",
       "height": 300,
-      "id": "my7i0dvqwaik8k",
+      "id": "my7iivqoh2zxim",
       "scale": [
         1,
         1
       ],
-      "seed": 2128526518,
+      "seed": 1410850498,
       "status": "saved",
       "type": "image",
       "version": 4,
-      "versionNonce": 1630676565,
+      "versionNonce": 631177108,
       "width": 480,
       "x": 3930,
       "y": 620
@@ -345,51 +345,51 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvr4iuw5w",
+          "id": "my7iivqvs2l4oa",
           "type": "arrow"
         },
         {
-          "id": "my7i0dvrnhc1x0",
+          "id": "my7iivqw8djug4",
           "type": "arrow"
         }
       ],
       "fileId": "./images/design-a-house/not-sent-card.webp",
-      "frameId": "my7i0dvqly25yg",
+      "frameId": "my7iivqos4phl8",
       "height": 300,
-      "id": "my7i0dvqll8ts5",
+      "id": "my7iivqo70e2kr",
       "scale": [
         1,
         1
       ],
-      "seed": 253109623,
+      "seed": 1677507384,
       "status": "saved",
       "type": "image",
       "version": 4,
-      "versionNonce": 2027115822,
+      "versionNonce": 570523128,
       "width": 480,
       "x": 4800,
       "y": 620
     },
     {
       "height": 420,
-      "id": "my7i0dvq1o0hr4",
+      "id": "my7iivqop0zwla",
       "name": "Own picture",
-      "seed": 1999510276,
+      "seed": 1467527935,
       "type": "frame",
       "version": 1,
-      "versionNonce": 1937511668,
+      "versionNonce": 1922004374,
       "width": 600,
       "x": 1540,
       "y": 560
     },
     {
       "height": 420,
-      "id": "my7i0dvqly25yg",
+      "id": "my7iivqos4phl8",
       "name": "Not sent",
-      "seed": 1386767369,
+      "seed": 1972535084,
       "type": "frame",
       "version": 1,
-      "versionNonce": 420209268,
+      "versionNonce": 115614191,
       "width": 1470,
       "x": 3870,
       "y": 560
@@ -397,64 +397,66 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqd3ai3c",
+          "id": "my7iivqrn167iz",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvpckz8ls",
+        "elementId": "my7iivqnog0jyi",
         "fixedPoint": [
-          0.5,
+          -0.01,
           0.5
         ],
         "mode": "orbit"
       },
+      "fixedSegments": null,
       "height": 0,
-      "id": "my7i0dvq13lr14",
+      "id": "my7iivqr2tlp2t",
       "points": [
         [
           0,
           0
         ],
         [
-          320,
+          308,
           0
         ]
       ],
-      "seed": 597500225,
+      "seed": 292980521,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvpnb4fti",
+        "elementId": "my7iivqnuygjq9",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 356942269,
-      "width": 320,
-      "x": 480,
+      "versionNonce": 1130255505,
+      "width": 308,
+      "x": 486,
       "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvq13lr14",
+      "containerId": "my7iivqr2tlp2t",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 30,
-      "id": "my7i0dvqd3ai3c",
+      "id": "my7iivqrn167iz",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Design your house",
-      "seed": 1447631122,
+      "seed": 1180466191,
       "text": "Design your house",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 1783897714,
+      "versionNonce": 1294802996,
       "verticalAlign": "middle",
       "width": 209.91,
       "x": 535.04,
@@ -463,64 +465,66 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvq88d8g",
+          "id": "my7iivqrg8wf7a",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvp94xfmi",
+        "elementId": "my7iivqor8hswm",
         "fixedPoint": [
-          0.5,
+          -0.01,
           0.5
         ],
         "mode": "orbit"
       },
+      "fixedSegments": null,
       "height": 0,
-      "id": "my7i0dvq4s6tsq",
+      "id": "my7iivqrqgzk1p",
       "points": [
         [
           0,
           0
         ],
         [
-          320,
+          308,
           0
         ]
       ],
-      "seed": 1543732771,
+      "seed": 1262104637,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvpckz8ls",
+        "elementId": "my7iivqnog0jyi",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 1543482282,
-      "width": 320,
-      "x": 1280,
+      "versionNonce": 923176447,
+      "width": 308,
+      "x": 1286,
       "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvq4s6tsq",
+      "containerId": "my7iivqrqgzk1p",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 60,
-      "id": "my7i0dvq88d8g",
+      "id": "my7iivqrg8wf7a",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Picks a tradition,\nthen Next",
-      "seed": 2078020636,
+      "seed": 85765499,
       "text": "Picks a tradition,\nthen Next",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 334787803,
+      "versionNonce": 2066594641,
       "verticalAlign": "middle",
       "width": 185.7,
       "x": 1347.15,
@@ -529,64 +533,66 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqj4hv8z",
+          "id": "my7iivqs530655",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvplwj5q",
+        "elementId": "my7iivqonl5pyp",
         "fixedPoint": [
-          0.5,
+          -0.01,
           0.5
         ],
         "mode": "orbit"
       },
+      "fixedSegments": null,
       "height": 0,
-      "id": "my7i0dvq8ikvt3",
+      "id": "my7iivqszgruuu",
       "points": [
         [
           0,
           0
         ],
         [
-          320,
+          308,
           0
         ]
       ],
-      "seed": 424040647,
+      "seed": 1408113090,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvp94xfmi",
+        "elementId": "my7iivqor8hswm",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 1842073415,
-      "width": 320,
-      "x": 2080,
+      "versionNonce": 138587113,
+      "width": 308,
+      "x": 2086,
       "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvq8ikvt3",
+      "containerId": "my7iivqszgruuu",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 60,
-      "id": "my7i0dvqj4hv8z",
+      "id": "my7iivqs530655",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Picks a picture,\nthen Next",
-      "seed": 2039830060,
+      "seed": 503450315,
       "text": "Picks a picture,\nthen Next",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 757697610,
+      "versionNonce": 1513293289,
       "verticalAlign": "middle",
       "width": 168.48,
       "x": 2155.76,
@@ -595,64 +601,66 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvq2kxr0s",
+          "id": "my7iivqs6t5lr8",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvpmmi1a0",
+        "elementId": "my7iivqozcwua2",
         "fixedPoint": [
-          0.5,
+          -0.01,
           0.5
         ],
         "mode": "orbit"
       },
+      "fixedSegments": null,
       "height": 0,
-      "id": "my7i0dvqtto117",
+      "id": "my7iivqssf64tv",
       "points": [
         [
           0,
           0
         ],
         [
-          320,
+          308,
           0
         ]
       ],
-      "seed": 637345992,
+      "seed": 1818627225,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvplwj5q",
+        "elementId": "my7iivqonl5pyp",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 529476283,
-      "width": 320,
-      "x": 2880,
+      "versionNonce": 261757932,
+      "width": 308,
+      "x": 2886,
       "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvqtto117",
+      "containerId": "my7iivqssf64tv",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 30,
-      "id": "my7i0dvq2kxr0s",
+      "id": "my7iivqs6t5lr8",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Finish",
-      "seed": 1589320427,
+      "seed": 1883539262,
       "text": "Finish",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 1334756930,
+      "versionNonce": 1533647678,
       "verticalAlign": "middle",
       "width": 66.14,
       "x": 3006.93,
@@ -661,64 +669,66 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqidbmbs",
+          "id": "my7iivqtqsczwo",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvpe9jk0c",
+        "elementId": "my7iivqoe56y4o",
         "fixedPoint": [
-          0.5,
+          -0.02,
           0.5
         ],
         "mode": "orbit"
       },
+      "fixedSegments": null,
       "height": 0,
-      "id": "my7i0dvqs60b1u",
+      "id": "my7iivqtucm8hs",
       "points": [
         [
           0,
           0
         ],
         [
-          360,
+          348,
           0
         ]
       ],
-      "seed": 79191943,
+      "seed": 557638867,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvpmmi1a0",
+        "elementId": "my7iivqozcwua2",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 1191502222,
-      "width": 360,
-      "x": 3680,
+      "versionNonce": 1298202893,
+      "width": 348,
+      "x": 3686,
       "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvqs60b1u",
+      "containerId": "my7iivqtucm8hs",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 60,
-      "id": "my7i0dvqidbmbs",
+      "id": "my7iivqtqsczwo",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Send to\nthe street",
-      "seed": 141396383,
+      "seed": 1223739616,
       "text": "Send to\nthe street",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 1293008132,
+      "versionNonce": 931083766,
       "verticalAlign": "middle",
       "width": 108.58,
       "x": 3805.71,
@@ -727,64 +737,66 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqkzhsm4",
+          "id": "my7iivqusxpijx",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvq3kdbwz",
+        "elementId": "my7iivqov1kvsa",
         "fixedPoint": [
-          0.5,
+          -0.01,
           0.5
         ],
         "mode": "orbit"
       },
+      "fixedSegments": null,
       "height": 0,
-      "id": "my7i0dvqbiqfml",
+      "id": "my7iivqu7j1ns",
       "points": [
         [
           0,
           0
         ],
         [
-          260,
+          248,
           0
         ]
       ],
-      "seed": 1140102360,
+      "seed": 1121988092,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvpe9jk0c",
+        "elementId": "my7iivqoe56y4o",
         "fixedPoint": [
-          0.5,
+          1.02,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 201551851,
-      "width": 260,
-      "x": 4300,
+      "versionNonce": 1640031910,
+      "width": 248,
+      "x": 4306,
       "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvqbiqfml",
+      "containerId": "my7iivqu7j1ns",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 30,
-      "id": "my7i0dvqkzhsm4",
+      "id": "my7iivqusxpijx",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Yes",
-      "seed": 1283375101,
+      "seed": 162189210,
       "text": "Yes",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 412475530,
+      "versionNonce": 1107157815,
       "verticalAlign": "middle",
       "width": 40.19,
       "x": 4409.91,
@@ -793,64 +805,66 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqosvsxa",
+          "id": "my7iivquk3vcuz",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvq1w5nmo",
+        "elementId": "my7iivqo623hu1",
         "fixedPoint": [
-          0.5,
+          -0.01,
           0.5
         ],
         "mode": "orbit"
       },
+      "fixedSegments": null,
       "height": 0,
-      "id": "my7i0dvqos05i3",
+      "id": "my7iivquhmduva",
       "points": [
         [
           0,
           0
         ],
         [
-          280,
+          268,
           0
         ]
       ],
-      "seed": 1342311982,
+      "seed": 2121644084,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvq3kdbwz",
+        "elementId": "my7iivqov1kvsa",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 1373753082,
-      "width": 280,
-      "x": 5040,
+      "versionNonce": 452513663,
+      "width": 268,
+      "x": 5046,
       "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvqos05i3",
+      "containerId": "my7iivquhmduva",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 30,
-      "id": "my7i0dvqosvsxa",
+      "id": "my7iivquk3vcuz",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Close",
-      "seed": 1627004471,
+      "seed": 1330361667,
       "text": "Close",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 722743667,
+      "versionNonce": 2059684200,
       "verticalAlign": "middle",
       "width": 63.65,
       "x": 5148.18,
@@ -859,22 +873,23 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvqceyzxz",
+          "id": "my7iivque0278",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvq59hkdn",
+        "elementId": "my7iivqop7s0mt",
         "fixedPoint": [
           0.5,
-          0.5
+          -0.02
         ],
         "mode": "orbit"
       },
-      "height": 320,
-      "id": "my7i0dvqclbq1f",
+      "fixedSegments": null,
+      "height": 308,
+      "id": "my7iivqu5jjbhk",
       "points": [
         [
           0,
@@ -882,41 +897,42 @@
         ],
         [
           0,
-          320
+          308
         ]
       ],
-      "seed": 362606964,
+      "seed": 1881435649,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvp94xfmi",
+        "elementId": "my7iivqor8hswm",
         "fixedPoint": [
           0.5,
-          0.5
+          1.02
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 344954351,
+      "versionNonce": 470183122,
       "width": 0,
       "x": 1840,
-      "y": 300
+      "y": 306
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvqclbq1f",
+      "containerId": "my7iivqu5jjbhk",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 30,
-      "id": "my7i0dvqceyzxz",
+      "id": "my7iivque0278",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Draw your own",
-      "seed": 794508585,
+      "seed": 1621574319,
       "text": "Draw your own",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 504935267,
+      "versionNonce": 507790061,
       "verticalAlign": "middle",
       "width": 174.72,
       "x": 1752.64,
@@ -925,88 +941,95 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvrs7nohy",
+          "id": "my7iivqv5rn1dx",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvplwj5q",
+        "elementId": "my7iivqonl5pyp",
         "fixedPoint": [
           0.5,
-          0.5
+          1.02
         ],
         "mode": "orbit"
       },
-      "height": 620,
-      "id": "my7i0dvrmuuicn",
+      "fixedSegments": null,
+      "height": 464,
+      "id": "my7iivqvkx8aew",
       "points": [
         [
           0,
           0
         ],
         [
-          320,
-          -620
+          554,
+          0
+        ],
+        [
+          554,
+          -464
         ]
       ],
-      "seed": 1281842601,
+      "seed": 338147706,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvq59hkdn",
+        "elementId": "my7iivqop7s0mt",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 1041306844,
-      "width": 320,
-      "x": 2080,
+      "versionNonce": 1187787025,
+      "width": 554,
+      "x": 2086,
       "y": 770
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvrmuuicn",
+      "containerId": "my7iivqvkx8aew",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 30,
-      "id": "my7i0dvrs7nohy",
+      "id": "my7iivqv5rn1dx",
+      "labelPosition": 0.27,
       "lineHeight": 1.25,
       "originalText": "Done, then Next",
-      "seed": 934644748,
+      "seed": 1295646297,
       "text": "Done, then Next",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 401837230,
+      "versionNonce": 169541111,
       "verticalAlign": "middle",
       "width": 183.46,
-      "x": 2148.27,
-      "y": 445
+      "x": 2271.27,
+      "y": 755
     },
     {
       "boundElements": [
         {
-          "id": "my7i0dvr663eqd",
+          "id": "my7iivqv4tg9pf",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvqwaik8k",
+        "elementId": "my7iivqoh2zxim",
         "fixedPoint": [
           0.5,
-          0.5
+          -0.02
         ],
         "mode": "orbit"
       },
-      "height": 370,
-      "id": "my7i0dvralu0se",
+      "fixedSegments": null,
+      "height": 358,
+      "id": "my7iivqvmk5zcx",
       "points": [
         [
           0,
@@ -1014,42 +1037,43 @@
         ],
         [
           0,
-          370
+          358
         ]
       ],
-      "seed": 1035760437,
+      "seed": 469455523,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvpe9jk0c",
+        "elementId": "my7iivqoe56y4o",
         "fixedPoint": [
           0.5,
-          0.5
+          1.03
         ],
         "mode": "orbit"
       },
       "strokeColor": "#e03131",
       "type": "arrow",
       "version": 2,
-      "versionNonce": 2023406517,
+      "versionNonce": 2054462726,
       "width": 0,
       "x": 4170,
-      "y": 250
+      "y": 256
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvralu0se",
+      "containerId": "my7iivqvmk5zcx",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 30,
-      "id": "my7i0dvr663eqd",
+      "id": "my7iivqv4tg9pf",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "No",
-      "seed": 1288316155,
+      "seed": 1388002036,
       "text": "No",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 1101240954,
+      "versionNonce": 1697316779,
       "verticalAlign": "middle",
       "width": 32.45,
       "x": 4153.78,
@@ -1058,64 +1082,66 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvr1fxx58",
+          "id": "my7iivqvun3m18",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvqll8ts5",
+        "elementId": "my7iivqo70e2kr",
         "fixedPoint": [
-          0.5,
+          -0.01,
           0.5
         ],
         "mode": "orbit"
       },
+      "fixedSegments": null,
       "height": 0,
-      "id": "my7i0dvr4iuw5w",
+      "id": "my7iivqvs2l4oa",
       "points": [
         [
           0,
           0
         ],
         [
-          390,
+          378,
           0
         ]
       ],
-      "seed": 1460328742,
+      "seed": 414883930,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvqwaik8k",
+        "elementId": "my7iivqoh2zxim",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 1813963467,
-      "width": 390,
-      "x": 4410,
+      "versionNonce": 559591008,
+      "width": 378,
+      "x": 4416,
       "y": 770
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvr4iuw5w",
+      "containerId": "my7iivqvs2l4oa",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 60,
-      "id": "my7i0dvr1fxx58",
+      "id": "my7iivqvun3m18",
+      "labelPosition": 0.5,
       "lineHeight": 1.25,
       "originalText": "Close, then opens\nthe new house",
-      "seed": 94417053,
+      "seed": 2142264067,
       "text": "Close, then opens\nthe new house",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 834070157,
+      "versionNonce": 1910770854,
       "verticalAlign": "middle",
       "width": 201.18,
       "x": 4504.41,
@@ -1124,83 +1150,89 @@
     {
       "boundElements": [
         {
-          "id": "my7i0dvr1gmjzp",
+          "id": "my7iivqw3ahra6",
           "type": "text"
         }
       ],
-      "elbowed": false,
+      "elbowed": true,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "my7i0dvq1w5nmo",
+        "elementId": "my7iivqo623hu1",
         "fixedPoint": [
           0.5,
-          0.5
+          1.02
         ],
         "mode": "orbit"
       },
-      "height": 320,
-      "id": "my7i0dvrnhc1x0",
+      "fixedSegments": null,
+      "height": 464,
+      "id": "my7iivqw8djug4",
       "points": [
         [
           0,
           0
         ],
         [
-          520,
-          -320
+          274,
+          0
+        ],
+        [
+          274,
+          -464
         ]
       ],
-      "seed": 611993366,
+      "seed": 451565429,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "my7i0dvqll8ts5",
+        "elementId": "my7iivqo70e2kr",
         "fixedPoint": [
-          0.5,
+          1.01,
           0.5
         ],
         "mode": "orbit"
       },
       "type": "arrow",
       "version": 2,
-      "versionNonce": 1425089193,
-      "width": 520,
-      "x": 5040,
-      "y": 620
+      "versionNonce": 1044550680,
+      "width": 274,
+      "x": 5286,
+      "y": 770
     },
     {
       "autoResize": true,
-      "containerId": "my7i0dvrnhc1x0",
+      "containerId": "my7iivqw8djug4",
       "fontFamily": 6,
       "fontSize": 24,
       "height": 60,
-      "id": "my7i0dvr1gmjzp",
+      "id": "my7iivqw3ahra6",
+      "labelPosition": 0.69,
       "lineHeight": 1.25,
       "originalText": "Send to the street,\nand it goes through",
-      "seed": 2090124245,
+      "seed": 286879147,
       "text": "Send to the street,\nand it goes through",
       "textAlign": "center",
       "type": "text",
       "version": 2,
-      "versionNonce": 1646911480,
+      "versionNonce": 1307180001,
       "verticalAlign": "middle",
       "width": 220.15,
-      "x": 5189.93,
-      "y": 430
+      "x": 5449.93,
+      "y": 508
     },
     {
       "autoResize": true,
       "fontFamily": 6,
       "fontSize": 32,
       "height": 40,
-      "id": "my7i0dvr2eo09j",
+      "id": "my7iivqwxyyduq",
       "lineHeight": 1.25,
       "originalText": "What this is based on",
-      "seed": 1087664282,
+      "seed": 944172423,
       "text": "What this is based on",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 91063724,
+      "versionNonce": 30818277,
       "verticalAlign": "top",
       "width": 326.81,
       "x": 0,
@@ -1211,15 +1243,15 @@
       "fontFamily": 6,
       "fontSize": 26,
       "height": 162.5,
-      "id": "my7i0dvsoe5vdw",
+      "id": "my7iivqxv1y4z0",
       "lineHeight": 1.25,
       "originalText": "Seen working on Dec 28, 2026, by designing a house on a copy of the published street. Every arrow was clicked. The answers to sending, yes and no, were set for the test, so nothing reached the real street.\nThe street is one page that changes, so only the first step is live. The others are pictures taken on that walk.\nWorth fixing: when a design doesn’t send, the postcard looks almost the same, only without its postmark. Nothing says it failed until you open the house.\nLeft out: blending two traditions, choosing colors, keeping editing, remixing, saving the postcard, the tour, and arriving by a shared link.",
-      "seed": 661694520,
+      "seed": 1091922376,
       "text": "Seen working on Dec 28, 2026, by designing a house on a copy of the published street. Every arrow was clicked. The answers to sending, yes and no, were set for the test, so nothing\nreached the real street.\nThe street is one page that changes, so only the first step is live. The others are pictures taken on that walk.\nWorth fixing: when a design doesn’t send, the postcard looks almost the same, only without its postmark. Nothing says it failed until you open the house.\nLeft out: blending two traditions, choosing colors, keeping editing, remixing, saving the postcard, the tour, and arriving by a shared link.",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 1826993399,
+      "versionNonce": 1252886330,
       "verticalAlign": "top",
       "width": 2300,
       "x": 0,
