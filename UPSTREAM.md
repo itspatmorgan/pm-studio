@@ -16,6 +16,7 @@ Small and independent: one pull request each.
 
 - **A system shows itself first.** A system's own overview content (`intro` in `intro.tsx`) comes ahead of the counts, where it came after them: `pages/SystemOverview.tsx` and `context/interface.md` in `src/platform/modules/systems/`.
 - **A theme names its own color groups.** A `@group` comment in `theme.css` makes a section of the Colors page, with a line on what it's for, so a system with its own color roles isn't sorted by guesswork. `themeTokens.ts` and its test, and `pages/foundations.tsx`, in `src/platform/modules/systems/`; documented in its README (Theme).
+- **A busy build reaches Media.** A build no longer fails with `ETIMEDOUT` when it holds Node's thread for longer than the 250 ms Node gives a connection: `node/network.ts` and its test, and the README's line on it, in `src/platform/modules/media/`.
 
 ## 2. CSS fitting
 
