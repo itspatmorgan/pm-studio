@@ -3,37 +3,40 @@ import { useState, type ComponentType } from 'react';
 import { patrick } from '@/systems/uads/components/portrait';
 import { small } from '@/systems/uads/components/type';
 import LinkedIn1 from './linkedin/banner/v01';
-import LinkedIn2 from './linkedin/banner/v02';
-import LinkedIn3 from './linkedin/banner/v03';
-import LinkedIn4 from './linkedin/banner/v04';
-import Studio1 from './linkedin/design-studio-card/v01';
+import LinkedIn5 from './linkedin/banner/v05';
+import LinkedIn6 from './linkedin/banner/v06';
+import LinkedIn7 from './linkedin/banner/v07';
+import LinkedIn8 from './linkedin/banner/v08';
 import Studio2 from './linkedin/design-studio-card/v02';
-import Newsletter1 from './linkedin/newsletter-card/v01';
+import Studio3 from './linkedin/design-studio-card/v03';
 import Newsletter2 from './linkedin/newsletter-card/v02';
-import Website1 from './linkedin/website-card/v01';
+import Newsletter3 from './linkedin/newsletter-card/v03';
 import Website2 from './linkedin/website-card/v02';
+import Website3 from './linkedin/website-card/v03';
 import X1 from './x/header/v01';
-import X2 from './x/header/v02';
-import X3 from './x/header/v03';
-import X4 from './x/header/v04';
+import X5 from './x/header/v05';
+import X6 from './x/header/v06';
+import X7 from './x/header/v07';
+import X8 from './x/header/v08';
 
-// The pictures where they'll be seen: under the profile photo and at the size each site shows them. It draws only what sits
-// around them, in the sites' own light colors, from Patrick's profiles on 2026-12-28.
+// The pictures still in the running, where they'll be seen: under the profile photo and at the size each site shows them. It draws
+// only what sits around them, in the sites' own light colors, from Patrick's profiles on 2026-12-28.
 
 const banners = [
-  { name: 'Plan to wings', linkedin: LinkedIn1, x: X1 },
-  { name: 'At night', linkedin: LinkedIn2, x: X2 },
-  { name: 'One feather', linkedin: LinkedIn3, x: X3 },
-  { name: 'Two in flight', linkedin: LinkedIn4, x: X4 },
+  { name: 'v01 Plan to wings', linkedin: LinkedIn1, x: X1 },
+  { name: 'v05 Wings to the right', linkedin: LinkedIn5, x: X5 },
+  { name: 'v06 Feathers in order', linkedin: LinkedIn6, x: X6 },
+  { name: 'v07 Plan to open country', linkedin: LinkedIn7, x: X7 },
+  { name: 'v08 Wall of plates', linkedin: LinkedIn8, x: X8 },
 ];
 const cards = [
-  { name: 'Drawings', set: [Website1, Studio1, Newsletter1] },
-  { name: 'The real thing', set: [Website2, Studio2, Newsletter2] },
+  { name: 'v02 The real thing', set: [Website2, Studio2, Newsletter2] },
+  { name: 'v03 One family', set: [Website3, Studio3, Newsletter3] },
 ];
 const LINKS = [
   ['My website', 'itspatmorgan.com'],
   ['Design Studio', 'itspatmorgan.com'],
-  ['Unknown Arts', 'unknownarts.co'],
+  ['Unknown Arts', 'unknownarts.com'],
 ];
 
 function Choose({ label, names, at, set }: { label: string; names: string[]; at: number; set: (i: number) => void }) {
@@ -94,12 +97,12 @@ function XProfile({ Banner, phone }: { Banner: ComponentType; phone?: boolean })
 }
 
 export default function InPlace() {
-  const [banner, setBanner] = useState(0);
-  const [card, setCard] = useState(0);
+  const [banner, setBanner] = useState(1);
+  const [card, setCard] = useState(1);
   const { linkedin, x } = banners[banner];
   const { set } = cards[card];
   return (
-    <main className="min-h-screen bg-background px-5 py-10 text-foreground md:px-12">
+    <main className="min-h-screen bg-background px-5 py-20 text-foreground md:px-12">
       <div className="mb-10 grid gap-3">
         <Choose label="Banner" names={banners.map(b => b.name)} at={banner} set={setBanner} />
         <Choose label="Cards" names={cards.map(c => c.name)} at={card} set={setCard} />
