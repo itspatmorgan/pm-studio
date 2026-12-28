@@ -3,35 +3,35 @@ import { useState, type ComponentType } from 'react';
 import { patrick } from '@/systems/uads/components/portrait';
 import { small } from '@/systems/uads/components/type';
 import LinkedIn1 from './linkedin/banner/v01';
-import LinkedIn5 from './linkedin/banner/v05';
 import LinkedIn6 from './linkedin/banner/v06';
 import LinkedIn7 from './linkedin/banner/v07';
 import LinkedIn8 from './linkedin/banner/v08';
-import Studio2 from './linkedin/design-studio-card/v02';
+import LinkedIn9 from './linkedin/banner/v09';
 import Studio3 from './linkedin/design-studio-card/v03';
-import Newsletter2 from './linkedin/newsletter-card/v02';
 import Newsletter3 from './linkedin/newsletter-card/v03';
-import Website2 from './linkedin/website-card/v02';
+import Newsletter4 from './linkedin/newsletter-card/v04';
 import Website3 from './linkedin/website-card/v03';
+import Website4 from './linkedin/website-card/v04';
 import X1 from './x/header/v01';
-import X5 from './x/header/v05';
 import X6 from './x/header/v06';
 import X7 from './x/header/v07';
 import X8 from './x/header/v08';
+import X9 from './x/header/v09';
 
 // The pictures still in the running, where they'll be seen: under the profile photo and at the size each site shows them. It draws
 // only what sits around them, in the sites' own light colors, from Patrick's profiles on 2026-12-28.
 
 const banners = [
   { name: 'v01 Plan to wings', linkedin: LinkedIn1, x: X1 },
-  { name: 'v05 Wings to the right', linkedin: LinkedIn5, x: X5 },
+  { name: 'v09 Open wings, turned', linkedin: LinkedIn9, x: X9 },
   { name: 'v06 Feathers in order', linkedin: LinkedIn6, x: X6 },
   { name: 'v07 Plan to open country', linkedin: LinkedIn7, x: X7 },
   { name: 'v08 Wall of plates', linkedin: LinkedIn8, x: X8 },
 ];
 const cards = [
-  { name: 'v02 The real thing', set: [Website2, Studio2, Newsletter2] },
-  { name: 'v03 One family', set: [Website3, Studio3, Newsletter3] },
+  { name: 'v03 One pattern', set: [Website3, Studio3, Newsletter3] },
+  // Design Studio's card didn't change, so it's still v03.
+  { name: 'v04 A pattern each', set: [Website4, Studio3, Newsletter4] },
 ];
 const LINKS = [
   ['My website', 'itspatmorgan.com'],

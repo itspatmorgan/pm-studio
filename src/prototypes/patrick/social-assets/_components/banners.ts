@@ -1,5 +1,6 @@
 import { inOrder } from './in-order';
 import { oneFeather } from './one-feather';
+import { openWings } from './open-wings';
 import { planToLines } from './plan-to-lines';
 import { planToWings } from './plan-to-wings';
 import { twoInFlight } from './two-in-flight';
@@ -13,6 +14,7 @@ export const banners = {
   planAtNight: { draw: planToWings(), on: 'night' },
   featherOnSand: { draw: oneFeather({ from: [-0.02, 1.02], bend: [0.6, 1.0], to: [1.04, -0.12], wide: 0.46, barbs: 34 }), on: 'sand' },
   wingsToTheRight: { draw: wingsToTheRight(), on: 'paper' },
+  openWings: { draw: openWings(), on: 'paper' },
   inOrder: { draw: inOrder, on: 'paper' },
   planToLines: { draw: planToLines(), on: 'paper' },
   flight: { draw: twoInFlight, on: 'night' },
