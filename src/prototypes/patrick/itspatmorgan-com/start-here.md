@@ -8,7 +8,7 @@ itspatmorgan.com, built from these views.
 
 ## The pages
 
-The six in the site's navigation, in its order. [Key screens](./key-screens.excalidraw) shows them side by side.
+The six in the site's navigation, in its order. [Key screens](./key-screens.excalidraw) shows them side by side. [Trying Design Studio](./trying-design-studio.excalidraw) shows the way from hearing about it to setting it up.
 
 ![Home](./home.tsx)
 
