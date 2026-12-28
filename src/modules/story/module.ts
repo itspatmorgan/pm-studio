@@ -7,7 +7,7 @@ export default {
   id: 'story',
   label: 'Story',
   version: '0.1.0',
-  requires: '0.8.0',
+  requires: '0.9.0',
   description: 'Keeps a case study’s or product page’s story in step with its storyboard canvas.',
   optional: true,
   instructions: [{ path: 'skills/write-story/', when: 'asks for a case study’s or a product page’s prototype, its storyboard or its story' }],
