@@ -2,32 +2,23 @@
 import { useState, type ComponentType } from 'react';
 import { patrick } from '@/systems/uads/components/portrait';
 import { small } from '@/systems/uads/components/type';
-import LinkedIn16 from './linkedin/banner/v16';
 import LinkedIn18 from './linkedin/banner/v18';
-import LinkedIn19 from './linkedin/banner/v19';
-import LinkedIn20 from './linkedin/banner/v20';
-import LinkedIn21 from './linkedin/banner/v21';
-import LinkedIn22 from './linkedin/banner/v22';
+import LinkedIn23 from './linkedin/banner/v23';
+import LinkedIn24 from './linkedin/banner/v24';
 import Studio5 from './linkedin/design-studio-card/v05';
 import Newsletter9 from './linkedin/newsletter-card/v09';
 import Website6 from './linkedin/website-card/v06';
-import X16 from './x/header/v16';
 import X18 from './x/header/v18';
-import X19 from './x/header/v19';
-import X20 from './x/header/v20';
-import X21 from './x/header/v21';
-import X22 from './x/header/v22';
+import X23 from './x/header/v23';
+import X24 from './x/header/v24';
 
 // The pictures still in the running, where they'll be seen: under the profile photo and at the size each site shows them. It draws
 // only what sits around them, in the sites' own light colors, from Patrick's profiles on 2026-12-28.
 
 const banners = [
-  { name: 'v18 Ruled to ribbon', linkedin: LinkedIn18, x: X18 },
-  { name: 'v21 Ribbon on sand', linkedin: LinkedIn21, x: X21 },
-  { name: 'v22 Ribbon at night', linkedin: LinkedIn22, x: X22 },
-  { name: 'v19 The mark', linkedin: LinkedIn19, x: X19 },
-  { name: 'v20 The mark, loosening', linkedin: LinkedIn20, x: X20 },
-  { name: 'v16 Crossfade', linkedin: LinkedIn16, x: X16 },
+  { name: 'v23 Signed', linkedin: LinkedIn23, x: X23 },
+  { name: 'v24 Drawn by the lines', linkedin: LinkedIn24, x: X24 },
+  { name: 'v18 No mark', linkedin: LinkedIn18, x: X18 },
 ];
 // The cards are final for now.
 const cards = [Website6, Studio5, Newsletter9];

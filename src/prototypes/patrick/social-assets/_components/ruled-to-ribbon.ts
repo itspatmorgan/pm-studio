@@ -21,9 +21,8 @@ const ribbon = (u: number, k: number) => {
   return middle - wide * Math.cos(Math.PI * 0.86 * k + 0.22 + turn * (0.62 + 0.38 * k));
 };
 
-export const ruledToRibbon: Draw = (ctx, w, h) => {
-  ctx.lineWidth = 1.1;
-  ctx.globalAlpha = 0.6;
+/** Every line, one under the other, with whatever pen the drawing has set. */
+export function ribbonLines(ctx: CanvasRenderingContext2D, w: number, h: number) {
   for (let i = 0; i < LINES; i++) {
     const k = i / (LINES - 1);
     const ruled = (i + 0.5) / LINES;
@@ -35,5 +34,11 @@ export const ruledToRibbon: Draw = (ctx, w, h) => {
     }
     ctx.stroke();
   }
+}
+
+export const ruledToRibbon: Draw = (ctx, w, h) => {
+  ctx.lineWidth = 1.1;
+  ctx.globalAlpha = 0.6;
+  ribbonLines(ctx, w, h);
   ctx.globalAlpha = 1;
 };

@@ -7,6 +7,7 @@ import { openWings } from './open-wings';
 import { planToFeathers } from './plan-to-feathers';
 import { planToLines } from './plan-to-lines';
 import { planToWings } from './plan-to-wings';
+import { ribbonEngraved, ribbonSigned } from './ribbon-and-mark';
 import { ruledToRibbon } from './ruled-to-ribbon';
 import { thread } from './thread';
 import { twoInFlight } from './two-in-flight';
@@ -31,6 +32,8 @@ export const banners = {
   ruledToRibbon: { draw: ruledToRibbon, on: 'paper' },
   ribbonOnSand: { draw: ruledToRibbon, on: 'sand' },
   ribbonAtNight: { draw: ruledToRibbon, on: 'night' },
+  ribbonSigned: { draw: ribbonSigned, on: 'paper' },
+  ribbonEngraved: { draw: ribbonEngraved, on: 'paper' },
   bigMark: { draw: bigMark, on: 'sand' },
   markComingLoose: { draw: markComingLoose, on: 'sand' },
   flight: { draw: twoInFlight, on: 'night' },
