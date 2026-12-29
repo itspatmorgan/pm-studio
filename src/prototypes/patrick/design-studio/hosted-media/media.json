@@ -17,6 +17,14 @@
       "sha256": "87274797b5b4ad0a6bec553714c69b8210b08fc80db15e36e88f4111e70c4993",
       "size": 7847244
     },
+    "films/home-v05.json": {
+      "sha256": "5e4e2b7cf2b17e2f4b0a6cc1ebc9ea1e1eae7b31c973de94f08c809bbd3f56d1",
+      "size": 1501185
+    },
+    "films/home-v06.mp4": {
+      "sha256": "35bf96683b0e3515d29e7b571b7c636b4da7cfcf6c07a2af1fd8de9e62deb642",
+      "size": 640041
+    },
     "films/prototypes-v01.json": {
       "sha256": "b251f0d7441cc9fb808682ccfaa79b274de2909ab9eb0e47dfe3decb4e1a28fd",
       "size": 1500361

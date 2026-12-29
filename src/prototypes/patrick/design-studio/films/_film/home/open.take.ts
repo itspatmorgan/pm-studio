@@ -4,7 +4,9 @@ import { front } from './front.ts';
 // Home as it opens, and the street opened from it.
 export default {
   ...front,
-  async play({ page, mark, hold, click, skip }) {
+  async play({ page, mark, hold, click, move, skip }) {
+    // Clear of the pictures, which name themselves under the pointer.
+    await move({ x: 640, y: 440 }, 0);
     await skip(500);
     mark('home');
     await hold(4300);

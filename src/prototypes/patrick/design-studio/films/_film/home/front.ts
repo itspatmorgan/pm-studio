@@ -3,6 +3,12 @@ import type { Page } from '@module/film';
 /** The studio's front page, as it opens. */
 export const front = { address: '/', viewport: { width: 1440, height: 900 }, density: 2, preroll: 5000 };
 
+/** What's pressed shows the press and goes no further: where it leads is the next shot. */
+export const held = (page: Page) =>
+  page.evaluate(() =>
+    addEventListener('click', e => (e.stopImmediatePropagation(), e.preventDefault()), true),
+  );
+
 /** Moves the front page without showing it move. */
 export const to = (page: Page, top: number) =>
   page.evaluate(top => {
