@@ -36,6 +36,14 @@ test('writes the address of every file in its folders, and again when one change
   assert.equal(unrecorded(root, shelf).length, 1);
 });
 
+test('leaves saved exports private', () => {
+  const { root, folder, add } = studio();
+  fs.mkdirSync(path.join(folder, 'exports'));
+  add('exports/draft.jpg', 'a draft');
+  assert.deepEqual(record(root, shelf), []);
+  assert.equal(readManifest(folder).files['exports/draft.jpg'].released, undefined);
+});
+
 test('publishes only what is not on the shelf, by hash', async () => {
   const { root, add } = studio();
   const a = add('stills/a.WEBP', 'a');

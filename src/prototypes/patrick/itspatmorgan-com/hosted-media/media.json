@@ -3,67 +3,83 @@
   "files": {
     "ds-home-dark.jpg": {
       "sha256": "79eb933c09f83da168538d8ab97e25de0e3ed00d7cdf91f3fa30111006762184",
-      "size": 172271
+      "size": 172271,
+      "released": "https://media.itspatmorgan.com/79eb933c09f83da168538d8ab97e25de0e3ed00d7cdf91f3fa30111006762184.jpg"
     },
     "ds-home-dark.mp4": {
       "sha256": "9166160447b7f9460e319c8a9ceeba7db088f31d9be663335559a116cd8e71ff",
-      "size": 1803598
+      "size": 1803598,
+      "released": "https://media.itspatmorgan.com/9166160447b7f9460e319c8a9ceeba7db088f31d9be663335559a116cd8e71ff.mp4"
     },
     "ds-home.jpg": {
       "sha256": "3d4c60bc05bc092ad3dce608f4bc7e20b4e5869347d47819dbdcdfa2573f31a0",
-      "size": 208741
+      "size": 208741,
+      "released": "https://media.itspatmorgan.com/3d4c60bc05bc092ad3dce608f4bc7e20b4e5869347d47819dbdcdfa2573f31a0.jpg"
     },
     "ds-home.mp4": {
       "sha256": "8d4f537b827d12b6c9ea65154c6c769b2166adb4fde5c7ba0c053f4d40258114",
-      "size": 2238092
+      "size": 2238092,
+      "released": "https://media.itspatmorgan.com/8d4f537b827d12b6c9ea65154c6c769b2166adb4fde5c7ba0c053f4d40258114.mp4"
     },
     "ds-prototypes-dark.jpg": {
       "sha256": "70eddc12ada14f9d3ab3be4f1abc5f611a1cdee8fdee8471e735d01bfd6a85dc",
-      "size": 337572
+      "size": 337572,
+      "released": "https://media.itspatmorgan.com/70eddc12ada14f9d3ab3be4f1abc5f611a1cdee8fdee8471e735d01bfd6a85dc.jpg"
     },
     "ds-prototypes-dark.mp4": {
       "sha256": "e2ae34f79bdcd4bdb418f0a576693fa75034329ea1b1a636f1ca5e81d930c2c5",
-      "size": 2710275
+      "size": 2710275,
+      "released": "https://media.itspatmorgan.com/e2ae34f79bdcd4bdb418f0a576693fa75034329ea1b1a636f1ca5e81d930c2c5.mp4"
     },
     "ds-prototypes.jpg": {
       "sha256": "9e5628a824fd5dd6ca4d95859deda09e7486d11876d21d7fea3d5c4ab78f745d",
-      "size": 338331
+      "size": 338331,
+      "released": "https://media.itspatmorgan.com/9e5628a824fd5dd6ca4d95859deda09e7486d11876d21d7fea3d5c4ab78f745d.jpg"
     },
     "ds-prototypes.mp4": {
       "sha256": "279b9cc81d6bcfa07abee1322fb03a3c833fffcdfc15cc0169ec1824cbd46c16",
-      "size": 2697928
+      "size": 2697928,
+      "released": "https://media.itspatmorgan.com/279b9cc81d6bcfa07abee1322fb03a3c833fffcdfc15cc0169ec1824cbd46c16.mp4"
     },
     "ds-systems-dark.jpg": {
       "sha256": "d12929deebe597900c31cb2ad3edb2df760450d6b367d50bc05f7b0a0aa58868",
-      "size": 252394
+      "size": 252394,
+      "released": "https://media.itspatmorgan.com/d12929deebe597900c31cb2ad3edb2df760450d6b367d50bc05f7b0a0aa58868.jpg"
     },
     "ds-systems-dark.mp4": {
       "sha256": "3a479cb03ffa6af2ba737595b5925a4930b83aa5dbb3f8a5594ecc91e53c9abe",
-      "size": 2440649
+      "size": 2440649,
+      "released": "https://media.itspatmorgan.com/3a479cb03ffa6af2ba737595b5925a4930b83aa5dbb3f8a5594ecc91e53c9abe.mp4"
     },
     "ds-systems.jpg": {
       "sha256": "db2e5909c48cc26f97ecc823a3379f7713f076b193930fbe085bf7d819756b77",
-      "size": 300166
+      "size": 300166,
+      "released": "https://media.itspatmorgan.com/db2e5909c48cc26f97ecc823a3379f7713f076b193930fbe085bf7d819756b77.jpg"
     },
     "ds-systems.mp4": {
       "sha256": "e6d9ee28a68906faff4d983adc83ee3ef0ac2b25f0b19dd76ccac8449d7b84bc",
-      "size": 2616505
+      "size": 2616505,
+      "released": "https://media.itspatmorgan.com/e6d9ee28a68906faff4d983adc83ee3ef0ac2b25f0b19dd76ccac8449d7b84bc.mp4"
     },
     "ds-visuals-dark.jpg": {
       "sha256": "910720dcd7cb78883e3b52e8bd67c431cff612614266bc73477943688b2e5116",
-      "size": 146471
+      "size": 146471,
+      "released": "https://media.itspatmorgan.com/910720dcd7cb78883e3b52e8bd67c431cff612614266bc73477943688b2e5116.jpg"
     },
     "ds-visuals-dark.mp4": {
       "sha256": "93735deab474705df9b0af9cf7bca2e93af3364448fa09c6437389dc457f1acb",
-      "size": 1662456
+      "size": 1662456,
+      "released": "https://media.itspatmorgan.com/93735deab474705df9b0af9cf7bca2e93af3364448fa09c6437389dc457f1acb.mp4"
     },
     "ds-visuals.jpg": {
       "sha256": "0d3c93bb5c3b11d69add84fc8ef81f414d1596f4a5ef769cc4f0c3c5acb11778",
-      "size": 149514
+      "size": 149514,
+      "released": "https://media.itspatmorgan.com/0d3c93bb5c3b11d69add84fc8ef81f414d1596f4a5ef769cc4f0c3c5acb11778.jpg"
     },
     "ds-visuals.mp4": {
       "sha256": "b2593a744841124cdd80fa71db92bdd7140d0c4f2b13c6fd157b3028b09fd77c",
-      "size": 1637678
+      "size": 1637678,
+      "released": "https://media.itspatmorgan.com/b2593a744841124cdd80fa71db92bdd7140d0c4f2b13c6fd157b3028b09fd77c.mp4"
     },
     "exports/visuals-share-cards-about-v01-1200x630.jpg": {
       "sha256": "739e02fd5de114d2f9745e2397584ec335144ef16badd7baf88625852d72031b",
