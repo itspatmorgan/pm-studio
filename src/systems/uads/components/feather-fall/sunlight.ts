@@ -24,7 +24,7 @@ export function sunlight(him: HTMLImageElement) {
 
   return (seconds: number) => {
     const { ctx } = small;
-    const shade = 'rgb(140 95 45 / 0.2)';
+    const shade = 'rgb(140 95 45 / 0.12)';
     ctx.setTransform(SMALL / WIDE, 0, 0, SMALL / WIDE, 0, 0);
     ctx.clearRect(0, 0, WIDE, WIDE);
     ctx.fillStyle = shade;

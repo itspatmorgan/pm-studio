@@ -194,7 +194,7 @@ export function FeatherFall({ at }: { /** Held at a moment, in seconds from when
       const rand = random(5);
       // The tip is the first to go. Each is lifted its own way on the same air.
       const barbs = barbsOf(feather, long).map(b => ({ ...b, wait: (1 - b.u) * 0.56 + rand() * 0.1, away: (0.23 + rand() * 0.55) * long, up: (0.3 + rand() * 0.64) * long, spin: (rand() - 0.5) * 2.6, sway: rand() * 6 }));
-      made = { feather, photo, near: shadowOf(photo.canvas, 6), far: shadowOf(photo.canvas, 18), barbs };
+      made = { feather, photo, near: shadowOf(photo.canvas, 10), far: shadowOf(photo.canvas, 26), barbs };
     };
 
     const render = (now: number) => {
@@ -269,11 +269,11 @@ export function FeatherFall({ at }: { /** Held at a moment, in seconds from when
       behind.globalCompositeOperation = 'source-over';
       behind.clearRect(0, 0, wall.width, wall.height);
       behind.setTransform(dpr, 0, 0, dpr, -left * dpr, -over * dpr);
-      shade(far, behind, 26 * lift + 6, 34 * lift + 6, 0.36);
+      shade(far, behind, 26 * lift + 6, 34 * lift + 6, 0.18);
       behind.globalCompositeOperation = 'destination-out';
       behind.drawImage(him, bx, by, inner, inner);
       ctx.drawImage(wall, left, over, size, size);
-      shade(near, ctx, 2 + 5 * lift, 4 + 9 * lift, 0.6 * (1 - lift));
+      shade(near, ctx, 2 + 5 * lift, 4 + 9 * lift, 0.38 * (1 - lift));
       if (!apart) {
         put(ctx);
         print();
