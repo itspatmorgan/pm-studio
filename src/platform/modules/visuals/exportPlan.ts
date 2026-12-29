@@ -109,11 +109,7 @@ export function chooseVersions(index: VisualsContribution, what: string[]) {
     const owner = index.visuals.find(v => v.versions.some(version => version.studioId === name));
     if (prototype) index.visuals.filter(v => v.prototype === prototype.id).forEach(v => add(v));
     else if (visual) add(visual);
-    else if (owner)
-      add(
-        owner,
-        owner.versions.find(v => v.studioId === name)!,
-      );
+    else if (owner) add(owner, owner.versions.find(v => v.studioId === name)!);
     else throw new Error(`Nothing called “${name}”: name a prototype, a visual (prototype/folder) or a version’s ID.`);
   }
   return chosen;
