@@ -197,6 +197,8 @@ Chrome draws the edit, and `compositor.js` runs in that page. Each shot is a can
 shot and nothing else is read straight back; only a frame with something over it, or on its way to the next shot, is taken as a picture of the page. ffmpeg encodes the frames as they come
 (`node/compose.ts`) and mixes the sound. Nothing is encoded twice, and a 27-second film takes half a minute.
 
+Before building something new here, see how others did it: [What Film learns from](REFERENCES.md) says where to look for what.
+
 ### Made for the web
 
 Films are for sites and social posts: H.264 at 1080p, which every browser plays and every network asks for. 30 frames a
