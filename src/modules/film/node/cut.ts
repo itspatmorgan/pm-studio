@@ -1,28 +1,22 @@
-// Cuts a take: draws each frame again through the camera, with the pointer over it, and encodes it. The step sheet is drawn
-// the same way: one still of what each step did.
+// What's made of a take as it's filmed and after: its footage, where the camera and the pointer are in each frame of it (which
+// compositor.js draws), and the sheets of stills to look over.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Page } from 'playwright';
 import { follow, plan, whole } from '../camera.ts';
 import type { Size, Track } from '../lib/take.ts';
 import { launch } from './record.ts';
 import { SHAPES } from './sizes.ts';
 
-const POINTER =
-  '<svg width="54" height="61" viewBox="0 0 15 17" style="overflow:visible;filter:drop-shadow(0 3px 5px rgb(0 0 0/.3))"><path d="M1 1v12.2l3.3-3 2.1 4.9 2.3-1-2.1-4.8h4.5z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>';
-
 /** Pixels for each CSS pixel that fill these shapes when the camera shows as much of the page as it can. */
 export const densityFor = (viewport: Size, shapes: string[]) => Math.max(...shapes.map(s => SHAPES[s].width / whole(viewport, SHAPES[s]).width));
 
-const FINGER = '<b style="position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.45);box-shadow:0 0 0 1.5px rgb(255 255 255/.9),0 2px 10px rgb(0 0 0/.3)"></b>';
-
 /** Encodes frames as they're made, so none is ever kept as a file: a minute of pictures takes gigabytes. */
-export function encoder(file: string, fps: number, { crf, preset }: { crf: number; preset: string }) {
+function encoder(file: string, fps: number, { crf, preset }: { crf: number; preset: string }) {
   const child = spawn(
     'ffmpeg',
-    ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,scale=in_range=full:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p', '-c:v', 'libx264', '-preset', preset, '-crf', String(crf), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', file],
+    ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,scale=in_range=full:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p', '-c:v', 'libx264', '-preset', preset, '-crf', String(crf), '-bf', '0', '-g', '30', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', file],
     { stdio: ['pipe', 'inherit', 'inherit'] },
   );
   const done = new Promise<void>((resolve, reject) => {
@@ -35,10 +29,13 @@ export function encoder(file: string, fps: number, { crf, preset }: { crf: numbe
   return {
     add: (image: Buffer) => (child.stdin.write(image) ? undefined : Promise.race([new Promise<void>(r => child.stdin.once('drain', () => r())), done])),
     end: () => (child.stdin.end(), done),
+    /** Gives up on it. Left waiting for more frames, it would keep the whole program from ending. */
+    stop: () => void child.kill('SIGKILL'),
   };
 }
 
-/** What was filmed, as it was: no pointer and no camera. Good enough to be cut from, quick enough to keep up with filming. */
+/** What was filmed, as it was: no pointer and no camera. Good enough to be cut from, quick enough to keep up with filming, and every
+ *  frame in the order it's shown with a whole one each second or less, so the compositor can start anywhere. */
 export const cleanFilm = (dir: string, fps: number) => encoder(path.join(dir, 'clean.mp4'), fps, { crf: 12, preset: 'veryfast' });
 
 /** How every PNG ends: its empty last chunk, with that chunk's checksum. */
@@ -63,86 +60,35 @@ export async function* frames(film: string, only?: number[]): AsyncGenerator<str
   }
 }
 
-/** What's drawn in one frame: where the page is, where the pointer is, and the ring a press leaves. */
-type Draw = [frame: string, x: number, y: number, size: number, seen: number, ring: [x: number, y: number, size: number, seen: number]];
+/** What's drawn in one frame, in the film's pixels: where the page is and how big, where the pointer is, and the ring a press leaves. */
+export type Drawing = [left: number, top: number, scale: number, width: number, height: number, x: number, y: number, size: number, seen: number, ring: [x: number, y: number, size: number, seen: number], touch: boolean];
 
 /** How long a press rings for, in ms. Long enough to catch an eye that was elsewhere. */
 const RING = 600;
 
 /** Every frame of a take as this shape shows it. */
-export function drawings(track: Track, out: Size): Draw[] {
+export function drawings(track: Track, out: Size): Drawing[] {
   const { viewport, fps, pointer } = track;
   const time = (i: number) => (i * 1000) / fps;
   const views = follow(plan(track, out), viewport, out, pointer.map((_, i) => time(i)));
   const scale = out.width / whole(viewport, out).width;
   const shows = (state: number) => (state === 1 || (state === 0 && !track.touch) ? 1 : 0);
+  // How fast it dips and fades, a frame at a time: written for 30 a second, and the same speed at any other.
+  const ease = (share: number) => 1 - (1 - share) ** (30 / fps);
   let dip = 0;
   let seen = shows(pointer[0][2]);
   let pressed = { t: -Infinity, x: 0, y: 0 };
   return pointer.map(([x, y, state], i) => {
     if (state === 1 && pointer[i - 1]?.[2] !== 1) pressed = { t: time(i), x, y };
-    dip += ((state === 1 ? 1 : 0) - dip) * 0.4;
-    seen += (shows(state) - seen) * 0.25;
+    dip += ((state === 1 ? 1 : 0) - dip) * ease(0.4);
+    seen += (shows(state) - seen) * ease(0.25);
     const v = views[i];
     const k = scale * v.zoom;
     const [left, top] = [out.width / 2 - v.x * k, out.height / 2 - v.y * k];
     const age = (time(i) - pressed.t) / RING;
     const ring = track.touch || age >= 1 ? 0 : 1;
-    return [`translate(${left}px,${top}px) scale(${k})`, left + x * k, top + y * k, 1 - dip * 0.16, seen, [left + pressed.x * k, top + pressed.y * k, ring && 0.35 + 0.65 * (1 - (1 - age) ** 3), ring && 1 - age ** 2]];
+    return [left, top, k, viewport.width, viewport.height, left + x * k, top + y * k, 1 - dip * 0.16, seen, [left + pressed.x * k, top + pressed.y * k, ring && 0.35 + 0.65 * (1 - (1 - age) ** 3), ring && 1 - age ** 2], track.touch];
   });
-}
-
-/** A page that draws the frames it's given. */
-async function stage(page: Page, { viewport, touch }: Track, out: Size) {
-  await page.setContent(
-    `<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:${out.width}px;height:${out.height}px;overflow:hidden;background:#000}img,i,b.ring{position:absolute;left:0;top:0;transform-origin:0 0}b.ring{width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;transform-origin:50% 50%;background:rgb(255 255 255/.38);border:4px solid #fff;box-shadow:0 0 0 2px rgb(0 0 0/.55),inset 0 0 0 2px rgb(0 0 0/.35);opacity:0}</style><img width="${viewport.width}" height="${viewport.height}"><b class="ring"></b><i>${touch ? FINGER : POINTER}</i><script>
-const shot = document.querySelector('img'), hand = document.querySelector('i'), ring = document.querySelector('b.ring');
-window.show = async (src, frame, x, y, size, seen, [rx, ry, rsize, rseen]) => {
-  const next = new Image(); next.src = src; await next.decode(); shot.src = src; await shot.decode();
-  shot.style.transform = frame; hand.style.transform = \`translate(\${x}px,\${y}px) scale(\${size})\`; hand.style.opacity = seen;
-  ring.style.transform = \`translate(\${rx}px,\${ry}px) scale(\${rsize})\`; ring.style.opacity = rseen;
-};</script>`,
-  );
-  return (src: string, draw: Draw) => page.evaluate(`show(...${JSON.stringify([src, ...draw])})`);
-}
-
-export async function cut(dir: string, track: Track, shape: string) {
-  const out = SHAPES[shape];
-  const draws = drawings(track, out);
-  const browser = await launch();
-  const film = encoder(path.join(dir, `${shape}.mp4`), track.fps, { crf: 16, preset: 'slow' });
-  try {
-    const page = await browser.newPage({ viewport: out, deviceScaleFactor: track.half ? 0.5 : 1 });
-    const show = await stage(page, track, out);
-    let i = 0;
-    for await (const src of frames(path.join(dir, 'clean.mp4'))) {
-      await show(src, draws[i++]);
-      await film.add(await page.screenshot({ type: 'jpeg', quality: 97 }));
-    }
-    if (i !== draws.length) throw new Error(`clean.mp4 has ${i} frames, and its track ${draws.length}. Film it again.`);
-    await film.end();
-  } finally {
-    await browser.close();
-  }
-}
-
-/** Single frames, drawn as `cut` would: what was on the page in each, and where in the take it is. */
-export async function drawn(track: Track, shape: string, stills: { page: Buffer; frame: number }[]): Promise<Buffer[]> {
-  const draws = drawings(track, SHAPES[shape]);
-  const browser = await launch();
-  try {
-    const page = await browser.newPage({ viewport: SHAPES[shape] });
-    const show = await stage(page, track, SHAPES[shape]);
-    const pictures: Buffer[] = [];
-    for (const still of stills) {
-      const type = still.page[0] === 0x89 ? 'png' : 'jpeg';
-      await show(`data:image/${type};base64,${still.page.toString('base64')}`, draws[Math.min(still.frame, draws.length - 1)]);
-      pictures.push(await page.screenshot({ type: 'jpeg', quality: 92 }));
-    }
-    return pictures;
-  } finally {
-    await browser.close();
-  }
 }
 
 const escape = (s: string) => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);

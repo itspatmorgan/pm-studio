@@ -38,6 +38,9 @@ export type Take = {
   /** Films the view by itself, without the studio around it. */
   alone?: boolean;
   theme?: 'light' | 'dark';
+  /** Records what the page plays (Web Audio), in step with its frames, as footage/<name>/sound.wav. A context can last 120 seconds, off
+   *  camera included, unless `seconds` says. With `only`, nothing is drawn: a take to lay under others. */
+  sound?: boolean | { seconds?: number; only?: boolean };
   /** What's different when it's filmed in dark (`pnpm film --dark`), besides the theme. See it early, with --board --dark or --rough --dark. Such as an evening `at` for work that follows the clock. */
   dark?: Pick<Take, 'at'>;
   /** The page's own date and time when filming starts, for work that follows the clock. */
@@ -74,6 +77,10 @@ export type Track = {
   fps: number;
   /** The fingerprint of the script it was filmed from, so it's filmed again only when that changes. */
   script?: string;
+  /** Whether what the page played was recorded. */
+  sound?: boolean;
+  /** The shapes it was filmed densely enough for. */
+  shapes?: string[];
   /** Filmed at half its size, for a rough cut. */
   half: boolean;
   viewport: Size;

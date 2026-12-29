@@ -3,9 +3,16 @@
 // page. Stepping animations and waiting for the paint are adapted from scriptcam (THIRD_PARTY.md).
 import type { BrowserContext, CDPSession, Page, Request } from 'playwright';
 
-/** Runs before the page's own code: keeps Chrome's real frame callback, and makes chance repeat. */
+/** Runs before the page's own code: keeps Chrome's real frame callback, and makes chance repeat. The clock put over the page's own
+ *  (Playwright's) gives way after every timer with a real timer of no length, which Chrome makes 4 ms once a few have followed each
+ *  other. A busy page has dozens in a frame, so those go by message instead, which doesn't wait. */
 const PREPARE = `(() => {
   window.__filmFrame = window.requestAnimationFrame.bind(window);
+  const timer = window.setTimeout.bind(window);
+  const next = [];
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => next.shift()();
+  window.setTimeout = (f, ms, ...with_) => (ms || typeof f !== 'function' ? timer(f, ms, ...with_) : (next.push(() => f(...with_)), port2.postMessage(0), 0));
   let seed = 20261219;
   Math.random = () => {
     seed = (seed + 0x6d2b79f5) | 0;

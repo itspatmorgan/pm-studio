@@ -3,6 +3,7 @@
 import { chromium, type Locator } from 'playwright';
 import { along, ease, frameMs, travel } from '../motion.ts';
 import type { Box, Kit, Point, Size, Step, Take, Target, Track } from '../lib/take.ts';
+import { type Hearing, hearPage } from './sound.ts';
 import { arrivals, holdTime, takeClock } from './clock.ts';
 
 export const launch = () =>
@@ -21,9 +22,13 @@ export type Filming = {
   half: boolean;
   /** Called for every frame, at its time in ms. `shoot` draws the page; a frame that isn't wanted needn't be. */
   frame(shoot: () => Promise<Buffer>, ms: number, track: Track): Promise<void>;
+  /** Called once at the end with what the page played, for a take that records it: stereo samples, at sound.ts's rate. */
+  heard?(samples: Buffer): Promise<void>;
+  /** Called when the script fails, with a picture of the page as it was. Answers with where it's kept. */
+  failed?(picture: Buffer): string;
 };
 
-export async function record(take: Take, { base, fps, density, half, frame }: Filming): Promise<Track> {
+export async function record(take: Take, { base, fps, density, half, frame, heard, failed }: Filming): Promise<Track> {
   const viewport: Size = viewportOf(take);
   const track: Track = { version: 1, fps, half, viewport, camera: take.camera ?? 'still', touch: take.touch ?? false, pointer: [], steps: [], marks: [], problems: [] };
 
@@ -32,6 +37,7 @@ export async function record(take: Take, { base, fps, density, half, frame }: Fi
     const context = await browser.newContext({ viewport, deviceScaleFactor: density, colorScheme: take.theme ?? 'light' });
     const start = new Date(take.at ?? '2026-06-15T15:00:00Z');
     await holdTime(context, start);
+    const hearing: Hearing | undefined = take.sound && heard ? await hearPage(context, (typeof take.sound === 'object' ? take.sound.seconds : undefined) ?? 120) : undefined;
     const page = await context.newPage();
     // Filming changes nothing: a canvas is told it saved, and any other change to a file is refused.
     await context.route('**/__studio/write', route => route.fulfill({ json: { version: 'filmed' } }));
@@ -49,18 +55,26 @@ export async function record(take: Take, { base, fps, density, half, frame }: Fi
       await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
     };
     await open(address.href);
-    await page.waitForTimeout(4000);
     let url = address.href;
     if (take.alone) {
-      const view = page.frames().find(f => f !== page.mainFrame() && f.url().startsWith(base));
+      const viewOf = () => page.frames().find(f => f !== page.mainFrame() && f.url().startsWith(base));
+      for (let i = 0; i < 75 && !viewOf(); i++) await page.waitForTimeout(200);
+      const view = viewOf();
       if (!view) throw new Error(`${take.address} has no view to film alone.`);
       url = view.url();
       await open(url);
-      await page.waitForTimeout(3000);
     }
+    // What a page asks for once it has drawn itself. Anything later is waited for as it's asked for, with the clock held.
+    await page.waitForTimeout(1000);
     page.on('pageerror', e => problem(`The page failed: ${e.message.split('\n')[0]}`));
     page.on('requestfailed', r => r.failure()?.errorText !== 'net::ERR_ABORTED' && problem(`Didn't load: ${r.url()}`));
     await context.clock.pauseAt(new Date(start.getTime() + 60_000));
+    // From here on, the page isn't told when the studio's files change, so working on the studio doesn't reload what's being filmed.
+    // Vite's own connection is the only one with a token.
+    await context.routeWebSocket(
+      to => to.host === new URL(base).host && to.searchParams.has('token'),
+      () => {},
+    );
     await page.goto('about:blank');
     await open(url);
     const arrived = arrivals(page);
@@ -72,6 +86,7 @@ export async function record(take: Take, { base, fps, density, half, frame }: Fi
         const began = Date.now();
         await arrived();
         await clock.step(16);
+        await hearing?.step(page, 16, -1);
         await page.waitForTimeout(Math.max(0, 16 - (Date.now() - began)));
       }
     };
@@ -94,8 +109,9 @@ export async function record(take: Take, { base, fps, density, half, frame }: Fi
       await frame(clock.shoot, ms, track);
       track.pointer.push([Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10, shown ? down : -1]);
       const step = frameMs(count++, fps);
-      ms += step;
       await clock.step(step);
+      await hearing?.step(page, step, ms);
+      ms += step;
     };
     /** Spreads something over frames; `each` is given how far along it is. */
     const over = async (length: number, each?: (p: number) => Promise<unknown>) => {
@@ -223,7 +239,18 @@ export async function record(take: Take, { base, fps, density, half, frame }: Fi
       },
     };
     await page.mouse.move(at.x, at.y);
-    await take.play(kit);
+    await take.play(kit).catch(async (error: Error) => {
+      // Usually enough to fix it without running it again to look.
+      const picture = await page.screenshot({ timeout: 8000 }).catch(() => undefined);
+      const about = [`${(ms / 1000).toFixed(1)}s in${track.marks.length ? `, after “${track.marks.at(-1)!.label}”` : ''}.`, ...track.problems, ...(picture && failed ? [`The page then: ${failed(picture)}`] : [])];
+      throw new Error([error.message, ...about].join('\n  '));
+    });
+    if (hearing) {
+      const { samples, peak } = await hearing.finish(page, ms / 1000);
+      if (!peak) problem('The page played nothing while it was filmed. Is its sound turned on?');
+      await heard!(samples);
+      track.sound = true;
+    }
     return track;
   } finally {
     await browser.close();

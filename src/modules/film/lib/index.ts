@@ -3,4 +3,4 @@ export { Film, type Size } from './Film';
 export { Storyboard } from './Storyboard';
 // What a take in a prototype's _film/ folder is written with. Types only: pnpm film runs it.
 export type { Frame, Page } from 'playwright';
-export type { Take } from './take';
+export type { Kit, Take } from './take';

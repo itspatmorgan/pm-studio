@@ -44,7 +44,9 @@ cutting room ([Where files go](#where-files-go)), and clears what the last run l
 | --- | --- |
 | `wide.mp4`, `screen.mp4` (16:10), `square.mp4`, `tall.mp4` | The cuts asked for, with a pointer and a camera |
 | `clean.mp4` | What was filmed, with neither, and what the cuts are drawn from |
+| `sound.wav` | What the page played, for a take with `sound` |
 | `sheet.jpg` | A still after each step, with what was pressed outlined |
+| `failed.png` | The page as it was when the script stopped, if it did. The message says how far in, and what had gone wrong on the page |
 | `track.json` | The pointer in each frame, every step and mark, and the page's problems |
 
 `--again` cuts the last footage again without filming.
@@ -59,6 +61,8 @@ cutting room ([Where files go](#where-files-go)), and clears what the last run l
   recordings, which stream as they play). So a film doesn't depend on how fast the machine was.
 - **No frame is ever a file.** Each goes straight into `clean.mp4`, and is read back from it to be cut.
 - **A page is filmed at the size it fills.** Unless a take sets `density`, it has just enough pixels for a still camera.
+- **Sound is recorded in step.** With `sound: true`, what the page plays (Web Audio) is rendered as far as each frame's time and no further, so a tap is heard
+  on the frame it's seen. `sound: { only: true }` draws nothing, for a take to lay under others. `node/sound.ts` has how.
 - **Chance repeats.** `Math.random` is seeded. Two runs of a take match closely, not bit for bit: what loads from the
   network can land a frame apart.
 - **The camera and pointer are added afterwards.** The pointer is drawn large and each press leaves a ring, so a viewer who was looking
@@ -69,27 +73,21 @@ cutting room ([Where files go](#where-files-go)), and clears what the last run l
 
 ## Making a film
 
-The editing tools have their own package, so they add nothing to the studio's. Install them once:
-
-```sh
-cd src/modules/film/editing && pnpm install --ignore-workspace --ignore-scripts
-```
-
 A film is its takes and an edit for each shape. It's made in stages, each far cheaper to change than
 the next, and whoever it's for says yes to one before the next is started:
 
 | Stage | Command | What it makes | For a 27-second film in two shapes |
 | --- | --- | --- | --- |
 | Storyboard | `--board` | A picture of each shot as the film will frame it, with its words, length and what happens | 2 minutes; 2 seconds for new words or order |
-| Rough cut | `--rough` | A small, choppy film, for its pace | 3 minutes; 1 MB a shape |
-| Film | `--final` | The film, for a site and for a post | 8 minutes; 11 MB a shape |
+| Rough cut | `--rough` | A small, choppy film, for its pace | 2 minutes; 1 MB a shape |
+| Film | `--final` | The film, for a site and for a post | 3 minutes; 11 MB a shape |
 
 ```sh
 pnpm film ada/launch/films/hero --new --shape screen
 pnpm film ada/launch/films/hero --board
 ```
 
-`--new` starts one: a take and an edit to fill in, in the look of the design system that has one. Films share nothing, so up to three can be made at once, in separate commands.
+`--new` starts one: a take and an edit to fill in, in the look of the design system that has one. Takes are filmed a few at a time, and each film is put together as soon as its own are done, so make several films with one command rather than several at once.
 
 - **A version is a round to review**: the storyboard, the rough cut, the final cut, then revisions of it. `--add` makes a stage the film's next version, with its file, its view and its line in `rounds.json`. It holds only what a review needs.
   `--note "…"` keeps what they said about the round before with that round, as its direction.
@@ -111,6 +109,31 @@ pnpm film ada/launch/films/hero --board
 - **Look before anyone watches.** `<cut>-sheet.jpg` has a still of every second, and `<cut>-cuts.jpg` has every change from one shot to
   the next, up close: just before it, through it and just after. What it prints as `Look at this` is a mistake a film has had before.
 
+### A set of films
+
+Films cut from the same takes, such as a thread's clips, are one film with a folder for each: `_film/thread/03-wall/wide/index.html`. They come out as `renders/03-wall.mp4`, in
+order. A take several of them use is filmed once.
+
+```sh
+pnpm film ada/launch/making-of/thread --rough --cut 03,04
+pnpm film ada/launch/making-of/thread --review
+```
+
+`--review` makes one page of the set, in order, each playing as it's scrolled to, as a feed does. A `words.md` in a film's folder is what's written above it there.
+
+### Given the whole job
+
+Someone may hand over a brief and ask to see only what's finished. Then nobody says yes between stages, and whoever makes it has to look for them:
+
+1. **Settle what only they can** before starting, in one message: what's shown, anything that costs money, anything the brief contradicts. Then go on without asking.
+2. **Make the rough cut of everything**, and look at every sheet. It costs minutes, and most of what's wrong shows in it. Fix, and make again only those (`--cut`).
+3. **Make the full ones**, and look again at full size: letters, edges, the pointer, and what a close shot does to a soft picture.
+4. **Check what can be measured**: each film's length against the brief, its size, that it's loud enough or silent, and that every sound lands where it should.
+5. **Say what differs from the brief**, and which film you're least sure of.
+
+A person still does these: posting, pressing what sends something from a live site, choosing music, and allowing what costs money. A page that would call a paid service while it's
+filmed is answered in the take instead (`before`, with `page.route`), from what the service made once.
+
 ### The edit
 
 An edit says what's in each shot and how long it lasts. When everything starts is worked out (`timeline.ts`), so a longer shot moves
@@ -121,11 +144,22 @@ all that follows it. A time that is written, such as `data-start`, is kept.
 | The root | `data-about` | What the film shows, in a sentence: its label on its version |
 | | `data-still` | The second that stands for it (close to its end unless set) |
 | | `data-type` | The visual type it's reviewed as, such as `reel` |
+| | `data-loudness` | How loud the whole film is, in LUFS: about `-20` where sound matters, `-26` where it's only there |
+| | `data-fps` | `60` for motion that needs it |
 | A shot | `data-duration` | How long it lasts, in seconds |
 | | `data-from` | The moment in its take it starts at, such as `tiles+0.5` |
 | | `data-about`, `data-still` | What happens in it, and the second of it the storyboard draws |
 | | `data-caption` | What the page says beside the film from here on. The storyboard shows it, and `--captions` prints them all with their times |
 | | `data-enter`, `data-over` | How it takes over from the last shot, and for how long (0.8 seconds unless set) |
+| | `data-view`, `data-view-to` | The part of the picture it shows, as `x y width` in the film's pixels, and where that ends up: a slow push in, or a draw back |
+| | `data-view-over`, `data-view-ease` | The seconds of the shot it moves between, and `none` for a steady speed |
+| | `data-sound` | Plays what its take recorded, at so many decibels (`0` as it was). `data-fade` softens where it begins and ends, in seconds |
+| A picture as a shot | `<img class="clip shot">` | A still, from `prototype/` (its prototype's folder) or `work/` (its film's folder in the cutting room) |
+| | `data-fit`, `data-size`, `data-ground` | `contain` to show it whole, how much of the frame it fills, and the color around it |
+| An `<audio>` | `src` | A sound of the prototype's, or a take's: `assets/footage/<take>.wav`. `tap-{1-5}.wav` takes turns |
+| | `data-in`, `data-at`, `data-through` | The shot it starts in, how far into it, and the shot it stops after |
+| | `data-on` | Plays on every moment its shots' takes marked with this name |
+| | `data-from`, `data-duration`, `data-gain`, `data-fade-in`, `data-fade-out` | Where in the sound it starts, for how long, how loud in decibels, and its fades in seconds |
 | A note | `data-in`, `data-at` | The shot it shows in, and how far into it (0.3 seconds unless set) |
 | | `data-duration` | How long it shows: as long as it takes to type and read, unless set |
 
@@ -156,6 +190,12 @@ the edit's own HTML.
 An edit names the design system it's drawn in, `<html data-system="uads">`. The system has the look of its films, the paper, ink and
 note, in `assets/film/look.css`, beside its fonts. Each time a film is made, its edit is copied to the cutting room with that look, the
 system's fonts and `cuts.js` in `assets/shared-copy/`, so the originals are what you edit.
+
+### How it's put together
+
+Chrome draws the edit, and `compositor.js` runs in that page. Each shot is a canvas: its footage is decoded in the page, and drawn once with its camera, pointer and view. A frame that's one
+shot and nothing else is read straight back; only a frame with something over it, or on its way to the next shot, is taken as a picture of the page. ffmpeg encodes the frames as they come
+(`node/compose.ts`) and mixes the sound. Nothing is encoded twice, and a 27-second film takes half a minute.
 
 ### Made for the web
 
@@ -211,13 +251,17 @@ The home page films' first round, for scale: 28 versions kept (56 MB in the clou
 
 - **Hold the camera still.** Automatic zooms went to tiny icons and made the page look as if it were changing, so `still` is the
   default. For a bigger interface, film a smaller `viewport` at a higher `density`.
+- **Cut on the same thing in the same place.** A house's lit windows alone, then the street around them: nothing moved, so it reads as one picture. Line the two up in numbers
+  (`data-view`), not by eye.
+- **What a page does by itself makes the best sound.** Record it (`sound`), and lay a sound by hand only where the page has none. Silence what comes and goes, such as music, in the take.
+- **Zoom only as far as the picture goes.** A 512-pixel picture fills a third of the frame before it's soft. Raise a take's `density` for a shot that goes in close.
 - **Film a phone for a tall film.** A desktop page cropped to 9:16 can't be read. 432 × 768 at density 2.5 with `touch` works.
 - **Bring a canvas in off camera.** Zoomed far out it shows names in place of pages, so zoom in and `skip` 20 seconds first.
 - **Film the page at its own density.** At half of it the 3D tile in Rua dos Azulejos wasn't drawn at all. A rough cut takes smaller
   pictures of the same page instead.
 - **Agree on the storyboard.** A wrong shot costs seconds there and minutes after.
 - **Find a control by the end of its name.** An icon's name can come before the words, so match `/Turn on sound$/`.
-- **Don't edit the studio while filming.** It reloads the page being filmed.
+- **The studio can be worked on while it films.** A page being filmed isn't told that a file changed. It could still open on a half-made change, so save what a take shows before starting.
 - **White pages vanish on a light ground.** Give the window a hairline.
 - **One problem, from what's seen to what's asked to what changed.** Open on the problem as it looks, say it in plain words
   anyone would use, then show the change. End on a moment that answers the opening, such as the same link with its new picture.
@@ -241,7 +285,8 @@ The home page films' first round, for scale: 28 versions kept (56 MB in the clou
 - A take finds things by their names, so a page whose words change can stop an older film's take. Its storyboard says which step.
 - Scrolling the browser animates itself (smooth scrolling, snapping to a place) keeps Chrome's own time. If a page snaps
   back under `scroll`, use `drag`.
-- No sound is recorded, and the edits have no music yet.
-- The edits load GSAP from a CDN, so rendering needs the network. HyperFrames' reporting is turned off by `make`.
+- Only Web Audio is recorded. What an `<audio>` or `<video>` element plays by itself isn't.
+- A page's sound context lasts 120 seconds, off camera included, unless a take's `sound.seconds` says otherwise.
+- The edits load GSAP from a CDN the first time, then keep it in `node_modules/.cache/studio-film/`.
 
 The code adapted from scriptcam, and its license, are in [THIRD_PARTY.md](THIRD_PARTY.md).
