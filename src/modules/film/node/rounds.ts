@@ -10,6 +10,8 @@ export type Stage = 'storyboard' | 'rough cut' | 'final cut';
 export type Round = {
   stage: Stage;
   shape: string;
+  /** Which film of a set it is, by its edit's name, such as 03-wall. */
+  of?: string;
   /** The script's fingerprint when it was made (scriptHash). */
   script: string;
   /** The full-size cut's file in the film's renders/, for a final cut. */
@@ -31,9 +33,9 @@ export function recordRound(dir: string, name: string, round: Round) {
   fs.writeFileSync(path.join(dir, FILE), `${JSON.stringify(inOrder, null, 2)}\n`);
 }
 
-/** A fingerprint of everything one shape of a film is made from: its edit, its takes and what they import. */
-export function scriptHash(dir: string, shape: string) {
-  const edit = path.join(dir, shape);
+/** A fingerprint of everything one edit is made from, by its folder in the film's (`wide`, or `03-wall/wide`): the edit, its takes and what they import. */
+export function scriptHash(dir: string, at: string) {
+  const edit = path.join(dir, at);
   const its = fs.readdirSync(edit, { recursive: true, encoding: 'utf8' }).map(f => path.join(edit, f)).filter(f => fs.statSync(f).isFile());
   const takes = takesOf(fs.readFileSync(path.join(edit, 'index.html'), 'utf8')).flatMap(take => scriptsOf(path.join(dir, `${take}.take.ts`)));
   const hash = createHash('sha256');

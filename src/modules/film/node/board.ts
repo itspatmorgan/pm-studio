@@ -7,7 +7,7 @@ import { dueAt, filmOf, inDark, type Still, stillOf, stillsFrom, takesOf, unreac
 import type { Take } from '../lib/take.ts';
 import { look, ran } from './compose.ts';
 import { densityFor, type Drawing, drawings } from './cut.ts';
-import { type Edit, editsIn } from './edits.ts';
+import { type AsOf, type Edit, editsIn } from './edits.ts';
 import { record, viewportOf } from './record.ts';
 import { captionsOf } from '../timeline.ts';
 import { readEdit, scriptsOf } from './scripts.ts';
@@ -93,11 +93,12 @@ export async function drawStills(take: Take, file: string, names: string[], url:
 
 /** Draws the sheet's pictures from the stills, which are all there by now. `as` names the round, so each is kept beside the ones
  *  before it. */
-export async function storyboard(dir: string, edits: Edit[], dark: boolean, as?: string) {
+export async function storyboard(dir: string, edits: Edit[], dark: boolean, asOf: AsOf) {
   const out = workOf(dir).renders;
   fs.mkdirSync(out, { recursive: true });
   for (const edit of edits) {
     const { shape } = edit;
+    const as = asOf(edit);
     const written = readEdit(edit.file);
     const html = dark ? inDark(written) : written;
     const folder = path.dirname(assemble(dir, edit, dark));

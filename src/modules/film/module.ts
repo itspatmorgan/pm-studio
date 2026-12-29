@@ -1,8 +1,8 @@
 import type { ModuleSpec } from '#studio/module';
 
-// Film: films the studio's own pages from a script, a frame at a time, and cuts the take with a pointer and a camera. A
-// film's script is in its prototype, `pnpm film` makes it, and a view shows it with the library. While it's being worked on, it's on its
-// prototype's Films page, only in a running studio. See README.md.
+// Film: films the studio's own pages from a script, a frame at a time, and cuts the take with a pointer and a camera. No
+// page: a film's script is in its prototype, `pnpm film` makes it, and a view shows it with the library.
+// See README.md.
 export default {
   lib: true,
   id: 'film',

@@ -16,6 +16,9 @@ export type Edit = {
   file: string;
 };
 
+/** The name an edit's round is kept under, if it has one. */
+export type AsOf = (edit: Pick<Edit, 'name'>) => string | undefined;
+
 const shapesIn = (folder: string) => Object.keys(SHAPES).filter(shape => fs.existsSync(path.join(folder, shape, 'index.html')));
 
 /** Every edit a film has, in order. */
@@ -32,6 +35,11 @@ export function editsIn(dir: string): Edit[] {
     });
   return [...own, ...set];
 }
+
+/** The visual a film's versions are: its folder's place without the _film/. Each film of a set has its own beside the others, named without
+ *  its number: `films/_film/thread/03-wall` is `films/wall`. */
+export const visualOf = (dir: string, { cut }: Pick<Edit, 'cut'>) =>
+  path.join(path.dirname(path.dirname(dir)), cut ? cut.replace(/^\d+-/, '') : path.basename(dir));
 
 /** The edits asked for. A cut is named in full or by how it starts, such as 03. */
 export function editsOf(dir: string, { shapes, cuts }: { shapes?: string[]; cuts?: string[] }): Edit[] {

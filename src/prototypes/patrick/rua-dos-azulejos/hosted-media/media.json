@@ -1,6 +1,50 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/platform/modules/media/README.md.",
   "files": {
+    "films/blocky-v01.mp4": {
+      "sha256": "1ad16139bd98fd8375e36c77605ee340eb9e83bd1cc596b3ba30c81b1c59ac7b",
+      "size": 2112176
+    },
+    "films/day-to-night-v01.mp4": {
+      "sha256": "cefca3a1ceeeddad3d16352ee13727633fa8d838330529f144d5e3f45229e3a0",
+      "size": 2843332
+    },
+    "films/design-a-house-v01.mp4": {
+      "sha256": "77a080f8c38ac09490eec5e257878066dfde9736934685ab217f9efb6ca2d1cc",
+      "size": 1702023
+    },
+    "films/happy-surprise-v01.mp4": {
+      "sha256": "3b6278ad47befd4821ad47d44b0771281d666ceaa87f8030a8e2b78bce1ec9f5",
+      "size": 1988910
+    },
+    "films/hook-v01.mp4": {
+      "sha256": "8eefeb20d45ef7da5ca6fd307e8e03bf5ff9cf4f82d60f5799c8967f9cefe363",
+      "size": 4129828
+    },
+    "films/light-and-rain-v01.mp4": {
+      "sha256": "72b78d718056a49e542dd5d4517d5b48c8ece1e38bdec17b24d467e24bc4ac5b",
+      "size": 1598429
+    },
+    "films/nano-banana-builds-it-v01.mp4": {
+      "sha256": "39624e7a95588df7596a75ea0b8ba8f54e3b0174d5b754f23e838ac83af05f9a",
+      "size": 4110572
+    },
+    "films/one-shot-v01.mp4": {
+      "sha256": "9d6daa247a5ef61c0b134060eee083e0840fca6a76b103ffa0bd7125b03e839c",
+      "size": 1768896
+    },
+    "films/one-street-v01.mp4": {
+      "sha256": "31354ed7b645b9ed17ed7b39dda9887de9af491528a24ea6d87ffcb7c500e2db",
+      "size": 4471815
+    },
+    "films/sound-v01.mp4": {
+      "sha256": "3eb281b80db60425d687e3eaa6c06ba275fcb0cba745367ee8fa4617c510b670",
+      "size": 2478214
+    },
+    "films/try-it-v01.mp4": {
+      "sha256": "6959148a3332a7f412de18111b497612d60a5d4860314f4776906f850a3a59ad",
+      "size": 1277616
+    },
     "houses/house-1797306795713-tile.jpg": {
       "sha256": "14f24850d0429c3c20bb710231d4bb99f179634977c08a3e634f3e76d3fe95c2",
       "size": 126834

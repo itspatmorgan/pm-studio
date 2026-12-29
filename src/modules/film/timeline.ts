@@ -100,7 +100,7 @@ export function summaryOf(html: string) {
   const length = Number(attribute(root, 'data-duration'));
   const still = attribute(root, 'data-still');
   // Close to the end, where a film rests.
-  return { title: attribute(root, 'data-title'), about: attribute(root, 'data-about'), type: attribute(root, 'data-type'), length, still: Math.round((still ? stillOf(length, still) : length * 0.9) * 10) / 10 };
+  return { about: attribute(root, 'data-about'), type: attribute(root, 'data-type'), length, still: Math.round((still ? stillOf(length, still) : length * 0.9) * 10) / 10 };
 }
 
 /** A sound in the finished film. Times are in seconds, and `gain` in decibels. */

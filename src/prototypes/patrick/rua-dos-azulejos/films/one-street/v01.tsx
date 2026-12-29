@@ -1,0 +1,15 @@
+/** @studio-id ndszwa8bkwc03e97 */
+import { Film } from '@module/film';
+import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
+import film from '../../hosted-media/films/one-street-v01.mp4';
+
+export const visual = defineVisual({ format: 'slide', still: 14.2 });
+
+export default function Round() {
+  const format = useFormat(visual);
+  return (
+    <Frame format={format}>
+      <Film src={film} size={formatOf(format)} still={visual.still} label={'One house, in one place: the template it was drawn on, its sky cut away, and the street that joins up around it: the final cut'} />
+    </Frame>
+  );
+}

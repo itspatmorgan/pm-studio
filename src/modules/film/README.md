@@ -111,27 +111,25 @@ pnpm film ada/launch/films/hero --board
 
 ### A set of films
 
-Films cut from the same takes, such as a thread's clips, are one film with a folder for each: `_film/thread/03-wall/wide/index.html`. They come out as `renders/03-wall.mp4`, in
-order. A take several of them use is filmed once.
+Films cut from the same takes, such as a thread's clips, share one script, with a folder for each: `films/_film/thread/03-wall/wide/index.html`. A take several of them use is filmed once.
+Each is still a film of its own, so each is a visual, named without its number, with its rounds as versions:
 
-```sh
-pnpm film ada/launch/making-of/thread --rough --cut 03,04
-pnpm film ada/launch/making-of/thread --review
+```
+films/
+  wall/v01.tsx, v02.tsx         one film's versions
+  tile/v01.tsx
+  thread.tsx                    where they're going, as a view
+  _film/thread/                 the takes, and a folder for each film: 03-wall, 04-tile
 ```
 
-Who posts it is `posted-by.json` in the set's folder: `{ "name", "handle", "picture" }`, the picture beside it. Each film's post is `words.md` in its own folder.
+```sh
+pnpm film ada/launch/films/thread --rough --add
+pnpm film ada/launch/films/thread --rough --add --cut 03,04
+```
 
-### The Films page
-
-A prototype with films has a **Films** page under Overview (`/prototypes/<id>/films`, `FilmsPage.tsx`). `--review` prints its address and opens it. It has:
-
-- **Films**: every film being worked on, each as the newest thing made of it, whether that's a storyboard, a rough cut or the final one, with what it shows and how long it is.
-- **A tab for each set**, named by its folder, as the thread it will be on X (`Thread.tsx`): each film under its post, playing muted as it reaches the middle, with links and length as X shows and counts them.
-
-Click a post's words to edit them there. They're saved to `words.md` as they're typed, and a change made to the file shows on the page, so a person and an agent can both work on
-them. When both change the same post at once, the page asks which to keep. Read `words.md` again before using or changing the words: someone may have edited them since.
-
-It's only in a studio running on this computer. The films are read from the cutting room (`vite.ts`), and the published site has no Films page: a thread isn't out until it's posted.
+`--add` makes each film's next version. What the set is for, such as the thread or the page the films go on, is an ordinary view beside them that imports the same files, so
+they're judged where they'll be seen. Its words can be edited there: keep them in a file of the prototype's, saved by a [function](../functions/README.md), and read that file again
+before changing it, since someone may have edited it since.
 
 ### Given the whole job
 
@@ -155,7 +153,6 @@ all that follows it. A time that is written, such as `data-start`, is kept.
 | On | Setting | What it is |
 | --- | --- | --- |
 | The root | `data-about` | What the film shows, in a sentence: its label on its version |
-| | `data-title` | Its name on the Films page, when its folder's isn't enough, such as `HD-2D` |
 | | `data-still` | The second that stands for it (close to its end unless set) |
 | | `data-type` | The visual type it's reviewed as, such as `reel` |
 | | `data-loudness` | How loud the whole film is, in LUFS: about `-20` where sound matters, `-26` where it's only there |
