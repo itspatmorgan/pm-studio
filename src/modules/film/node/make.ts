@@ -5,13 +5,13 @@ import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { filmOf, inDark, inStep, takesOf } from '../edit.ts';
+import { FILMS_PAGE } from '../films.ts';
 import type { Track } from '../lib/take.ts';
 import { captionsOf, shotsOf, summaryOf, worries } from '../timeline.ts';
 import { assemble, type Board, storyboard, undrawn } from './board.ts';
 import { compose, ran } from './compose.ts';
 import { cutsSheet } from './cut.ts';
 import { type Edit, editsIn, editsOf } from './edits.ts';
-import { reviewPage } from './review.ts';
 import { recordRound, scriptHash, type Stage } from './rounds.ts';
 import { readEdit, takeHash } from './scripts.ts';
 import { startFilm } from './start.ts';
@@ -29,7 +29,7 @@ const HELP = `pnpm film <film> <stage>
   --final                the film, at its edit's own frame rate (30 unless its root has data-fps)
   --clear                deletes its footage and the sheets to look over, once the film is done. Making it again films every take
   --captions             prints what a page says beside the film, and when, from the edit's data-caption
-  --review               one page with every film of a set, in order, with the words around each to read and edit. Opens it, and runs until stopped
+  --review               opens the film in its prototype's Films page in Studio: a set as the thread it's for, with each post's words to read and edit
   --new                  starts a film: a take and an edit to fill in, for the shapes named
 
   --dark                 with any stage: the same film in dark, beside the light one, to look at. It isn't a version: a final one is what Export uses
@@ -228,6 +228,18 @@ function clear(dir: string) {
   console.log('Cleared the footage and the sheets. The cuts and each round’s storyboard are kept.');
 }
 
+/** Opens the film where it's looked over: its prototype's Films page, in the running studio. */
+function review(dir: string, edits: Edit[], studio: string) {
+  const { prototype } = filmOfFolder(dir);
+  const folder = path.join(ROOT, 'src/prototypes', prototype);
+  const { studioId } = JSON.parse(fs.readFileSync(path.join(folder, 'meta.json'), 'utf8')) as { studioId: string };
+  const url = new URL(`prototypes/${studioId}/${FILMS_PAGE}`, `${studio.replace(/\/$/, '')}/`);
+  const [{ cut }] = edits;
+  if (cut) url.searchParams.set('thread', path.relative(folder, dir));
+  console.log(`${url}: ${cut ? 'the thread, with each post’s words to edit' : 'the film as it stands'}. It needs the studio running.`);
+  if (process.platform === 'darwin' && process.stdout.isTTY) spawn('open', [url.href], { stdio: 'ignore' });
+}
+
 export async function makeFilm(args: string[]) {
   const { values, positionals } = parseArgs({
     args,
@@ -264,7 +276,7 @@ export async function makeFilm(args: string[]) {
       await storyboard(dir, edits, values.dark, values.as);
     }
     else if (values.clear) clear(dir);
-    else if (values.review) await reviewPage(dir, edits);
+    else if (values.review) review(dir, edits, values.url);
     else if (values.captions)
       for (const { name, file } of edits) {
         const html = readEdit(file);

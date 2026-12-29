@@ -19,3 +19,5 @@ Read the module's [README](../../README.md) first, with what past films taught. 
 Each time they say something about a round, add the next one with `--note "…"`, in their words. When you report on a film, say "recording" for a take, and lead with what changed since the round they saw.
 
 With Visuals on, the stages are versions of one Reel or Demo clip visual, so show them there, and take a comment on one as its direction. Without it, send the files.
+
+A set, such as a thread's clips, isn't versions of a visual: show it on its prototype's Films page, whose address `--review` prints. Its posts can be edited there, so read each `words.md` again before you use it.

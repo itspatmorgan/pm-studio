@@ -9,11 +9,13 @@ import { along, frameMs, travel } from './motion.ts';
 import { captionsOf, laidOut, loudnessOf, shotsOf, soundsOf, summaryOf, worries } from './timeline.ts';
 import type { Step, Track } from './lib/take.ts';
 import { editsIn, editsOf } from './node/edits.ts';
-import { reviewServer } from './node/review.ts';
+import { filmPlaces, newestOf, renderAt } from './node/films.ts';
+import { callRoute } from '#studio/server';
+import routes from './server.ts';
 import { sizesOf } from './node/sizes.ts';
 import { noted, versionSource } from './node/version.ts';
 import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
-import { linkShown, postHtml, postLength } from './post.ts';
+import { linkShown, postLength, postParts } from './post.ts';
 
 const viewport = { width: 1920, height: 1080 };
 const wide = { width: 1920, height: 1080 };
@@ -167,9 +169,9 @@ test('an edit is checked for what went wrong in films before', () => {
 });
 
 test('captions start with their shots, and the film says what it is', () => {
-  const html = laidOut(edit(video('a', 'data-duration="2" data-caption="Say it"') + video('b', 'data-duration="2"') + video('c', 'data-duration="2" data-caption="See it"'), ' data-type="reel" data-about="A street" data-still="5"'));
+  const html = laidOut(edit(video('a', 'data-duration="2" data-caption="Say it"') + video('b', 'data-duration="2"') + video('c', 'data-duration="2" data-caption="See it"'), ' data-type="reel" data-title="Rua" data-about="A street" data-still="5"'));
   assert.deepEqual(captionsOf(html), [{ at: 0, says: 'Say it' }, { at: 4, says: 'See it' }]);
-  assert.deepEqual(summaryOf(html), { about: 'A street', type: 'reel', length: 6, still: 5 });
+  assert.deepEqual(summaryOf(html), { title: 'Rua', about: 'A street', type: 'reel', length: 6, still: 5 });
 });
 
 test('a note on a round is kept as its direction, once', () => {
@@ -226,28 +228,42 @@ test('a post is shown and counted as X does', () => {
   assert.equal(postLength('It’s 14¢ 🏠'), 11);
   assert.equal(linkShown('https://www.example.com/'), 'example.com');
   assert.equal(linkShown('https://github.com/ada-lovelace/engine'), 'github.com/ada-lovelace/e…');
-  assert.equal(postHtml('<b> by @ada'), '&lt;b&gt; by <a href="https://x.com/ada" target="_blank" rel="noreferrer">@ada</a>');
+  assert.deepEqual(postParts('<b> by @ada'), [{ source: '<b> by ', text: '<b> by ' }, { source: '@ada', text: '@ada', href: 'https://x.com/ada' }]);
 });
 
-test('a review saves a post to its own file, and only what its page asks for', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-review-'));
-  fs.mkdirSync(path.join(dir, '01-hook'));
-  const file = path.join(dir, '01-hook', 'words.md');
+test('a prototype’s owner saves a post to its own file, unless the file has changed since', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'film-words-'));
+  const place = 'making-of/_film/thread';
+  const prototype = path.join(root, 'src/prototypes/ada/launch');
+  const file = path.join(prototype, place, '01-hook', 'words.md');
+  fs.mkdirSync(path.join(prototype, place, '01-hook', 'wide'), { recursive: true });
+  fs.writeFileSync(path.join(prototype, 'meta.json'), '{}');
+  fs.writeFileSync(path.join(prototype, place, '01-hook', 'wide', 'index.html'), '');
   fs.writeFileSync(file, 'Before\n');
-  const server = reviewServer(dir, [{ name: '01-hook', at: '01-hook/wide', cut: '01-hook', shape: 'wide', file: '' }]);
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-  const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  const put = async (body: object, { name = '01-hook', from = origin } = {}) =>
-    (await fetch(`${origin}/words/${name}`, { method: 'PUT', headers: { 'content-type': 'application/json', origin: from }, body: JSON.stringify(body) })).status;
+  const save = async (change: object, key = 'ada', role: 'admin' | 'contributor' = 'contributor') => {
+    const body = { contributor: 'ada', prototype: 'launch', place, name: '01-hook', words: 'After', was: 'Before', ...change };
+    return callRoute(routes, 'words', { root, asker: { key, id: null, role }, body });
+  };
   try {
-    assert.equal(await put({ words: 'After', was: 'Before' }), 200);
+    assert.deepEqual(filmPlaces(prototype), [place]);
+    assert.equal((await save({}, 'grace')).status, 403);
+    assert.deepEqual((await save({})).body, { saved: true, words: 'After' });
     assert.equal(fs.readFileSync(file, 'utf8'), 'After\n');
-    assert.equal(await put({ words: 'Late', was: 'Before' }), 409);
-    assert.equal(await put({ words: 'Theirs', was: 'After' }, { from: 'https://example.com' }), 403);
-    assert.equal(await put({ words: 'Lost', was: '' }, { name: '..%2F..%2Fother' }), 404);
+    assert.deepEqual((await save({ words: 'Late' })).body, { saved: false, words: 'After' });
+    assert.equal((await save({ name: '../../other' })).status, 404);
+    assert.equal((await save({ place: '../launch/making-of/_film/thread' })).status, 404);
+    assert.equal((await save({ prototype: '..' })).status, 404);
     assert.equal(fs.readFileSync(file, 'utf8'), 'After\n');
+    assert.equal(await renderAt(root, `/ada/launch/${place}/..%2F..%2Fsecret.mp4`), undefined);
   } finally {
-    server.close();
-    fs.rmSync(dir, { recursive: true });
+    fs.rmSync(root, { recursive: true });
   }
+});
+
+test('a film is shown as the newest thing made of it', () => {
+  const made = (...files: string[]) => files.map((file, i) => ({ file, made: i }));
+  assert.equal(newestOf(made('wide-rough.mp4', 'wide.mp4', 'wide-dark.mp4', 'wide-v08-trial.mp4'), 'wide').video?.file, 'wide.mp4');
+  assert.equal(newestOf(made('wide.mp4', 'wide-rough-v02.mp4'), 'wide').video?.file, 'wide-rough-v02.mp4');
+  const boards = newestOf(made('wide-board-v01-1.jpg', 'wide-board-v02-10.jpg', 'wide-board-v02-2.jpg'), 'wide');
+  assert.deepEqual(boards.board.map(({ file }) => file), ['wide-board-v02-2.jpg', 'wide-board-v02-10.jpg']);
 });

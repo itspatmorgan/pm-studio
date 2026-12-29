@@ -1,5 +1,4 @@
-// A post's words as X shows and counts them, for the page a thread is looked over on (node/review.ts). The page has these same functions,
-// so each uses only what's exported here.
+// A post's words as X shows and counts them, for the thread on a prototype's Films page (Thread.tsx).
 export const LINK = /https?:\/\/[^\s]+/g;
 
 /** The most a post holds. */
@@ -20,15 +19,15 @@ export function linkShown(link: string) {
   return `${host.replace(/^www\./, '')}${rest.length > 15 ? `${rest.slice(0, 15)}…` : rest}`;
 }
 
-export const escapeHtml = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+export type PostPart = { text: string; href?: string; source: string };
 
-/** A post's words as HTML, its links and names in color. */
-export const postHtml = (words: string) =>
+/** A post's words in the pieces it's drawn in: its links and names, and what's between. `source` is the part of the words each stands for. */
+export const postParts = (words: string): PostPart[] =>
   words
     .split(new RegExp(`(${LINK.source}|@\\w+)`, 'g'))
-    .map(part => {
-      if (/^https?:/.test(part)) return `<a href="${escapeHtml(part)}" target="_blank" rel="noreferrer">${escapeHtml(linkShown(part))}</a>`;
-      if (/^@\w+$/.test(part)) return `<a href="https://x.com/${part.slice(1)}" target="_blank" rel="noreferrer">${part}</a>`;
-      return escapeHtml(part);
-    })
-    .join('');
+    .filter(Boolean)
+    .map(source => {
+      if (/^https?:/.test(source)) return { source, text: linkShown(source), href: source };
+      if (/^@\w+$/.test(source)) return { source, text: source, href: `https://x.com/${source.slice(1)}` };
+      return { source, text: source };
+    });

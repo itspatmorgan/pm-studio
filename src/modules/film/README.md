@@ -119,9 +119,19 @@ pnpm film ada/launch/making-of/thread --rough --cut 03,04
 pnpm film ada/launch/making-of/thread --review
 ```
 
-`--review` makes one page that reads as the thread will on X: each film under its words, playing muted as it reaches the middle, with links and length as X shows and counts them.
-Click a post's words to edit them there. They're saved as they're typed to `words.md` in the film's folder, and counted against X's limit. It runs until it's stopped, so start it in
-the background, and read `words.md` again before using or changing the words: someone may have edited them since. Who posts them is `posted-by.json` in the set's: `{ "name", "handle", "picture" }`, the picture beside it.
+Who posts it is `posted-by.json` in the set's folder: `{ "name", "handle", "picture" }`, the picture beside it. Each film's post is `words.md` in its own folder.
+
+### The Films page
+
+A prototype with films has a **Films** page under Overview (`/prototypes/<id>/films`, `FilmsPage.tsx`). `--review` prints its address and opens it. It has:
+
+- **Films**: every film being worked on, each as the newest thing made of it, whether that's a storyboard, a rough cut or the final one, with what it shows and how long it is.
+- **A tab for each set**, named by its folder, as the thread it will be on X (`Thread.tsx`): each film under its post, playing muted as it reaches the middle, with links and length as X shows and counts them.
+
+Click a post's words to edit them there. They're saved to `words.md` as they're typed, and a change made to the file shows on the page, so a person and an agent can both work on
+them. When both change the same post at once, the page asks which to keep. Read `words.md` again before using or changing the words: someone may have edited them since.
+
+It's only in a studio running on this computer. The films are read from the cutting room (`vite.ts`), and the published site has no Films page: a thread isn't out until it's posted.
 
 ### Given the whole job
 
@@ -145,6 +155,7 @@ all that follows it. A time that is written, such as `data-start`, is kept.
 | On | Setting | What it is |
 | --- | --- | --- |
 | The root | `data-about` | What the film shows, in a sentence: its label on its version |
+| | `data-title` | Its name on the Films page, when its folder's isn't enough, such as `HD-2D` |
 | | `data-still` | The second that stands for it (close to its end unless set) |
 | | `data-type` | The visual type it's reviewed as, such as `reel` |
 | | `data-loudness` | How loud the whole film is, in LUFS: about `-20` where sound matters, `-26` where it's only there |
