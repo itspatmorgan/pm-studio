@@ -1,6 +1,6 @@
 ---
 name: studio-module-cutting-room-use-cutting-room
-description: "Make heavy experiments (generated or recorded audio, video, images, test renders) in a folder beside the studio, and bring in only what's chosen, when Cutting room is enabled."
+description: "Make heavy experiments (generated or recorded audio, video, images, test renders) in a folder beside the studio, compare them, and bring in only what's chosen, when Cutting room is enabled."
 ---
 
 <!-- studio:generated-skill -->

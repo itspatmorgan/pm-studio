@@ -11,5 +11,6 @@ export default {
   requires: '0.5.0',
   description: 'Films prototypes and Studio pages from a script, frame by frame, for reels and posts.',
   optional: true,
+  worksWith: { 'cutting-room': 'Keeps cuts and storyboards in the cutting room, outside the studio.' },
   instructions: [{ path: 'skills/film-take/', when: 'asks for a video, clip, reel or screen recording of a prototype or a Studio page' }],
 } satisfies ModuleSpec;

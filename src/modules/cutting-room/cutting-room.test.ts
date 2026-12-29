@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { open, playedFromGit, projectNamed, projects, roomOf, strays, tracked } from './node/room.ts';
+import { follow, open, playedFromGit, projectNamed, projects, promote, roomOf, strays, tracked, where } from './node/room.ts';
+import { view } from './node/view.ts';
 
 function studio(t: { after: (fn: () => void) => void }) {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cutting-room-')));
@@ -20,7 +21,9 @@ function studio(t: { after: (fn: () => void) => void }) {
   git('init', '-q');
   fs.writeFileSync(path.join(root, '.gitignore'), 'node_modules/\ndist/\nrenders/\n');
   put('src/prototypes/ana/song-room/meta.json');
+  fs.writeFileSync(path.join(root, 'src/prototypes/ana/song-room/meta.json'), '{"studioId":"song1"}');
   put('src/prototypes/ana/tile-street/meta.json');
+  fs.writeFileSync(path.join(root, 'src/prototypes/ana/tile-street/meta.json'), '{"studioId":"tile1"}');
   git('add', '.');
   git('-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'first');
   return { base, root, put, git };
@@ -91,4 +94,65 @@ test('video and sound in Git are found at any size, and hosted ones are not', t 
   put('src/hosted-media/song.mp3');
   git('add', 'src/small.mp4');
   assert.deepEqual(playedFromGit(root).sort(), ['src/new.WAV', 'src/small.mp4']);
+});
+
+test('experiments follow a prototype that is renamed', t => {
+  const { root } = studio(t);
+  const room = roomOf(root, {});
+  open(room, 'song-room', 'First', '2026-01-31');
+  follow(root, room);
+  fs.renameSync(path.join(root, 'src/prototypes/ana/song-room'), path.join(root, 'src/prototypes/ana/listening-room'));
+  follow(root, room);
+  assert.ok(fs.existsSync(path.join(room, 'listening-room/2026-01-31-first/README.md')));
+  assert.ok(!fs.existsSync(path.join(room, 'song-room')));
+});
+
+test('promoting copies one piece, notes it once, and never replaces a different one unasked', t => {
+  const { root } = studio(t);
+  const room = roomOf(root, {});
+  const folder = open(room, 'song-room', 'Cello', '2026-01-31');
+  const take = (name: string, body: string) => {
+    fs.mkdirSync(path.join(folder, 'out'), { recursive: true });
+    fs.writeFileSync(path.join(folder, 'out', name), body);
+    return path.join(folder, 'out', name);
+  };
+  const one = take('one.mp3', 'one');
+  const { target, better } = promote(root, room, one, 'song', '2026-02-01', { as: 'cello.mp3' });
+  assert.equal(path.relative(root, target), 'src/prototypes/ana/song-room/hosted-media/cello.mp3');
+  assert.equal(better, undefined);
+  promote(root, room, 'song-room/2026-01-31-cello/out/one.mp3', 'song-room', '2026-02-01', { as: 'cello.mp3' });
+  const notes = fs.readFileSync(path.join(folder, 'README.md'), 'utf8');
+  assert.equal(notes.split('hosted-media/cello.mp3').length, 2);
+  assert.match(notes, /## Promoted/);
+
+  const two = take('two.mp3', 'two');
+  assert.throws(() => promote(root, room, two, 'song', '2026-02-01', { as: 'cello.mp3' }), /--replace/);
+  promote(root, room, two, 'song', '2026-02-01', { as: 'cello.mp3', replace: true });
+  assert.equal(fs.readFileSync(target, 'utf8'), 'two');
+  assert.equal(promote(root, room, take('three.wav', '3'), 'src/kit/hosted-media/sound', '2026-02-01').better, '.mp3 or .m4a');
+  assert.throws(() => promote(root, room, two, 'src/kit', '2026-02-01'), /isn't a prototype/);
+  assert.throws(() => promote(root, room, two, 'song', '2026-02-01', { as: '../out.mp3' }), /file name/);
+  assert.throws(() => promote(root, room, two, 'song', '2026-02-01', { as: 'two.wav' }), /kind of file/);
+  assert.throws(() => promote(root, room, path.join(root, '.gitignore'), 'song', '2026-02-01'), /isn't in the cutting room/);
+});
+
+test('the page shows every piece by an address that works for any name', t => {
+  const { root } = studio(t);
+  const folder = open(roomOf(root, {}), 'song-room', 'Cello', '2026-01-31');
+  assert.throws(() => view(folder), /no sound/);
+  fs.mkdirSync(path.join(folder, 'raw #1'));
+  fs.writeFileSync(path.join(folder, 'raw #1', 'a "b" <c>.mp3'), 'x');
+  fs.writeFileSync(path.join(folder, 'still.png'), 'x');
+  const html = fs.readFileSync(view(folder), 'utf8');
+  assert.match(html, /src="raw%20%231\/a%20%22b%22%20%3Cc%3E\.mp3"/);
+  assert.ok(!html.includes('<c>'));
+  assert.match(html, /2 pieces/);
+});
+
+test('a place for another tool stays inside the room', t => {
+  const { root } = studio(t);
+  const room = roomOf(root, {});
+  assert.ok(fs.existsSync(where(room, 'films/launch/renders')));
+  assert.throws(() => where(room, '../out'), /isn't a place/);
+  assert.throws(() => where(room, 'films/../../out'), /isn't a place/);
 });

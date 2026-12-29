@@ -4,8 +4,8 @@ One folder per film. Each holds its takes (`<name>.take.ts`) and one edit for ea
 [HyperFrames](https://github.com/heygen-com/hyperframes) project whose `index.html` is the whole edit. How to make one is in
 [Film's README](../src/modules/film/README.md).
 
-This folder is outside `src/` so the dev server doesn't watch footage being written. Footage and renders stay out of Git and on
-this computer. A film is kept by saving it to the cloud from its page in Visuals.
+This folder is outside `src/` so the dev server doesn't watch footage being written. Footage stays here, out of
+Git; cuts and storyboards go to the cutting room (`src/modules/cutting-room`). A film is shown by putting it in a prototype with `--to`.
 
 The editing tools have their own package, so they add nothing to the studio's. Install them once:
 

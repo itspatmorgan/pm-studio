@@ -8,6 +8,7 @@ import { filmOf, inStep, takesOf } from '../edit.ts';
 import type { Track } from '../take.ts';
 import { type Board, scriptsOf, share, storyboard, undrawn } from './board.ts';
 import { SHAPES } from './cut.ts';
+import { rendersOf } from './renders.ts';
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const FILMS = path.join(ROOT, 'films');
@@ -28,7 +29,7 @@ const HELP = `node src/modules/film/node/make.ts <film> <stage>
   --url <studio>         the running studio (http://localhost:5173)
 
 films/<film>/ holds the takes (<name>.take.ts) and a HyperFrames project for each shape (${Object.keys(SHAPES).join(', ')}).
-Writes to its renders/: <shape>-board.json and its pictures, <shape>-rough.mp4, then <shape>.mp4, each with a <name>-sheet.jpg that has a still of every second.`;
+Writes to films/<film>/renders/ in the cutting room, or beside the takes with that off: <shape>-board.json and its pictures, <shape>-rough.mp4, then <shape>.mp4, each with a <name>-sheet.jpg that has a still of every second.`;
 
 /** H.264 plays in every browser and is what the social sites ask for. `faststart` lets it play before it has all arrived. */
 const H264 = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'];
@@ -101,7 +102,8 @@ async function make(dir: string, shapes: string[], { rough, as, refilm, url }: {
     }),
   );
 
-  fs.mkdirSync(path.join(dir, 'renders'), { recursive: true });
+  const renders = rendersOf(dir);
+  fs.mkdirSync(renders, { recursive: true });
   for (const { shape, file, fps } of edits) {
     const html = fs.readFileSync(file, 'utf8');
     const used = takesOf(html);
@@ -114,7 +116,7 @@ async function make(dir: string, shapes: string[], { rough, as, refilm, url }: {
     // The same file under two names, not a second copy.
     for (const take of used) fs.linkSync(path.join(dir, 'out', take, `${shape}.mp4`), path.join(footage, `${take}.mp4`));
 
-    const at = (name: string) => path.join(dir, 'renders', `${shape}${name}`);
+    const at = (name: string) => path.join(renders, `${shape}${name}`);
     run(HYPERFRAMES, ['check', shape], { cwd: dir, quiet: true });
     console.log(`Rendering ${shape}.`);
     const master = at('-full.mp4');
@@ -150,7 +152,7 @@ function place(made: string, to: string) {
 function clear(dir: string, shapes: string[]) {
   fs.rmSync(path.join(dir, 'out'), { recursive: true, force: true });
   for (const shape of shapes) fs.rmSync(path.join(dir, shape, 'assets', 'footage'), { recursive: true, force: true });
-  console.log('Cleared the footage. The cuts are still in renders/.');
+  console.log('Cleared the footage. The cuts are kept.');
 }
 
 try {
@@ -184,7 +186,7 @@ try {
     else if (values.clear) clear(dir, all);
     else await make(dir, shapes, { rough: values.rough, as: values.as, refilm, url: values.url });
     const round = values.as ? `-${values.as}` : '';
-    if (values.to) place(path.join(dir, 'renders', `${shapes[0]}${values.board ? `-board${round}.json` : values.rough ? `-rough${round}.mp4` : '.mp4'}`), values.to);
+    if (values.to) place(path.join(rendersOf(dir), `${shapes[0]}${values.board ? `-board${round}.json` : values.rough ? `-rough${round}.mp4` : '.mp4'}`), values.to);
   }
 } catch (error) {
   console.error((error as Error).message);

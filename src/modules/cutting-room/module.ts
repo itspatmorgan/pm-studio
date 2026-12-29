@@ -10,6 +10,7 @@ export default {
   requires: '0.9.0',
   description: 'A folder beside the studio for heavy experiments, so only finished pieces come into it.',
   optional: true,
+  worksWith: { media: 'Uploads a promoted piece as it comes in.' },
   instructions: [
     {
       path: 'skills/use-cutting-room/',
