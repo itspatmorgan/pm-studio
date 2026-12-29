@@ -29,13 +29,41 @@ const folders = (dir: string) =>
         .map(entry => entry.name)
     : [];
 
-/** The names a project can have: the studio's prototypes, and what the cutting room already holds. */
-export function projects(root: string, room: string) {
+/** The studio's prototypes: each one's name, folder, and the permanent ID a rename doesn't change. */
+export function prototypes(root: string) {
   const base = path.join(root, 'src/prototypes');
-  const prototypes = folders(base).flatMap(key =>
-    folders(path.join(base, key)).filter(id => fs.existsSync(path.join(base, key, id, 'meta.json'))),
+  return folders(base).flatMap(key =>
+    folders(path.join(base, key)).flatMap(name => {
+      const dir = path.join(base, key, name);
+      const meta = path.join(dir, 'meta.json');
+      if (!fs.existsSync(meta)) return [];
+      return [{ name, dir, id: (JSON.parse(fs.readFileSync(meta, 'utf8')) as { studioId?: string }).studioId }];
+    }),
   );
-  return [...new Set([...prototypes, ...folders(room)])].sort();
+}
+
+/** The names a project can have: the studio's prototypes, and what the cutting room already holds. */
+export const projects = (root: string, room: string) =>
+  [...new Set([...prototypes(root).map(({ name }) => name), ...folders(room)])].sort();
+
+// Which prototype a project's folder is for, by permanent ID, so its experiments follow it when it's renamed.
+const FOR = '.prototype';
+
+/** Renames the folders of prototypes that were renamed, and marks each project's folder with its prototype. */
+export function follow(root: string, room: string) {
+  const held = new Map(
+    folders(room).flatMap(name => {
+      const mark = path.join(room, name, FOR);
+      return fs.existsSync(mark) ? [[fs.readFileSync(mark, 'utf8').trim(), name] as const] : [];
+    }),
+  );
+  for (const { name, id } of prototypes(root)) {
+    if (!id) continue;
+    const at = path.join(room, name);
+    const was = held.get(id);
+    if (was && was !== name && !fs.existsSync(at)) fs.renameSync(path.join(room, was), at);
+    else if (!was && fs.existsSync(at) && !fs.existsSync(path.join(at, FOR))) fs.writeFileSync(path.join(at, FOR), `${id}\n`);
+  }
 }
 
 /** The project a person means: its exact name, or the only one with those words in it. */
@@ -57,13 +85,36 @@ export function sizeOf(full: string): number {
 export const megabytes = (bytes: number) =>
   bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${(bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0)} MB`;
 
+const ABOUT = `# Cutting room
+
+Heavy experiments for the studio beside this folder: sound, film, images, and the versions nobody chose. Each project has a folder,
+and each experiment in it says in its README what it tried. The studio's \`src/modules/cutting-room/README.md\` has the rules.
+
+Only this computer has these files. Originals that can't be made again belong somewhere with a copy.
+`;
+
+/** The cutting room itself, with a note for whoever opens it without the studio. */
+function ready(room: string) {
+  fs.mkdirSync(room, { recursive: true });
+  const about = path.join(room, 'README.md');
+  if (!fs.existsSync(about)) fs.writeFileSync(about, ABOUT);
+}
+
+/** A folder other tools of the studio write to, such as a film's cuts, made if it isn't there. */
+export function where(room: string, place: string) {
+  if (!/^[a-z0-9][\w-]*(\/[a-z0-9][\w-]*)*$/i.test(place)) throw new Error(`"${place}" isn't a place in the cutting room, such as films/launch.`);
+  ready(room);
+  const dir = path.join(room, place);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
 const readme = (title: string, project: string, date: string) => `# ${title}
 
 ${project}, started ${date}.
 
 - **Trying:**
 - **Made with:** (tools, models, prompts and cost)
-- **Kept:** (what went into the studio, and where)
 - **Learned:**
 `;
 
@@ -74,6 +125,7 @@ export function open(room: string, project: string, title: string, date: string,
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('A date is written 2026-01-31.');
   const folder = path.join(room, project, `${date}-${name}`);
   if (fs.existsSync(folder)) throw new Error(`There is already an experiment at ${folder}`);
+  ready(room);
   fs.mkdirSync(folder, { recursive: true });
   // A rename, so a move is all or nothing and never leaves half a copy.
   if (from) {
@@ -86,6 +138,51 @@ export function open(room: string, project: string, title: string, date: string,
   }
   fs.writeFileSync(path.join(folder, 'README.md'), readme(title, project, date));
   return folder;
+}
+
+const MAX = 100_000_000;
+// What browsers can't play or draw, or only at many times the size it needs.
+const MASTERS: Record<string, string> = { '.wav': '.mp3 or .m4a', '.aif': '.mp3 or .m4a', '.aiff': '.mp3 or .m4a', '.flac': '.mp3 or .m4a', '.mov': '.mp4', '.mkv': '.mp4', '.avi': '.mp4', '.tif': '.webp', '.tiff': '.webp', '.psd': '.webp', '.heic': '.webp' };
+
+/** The hosted-media folder a person means: a prototype's, by name, or any in the studio by its path. */
+function hosted(root: string, to: string) {
+  const full = path.resolve(root, to);
+  if (full.startsWith(root + path.sep) && path.relative(root, full).split(path.sep).includes('hosted-media')) return full;
+  const all = prototypes(root);
+  const { name, near } = projectNamed(to, [...new Set(all.map(each => each.name))]);
+  if (!name) throw new Error(near.length ? `"${to}" could be ${near.join(', ')}.` : `"${to}" isn't a prototype, or a hosted-media/ folder in the studio.`);
+  return path.join(all.find(each => each.name === name)!.dir, 'hosted-media');
+}
+
+/** Copies a chosen piece into the studio's hosted media, and writes in its experiment's README where it went. */
+export function promote(root: string, room: string, piece: string, to: string, date: string, { as, replace }: { as?: string; replace?: boolean } = {}) {
+  const inside = (file: string) => file.startsWith(room + path.sep);
+  const from = [path.resolve(piece), path.resolve(room, piece)].find(file => inside(file) && fs.existsSync(file));
+  if (!from) throw new Error(`"${piece}" isn't in the cutting room.`);
+  if (!fs.statSync(from).isFile()) throw new Error('Promote one file at a time.');
+  if (fs.statSync(from).size > MAX) throw new Error(`It's ${megabytes(fs.statSync(from).size)}, and hosted media takes 100 MB. Make a smaller copy for the page.`);
+  const name = as ?? path.basename(from);
+  if (path.basename(name) !== name || name.startsWith('.')) throw new Error('--as is a file name.');
+  if (path.extname(name).toLowerCase() !== path.extname(from).toLowerCase()) throw new Error('--as keeps the kind of file. Convert it in the cutting room first.');
+  const target = path.join(hosted(root, to), name);
+  const same = fs.existsSync(target) && fs.readFileSync(target).equals(fs.readFileSync(from));
+  if (fs.existsSync(target) && !same && !replace) throw new Error(`${path.relative(root, target)} is there already, and different. Name this one with --as, or --replace it.`);
+  if (!same) {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(from, target);
+  }
+
+  const parts = path.relative(room, from).split(path.sep);
+  const experiment = path.join(room, ...parts.slice(0, Math.min(2, parts.length - 1)));
+  const notes = path.join(experiment, 'README.md');
+  const said = fs.existsSync(notes) ? fs.readFileSync(notes, 'utf8') : `# ${path.basename(experiment)}\n`;
+  const line = `- \`${path.relative(experiment, from)}\` → \`${path.relative(root, target)}\``;
+  if (!said.includes(line)) {
+    const start = said.includes('\n## Promoted\n') ? '' : '\n## Promoted\n\n';
+    fs.writeFileSync(notes, `${said.trimEnd()}\n${start}${line}, ${date}\n`);
+  }
+  const better = MASTERS[path.extname(name).toLowerCase()];
+  return { target, better };
 }
 
 /** Whether Git holds anything at a path, which then can't be moved out as an experiment. */

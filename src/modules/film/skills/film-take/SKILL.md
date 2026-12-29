@@ -10,7 +10,7 @@ Read the module's [README](../../README.md) first, with what past films taught.
 3. Write an edit for each shape in `films/<film>/<shape>/index.html`, starting from the first reel's. Start each shot from a mark with `data-from`.
    Say what happens in each shot with `data-about`, and join shots with `data-enter` only where a cut has a reason (the README's table).
 4. **Storyboard**: make it with `--board`, look at every picture, and show it. Change it until the person says yes. Don't film before then.
-5. **Rough cut**: make it with `--rough` and show it, for the pace. Look first at `renders/<shape>-rough-sheet.jpg` for pages still loading, steps that did nothing and controls that aren't part of the story, and read the problems it prints. Change it until they say yes.
+5. **Rough cut**: make it with `--rough` and show it, for the pace. Look first at the `<shape>-rough-sheet.jpg` it names for pages still loading, steps that did nothing and controls that aren't part of the story, and read the problems it prints. Change it until they say yes.
 6. **Film**: only when they ask for it, make it with `--final`, and look at its stills in every shape, with closer ones around each cut. They choose any music and approve it.
 7. Once they approve the film itself, put it in the prototype with `--to`, as its type says. Then `--clear` its footage. Never post a film.
 

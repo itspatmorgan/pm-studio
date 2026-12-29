@@ -8,6 +8,7 @@ import { dueAt, filmOf, stillOf, stillsFrom, takesOf, unreached, withStills } fr
 import type { Take } from '../take.ts';
 import { densityFor, drawn, SHAPES } from './cut.ts';
 import { launch, record, viewportOf } from './record.ts';
+import { rendersOf } from './renders.ts';
 
 /** What's beside the pictures, for whatever shows them. Times are in seconds. */
 export type Board = { length: number; shots: { picture: string; at: number; length: number; words: string; about: string }[] };
@@ -105,7 +106,7 @@ export async function storyboard(dir: string, edits: Edit[], as?: string) {
     const pictures = Object.fromEntries(takesOf(html).flatMap(take => stillsFrom(html, take).map(s => [s.i, pathToFileURL(keptAs(dir, take, edit.shape, s.moment)).href])));
     return { ...edit, html, pictures };
   });
-  const out = path.join(dir, 'renders');
+  const out = rendersOf(dir);
   fs.mkdirSync(out, { recursive: true });
   const browser = await launch();
   try {
