@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { open, projectNamed, projects, roomOf, strays, tracked } from './node/room.ts';
+import { open, playedFromGit, projectNamed, projects, roomOf, strays, tracked } from './node/room.ts';
 
 function studio(t: { after: (fn: () => void) => void }) {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cutting-room-')));
@@ -80,4 +80,15 @@ test('strays are heavy work left in the studio, not what belongs there', t => {
     { where: 'src/prototypes/ana/song-room/renders', bytes: 2000 },
     { where: 'node_modules/.cache/song-test', bytes: 1400 },
   ]);
+});
+
+test('video and sound in Git are found at any size, and hosted ones are not', t => {
+  const { root, put, git } = studio(t);
+  fs.writeFileSync(path.join(root, '.gitignore'), 'node_modules/\n**/hosted-media/*\n');
+  put('src/small.mp4');
+  put('src/new.WAV');
+  put('src/still.webp');
+  put('src/hosted-media/song.mp3');
+  git('add', 'src/small.mp4');
+  assert.deepEqual(playedFromGit(root).sort(), ['src/new.WAV', 'src/small.mp4']);
 });

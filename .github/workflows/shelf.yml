@@ -1,0 +1,45 @@
+name: Release media for the site
+
+# Puts hosted files the public site shows on the public shelf (src/modules/shelf) once a change to them is on main. Whoever
+# makes the change writes the files' addresses with `pnpm shelf`, which needs no sign-in, so a cloud agent can do all of it.
+# Merging is the approval: from then on the files are public.
+#
+# Uses the deploy's CLOUDFLARE_API_TOKEN (deploy.yml). Its "Edit Cloudflare Workers" template can also write to R2, which the
+# first step proves on every run, so a token that can't is found before a file is needed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/hosted-media/media.json'
+      - 'src/modules/shelf/**'
+      - '.github/workflows/shelf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shelf
+
+jobs:
+  publish:
+    # A copy of this repository has no shelf to write to.
+    if: github.repository == 'itspatmorgan/pm-studio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Lets Media show its gateway a token naming this repository, to download the files.
+      id-token: write
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: pnpm install --frozen-lockfile
+      - name: Check the credential can write to the shelf
+        run: |
+          echo "Written by .github/workflows/shelf.yml to check it can." > credential-check.txt
+          pnpm exec wrangler r2 object put "$(jq -r .bucket src/modules/shelf/config.json)/credential-check.txt" --remote --file credential-check.txt
+      - run: pnpm media pull
+      - run: pnpm shelf --publish

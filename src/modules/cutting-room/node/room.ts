@@ -123,3 +123,11 @@ export function strays(root: string, heavy = HEAVY) {
     .filter(each => each.bytes >= heavy)
     .sort((a, b) => b.bytes - a.bytes);
 }
+
+const PLAYS = /\.(mp4|m4v|mov|webm|mkv|avi|mp3|m4a|wav|aiff?|flac|ogg|aac)$/i;
+
+/** Video and sound that Git holds or would take, whatever its size. */
+export const playedFromGit = (root: string) =>
+  git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard')
+    .split('\0')
+    .filter(file => PLAYS.test(file) && fs.existsSync(path.join(root, file)));

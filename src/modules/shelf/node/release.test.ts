@@ -1,14 +1,14 @@
-// Releasing copies hosted files to the public shelf by hash and records each address in the folder's manifest.
+// Releasing writes each file's address without a sign-in; publishing copies what isn't on the shelf yet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { release, shelfKey } from './release.ts';
+import { publish, record, shelfKey, unrecorded } from './release.ts';
 
 const readManifest = (folder: string) => JSON.parse(fs.readFileSync(path.join(folder, 'media.json'), 'utf8'));
-const shelf = { bucket: 'shelf', url: 'https://media.example' };
+const shelf = { bucket: 'shelf', url: 'https://media.example', folders: ['src/systems/kit'] };
 
 function studio() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-'));
@@ -25,28 +25,41 @@ function studio() {
   return { root, folder, add };
 }
 
-test('releases files under a path once, by hash, and records their addresses', async () => {
+test('writes the address of every file in its folders, and again when one changes', () => {
   const { root, folder, add } = studio();
   const a = add('stills/a.WEBP', 'a');
-  add('other.mp4', 'b');
-  const sent: string[] = [];
-  const upload = (bucket: string, key: string, _file: string, type: string) => sent.push(`${bucket}/${key} ${type}`);
-  const n = await release(root, 'src/systems/kit/hosted-media/stills', shelf, { upload, exists: async () => false, log: () => {} });
-  assert.equal(n, 1);
-  assert.deepEqual(sent, [`shelf/${a}.webp image/webp`]);
-  const files = readManifest(folder).files;
-  assert.equal(files['stills/a.WEBP'].released, `https://media.example/${shelfKey('a.WEBP', a)}`);
-  assert.equal(files['other.mp4'].released, undefined);
-  // Released already: nothing is sent again.
-  assert.equal(await release(root, 'src/systems/kit', shelf, { upload, exists: async () => true, log: () => {} }), 0);
-  assert.equal(sent.length, 1);
-  assert.ok(readManifest(folder).files['other.mp4'].released);
+  assert.deepEqual(record(root, { ...shelf, folders: ['src/elsewhere'] }), []);
+  assert.deepEqual(record(root, shelf), ['src/systems/kit/hosted-media/stills/a.WEBP']);
+  assert.equal(readManifest(folder).files['stills/a.WEBP'].released, `https://media.example/${shelfKey('a.WEBP', a)}`);
+  assert.deepEqual(record(root, shelf), []);
+  add('stills/a.WEBP', 'a new version');
+  assert.equal(unrecorded(root, shelf).length, 1);
 });
 
-test('refuses a file that is not here as recorded, and a studio with no shelf', async () => {
+test('publishes only what is not on the shelf, by hash', async () => {
+  const { root, add } = studio();
+  const a = add('stills/a.WEBP', 'a');
+  const b = add('b.mp4', 'b');
+  record(root, shelf);
+  const there = new Set([`https://media.example/${b}.mp4`]);
+  const sent: string[] = [];
+  const upload = (bucket: string, key: string, _file: string, type: string) => {
+    sent.push(`${bucket}/${key} ${type}`);
+    there.add(`https://media.example/${key}`);
+  };
+  const exists = async (url: string) => there.has(url);
+  assert.deepEqual(await publish(root, shelf, { upload, exists }), ['src/systems/kit/hosted-media/stills/a.WEBP']);
+  assert.deepEqual(sent, [`shelf/${a}.webp image/webp`]);
+  assert.deepEqual(await publish(root, shelf, { upload, exists }), []);
+});
+
+test('refuses a file with no address, one that is not here as recorded, and an upload that never arrives', async () => {
   const { root, folder, add } = studio();
   add('a.png', 'a');
+  const none = { upload: () => {}, exists: async () => false };
+  await assert.rejects(publish(root, shelf, none), /no address yet/);
+  record(root, shelf);
+  await assert.rejects(publish(root, shelf, none), /doesn't answer/);
   fs.writeFileSync(path.join(folder, 'a.png'), 'changed');
-  await assert.rejects(release(root, 'src', shelf, { upload: () => {}, exists: async () => false, log: () => {} }), /isn't here as recorded/);
-  await assert.rejects(release(root, 'src', { bucket: '', url: '' }), /No public shelf/);
+  await assert.rejects(publish(root, shelf, none), /isn't here as recorded/);
 });

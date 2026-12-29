@@ -22,6 +22,7 @@
     "canvas": "node src/platform/modules/canvas/cli.ts",
     "media": "node src/platform/modules/media/node/cli.ts",
     "cutting-room": "node src/modules/cutting-room/node/cli.ts",
+    "shelf": "node src/modules/shelf/node/release.ts",
     "test": "node src/platform/node/check/test.js",
     "test:release": "node src/platform/node/check/test.js --release",
     "build:release": "pnpm test:release && pnpm build",

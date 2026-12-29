@@ -38,10 +38,12 @@ computer, with no copy. Nothing is ever deleted from it automatically.
 A cloud agent's computer is temporary, and so is a cutting room made there: what's worth keeping goes in `hosted-media/`
 before the agent finishes.
 
-## The warning
+## The checks
 
-`pnpm check` and `pnpm build` warn about folders with 5 MB or more that neither Git nor hosted media holds, including ones Git ignores
-and anything left in `node_modules/.cache` that isn't a tool's. It's a warning, so nobody's build stops for it (`check.ts`, `strays` in
+`pnpm check` and `pnpm build` fail when Git holds, or would take, a video or a sound, whatever its size: Git keeps every version for good.
+
+They warn about folders with 5 MB or more that neither Git nor hosted media holds, including ones Git ignores
+and anything left in `node_modules/.cache` that isn't a tool's. That's only a warning, so nobody's build stops for it (`check.ts`, and
 `node/room.ts`).
 
 Films are left out while they're being made: Film writes footage and renders beside the takes in `films/`, which Git ignores. When a film
