@@ -3,7 +3,12 @@ import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/home-v06.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 20.9 });
+export const visual = defineVisual({
+  format: 'video-screen',
+  type: 'reel',
+  still: 20.9,
+  direction: 'We can shorten the clip a little bit. You can just click back to home and have that be the end. You don’t need that extra scroll at the end.',
+});
 
 export default function HomeHomeRoughCut() {
   const format = useFormat(visual);
