@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Rua dos Azulejos: flat pictures with depth</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <style>
+      html, body { margin: 0; background: #10182f; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="The street’s name is painted, the view draws back, and at the far end the rain comes in" data-loudness="-20" data-fps="60">
+      <video id="shot-1" class="clip shot" data-about="Close on the wall as the name is finished, then back until the street settles" data-duration="5.4" data-still="1" src="assets/footage/depth.mp4" data-from="sign+2.2" muted playsinline></video>
+      <video id="shot-2" class="clip shot" data-about="The far end of the street, and Lisbon behind it" data-duration="2.3" src="assets/footage/depth.mp4" data-from="lookout+0.2" muted playsinline></video>
+      <video id="shot-3" class="clip shot" data-about="The same view at blue hour, with the lamps on, then in the rain" data-duration="5" data-enter="dissolve" data-over="0.8" data-still="4.6" src="assets/footage/depth.mp4" data-from="dusk+0.2" muted playsinline></video>
+      <audio src="assets/footage/sound-golden.wav" data-through="shot-2" data-gain="0" data-fade-in="0.4" data-fade-out="2"></audio>
+      <audio src="assets/footage/sound-rain.wav" data-in="shot-3" data-gain="0" data-fade-in="2" data-fade-out="1.2"></audio>
+    </div>
+    <script>
+      window.__timelines["main"] = film(gsap.timeline({ paused: true }));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Rua dos Azulejos: one street from many pictures</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <style>
+      html, body { margin: 0; background: #10182f; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="Three skies that don’t match, one template, one house and one sky, and the street they make" data-fps="60">
+      <img id="shot-1" class="clip shot" data-about="Three houses, each with a sky of its own" data-duration="2.5" data-view-to="58 32 1804" data-view-ease="none" src="prototype/hosted-media/pictures/evolution/skies-arrived.jpg" alt="" />
+      <img id="shot-2" class="clip shot" data-about="The template every house is drawn on" data-duration="1.5" data-fit="contain" data-size="0.94" data-ground="#10182f" src="prototype/making-of/_film/thread/06-one-street/template.png" alt="" />
+      <img id="shot-3" class="clip shot" data-about="A house drawn on it, then in to its roof" data-duration="3.4" data-enter="dissolve" data-over="0.6" data-fit="contain" data-size="0.94" data-ground="#10182f" data-view-to="579 32.4 761.4" data-view-over="1.3 2.8" data-still="1.1" src="prototype/hosted-media/houses/house-1797306795713.jpg" alt="" />
+      <img id="shot-4" class="clip shot" data-about="Its sky cut away, for one sky they all share" data-duration="2" data-enter="dissolve" data-over="0.6" src="prototype/making-of/_film/thread/06-one-street/sky-cut.jpg" alt="" />
+      <video id="shot-5" class="clip shot" data-about="Where two houses meet: a hard seam" data-duration="1.8" data-view="903 230 800" src="assets/footage/seam.mp4" data-from="seam+0.4" muted playsinline></video>
+      <video id="shot-6" class="clip shot" data-about="A drainpipe and a lamp cover it, then back, and on past the houses" data-duration="5.4" data-enter="dissolve" data-over="0.5" data-view="903 230 800" data-view-to="0 0 1920" data-view-over="1.4 3.2" data-still="1" src="assets/footage/seam.mp4" data-from="drainpipe" muted playsinline></video>
+    </div>
+    <script>
+      window.__timelines["main"] = film(gsap.timeline({ paused: true }));
+    </script>
+  </body>
+</html>
