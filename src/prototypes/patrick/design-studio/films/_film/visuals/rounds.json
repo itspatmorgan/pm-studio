@@ -3,5 +3,10 @@
     "stage": "storyboard",
     "shape": "screen",
     "script": "a2e8bfb1ed383df3ca61e88151af3619e92af12c90617a948a18d67b27683041"
+  },
+  "visuals-v05": {
+    "stage": "rough cut",
+    "shape": "screen",
+    "script": "7f4cebab9386094c6fa031135ca41605fd2db1e1bda888bec911aff435114629"
   }
 }

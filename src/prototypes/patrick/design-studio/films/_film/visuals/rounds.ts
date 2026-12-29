@@ -2,7 +2,9 @@ import type { Page, Take } from '@module/film';
 
 /** The street's share card on its page in Visuals, one version at a time. */
 const VERSIONS = ['h0qxs75bkxe5dcaf', 'xb875tq0xpcnybd7', 'g7yt8g8paema62dm'];
-type Version = { studioId: string; status: string; live?: string };
+/** What's asked for in the edit's notes, which the studio then shows as each version's direction. */
+const ASKED = ['Too much like a screenshot. Show the tile sign.', 'Now show Lisbon behind it, as the lamps come on.'];
+type Version = { studioId: string; status: string; direction?: string; live?: string };
 type Visual = { versions: Version[]; selected: Version | null; live: Version | null };
 
 /** `picked` is whether its third version has been picked yet, as it is today. */
@@ -21,7 +23,7 @@ export const round = (n: 1 | 2 | 3, picked = n === 3) =>
         const card = (manifest.contributions.visuals.visuals as Visual[]).find(v => v.versions.some(e => e.studioId === VERSIONS[0]))!;
         card.versions = card.versions
           .filter(v => VERSIONS.indexOf(v.studioId) < n)
-          .map(({ live: _, ...v }) => ({ ...v, status: 'exploring' }));
+          .map(({ live: _, ...v }) => ({ ...v, status: 'exploring', direction: ASKED[VERSIONS.indexOf(v.studioId)] }));
         card.selected = null;
         card.live = null;
         await route.fulfill({ response, json: manifest });
