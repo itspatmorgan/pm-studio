@@ -42,6 +42,8 @@ export type Take = {
   dark?: Pick<Take, 'at'>;
   /** The page's own date and time when filming starts, for work that follows the clock. */
   at?: string;
+  /** Runs before the page opens, to answer what it asks for differently: such as the studio's manifest as it was a version ago. */
+  before?(page: Page): Promise<void>;
   /** How long the page runs before filming starts, in ms. 3000 unless set; 0 films it opening. */
   preroll?: number;
   /** In CSS pixels. 1920 × 1080 unless set. */

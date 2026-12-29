@@ -36,6 +36,7 @@ export async function record(take: Take, { base, fps, density, half, frame }: Fi
     // Filming changes nothing: a canvas is told it saved, and any other change to a file is refused.
     await context.route('**/__studio/write', route => route.fulfill({ json: { version: 'filmed' } }));
     await context.route(/\/__studio\/(op|prototype)/, route => (route.request().method() === 'GET' ? route.continue() : route.abort()));
+    await take.before?.(page);
     const problem = (text: string) => track.problems.includes(text) || track.problems.push(text);
 
     // Once to warm it up, so that what's filmed is a page whose files are all here.
