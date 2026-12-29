@@ -3,7 +3,7 @@ import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/prototypes-v07.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 19.4 });
+export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 20.5, status: 'selected' });
 
 export default function Round() {
   const format = useFormat(visual);

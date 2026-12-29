@@ -17,6 +17,54 @@
       "sha256": "8d4f537b827d12b6c9ea65154c6c769b2166adb4fde5c7ba0c053f4d40258114",
       "size": 2238092
     },
+    "exports/films-prototypes-v07-1600x1000-dark.jpg": {
+      "sha256": "70eddc12ada14f9d3ab3be4f1abc5f611a1cdee8fdee8471e735d01bfd6a85dc",
+      "size": 337572
+    },
+    "exports/films-prototypes-v07-1600x1000-dark.mp4": {
+      "sha256": "e2ae34f79bdcd4bdb418f0a576693fa75034329ea1b1a636f1ca5e81d930c2c5",
+      "size": 2710275
+    },
+    "exports/films-prototypes-v07-1600x1000.jpg": {
+      "sha256": "9e5628a824fd5dd6ca4d95859deda09e7486d11876d21d7fea3d5c4ab78f745d",
+      "size": 338331
+    },
+    "exports/films-prototypes-v07-1600x1000.mp4": {
+      "sha256": "279b9cc81d6bcfa07abee1322fb03a3c833fffcdfc15cc0169ec1824cbd46c16",
+      "size": 2697928
+    },
+    "exports/films-systems-v07-1600x1000-dark.jpg": {
+      "sha256": "d12929deebe597900c31cb2ad3edb2df760450d6b367d50bc05f7b0a0aa58868",
+      "size": 252394
+    },
+    "exports/films-systems-v07-1600x1000-dark.mp4": {
+      "sha256": "3a479cb03ffa6af2ba737595b5925a4930b83aa5dbb3f8a5594ecc91e53c9abe",
+      "size": 2440649
+    },
+    "exports/films-systems-v07-1600x1000.jpg": {
+      "sha256": "db2e5909c48cc26f97ecc823a3379f7713f076b193930fbe085bf7d819756b77",
+      "size": 300166
+    },
+    "exports/films-systems-v07-1600x1000.mp4": {
+      "sha256": "e6d9ee28a68906faff4d983adc83ee3ef0ac2b25f0b19dd76ccac8449d7b84bc",
+      "size": 2616505
+    },
+    "exports/films-visuals-v07-1600x1000-dark.jpg": {
+      "sha256": "910720dcd7cb78883e3b52e8bd67c431cff612614266bc73477943688b2e5116",
+      "size": 146471
+    },
+    "exports/films-visuals-v07-1600x1000-dark.mp4": {
+      "sha256": "93735deab474705df9b0af9cf7bca2e93af3364448fa09c6437389dc457f1acb",
+      "size": 1662456
+    },
+    "exports/films-visuals-v07-1600x1000.jpg": {
+      "sha256": "0d3c93bb5c3b11d69add84fc8ef81f414d1596f4a5ef769cc4f0c3c5acb11778",
+      "size": 149514
+    },
+    "exports/films-visuals-v07-1600x1000.mp4": {
+      "sha256": "b2593a744841124cdd80fa71db92bdd7140d0c4f2b13c6fd157b3028b09fd77c",
+      "size": 1637678
+    },
     "films/home-v01.json": {
       "sha256": "d246b2a8ddc0874be50035e995611c4594b87db4d5846dd6db53313d4eb9c35c",
       "size": 1316421
