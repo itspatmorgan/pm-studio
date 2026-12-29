@@ -12,6 +12,7 @@ import { editsIn, editsOf } from './node/edits.ts';
 import { sizesOf } from './node/sizes.ts';
 import { noted, versionSource } from './node/version.ts';
 import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
+import { linkShown, postHtml, postLength } from './post.ts';
 
 const viewport = { width: 1920, height: 1080 };
 const wide = { width: 1920, height: 1080 };
@@ -217,4 +218,12 @@ test('films in a set each have a folder, and are named by it', () => {
   assert.deepEqual(names(editsOf(dir, { cuts: ['02'], shapes: ['tall'] })), ['02-wall-tall']);
   assert.throws(() => editsOf(dir, { cuts: ['09'] }), /no film called 09/);
   fs.rmSync(dir, { recursive: true });
+});
+
+test('a post is shown and counted as X does', () => {
+  assert.equal(postLength('Hi https://example.com/a/very/long/path/that/goes/on'), 26);
+  assert.equal(postLength('It’s 14¢ 🏠'), 11);
+  assert.equal(linkShown('https://www.example.com/'), 'example.com');
+  assert.equal(linkShown('https://github.com/ada-lovelace/engine'), 'github.com/ada-lovelace/e…');
+  assert.equal(postHtml('<b> by @ada'), '&lt;b&gt; by <a href="https://x.com/ada" target="_blank" rel="noreferrer">@ada</a>');
 });

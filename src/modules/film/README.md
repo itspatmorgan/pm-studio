@@ -119,7 +119,8 @@ pnpm film ada/launch/making-of/thread --rough --cut 03,04
 pnpm film ada/launch/making-of/thread --review
 ```
 
-`--review` makes one page of the set, in order, each playing as it's scrolled to, as a feed does. A `words.md` in a film's folder is what's written above it there.
+`--review` makes one page that reads as the thread will on X: each film under its words, playing muted as it reaches the middle, with links and length as X shows and counts them.
+The words are `words.md` in each film's folder, and who posts them is `posted-by.json` in the set's: `{ "name", "handle", "picture" }`, the picture beside it.
 
 ### Given the whole job
 
