@@ -127,10 +127,11 @@ The words are `words.md` in each film's folder, and who posts them is `posted-by
 Someone may hand over a brief and ask to see only what's finished. Then nobody says yes between stages, and whoever makes it has to look for them:
 
 1. **Settle what only they can** before starting, in one message: what's shown, anything that costs money, anything the brief contradicts. Then go on without asking.
-2. **Make the rough cut of everything**, and look at every sheet. It costs minutes, and most of what's wrong shows in it. Fix, and make again only those (`--cut`).
-3. **Make the full ones**, and look again at full size: letters, edges, the pointer, and what a close shot does to a soft picture.
-4. **Check what can be measured**: each film's length against the brief, its size, that it's loud enough or silent, and that every sound lands where it should.
-5. **Say what differs from the brief**, and which film you're least sure of.
+2. **Write the set as a table**: each film, the one thing it says, and where it stays. Two films that say the same thing, or one that needs two sentences, are found here for free.
+3. **Make the rough cut of everything**, and look at every sheet. It costs minutes, and most of what's wrong shows in it. Fix, and make again only those (`--cut`).
+4. **Make the full ones**, and look again at full size: letters, edges, the pointer, and what a close shot does to a soft picture.
+5. **Check what can be measured**: each film's length against the brief, its size, that it's loud enough or silent, and that every sound lands where it should.
+6. **Say what differs from the brief**, and which film you're least sure of.
 
 A person still does these: posting, pressing what sends something from a live site, choosing music, and allowing what costs money. A page that would call a paid service while it's
 filmed is answered in the take instead (`before`, with `page.route`), from what the service made once.
@@ -254,6 +255,13 @@ The home page films' first round, for scale: 28 versions kept (56 MB in the clou
 
 - **Hold the camera still.** Automatic zooms went to tiny icons and made the page look as if it were changing, so `still` is the
   default. For a bigger interface, film a smaller `viewport` at a higher `density`.
+- **One film, one thing.** Write what each film says as one sentence, before its shots, and leave out what doesn't help say it. A film that shows everything a project does shows none of it.
+- **Stay in one place.** Someone watching keeps a map of where they are, and a cut to the far end of a page, or to another version of it, loses them. Change one thing (the light, the weather, a style) while
+  the view stays, or go there in one unbroken move.
+- **Open a set on the finished thing,** at its best and without a cut. How it was made comes after.
+- **Pick one light for a set, daylight unless it says otherwise,** and change it only in the film about the light. Each film is watched after another one.
+- **A picture that explains arrives over what it explains.** A template cut to by itself looked like a mistake. Faded in over the house drawn on it, in the same place, it needed no words.
+- **Show the layers someone already laid out.** A canvas that takes a thing apart, with its labels, says it better than its pictures one after another. Its camera can be moved in a take.
 - **Cut on the same thing in the same place.** A house's lit windows alone, then the street around them: nothing moved, so it reads as one picture. Line the two up in numbers
   (`data-view`), not by eye.
 - **What a page does by itself makes the best sound.** Record it (`sound`), and lay a sound by hand only where the page has none. Silence what comes and goes, such as music, in the take.
