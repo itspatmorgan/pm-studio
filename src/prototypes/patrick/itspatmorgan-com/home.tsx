@@ -31,7 +31,7 @@ import styles from './_components/site.module.css';
 import mixer from './hosted-media/mixer.mp4';
 import mixerStill from './hosted-media/mixer.jpg';
 
-// Who he is beside his portrait, where one feather comes to rest as the page opens, a drawing that divides as you pass it and turns into a feather beside the line from Ovid, then a title block for each part of what
+// Who he is beside his portrait, where one feather falls into the photo as the page opens, a drawing that divides as you pass it and turns into a feather beside the line from Ovid, then a title block for each part of what
 // he does, with every thing named on the left before it's shown on the right. Every project is there to be used where it stands. It ends
 // on the wings that the line from Ovid is about.
 
