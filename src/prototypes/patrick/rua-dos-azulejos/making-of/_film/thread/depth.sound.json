@@ -1,0 +1,16 @@
+[
+  {
+    "file": "street-golden.wav",
+    "at": 0,
+    "from": 10,
+    "seconds": 13.4,
+    "fade": 0.8
+  },
+  {
+    "file": "rain-dusk.wav",
+    "at": 12.6,
+    "from": 10,
+    "seconds": 4.7,
+    "fade": 0.8
+  }
+]

@@ -1,0 +1,160 @@
+// The thread's sound, made from the street's own recordings and mix, so nobody has to record a screen. It's kept as text
+// because a prototype can't hold Node scripts. Copy it, then run the copy from the repository's root:
+//
+//   cp src/prototypes/patrick/rua-dos-azulejos/making-of/_film/thread/sound.mjs.txt node_modules/.cache/sound.mjs
+//
+//   node node_modules/.cache/sound.mjs beds <folder>                    renders the street's sound, from a studio on localhost:5173
+//   node node_modules/.cache/sound.mjs lay <clip.mp4> <plan.json> <beds folder> <out.mp4>   lays sounds under a silent clip
+//
+// Beds, all without the guitar, so no clip needs its credit: street-golden, street-dusk (bells at 20 s, tram from 66 s),
+// rain-dusk. A plan is a list of { file, at, from, seconds, gain, fade }, with times in seconds: play `file` from `from`
+// when the clip reaches `at`. A file is a bed, or one of the tile, brush and kiln sounds in hosted-media/sounds.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/** The street plays quietly behind a page. A post needs more, and the same for every bed, so their balance stays. */
+const LOUDER = 14;
+
+const [command, ...args] = process.argv.slice(2);
+const ffmpeg = (...options) =>
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...options], {
+    stdio: ['ignore', 'inherit', 'inherit'],
+  });
+
+/** One bed, as base64. The dev server can reload a page while it first meets its files, so it's tried again. */
+async function render(page, light, rain, tries = 3) {
+  try {
+    await page.goto(`${process.env.STUDIO ?? 'http://localhost:5173'}/`, {
+      waitUntil: 'networkidle',
+    });
+    return await page.evaluate(RENDER, [light, rain]);
+  } catch (error) {
+    if (tries === 1) throw error;
+    return render(page, light, rain, tries - 1);
+  }
+}
+
+const RENDER = async ([light, rain]) => {
+  const at = '/prototypes/patrick/rua-dos-azulejos/';
+  const [M, T, mix] = await Promise.all([import(`${at}_lib/soundMix.ts`), import(`${at}_lib/soundTake.ts`), import(`${at}_sound/mix.json`)]);
+  const whole = T.TAKES.find(take => take.id === light);
+  let take = {
+    ...whole,
+    clips: whole.clips.filter(clip => clip.track !== 'guitar'),
+  };
+  if (rain) take = T.withRain(take);
+  const ctx = new OfflineAudioContext(2, take.seconds * 44100, 44100);
+  const parts = await T.prepare(take, url =>
+    fetch(url)
+      .then(r => r.arrayBuffer())
+      .then(data => ctx.decodeAudioData(data)),
+  );
+  const air = new BiquadFilterNode(ctx, {
+    type: 'lowpass',
+    frequency: M.OPEN_AIR,
+    Q: 0.3,
+  });
+  air.connect(ctx.destination);
+  const desk = M.mixer(ctx, air, ctx.destination);
+  const levels = mix.default[light];
+  for (const strip of M.STRIPS) desk[strip].shape(levels, 0, { dry: true, wet: true });
+  for (const { clip, buffer } of parts) {
+    const source = new AudioBufferSourceNode(ctx, { buffer });
+    const sides = new ChannelSplitterNode(ctx, { numberOfOutputs: 4 });
+    source.connect(sides);
+    const into = clip.track === 'street' || clip.track === 'rain' ? desk[clip.track] : M.soundInto(ctx, clip.id, desk[clip.track]).shape(levels);
+    [into.dry, into.wet].forEach((out, i) => {
+      const pair = new ChannelMergerNode(ctx, { numberOfInputs: 2 });
+      sides.connect(pair, i * 2, 0);
+      sides.connect(pair, i * 2 + 1, 1);
+      pair.connect(out);
+    });
+    source.start(clip.at);
+  }
+  const made = await ctx.startRendering();
+  const both = new Float32Array(made.length * 2);
+  for (const side of [0, 1]) made.getChannelData(side).forEach((value, i) => (both[i * 2 + side] = value));
+  const bytes = new Uint8Array(both.buffer);
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+};
+
+async function beds(folder) {
+  mkdirSync(folder, { recursive: true });
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+  try {
+    const page = await browser.newPage();
+    for (const [name, light, rain] of [
+      ['street-golden', 'golden', false],
+      ['street-dusk', 'dusk', false],
+      ['rain-dusk', 'dusk', true],
+    ]) {
+      const sound = await render(page, light, rain);
+      const raw = resolve(folder, `${name}.f32`);
+      writeFileSync(raw, Buffer.from(sound, 'base64'));
+      ffmpeg(
+        '-f',
+        'f32le',
+        '-ar',
+        '44100',
+        '-ac',
+        '2',
+        '-i',
+        raw,
+        '-af',
+        `volume=${LOUDER}dB,alimiter=limit=0.9:level=0`,
+        resolve(folder, `${name}.wav`),
+      );
+      execFileSync('rm', [raw]);
+      console.log(resolve(folder, `${name}.wav`));
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+const EFFECTS = 'src/prototypes/patrick/rua-dos-azulejos/hosted-media/sounds';
+
+function lay(clip, planFile, folder, out) {
+  const find = file => [resolve(folder, file), resolve(EFFECTS, file)].find(existsSync) ?? resolve(folder, file);
+  const plan = JSON.parse(readFileSync(planFile, 'utf8'));
+  const length = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', clip]).toString());
+  const inputs = plan.flatMap(({ file, from = 0 }) => ['-ss', String(from), '-i', find(file)]);
+  const layers = plan.map(
+    ({ at = 0, seconds = length - at, gain = 1, fade = 0.02 }, i) =>
+      `[${i + 1}:a]aresample=44100,aformat=channel_layouts=stereo,atrim=0:${seconds},afade=t=in:d=${fade},afade=t=out:st=${Math.max(0, seconds - fade)}:d=${fade},volume=${gain},adelay=${Math.round(at * 1000)}:all=1[s${i}]`,
+  );
+  const mix = `${layers.join(';')};${plan.map((_, i) => `[s${i}]`).join('')}amix=inputs=${plan.length}:normalize=0,alimiter=limit=0.9:level=0,apad,atrim=0:${length}[a]`;
+  ffmpeg(
+    '-i',
+    clip,
+    ...inputs,
+    '-filter_complex',
+    mix,
+    '-map',
+    '0:v',
+    '-map',
+    '[a]',
+    '-c:v',
+    'copy',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '192k',
+    '-movflags',
+    '+faststart',
+    out,
+  );
+}
+
+if (command === 'beds' && args.length === 1) await beds(args[0]);
+else if (command === 'lay' && args.length === 4) lay(...args);
+else {
+  console.error(
+    'node node_modules/.cache/sound.mjs beds <folder>\nnode node_modules/.cache/sound.mjs lay <clip.mp4> <plan.json> <beds folder> <out.mp4>',
+  );
+  process.exit(1);
+}
