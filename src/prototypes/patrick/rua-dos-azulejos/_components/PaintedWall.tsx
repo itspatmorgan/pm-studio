@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import endDay from '../hosted-media/pictures/street-end-day.jpg';
 import endDayBlank from '../hosted-media/pictures/street-end-day-blank.jpg';
 import endDusk from '../hosted-media/pictures/street-end-dusk.jpg';
@@ -212,18 +212,15 @@ export const SIGN_WORDS = {
 export const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
 
 const sources = (pictures: { painted: string; blank: string }, depth?: Depth) => [...Object.values(pictures), ...Object.values(depth ?? {})];
-/** Pictures already decoded, so a light whose pictures are all here fades in on the same frame as the street's. */
-const ready = new Set<string>();
 const decoded = (pictures: { painted: string; blank: string }, depth?: Depth) =>
-  Promise.all(
-    sources(pictures, depth).map(src =>
-      Object.assign(new Image(), { src })
-        .decode()
-        .then(() => {
-          ready.add(src);
-        }),
-    ),
-  );
+  Promise.all(sources(pictures, depth).map(src => Object.assign(new Image(), { src }).decode()));
+
+/** When a wall's pictures are ready to draw in another light. */
+export const wallReady = (wall: keyof typeof WALLS, light: SunPreset['id'], raining: boolean) => {
+  const look: Look = raining ? `${light}-rain` : light;
+  const { pictures, depth }: Wall = WALLS[wall];
+  return decoded(pictures[look], depth?.[look]);
+};
 
 interface PaintedWallProps {
   wall: keyof typeof WALLS;
@@ -254,32 +251,16 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
     if (stage === 'painted') onPainted?.();
   }, [stage]);
 
-  // A new light fades in over the last ones once its pictures are here. Each light is one layer that stays where it is,
-  // so nothing is drawn again as it settles, and a light picked mid-fade fades in over the one still arriving. Once a
-  // layer has faded in, the ones under it go.
-  const [layers, setLayers] = useState<{ look: Look; id: number }[]>([{ look, id: 0 }]);
-  const { look: over, id: topId } = layers.at(-1)!;
   /** The light the words are brushed on in. It keeps its blank wall and its brushwork; any light after it is painted. */
-  const [brushedId, setBrushedId] = useState<number | null>(null);
-  const settle = (id: number) => {
-    setLayers(all => all.slice(Math.max(0, all.findIndex(layer => layer.id === id))));
-    // A light that took over mid-stroke has the words already.
-    if (stage === 'painting' && brushedId !== null && id > brushedId) setStage('painted');
-  };
-  // Before the frame is drawn when the pictures are here, so the fade starts with the houses' sky, not a few frames after.
-  useLayoutEffect(() => {
-    let live = true;
-    const arrive = () =>
-      live && setLayers(all => (all.at(-1)!.look === look ? all : [...all, { look, id: all.at(-1)!.id + 1 }]));
-    if (sources(pictures[look], depth?.[look]).every(src => ready.has(src))) arrive();
-    else decoded(pictures[look], depth?.[look]).then(arrive, () => {});
-    return () => {
-      live = false;
-    };
-  }, [look, pictures, depth]);
+  const [brushedLook, setBrushedLook] = useState<Look | null>(null);
+  useEffect(() => {
+    if (!brushedLook || brushedLook === look) return;
+    setBrushedLook(null);
+    setStage('painted');
+  }, [look, brushedLook]);
 
   // The other lights in this weather, and this light in the other, are fetched while the street is quiet, so a new one
-  // fades in as the houses' sky changes, not once its pictures arrive.
+  // comes in right away, not once its pictures arrive.
   useEffect(() => {
     const ahead = (Object.keys(pictures) as Look[]).filter(
       other => other !== look && (other.endsWith('-rain') === raining || lightOf(other) === light),
@@ -288,8 +269,8 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
       for (const other of ahead) decoded(pictures[other], depth?.[other]).catch(() => {});
     });
   }, [look, light, raining, pictures, depth]);
-  const { painted, blank } = pictures[over];
-  const behind = depth?.[over];
+  const { painted, blank } = pictures[look];
+  const behind = depth?.[look];
 
   useEffect(() => {
     if (stage !== 'waiting' || holds) return undefined;
@@ -302,7 +283,7 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
           () => {
             if (!live) return;
             onHere?.();
-            setBrushedId(topId);
+            setBrushedLook(look);
             setStage('painting');
           },
           () => live && setStage('painted'),
@@ -316,29 +297,15 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
       live = false;
       seen.disconnect();
     };
-  }, [stage, holds, topId, blank, painted, behind]);
+  }, [stage, holds, look, blank, painted, behind]);
 
   return (
     <div ref={frameRef} className={styles.housePhotoFrame}>
       <Frame className={styles.signFrame} style={levelStyle(level)}>
-        {layers.map((layer, i) => (
-          <div
-            key={layer.id}
-            className={i === 0 ? styles.settledLight : styles.newLight}
-            onAnimationEnd={event => event.target === event.currentTarget && settle(layer.id)}
-          >
-            <Scene
-              picture={pictures[layer.look][stage === 'waiting' || layer.id === brushedId ? 'blank' : 'painted']}
-              depth={depth?.[layer.look]}
-              light={layer.look}
-              alt={i === 0 ? alt : ''}
-              width={width}
-            />
-            {layer.id === brushedId && (
-              <BrushedWords painted={pictures[layer.look].painted} strokes={strokes} width={width} onStart={onPainting} onPainted={() => setStage('painted')} />
-            )}
-          </div>
-        ))}
+        <Scene picture={stage === 'waiting' || look === brushedLook ? blank : painted} depth={behind} light={look} alt={alt} width={width} />
+        {look === brushedLook && (
+          <BrushedWords painted={painted} strokes={strokes} width={width} onStart={onPainting} onPainted={() => setStage('painted')} />
+        )}
       </Frame>
     </div>
   );
@@ -359,7 +326,7 @@ function Scene({ picture, depth, light, alt, width }: { picture: string; depth?:
   const wall = <img src={picture} alt={alt} className={styles.housePhoto} style={{ aspectRatio: `auto ${width} / 1280` }} draggable={false} />;
   if (!depth) return wall;
   return (
-    <div ref={keepTime} className={styles.depth}>
+    <div className={styles.depth}>
       <img src={depth.sky} alt="" className={styles.farSky} draggable={false} />
       <img src={depth.city} alt="" className={styles.farCity} draggable={false} />
       <div className={`${styles.haze} ${HAZE[lightOf(light)]}`} />
@@ -374,11 +341,4 @@ function Scene({ picture, depth, light, alt, width }: { picture: string; depth?:
       <img src={depth.branch} alt="" className={styles.nearBranch} draggable={false} />
     </div>
   );
-}
-
-/** Starts the clouds, haze and branch from the page's own start, so a new light fades in over the last one in step. */
-function keepTime(scene: HTMLDivElement | null) {
-  for (const animation of scene?.getAnimations({ subtree: true }) ?? []) {
-    if (animation instanceof CSSAnimation) animation.startTime = 0;
-  }
 }

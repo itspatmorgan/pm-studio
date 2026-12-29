@@ -6,7 +6,7 @@ let playing = false;
 const waiting = new Set<() => void>();
 
 // Safari has no requestIdleCallback.
-const soon: (then: () => void) => void = globalThis.requestIdleCallback ?? (then => setTimeout(then, 1200));
+const soon: (then: () => void) => void = globalThis.requestIdleCallback ?? (then => setTimeout(then, 300));
 
 /** The opening starts, or ends, and what waited for it goes ahead, one thing at a time. */
 export function setOpening(on: boolean) {

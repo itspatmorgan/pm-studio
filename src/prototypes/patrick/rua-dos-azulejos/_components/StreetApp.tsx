@@ -25,14 +25,15 @@ import { drawPanorama, drawPostcard, drawPostcardParts, goldenHouse, POSTMARK_IN
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { drawForeground, type Foreground } from '../_lib/foreground';
 import { tintCutout } from '../_lib/tinted';
-import { registerUiColors, UI_COLOR_FADE } from '../_lib/uiColors';
 import drainpipe1 from '../hosted-media/pictures/drainpipe-1.webp';
 import drainpipe2 from '../hosted-media/pictures/drainpipe-2.webp';
 import lantern from '../hosted-media/pictures/lantern.webp';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { Windows } from './Windows';
 import { Puddle, RainFall } from './Rain';
+import { endLightFade, fadeLight } from '../_lib/lightFade';
 import { setOpening, whenQuiet } from '../_lib/opening';
+import { registerShown } from '../_lib/shown';
 import { useLisbonRain } from '../_lib/weather';
 import { type QueuedHouse, useHouseQueue } from '../_lib/useHouseQueue';
 import { HERO, WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
@@ -59,7 +60,7 @@ import { type Invite, openInvite, readInvite } from '../_lib/invite';
 import { MakerSheet } from './MakerSheet';
 import { ShareSheet } from './ShareSheet';
 import { type NavHouse, StreetNav } from './StreetNav';
-import { isEmbedded, PaintedWall, SIGN_WORDS, WALLS } from './PaintedWall';
+import { isEmbedded, PaintedWall, SIGN_WORDS, wallReady, WALLS } from './PaintedWall';
 import { PartyWall } from './PartyWall';
 import { PostcardBar } from './PostcardBar';
 import { RoofSky } from './RoofSky';
@@ -69,7 +70,7 @@ import { TourCard } from './TourCard';
 import { WallSheet } from './WallSheet';
 import styles from './StreetApp.module.css';
 
-registerUiColors();
+registerShown();
 
 /** 'wall' is the first house once it's designed, by you or whoever sent its link. */
 type ViewState = 'street' | 'tour' | 'inspect' | 'wall' | 'postcard' | 'share' | 'about' | 'maker' | 'studio' | 'crafting' | 'kiln' | 'building';
@@ -233,6 +234,11 @@ const HURRIED = { lasts: 1200, controlsAt: 500, controlsTake: 800 };
 const NEAR = { from: 1.34, to: 1.08 };
 /** How long after the camera has stopped the page is left alone, in ms. */
 const LANDS = 1000;
+/** How long a new light waits for its pictures, on a slow connection. */
+const LIGHT_WAITS = 1500;
+
+const sunClassOf = (light: SunPreset['id']) =>
+  ({ day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` })[light]!;
 const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -425,8 +431,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   }, []);
   const [chosenSun, setChosenSun] = useState<SunPreset['id'] | null>(() => (isEmbedded() ? 'golden' : null));
   const lisbonSun = lisbonLight(now);
-  const sunId = chosenSun ?? lisbonSun;
-  const sunLabel = SUN_PRESETS.find(s => s.id === sunId)!.label;
+  const nextSun = chosenSun ?? lisbonSun;
+  const sunLabel = SUN_PRESETS.find(s => s.id === nextSun)!.label;
   // Says what the light is doing, on arrival and whenever it's changed, and then leaves.
   // The rain follows Lisbon's too, until it's turned on or off here. A still picture of the street is always dry.
   const { rain: lisbonRain, known: isWeatherKnown } = useLisbonRain(!isEmbedded());
@@ -439,7 +445,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return () => window.clearTimeout(id);
   }, []);
   const [chosenRain, setChosenRain] = useState<boolean | null>(null);
-  const isRaining = chosenRain ?? lisbonRain;
+  const nextRain = chosenRain ?? lisbonRain;
+  // The light and weather the street stands in. The next ones take their place all at once, when everything they need is
+  // here. The controls answer right away.
+  const [{ sunId, isRaining, cutouts }, setLight] = useState<{ sunId: SunPreset['id']; isRaining: boolean; cutouts: CSSProperties | null }>(() => ({
+    sunId: nextSun,
+    isRaining: nextRain,
+    cutouts: null,
+  }));
+  const isLightHere = sunId === nextSun && isRaining === nextRain;
   const [lightNote, setLightNote] = useState(() => !isEmbedded());
   /** What the note says: the light, or the rain when that was the last thing changed. */
   const [noteOf, setNoteOf] = useState<'light' | 'rain'>('light');
@@ -795,6 +809,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const container = streetRef.current;
     // The camera has the street until it's done, wires and all.
     if (!container || arrival !== 'done') return;
+    endLightFade();
 
     passWires(container.scrollLeft);
 
@@ -1798,63 +1813,71 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return () => size.disconnect();
   }, [buildings.length]);
 
-  // The drainpipes and lamps in this light's color (_lib/tinted.ts), from the color the street's styles give it. Every
-  // light's are drawn ahead, in this weather, so a new light crossfades from the last one's and never shows them untinted.
-  // Each light's color is read once: reading one makes the page work out all its styles again, which would stall a fade.
+  // The drainpipes and lamps in a light's color (_lib/tinted.ts), from the color the street's styles give it. Each is
+  // drawn once: reading a color makes the page work out its styles again.
   const cutoutCache = useRef(new Map<string, Promise<CSSProperties>>());
-  const tintCache = useRef(new Map<string, string>());
-  const [cutouts, setCutouts] = useState<{ light: string; style: CSSProperties } | null>(null);
-  useEffect(() => {
-    const street = streetRef.current;
-    if (!street) return undefined;
-    const tintOf = (light: SunPreset['id']) => {
-      const key = `${light}-${isRaining}`;
-      let tint = tintCache.current.get(key);
-      if (tint === undefined) {
-        const probe = document.createElement('div');
-        probe.className = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` }[light]!;
-        probe.hidden = true;
-        street.parentElement?.appendChild(probe);
-        tint = getComputedStyle(probe).getPropertyValue('--tint').trim();
-        probe.remove();
-        tintCache.current.set(key, tint);
-      }
-      return tint;
-    };
-    const drawn = (tint: string) => {
-      let style = cutoutCache.current.get(tint);
-      if (!style) {
-        style = Promise.all([tintCutout(drainpipe1, tint, 1600), tintCutout(drainpipe2, tint, 1600), tintCutout(lantern, tint, 320)]).then(
-          ([pipe1, pipe2, lamp]) => ({ '--pipe-1': `url(${pipe1})`, '--pipe-2': `url(${pipe2})`, '--lantern-cut': `url(${lamp})` }) as CSSProperties,
-        );
-        cutoutCache.current.set(tint, style);
-      }
-      return style;
-    };
-    const tint = tintOf(sunId);
-    if (!tint) return undefined;
-    let live = true;
-    drawn(tint).then(
-      style => live && setCutouts({ light: sunId, style }),
-      () => {},
-    );
-    const others = SUN_PRESETS.map(preset => preset.id).filter(light => !tintCache.current.has(`${light}-${isRaining}`));
-    if (!others.length) {
-      return () => {
-        live = false;
-      };
+  const cutoutsIn = useCallback((light: SunPreset['id'], raining: boolean) => {
+    const key = `${light}-${raining}`;
+    let style = cutoutCache.current.get(key);
+    if (!style) {
+      const probe = document.createElement('div');
+      const lit = probe.appendChild(document.createElement('div'));
+      probe.className = raining ? styles.raining! : '';
+      probe.hidden = true;
+      lit.className = sunClassOf(light);
+      rootRef.current?.parentElement?.appendChild(probe);
+      const tint = getComputedStyle(lit).getPropertyValue('--tint').trim();
+      probe.remove();
+      style = Promise.all([tintCutout(drainpipe1, tint, 1600), tintCutout(drainpipe2, tint, 1600), tintCutout(lantern, tint, 320)]).then(
+        ([pipe1, pipe2, lamp]) => ({ '--pipe-1': `url(${pipe1})`, '--pipe-2': `url(${pipe2})`, '--lantern-cut': `url(${lamp})` }) as CSSProperties,
+        () => ({}),
+      );
+      cutoutCache.current.set(key, style);
     }
-    const callOff = whenQuiet(() => {
-      for (const light of others) {
-        const other = tintOf(light);
-        if (other) drawn(other).catch(() => {});
-      }
+    return style;
+  }, []);
+  // The other lights' are drawn ahead, in this weather.
+  useEffect(() => {
+    if (isEmbedded()) return undefined;
+    return whenQuiet(() => {
+      for (const { id } of SUN_PRESETS) void cutoutsIn(id, isRaining);
     });
+  }, [cutoutsIn, isRaining]);
+
+  // Brings the next light in. Behind the dark it's just there, the opening keeps the one it started in until it's over,
+  // and after that one fades into the next, once its pictures are here.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the houses in view are read as it changes, not a reason to.
+  useEffect(() => {
+    if ((isLightHere && cutouts) || arrival === 'close' || (arrival === 'done' && isLanding)) return undefined;
+    let live = true;
+    const loaded = (url?: string) => (url ? Object.assign(new Image(), { src: url }).decode().catch(() => {}) : undefined);
+    const pictures = () => {
+      const isInView = (el?: HTMLElement | null) => {
+        const box = el?.getBoundingClientRect();
+        return !!box && box.right > 0 && box.left < window.innerWidth;
+      };
+      const houses = buildings.filter(({ id }) => isInView(houseRefs.current.get(id)));
+      return Promise.all([
+        isInView(signRef.current) && wallReady(sign, nextSun, nextRain).catch(() => {}),
+        isInView(endRef.current) && wallReady('end', nextSun, nextRain).catch(() => {}),
+        ...(nextSun === 'night' ? [streetEmptyWindows, ...houses.map(house => house.windowsUrl)].map(loaded) : []),
+      ]);
+    };
+    void (async () => {
+      const isFade = !isLightHere && arrival === 'done';
+      const [style] = await Promise.all([
+        cutoutsIn(nextSun, nextRain),
+        isFade && Promise.race([pictures(), new Promise(done => window.setTimeout(done, LIGHT_WAITS))]),
+      ]);
+      const change = () => setLight({ sunId: nextSun, isRaining: nextRain, cutouts: style });
+      if (!live) return;
+      if (isFade && rootRef.current) await fadeLight(rootRef.current, () => live, change);
+      else change();
+    })();
     return () => {
       live = false;
-      callOff();
     };
-  }, [sunId, isRaining]);
+  }, [isLightHere, cutouts, nextSun, nextRain, arrival, isLanding, sign, cutoutsIn]);
   useEffect(() => {
     if (foreground) return undefined;
     let live = true;
@@ -1976,7 +1999,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return () => cancelAnimationFrame(frame);
   }, [follows, sheetHeight, windowSize, viewState, isUpright]);
 
-  const sunClass = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` }[sunId];
+  const sunClass = sunClassOf(sunId);
 
   const isNight = sunId === 'night' && isSignHere;
 
@@ -2025,8 +2048,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     <Scheme mode={sunId === 'dusk' || sunId === 'night' ? 'dark' : 'light'}>
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving}`}
-      style={{ ...cutouts?.style, transition: UI_COLOR_FADE, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts && '--pipe-1' in cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving}`}
+      style={{ ...cutouts, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window, with its sky above. The road in front scrolls with it. */}
       <div ref={worldRef} className={styles.world}>
@@ -2060,7 +2083,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             key={sign}
             wall={sign}
             paints={arrivingAtSign}
-            holds={!(isWeatherKnown && areGuestsKnown) && !isLate}
+            holds={!isLightHere || (!(isWeatherKnown && areGuestsKnown) && !isLate)}
             onHere={() => setIsSignHere(true)}
             light={sunId}
             raining={isRaining}
@@ -2084,6 +2107,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               {wallChoice && <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />}
             </div>
             {isRaining && <span className={styles.wetSheen} aria-hidden="true" />}
+            <span className={styles.streetLight} aria-hidden="true" />
             <Windows url={streetEmptyWindows} level={EMPTY_LEVEL} isNight={isNight} className={styles.emptyLotPhoto} />
           </div>
           {isRaining && (
@@ -2134,6 +2158,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 />
               </div>
               {isRaining && <span className={styles.wetSheen} aria-hidden="true" />}
+              <span className={styles.streetLight} aria-hidden="true" />
               {house.windowsUrl && <Windows url={house.windowsUrl} level={house.level} isNight={isNight} />}
             </div>
             {isRaining && isPhotoWanted(index) && house.photoUrl && (
@@ -2315,11 +2340,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <p role="status" className={`${styles.lightNote} text-body-medium ${lightNote && viewState === 'street' ? styles.lightNoteShown : ''}`}>
           {noteOf === 'rain'
             ? chosenRain === null
-              ? `${isRaining ? 'Raining' : 'Dry'} in Lisbon now`
-              : isRaining
+              ? `${nextRain ? 'Raining' : 'Dry'} in Lisbon now`
+              : nextRain
                 ? 'Rain'
                 : 'No rain'
-            : `${chosenSun ? sunLabel : lisbonNow(now).note}${chosenRain === null && isRaining ? ', and raining' : ''}`}
+            : `${chosenSun ? sunLabel : lisbonNow(now).note}${chosenRain === null && nextRain ? ', and raining' : ''}`}
         </p>
         {undo && (viewState === 'street' || viewState === 'studio' || viewState === 'tour') && (
           <Snackbar
@@ -2366,18 +2391,18 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
               <Tooltip label={`Light: ${sunLabel}`}>
                 <IconButton
-                  icon={SUN_ICONS[sunId]}
+                  icon={SUN_ICONS[nextSun]}
                   label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}
                   className={styles.evenIcon}
-                  style={EVEN[SUN_ICONS[sunId]]}
+                  style={EVEN[SUN_ICONS[nextSun]]}
                   onClick={cycleSun}
                 />
               </Tooltip>
 
-              <Tooltip label={isRaining ? 'Weather: Rain' : 'Weather: Clear'}>
+              <Tooltip label={nextRain ? 'Weather: Rain' : 'Weather: Clear'}>
                 <IconButton
-                  icon={isRaining ? 'rainy' : 'cloud'}
-                  label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}
+                  icon={nextRain ? 'rainy' : 'cloud'}
+                  label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${nextRain ? 'raining' : 'dry'}`}
                   className={styles.evenIcon}
                   onClick={toggleRain}
                 />
