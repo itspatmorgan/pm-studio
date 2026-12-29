@@ -1,6 +1,6 @@
 // Where the camera looks. Planning shots from what was pressed, and following them with a spring that never overshoots, are
 // adapted from scriptcam (THIRD_PARTY.md). Frames of any shape, and looks a take asks for, are ours.
-import type { Box, Size, Step, Track } from './take.ts';
+import type { Box, Size, Step, Track } from './lib/take.ts';
 
 export type View = { x: number; y: number; zoom: number };
 export type Key = { t: number; view: View; wide: boolean };

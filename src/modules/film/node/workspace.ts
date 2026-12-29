@@ -1,0 +1,49 @@
+// Where a film's script is, and where everything heavy it makes goes: never beside the script, since the dev server watches it.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { moduleEnabled } from '#studio/server';
+
+export const ROOT = fileURLToPath(new URL('../../../../', import.meta.url)).replace(/\/$/, '');
+const PROTOTYPES = path.join(ROOT, 'src', 'prototypes');
+
+const EXAMPLE = 'src/prototypes/ada/launch/films/_film/hero/';
+
+/** The film a folder holds: its prototype, as a path in src/prototypes, and its place among what the prototype makes.
+ *  `films/_film/hero` is hero, and `early-versions/_film/street` is early-versions-street. */
+export function filmOfFolder(dir: string) {
+  const [person, prototype, ...inside] = path.relative(PROTOTYPES, dir).split(path.sep);
+  if (person === '..' || inside.at(-2) !== '_film') throw new Error(`A film is a folder in a prototype's _film/, such as ${EXAMPLE}. ${path.relative(ROOT, dir)} isn't one.`);
+  const names = inside.filter((name, i) => name !== '_film' && !(i === 0 && name === 'films'));
+  return { prototype: `${person}/${prototype}`, place: `${prototype}/films/${names.join('-')}` };
+}
+
+/** The film a person means: its folder, or the same path without the _film/, which is also where its versions are. */
+export function filmNamed(said: string) {
+  for (const base of [process.cwd(), ROOT, PROTOTYPES]) {
+    const at = path.resolve(base, said);
+    for (const dir of [path.join(path.dirname(at), '_film', path.basename(at)), at])
+      if (dir.startsWith(PROTOTYPES + path.sep) && path.basename(path.dirname(dir)) === '_film' && fs.existsSync(dir)) return dir;
+  }
+  throw new Error(`There's no film at ${said}. Its folder is ${EXAMPLE}, and its name is ada/launch/films/hero.`);
+}
+
+const made = new Map<string, string>();
+
+/** The folder for a film's footage, its assembled edits and its renders: in the cutting room while that's on, so it's shared by
+ *  every worktree and outlives them. */
+export function workOf(dir: string) {
+  const { place } = filmOfFolder(dir);
+  let work = made.get(place);
+  if (!work) {
+    if (moduleEnabled('cutting-room')) {
+      // Its command, since a module can't import another that can be removed.
+      const command = path.join(ROOT, 'src/modules/cutting-room/node/cli.ts');
+      work = execFileSync(process.execPath, [command, 'where', place], { cwd: ROOT, encoding: 'utf8' }).trim();
+    } else work = path.join(ROOT, 'node_modules/.cache/studio-film', place);
+    made.set(place, work);
+  }
+  const at = work;
+  return { footage: path.join(at, 'footage'), edit: path.join(at, 'edit'), renders: path.join(at, 'renders') };
+}

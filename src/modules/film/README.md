@@ -3,11 +3,25 @@
 Films prototypes and Studio pages from a script, for reels, posts and page recordings. Nobody presses record: a take says
 what to do, and the page's clock is moved on a frame at a time, so every frame is drawn however slow the machine is.
 
-```ts
-// films/<film>/street.take.ts
-import { defineTake } from '../../src/modules/film/film.ts';
+A film belongs to a prototype, so its script lives there, in a `_film/` folder beside the visual people watch:
 
-export default defineTake(import.meta, {
+```
+src/prototypes/<person>/<prototype>/
+  films/hero/
+    v01.tsx, v02.tsx            its versions, as Visuals shows them
+  films/_film/hero/             how it's made
+    street.take.ts              what to film
+    wide/index.html             the edit, one folder for each shape
+  hosted-media/films/hero-v02.mp4
+```
+
+A folder that starts with an underscore isn't listed in the studio, and goes wherever its prototype goes when it's renamed, moved or duplicated.
+
+```ts
+// films/_film/hero/street.take.ts
+import type { Take } from '@module/film';
+
+export default {
   address: '/prototypes/<id>/artifacts/<id>',
   alone: true,
   async play({ page, mark, hold, click }) {
@@ -15,15 +29,15 @@ export default defineTake(import.meta, {
     await hold(2000);
     await click(page.getByRole('button', { name: 'Design your house' }));
   },
-});
+} satisfies Take;
 ```
 
 ```sh
-node films/<film>/street.take.ts --shape wide,tall
+pnpm film src/prototypes/ada/launch/films/_film/hero/street.take.ts --shape wide,tall
 ```
 
-It needs a running studio, Google Chrome (or `CHROME_PATH`), and ffmpeg. It writes to `out/<name>/` beside the take, which
-Git ignores, and clears what the last run left there:
+It needs a running studio, Google Chrome (or `CHROME_PATH`), and ffmpeg. It writes to `footage/<name>/` in the film's folder in the
+cutting room ([Where files go](#where-files-go)), and clears what the last run left there:
 
 | File | What it is |
 | --- | --- |
@@ -36,7 +50,7 @@ Git ignores, and clears what the last run left there:
 
 ## Contract
 
-- **A take is a program.** Running its file films it; another take can import it and change its settings (`take.ts` has every setting and call). `page` is Playwright's, for finding things and setting up.
+- **A take says what to film.** `pnpm film` runs it; another take can import it and change its settings (`lib/take.ts` has every setting and call). It imports types from `@module/film`, and its own prototype's files. `page` is Playwright's, for finding things and setting up.
   Anything to be seen goes through the kit's calls, which film as they go.
 - **Time only moves when a frame is taken.** Dates, timers, animation frames, CSS animations and videos are all held.
   `skip` runs the page off camera, at real speed or slower, so what it loads can arrive. `at` sets the page's own clock.
@@ -54,7 +68,13 @@ Git ignores, and clears what the last run left there:
 
 ## Making a film
 
-A film is a folder in `films/` with its takes and an edit for each shape. It's made in stages, each far cheaper to change than
+The editing tools have their own package, so they add nothing to the studio's. Install them once:
+
+```sh
+cd src/modules/film/editing && pnpm install --ignore-workspace --ignore-scripts
+```
+
+A film is its takes and an edit for each shape. It's made in stages, each far cheaper to change than
 the next, and whoever it's for says yes to one before the next is started:
 
 | Stage | Command | What it makes | For a 27-second film in two shapes |
@@ -64,7 +84,7 @@ the next, and whoever it's for says yes to one before the next is started:
 | Film | `--final` | The film, for a site and for a post | 8 minutes; 11 MB a shape |
 
 ```sh
-node src/modules/film/node/make.ts first-reel --board
+pnpm film ada/launch/films/hero --board
 ```
 
 - **Keep every round.** `--board --as v02` draws a storyboard under its own name, so the one before it can still be opened beside it. `--rough --as v03` does the same for a rough cut.
@@ -72,10 +92,10 @@ node src/modules/film/node/make.ts first-reel --board
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
 - **Only what changed is done again**: a take whose script, or a script it imports (from its own film or another), is newer
   than its footage, or that was only filmed roughly. It can't tell that the page changed, so name those takes with `--refilm`.
-- **A take can be another film's.** `export default defineTake(import.meta, { ...light, theme: 'dark' })` films another
-  take as it is in dark mode, so one film in two themes is two folders whose takes import one set of scripts.
+- **A take can be another film's.** `export default { ...light, theme: 'dark' } satisfies Take` films another take as it is in
+  dark mode. So a film's dark version is a film beside it, `_film/hero-dark/`, whose takes import the light ones.
 - **A shot names its moment.** `data-from="tiles+0.5"` starts a shot half a second after the take's `tiles` mark, and
-  `data-media-start` is written from it, so filming again doesn't move the cuts. A shot whose moment is gone, or that runs
+  the start is worked out from it each time, so filming again doesn't move the cuts. A shot whose moment is gone, or that runs
   past its footage, stops the film.
 - **`<shape>-sheet.jpg` has a still of every second**, to look over before anyone watches a cut.
 
@@ -100,8 +120,9 @@ tiles.</p></div>`, or `data-say="done"` for the yes at the end, with a tick for 
 A card that isn't footage, such as a link as it's shared, is an element with `class="clip shot"` and `data-shot`, drawn in
 the edit's own HTML.
 
-`films/shared/` holds what every edit looks like: its fonts, paper and ink, and the note (`look.css`). `make` copies it and
-`cuts.js` beside each edit, so edit the originals.
+An edit names the design system it's drawn in, `<html data-system="uads">`. The system has the look of its films, the paper, ink and
+note, in `assets/film/look.css`, beside its fonts. Each time a film is made, its edit is copied to the cutting room with that look, the
+system's fonts and `cuts.js` in `assets/shared-copy/`, so the originals are what you edit.
 
 ### Made for the web
 
@@ -111,14 +132,19 @@ both: it can't be told from what was rendered, at under half the size.
 
 ### Where files go
 
-Takes and edits are text, and go in Git. Footage stays in `films/<film>/` on this computer, which Git ignores: it can be filmed again,
-so `--clear` deletes it once a film is done (about 250 MB for the first reel). Cuts and storyboards can't be made again exactly, so they're
-kept in the [cutting room](../cutting-room/README.md), at `films/<film>/renders/`, whichever worktree made them. With Cutting room off, they go beside the takes.
+| What | Where | Kept |
+| --- | --- | --- |
+| Takes and edits | `_film/`, in the prototype | In Git, as they're text |
+| Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<film>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second film in two shapes) |
+| Cuts and storyboards | There too, in `renders/` | For good: they can't be made again exactly |
+| The versions people watch | `hosted-media/films/`, in the prototype | In [Media](../../platform/modules/media/README.md) |
 
-**A view shows a film from its prototype's `hosted-media/films/`**, like any video there. `--to` puts it there as a stage is made:
+With Cutting room off, the middle two go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
+
+`--to` puts a stage's result in its prototype as it's made:
 
 ```sh
-node src/modules/film/node/make.ts home-visuals --rough --to patrick/design-studio/visuals-v02
+pnpm film patrick/design-studio/films/visuals --rough --as v02 --to visuals-v02
 ```
 
 It copies the cut to `hosted-media/films/visuals-v02.mp4`, or the storyboard to `visuals-v02.json` with its pictures inside. With
@@ -161,6 +187,7 @@ The home page films' first round, for scale: 28 versions kept (56 MB in the clou
 
 ## Limits
 
+- A take finds things by their names, so a page whose words change can stop an older film's take. Its storyboard says which step.
 - Scrolling the browser animates itself (smooth scrolling, snapping to a place) keeps Chrome's own time. If a page snaps
   back under `scroll`, use `drag`.
 - No sound is recorded, and the edits have no music yet.

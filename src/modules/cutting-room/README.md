@@ -46,14 +46,14 @@ file unless told to (`--replace`).
   <prototype>/
     2026-01-31-generated-instruments/     one experiment
       README.md
-  films/<film>/renders/                   written by Film, while it's on
+    films/hero/                           a film's footage and cuts, written by Film while it's on
 ```
 
 - **It's beside the main checkout,** so every worktree shares one, and removing a worktree loses nothing. `STUDIO_CUTTING_ROOM` puts it elsewhere, such as an external drive.
 - **A project is a prototype's name,** or enough of it to be the only match. `--new` allows another. When a prototype is renamed, its folder is
   renamed the next time the command runs (`.prototype` holds its permanent ID).
 - **Work made in the wrong place** moves in with `--from <path>`, which refuses anything Git holds. `--date` is for work made on another day.
-- **Another tool can write here:** `pnpm cutting-room where <place>` makes a folder and prints it. Film's cuts and storyboards come this way.
+- **Another tool can write here:** `pnpm cutting-room where <place>` makes a folder and prints it. Film's footage, cuts and storyboards come this way.
 
 It has no copy but this computer's own backup.
 
@@ -67,9 +67,6 @@ pull request's preview is how the person reviews it.
 - **fail** when Git holds, or would take, a video or a sound, whatever its size: Git keeps every version for good.
 - **warn** about folders with 5 MB or more that neither Git nor hosted media holds, including ones Git ignores and anything left in
   `node_modules/.cache` that isn't a tool's. It's on one computer only, so nobody's build stops for it.
-
-A film's footage is left out: it stays beside its takes in `films/`, since it can be filmed again, until `--clear`
-([Film](../film/README.md#where-files-go)).
 
 ## Implementation
 

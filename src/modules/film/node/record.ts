@@ -2,7 +2,7 @@
 // frames, and for each the page is drawn and moved on. What's done with the drawing is the caller's: nothing is written here.
 import { chromium, type Locator } from 'playwright';
 import { along, ease, frameMs, travel } from '../motion.ts';
-import type { Box, Kit, Point, Size, Step, Take, Target, Track } from '../take.ts';
+import type { Box, Kit, Point, Size, Step, Take, Target, Track } from '../lib/take.ts';
 import { arrivals, holdTime, takeClock } from './clock.ts';
 
 export const launch = () =>

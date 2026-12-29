@@ -73,7 +73,6 @@ test('strays are heavy work left in the studio, not what belongs there', t => {
   put('node_modules/.cache/studio-covers/card.webp', 5000);
   put('node_modules/library/big.js', 5000);
   put('dist/app.js', 5000);
-  put('films/reel/renders/final.mp4', 5000);
   put('src/prototypes/ana/song-room/hosted-media/song.mp3', 5000);
   put('src/prototypes/ana/song-room/renders/mix.wav', 2000);
   put('mix.wav', 3000);
@@ -152,7 +151,7 @@ test('the page shows every piece by an address that works for any name', t => {
 test('a place for another tool stays inside the room', t => {
   const { root } = studio(t);
   const room = roomOf(root, {});
-  assert.ok(fs.existsSync(where(room, 'films/launch/renders')));
+  assert.ok(fs.existsSync(where(room, 'launch/films/hero')));
   assert.throws(() => where(room, '../out'), /isn't a place/);
-  assert.throws(() => where(room, 'films/../../out'), /isn't a place/);
+  assert.throws(() => where(room, 'launch/../../out'), /isn't a place/);
 });

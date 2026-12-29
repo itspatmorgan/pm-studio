@@ -1,7 +1,7 @@
 // What an edit says about its footage, read from its index.html: the takes it's cut from, and where each shot starts in one.
 // A shot that names a moment (data-from="tiles+0.5") is kept in step with the take's marks, so filming again never means
 // finding every cut again by hand. Plain text in, plain text out.
-import type { Track } from './take.ts';
+import type { Track } from './lib/take.ts';
 
 const SHOT = /<video\b[^>]*>/g;
 const attribute = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];

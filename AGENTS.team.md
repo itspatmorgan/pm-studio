@@ -17,7 +17,7 @@ Decide where a heavy file lives before making it ([Cutting room](src/modules/cut
 - **What itspatmorgan.com shows from UADS** is hosted too, then released: run `pnpm shelf`, which needs no Cloudflare sign-in, and commit `media.json` ([Public shelf](src/modules/shelf/README.md)). Merging to `main` publishes it.
 - **Originals** that can't be made again stay in Patrick's Google Drive, under `Projects/`. Copy from there; never move or change them.
 - **A chosen piece** comes in with `pnpm cutting-room promote <file> --to <prototype>`, which uploads it and notes where it went. `pnpm cutting-room view <experiment> --open` shows Patrick the versions to choose from.
-- **A film's** cuts and storyboards go to the cutting room by themselves. Its footage stays in `films/` until `--clear`.
+- **A film's** script lives in its prototype, in a `_film/` folder ([Film](src/modules/film/README.md)). Its footage, cuts and storyboards go to the cutting room by themselves.
 
 ## Lab changes to the platform
 

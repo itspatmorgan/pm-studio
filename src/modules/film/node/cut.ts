@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Page } from 'playwright';
 import { follow, plan, whole } from '../camera.ts';
-import type { Size, Track } from '../take.ts';
+import type { Size, Track } from '../lib/take.ts';
 import { launch } from './record.ts';
 
 export const SHAPES: Record<string, Size> = {
