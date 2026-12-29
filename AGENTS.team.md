@@ -14,7 +14,7 @@ Decide where a heavy file lives before making it ([Cutting room](src/modules/cut
 - **Experiments** (generated or recorded audio, video and images, test renders, iterations nobody browses) are made in the cutting room, outside the repository: `pnpm cutting-room <project> "<what>"` makes a folder and prints its path. Never in the repository, `node_modules/.cache`, or a session's temporary folder.
 - **What a page uses, and every version people browse in the studio,** goes in the prototype's `hosted-media/`.
 - **Originals** that can't be made again stay in Patrick's Google Drive, under `Projects/`. Copy from there; never move or change them.
-- Film's footage and renders stay in `films/`, as its README says.
+- A film's footage and renders stay in `films/` while it's being made. When it's done, its renders move to the cutting room.
 
 ## Lab changes to the platform
 

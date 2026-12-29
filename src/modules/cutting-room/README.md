@@ -44,5 +44,5 @@ before the agent finishes.
 and anything left in `node_modules/.cache` that isn't a tool's. It's a warning, so nobody's build stops for it (`check.ts`, `strays` in
 `node/room.ts`).
 
-Films are left out: their footage and renders stay beside their takes in `films/`, which Git ignores
-([Film](../film/README.md#where-files-go)).
+Films are left out while they're being made: Film writes footage and renders beside the takes in `films/`, which Git ignores. When a film
+is done, its renders move here ([Film](../film/README.md#where-files-go)).
