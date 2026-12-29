@@ -71,6 +71,8 @@ export type DrawOptions = ExportSettings & {
   base: string;
   /** Prototypes (folder or ID), visuals (<prototype>/<folder>) or version IDs. */
   what: string[];
+  /** The types named on the command line, which pictures can't always be. The dialog sends one choice for pictures and one for `made`. */
+  named?: SavedType[];
 };
 
 /** A file another module makes. */
@@ -91,7 +93,7 @@ async function makeFile({ visual, version, type, theme, width, height }: Planned
 }
 
 /** Draws every planned file, in memory. */
-export async function drawVisuals({ base, what, ...settings }: DrawOptions): Promise<Drawn[]> {
+export async function drawVisuals({ base, what, named = [], ...settings }: DrawOptions): Promise<Drawn[]> {
   if (!what.length) throw new Error('Name what to export: a prototype, a visual or a version’s ID.');
   const root = new URL(base.endsWith('/') ? base : `${base}/`);
   const response = await fetch(new URL('prototypes/manifest.json', root)).catch(() => null);
@@ -100,6 +102,8 @@ export async function drawVisuals({ base, what, ...settings }: DrawOptions): Pro
   const index = manifest.contributions?.visuals;
   if (!index) throw new Error('This studio has no Visuals.');
   const files = planExport(index, what, settings);
+  if (!files[0]?.made && (named.length > 1 || named.some(type => !isFileType(type))))
+    throw new Error(`These are pictures: name one type, ${Object.keys(FILE_TYPES).join(', ')}.`);
   const drawn: Drawn[] = [];
   if (files[0]?.made) {
     for (const file of files) drawn.push({ ...file, data: await makeFile(file) });
@@ -243,6 +247,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       type,
       scales,
       themes,
+      named: (types ?? []) as SavedType[],
       made: { types: (types ?? []) as SavedType[], sizes: sizes ?? [] },
     });
     if (save) {

@@ -2,6 +2,7 @@
 // web, in light and dark. It's made from the full-size cut in the cutting room that was approved, never filmed again to export it.
 // Dark is the same script in the other theme, filmed the first time it's asked for.
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ExportChoice, ExportedFile, ModuleExports } from '#studio/module';
@@ -61,7 +62,7 @@ export default {
   async prepare(file, { theme }, { base }) {
     const made = roundOf(file)!;
     const cli = path.join(import.meta.dirname, 'node', 'cli.ts');
-    const as = made.round.cut!.slice(made.round.shape.length + 1).replace(/\.mp4$/, '');
+    const as = path.basename(made.round.cut!, '.mp4').slice(made.round.shape.length + 1);
     await run(process.execPath, [cli, made.dir, '--final', '--shape', made.round.shape, '--url', base, ...(as ? ['--as', as] : []), ...(theme === 'dark' ? ['--dark'] : [])], file.root);
   },
   async make(file, { type, width, height, theme, still }) {
@@ -70,8 +71,9 @@ export default {
     if (type !== 'mp4') return run('ffmpeg', ['-v', 'error', '-ss', String(still), '-i', cut, '-frames:v', '1', '-vf', `scale=${width}:${height}:flags=lanczos`, '-c:v', 'png', '-f', 'image2pipe', '-']);
     const full = SHAPES[made.round.shape];
     if (width === full.width) return fs.promises.readFile(cut);
-    // An mp4 that starts before it has all arrived is written twice over, so it needs a file, not a pipe.
-    const to = path.join(path.dirname(cut), `.${path.basename(cut, '.mp4')}-${width}-${process.pid}.mp4`);
+    // An mp4 that starts before it has all arrived is written twice over, so it needs a file, not a pipe: its own, since one can
+    // be watched while another downloads.
+    const to = path.join(path.dirname(cut), `.${path.basename(cut, '.mp4')}-${width}-${randomUUID()}.mp4`);
     try {
       await run('ffmpeg', ['-v', 'error', '-y', '-i', cut, ...toWeb({ width, height }), to]);
       return await fs.promises.readFile(to);
