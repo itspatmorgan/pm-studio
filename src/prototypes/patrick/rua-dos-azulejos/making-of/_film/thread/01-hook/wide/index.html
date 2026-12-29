@@ -13,15 +13,9 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="An empty house on a street in Lisbon tries on three tilings, is laid tile by tile, and ends in the rain at night" data-loudness="-22" data-fps="60">
-      <video id="shot-1" class="clip shot" data-about="An empty house at golden hour, then three tilings in a row" data-duration="4.5" data-still="2.6" src="assets/footage/changes.mp4" data-from="empty" muted playsinline></video>
-      <video id="shot-2" class="clip shot" data-about="Tiles fly in and are laid, one by one" data-duration="3.3" data-sound="0" src="assets/footage/build.mp4" data-from="build+8.3" muted playsinline></video>
-      <video id="shot-3" class="clip shot" data-about="The house they make, finished" data-duration="1.7" data-sound="0" src="assets/footage/build.mp4" data-from="build+14.85" muted playsinline></video>
-      <video id="shot-4" class="clip shot" data-about="A tile comes out of a wall and turns" data-duration="3.2" data-still="2.8" src="assets/footage/wall.mp4" data-from="pull+0.05" muted playsinline></video>
-      <video id="shot-5" class="clip shot" data-about="Night on the street, in the rain" data-duration="3.1" src="assets/footage/night.mp4" data-from="rain+1.2" muted playsinline></video>
-      <audio src="assets/footage/sound-golden.wav" data-through="shot-4" data-gain="-4" data-fade-in="0.3" data-fade-out="0.15"></audio>
-      <audio src="prototype/hosted-media/sounds/tile-lift.wav" data-in="shot-4" data-gain="-2"></audio>
-      <audio src="assets/footage/sound-rain.wav" data-in="shot-5" data-gain="0" data-fade-in="0.15" data-fade-out="1.2"></audio>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="One walk along the street by day, past every house, to where Lisbon opens up behind the last of them" data-loudness="-26" data-fps="60">
+      <video id="shot-1" class="clip shot" data-about="Past the finished houses, without a cut, to the end of the street, where the last words are painted on its wall" data-duration="15.8" data-still="5" src="assets/footage/walk.mp4" data-from="walk" muted playsinline></video>
+      <audio src="assets/footage/sound-day.wav" data-gain="0" data-fade-in="0.6" data-fade-out="1.6"></audio>
     </div>
     <script>
       window.__timelines["main"] = film(gsap.timeline({ paused: true }));

@@ -2,8 +2,8 @@ import type { Kit, Page } from '@module/film';
 
 export const STREET = '/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6';
 export const DESK = '/prototypes/fjyyzgfcb0h6dd6e/artifacts/c27fcchhr1jqxt8t';
-/** Golden hour in Lisbon. */
-export const GOLDEN = '2026-12-29T16:20:00Z';
+/** The middle of the day in Lisbon, which every clip is filmed in unless it's about the light. */
+export const DAY = '2026-12-29T12:30:00Z';
 
 /** Adds to the page's style, or replaces what was added under the same name. */
 export const style = (page: Page, css: string, name = 'film') =>
@@ -70,7 +70,8 @@ export async function lightTo({ page, skip }: Pick<Kit, 'page' | 'skip'>, name: 
   throw new Error(`The street has no light called ${name}.`);
 }
 
-/** Walks along the street: to a house, by the tradition or title on its tile, or on by a distance. */
+/** Walks along the street: to a house, by the tradition or title on its tile, on by a distance, or to its end. Over time, it sets off and
+ *  arrives gently. */
 export const walk = (page: Page, to: string | number, ms = 0) =>
   page.evaluate(
     ([to, ms]) => {
@@ -79,7 +80,8 @@ export const walk = (page: Page, to: string | number, ms = 0) =>
       street.style.scrollBehavior = 'auto';
       const from = street.scrollLeft;
       let by = to as number;
-      if (typeof to === 'string') {
+      if (to === 'end') by = street.scrollWidth - street.clientWidth - from;
+      else if (typeof to === 'string') {
         const house = document.querySelector(`button[aria-label^="Inspect tile from ${to}"]`)!.parentElement!.getBoundingClientRect();
         by = house.left + house.width / 2 - innerWidth / 2;
       }
@@ -90,7 +92,10 @@ export const walk = (page: Page, to: string | number, ms = 0) =>
       const began = performance.now();
       const step = () => {
         const share = Math.min(1, (performance.now() - began) / (ms as number));
-        street.scrollLeft = from + by * share;
+        // An even pace between a slow start and a slow stop, each a sixth of the way.
+        const [ease, pace] = [1 / 6, 1 / (1 - 1 / 6)];
+        const gone = share < ease ? (pace * share * share) / (2 * ease) : share > 1 - ease ? 1 - (pace * (1 - share) * (1 - share)) / (2 * ease) : pace * (share - ease / 2);
+        street.scrollLeft = from + by * gone;
         if (share < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);

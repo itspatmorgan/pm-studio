@@ -1,7 +1,7 @@
 import type { Take } from '@module/film';
 import { DESK } from './street.ts';
 
-// Post 8. The sound desk at blue hour, and what it plays: the street alone, the bells arriving at 0:20, then the tram.
+// Post 8. The sound desk by day, and what it plays: the street alone, the bells arriving at 0:20, then the tram.
 export default {
   address: DESK,
   viewport: { width: 1280, height: 720 },
@@ -10,7 +10,7 @@ export default {
   preroll: 4000,
   async play({ page, mark, hold, skip, pointer }) {
     pointer(false);
-    await page.getByRole('button', { name: 'Blue hour' }).first().click();
+    await page.getByRole('button', { name: 'Day' }).first().click();
     await skip(3000);
     const seek = async (seconds: number) => {
       const line = (await page.locator('canvas').first().boundingBox())!;

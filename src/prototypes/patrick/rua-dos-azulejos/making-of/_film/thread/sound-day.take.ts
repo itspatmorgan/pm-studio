@@ -1,14 +1,14 @@
 import type { Take } from '@module/film';
 import { DESK } from './street.ts';
 
-// To lay under a clip: the street at golden hour, as the desk mixes it, without the guitar.
+// To lay under a clip: the street by day, as the desk mixes it, without the guitar.
 export default {
   address: DESK,
   alone: true,
   sound: { only: true },
   preroll: 4000,
   async play({ page, hold, skip }) {
-    await page.getByRole('button', { name: 'Golden hour' }).first().click();
+    await page.getByRole('button', { name: 'Day' }).first().click();
     await skip(3000);
     await page.getByRole('button', { name: 'Mute guitar' }).first().click();
     const line = (await page.locator('canvas').first().boundingBox())!;

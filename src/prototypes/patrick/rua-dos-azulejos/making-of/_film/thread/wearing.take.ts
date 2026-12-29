@@ -1,5 +1,5 @@
 import type { Take } from '@module/film';
-import { bare, GOLDEN, STREET, walk } from './street.ts';
+import { bare, DAY, STREET, walk } from './street.ts';
 
 // Post 4. The Pombaline house on the street, wearing the tile Nano Banana made.
 export default {
@@ -7,7 +7,7 @@ export default {
   viewport: { width: 1280, height: 720 },
   density: 2.2,
   alone: true,
-  at: GOLDEN,
+  at: DAY,
   preroll: 11000,
   async play({ page, mark, hold, skip, pointer }) {
     pointer(false);

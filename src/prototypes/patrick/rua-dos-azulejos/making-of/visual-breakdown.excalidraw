@@ -3101,6 +3101,653 @@
       "width": 440,
       "x": 6540,
       "y": 7572
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 84,
+      "height": 105.0,
+      "id": "mxplfxctncsbpc",
+      "lineHeight": 1.25,
+      "originalText": "A house after dark",
+      "seed": 194804717,
+      "text": "A house after dark",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1183364968,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 0,
+      "y": 8050
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 40,
+      "height": 50.0,
+      "id": "mxpp3eiw8uo9b4",
+      "lineHeight": 1.25,
+      "originalText": "Nano Banana relights each house for night, and code keeps only its glowing windows. The rest is the daytime picture, in shade and lamplight.",
+      "seed": 621931212,
+      "strokeColor": "#868e96",
+      "text": "Nano Banana relights each house for night, and code keeps only its glowing windows. The rest is the daytime picture, in shade and lamplight.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 900094242,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 0,
+      "y": 8175
+    },
+    {
+      "fileId": "../hosted-media/originals/night/saved.jpg",
+      "height": 520,
+      "id": "mxpfel3guxntcc",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 442292976,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1066042003,
+      "width": 390,
+      "x": 0,
+      "y": 8720
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 90.0,
+      "id": "mxpyplvqk2zius",
+      "lineHeight": 1.25,
+      "originalText": "As Nano Banana\nrelit it",
+      "seed": 1879343460,
+      "text": "As Nano Banana\nrelit it",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 737608423,
+      "verticalAlign": "top",
+      "width": 270.0,
+      "x": 0,
+      "y": 9264
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 112.5,
+      "id": "mxp0k9ep1frby1",
+      "lineHeight": 1.25,
+      "originalText": "Never quite the same\nhouse, so only its\nwindows are kept",
+      "seed": 1230563834,
+      "strokeColor": "#868e96",
+      "text": "Never quite the same\nhouse, so only its\nwindows are kept",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1694566832,
+      "verticalAlign": "top",
+      "width": 320,
+      "x": 0,
+      "y": 9372
+    },
+    {
+      "height": 310,
+      "id": "mxp5lzvuq48rxc",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1610,
+          310
+        ]
+      ],
+      "polygon": false,
+      "seed": 1506442652,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 664876774,
+      "width": 1610,
+      "x": 471.49,
+      "y": 8593.02
+    },
+    {
+      "height": 310,
+      "id": "mxpx93knyaqgec",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1610,
+          310
+        ]
+      ],
+      "polygon": false,
+      "seed": 1649767777,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 617255373,
+      "width": 1610,
+      "x": 894.48,
+      "y": 8469.22
+    },
+    {
+      "height": 310,
+      "id": "mxpeio5cqt535k",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1610,
+          310
+        ]
+      ],
+      "polygon": false,
+      "seed": 891842471,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 2118421926,
+      "width": 1610,
+      "x": 894.48,
+      "y": 9288.42
+    },
+    {
+      "height": 310,
+      "id": "mxpm58fgiirvja",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1610,
+          310
+        ]
+      ],
+      "polygon": false,
+      "seed": 899680760,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1148025345,
+      "width": 1610,
+      "x": 471.49,
+      "y": 9412.22
+    },
+    {
+      "groupIds": [
+        "layer-6"
+      ],
+      "height": 943,
+      "id": "mxpnu8yswyb625",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1713419474,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1201026917,
+      "width": 422.99,
+      "x": 471.49,
+      "y": 8593.02
+    },
+    {
+      "fileId": "../hosted-media/pictures/exploded/night-1-house.webp",
+      "groupIds": [
+        "layer-6"
+      ],
+      "height": 962,
+      "id": "mxpoodwcchfmba",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 324838976,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1152379866,
+      "width": 486,
+      "x": 440.0,
+      "y": 8460.0
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45.0,
+      "id": "mxpdna5wfjmne4",
+      "lineHeight": 1.25,
+      "originalText": "1. House",
+      "seed": 2132671854,
+      "text": "1. House",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2099858898,
+      "verticalAlign": "top",
+      "width": 160.0,
+      "x": 471.0,
+      "y": 9450.0
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxpqrddmj3fa8t",
+      "lineHeight": 1.25,
+      "originalText": "As it is by day",
+      "seed": 314826550,
+      "strokeColor": "#868e96",
+      "text": "As it is by day",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1481908851,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 471.0,
+      "y": 9502.0
+    },
+    {
+      "groupIds": [
+        "layer-6"
+      ],
+      "height": 943,
+      "id": "mxptat95zjng1t",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1673007633,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1079533638,
+      "width": 422.99,
+      "x": 1008.16,
+      "y": 8696.35
+    },
+    {
+      "fileId": "../hosted-media/pictures/exploded/night-2-shade.webp",
+      "groupIds": [
+        "layer-6"
+      ],
+      "height": 962,
+      "id": "mxpli394330ism",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 62234396,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 2125157524,
+      "width": 486,
+      "x": 976.67,
+      "y": 8563.33
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45.0,
+      "id": "mxpbkjy8q798nh",
+      "lineHeight": 1.25,
+      "originalText": "2. Shade",
+      "seed": 487147711,
+      "text": "2. Shade",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1009489084,
+      "verticalAlign": "top",
+      "width": 160.0,
+      "x": 1007.67,
+      "y": 9553.33
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75.0,
+      "id": "mxphhw64rx2dx6",
+      "lineHeight": 1.25,
+      "originalText": "Night’s color, over\neverything",
+      "seed": 1679982649,
+      "strokeColor": "#868e96",
+      "text": "Night’s color, over\neverything",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1527919545,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 1007.67,
+      "y": 9605.33
+    },
+    {
+      "groupIds": [
+        "layer-6"
+      ],
+      "height": 943,
+      "id": "mxp1rg2l28oo80",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 365080080,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 2132692552,
+      "width": 422.99,
+      "x": 1544.82,
+      "y": 8799.69
+    },
+    {
+      "fileId": "../hosted-media/pictures/exploded/night-3-windows.webp",
+      "groupIds": [
+        "layer-6"
+      ],
+      "height": 962,
+      "id": "mxpef63f39xmte",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 30586465,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1716606102,
+      "width": 486,
+      "x": 1513.33,
+      "y": 8666.67
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45.0,
+      "id": "mxp8xs7p53hjki",
+      "lineHeight": 1.25,
+      "originalText": "3. Windows",
+      "seed": 1259364231,
+      "text": "3. Windows",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 700056706,
+      "verticalAlign": "top",
+      "width": 200.0,
+      "x": 1544.33,
+      "y": 9656.67
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75.0,
+      "id": "mxpjpe6mqv6p7s",
+      "lineHeight": 1.25,
+      "originalText": "Cut from Nano\nBanana’s picture",
+      "seed": 1142085420,
+      "strokeColor": "#868e96",
+      "text": "Cut from Nano\nBanana’s picture",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 326066158,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 1544.33,
+      "y": 9708.67
+    },
+    {
+      "groupIds": [
+        "layer-6"
+      ],
+      "height": 943,
+      "id": "mxpsapga2gr0ul",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1113145387,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1139726172,
+      "width": 422.99,
+      "x": 2081.49,
+      "y": 8903.02
+    },
+    {
+      "fileId": "../hosted-media/pictures/exploded/night-4-lamps.webp",
+      "groupIds": [
+        "layer-6"
+      ],
+      "height": 962,
+      "id": "mxpt2duij1su16",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 951868678,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 699249954,
+      "width": 486,
+      "x": 2050.0,
+      "y": 8770.0
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45.0,
+      "id": "mxpwssyqtr7z57",
+      "lineHeight": 1.25,
+      "originalText": "4. Lamps",
+      "seed": 557470198,
+      "text": "4. Lamps",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1981664003,
+      "verticalAlign": "top",
+      "width": 160.0,
+      "x": 2081.0,
+      "y": 9760.0
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75.0,
+      "id": "mxpu74eepcicy2",
+      "lineHeight": 1.25,
+      "originalText": "Their light on the\nwall",
+      "seed": 1926349600,
+      "strokeColor": "#868e96",
+      "text": "Their light on the\nwall",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1668450042,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 2081.0,
+      "y": 9812.0
+    },
+    {
+      "fileId": "../hosted-media/pictures/exploded/night-together.webp",
+      "height": 650,
+      "id": "mxpfzxf58h8or9",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1787661323,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 480418230,
+      "width": 440,
+      "x": 2680,
+      "y": 8780
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45.0,
+      "id": "mxpfpsmhlzatpa",
+      "lineHeight": 1.25,
+      "originalText": "Together",
+      "seed": 711886291,
+      "text": "Together",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1111180743,
+      "verticalAlign": "top",
+      "width": 154.25,
+      "x": 2680,
+      "y": 9454
     }
   ],
   "appState": {

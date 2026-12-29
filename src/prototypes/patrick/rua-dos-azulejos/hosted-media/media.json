@@ -493,6 +493,26 @@
       "sha256": "9009969acc7cafc8fff8d0107e20c4d4e4f7a6f518d0d40f55407b2562f9e5be",
       "size": 415540
     },
+    "pictures/exploded/night-1-house.webp": {
+      "sha256": "a3cb47407c796653ec9442fb6c460469fa99434ec1d85cb09e53b7667b15375c",
+      "size": 550430
+    },
+    "pictures/exploded/night-2-shade.webp": {
+      "sha256": "806aadbb522b34e21be8cec1ebe5b54a40a15e70292b21b2b4e51220d60285f4",
+      "size": 20200
+    },
+    "pictures/exploded/night-3-windows.webp": {
+      "sha256": "24a18dec5f7b4b69a7c79af182e01f8b470bf291baa98dd6df5d562708e9ff7e",
+      "size": 63416
+    },
+    "pictures/exploded/night-4-lamps.webp": {
+      "sha256": "44c261dd7c0a7211839d2ea27bf2c1ed7ab2488862440b963ff0f0e5c601d63b",
+      "size": 271200
+    },
+    "pictures/exploded/night-together.webp": {
+      "sha256": "773e25b9b5e74c4c20b35f5b9c89066031284b6b06bb2f2e1cc1ea34ca841504",
+      "size": 352302
+    },
     "pictures/exploded/opening-1-sky.webp": {
       "sha256": "9ed5f9775967deef8281f772b210e70b648efa9bf56b5be18e8fe6b2f81729d4",
       "size": 10702

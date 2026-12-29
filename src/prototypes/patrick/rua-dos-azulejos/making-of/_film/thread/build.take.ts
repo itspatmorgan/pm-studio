@@ -1,6 +1,6 @@
 import type { Page, Take } from '@module/film';
 import { quiet } from '../../../early-versions/_film/evolution/quiet.ts';
-import { bare, GOLDEN, noGuitar, openForm, STREET } from './street.ts';
+import { bare, DAY, noGuitar, openForm, STREET } from './street.ts';
 
 // Post 10. The swallow house built with Nano Banana, from the press of the button to the finished house. It was built for real once,
 // as house-1798577150763. Filming it answers with the pictures that build made, so it costs nothing and is the same every time.
@@ -28,7 +28,7 @@ export default {
   density: 1.75,
   alone: true,
   sound: true,
-  at: GOLDEN,
+  at: DAY,
   preroll: 11000,
   async before(page) {
     await noGuitar(page);

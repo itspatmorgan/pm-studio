@@ -1,7 +1,7 @@
 import type { Take } from '@module/film';
 import { style } from './street.ts';
 
-// Posts 4 and 8. One tile of the 3D facade: lifted out and set back, then held still, close up.
+// Post 4. One tile of the 3D facade: lifted out and set back, then held still, close up.
 export default {
   address: '/prototypes/fjyyzgfcb0h6dd6e/artifacts/hhhxhvtfr228aee2',
   viewport: { width: 1280, height: 720 },

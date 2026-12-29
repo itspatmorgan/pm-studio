@@ -1,6 +1,6 @@
 import type { Take } from '@module/film';
 import { quiet } from '../../../early-versions/_film/evolution/quiet.ts';
-import { GOLDEN, noGuitar, openForm, STREET } from './street.ts';
+import { DAY, noGuitar, openForm, STREET } from './street.ts';
 
 // Post 9. A house designed from start to finish: two traditions tried, a swallow in blue and white, a color tried, and done.
 export default {
@@ -9,7 +9,7 @@ export default {
   density: 1.75,
   alone: true,
   sound: true,
-  at: GOLDEN,
+  at: DAY,
   preroll: 11000,
   before: noGuitar,
   async play({ page, mark, hold, skip, click, move, pointer }) {
