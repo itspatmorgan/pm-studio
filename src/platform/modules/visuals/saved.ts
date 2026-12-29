@@ -3,7 +3,7 @@
 // file type, at what size and in which theme, and whether that version's drawing has changed since. Plain data and pure
 // functions, so the build, the routes, the command line and the browser share them.
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { isFileType, type FileType, type Scale, type Theme } from './exportPlan.ts';
+import { isSavedType, type SavedType, type Scale, type Theme } from './exportPlan.ts';
 
 /** The record, at the top of each prototype that has saved exports: src/prototypes/<person>/<prototype>/exports.json. */
 export const EXPORTS_FILE = 'exports.json';
@@ -17,12 +17,16 @@ export type SavedEntry = {
   version: string;
   /** The format it was drawn at: the version's own, or one of its others. */
   format: FormatId;
-  type: FileType;
+  type: SavedType;
   scale: Scale;
   theme: Theme;
+  /** Its size in pixels, for a file another module made, whose sizes are its own. Otherwise it's the format's, times the scale. */
+  width?: number;
+  height?: number;
   /** Its size in bytes. */
   bytes: number;
-  /** The SHA-256 of the version's drawing when it was saved (drawingHash in node/drawing.ts). */
+  /** The SHA-256 of the version's drawing when it was saved (drawingHash in node/drawing.ts), or of what
+   * the module that made it made it from. */
   drawing: string;
   /** When it was saved, as an ISO date and time. */
   saved: string;
@@ -35,7 +39,7 @@ export type SavedFile = { formatVersion: 1; exports: SavedEntry[] };
 const SCALES: readonly unknown[] = [1, 2];
 const THEMES: readonly unknown[] = ['light', 'dark'];
 /** A saved file's name. */
-export const SAVED_NAME = /^[a-z0-9][a-z0-9.@-]*\.(webp|jpg|png)$/;
+export const SAVED_NAME = /^[a-z0-9][a-z0-9.@-]*\.(webp|jpg|png|mp4)$/;
 
 /** What's wrong with an exports.json's contents, if anything. */
 export function savedProblems(value: unknown): string[] {
@@ -49,11 +53,13 @@ export function savedProblems(value: unknown): string[] {
     if (!entry || typeof entry !== 'object') return [`${where} isn't an entry.`];
     const problems: string[] = [];
     if (typeof entry.file !== 'string' || !SAVED_NAME.test(entry.file))
-      problems.push(`${where} needs "file": a .webp, .jpg or .png file name.`);
+      problems.push(`${where} needs "file": a .webp, .jpg, .png or .mp4 file name.`);
     if (typeof entry.version !== 'string')
       problems.push(`${where} needs "version": the permanent ID of the version it shows.`);
     if (!(entry.format in FORMATS)) problems.push(`${where} needs "format": a format from lib/formats.ts.`);
-    if (!isFileType(entry.type)) problems.push(`${where} needs "type": "webp", "jpeg" or "png".`);
+    if (!isSavedType(entry.type)) problems.push(`${where} needs "type": "webp", "jpeg", "png" or "mp4".`);
+    if ([entry.width, entry.height].some(n => n !== undefined && (!Number.isInteger(n) || n <= 0)))
+      problems.push(`${where} has a "width" or "height" that isn't in whole pixels.`);
     if (!Number.isInteger(entry.bytes) || entry.bytes <= 0) problems.push(`${where} needs "bytes": its size.`);
     if (!SCALES.includes(entry.scale)) problems.push(`${where} needs "scale": 1 or 2.`);
     if (!THEMES.includes(entry.theme)) problems.push(`${where} needs "theme": "light" or "dark".`);
@@ -66,6 +72,12 @@ export function savedProblems(value: unknown): string[] {
     return problems;
   });
 }
+
+/** A saved file's size in pixels. */
+export const pixelsOf = ({ format, scale, width, height }: SavedEntry) => ({
+  width: width ?? FORMATS[format].width * scale,
+  height: height ?? FORMATS[format].height * scale,
+});
 
 /** The record with these entries in it, each replacing one for the same file, kept in file order. */
 export function withSaved(file: SavedFile | undefined, entries: SavedEntry[]): SavedFile {

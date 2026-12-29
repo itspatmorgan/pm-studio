@@ -4,6 +4,8 @@ import { asPurple, CARD, CLOSE, house, visit } from './house.ts';
 // The house with the system's colors as they come: Material's purple, beside a tile painted in cobalt.
 export default {
   ...house,
+  // Dusk, when the house's own controls are dark.
+  dark: { at: '2026-12-10T17:45:00Z' },
   async play({ page, mark, hold, click, look, skip }) {
     const view = await visit(page, skip);
     await asPurple(view);

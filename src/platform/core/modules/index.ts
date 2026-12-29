@@ -99,6 +99,47 @@ export type ModuleCheck = (context: { root: string }) => string[] | Promise<stri
 // Synchronous, since Settings and the CLI run it while planning the change.
 export type ModuleUses = (context: { root: string }) => string[];
 
+/** A file of a prototype that's to be exported: the repo's root, the file's path in it, and its source. */
+export type ExportedFile = { root: string; file: string; source: string };
+/** One file an export writes: its type, its size in pixels and its theme. `still` is the moment, in seconds, a moving
+ *  file is held at for a picture of it. */
+export type ExportChoice = {
+  type: 'mp4' | 'webp' | 'jpeg' | 'png';
+  width: number;
+  height: number;
+  theme: 'light' | 'dark';
+  still: number;
+};
+/** What a module exports of a file: the types and sizes it makes, the first of each offered first, and a fingerprint of
+ *  what they're made from, so a saved export can say it has changed since. */
+export type ExportOffer = {
+  types: readonly ExportChoice['type'][];
+  sizes: readonly { label: string; width: number; height: number }[];
+  /** A SHA-256, in hex. */
+  drawing: string;
+};
+/** Whether a choice can be made now. When it can't, `why` says so in a sentence or two, and `prepare` names what would
+ *  change that and can be asked for here, such as "Film it in dark". */
+export type ExportReady = { ready: true } | { ready: false; why: string; prepare?: string };
+/**
+ * A module whose library shows something that isn't best exported as a picture of the page, such as a recording, can make
+ * those exports itself (<module folder>/exports.ts, default export). Whatever exports files (Visuals) asks each enabled
+ * module in turn, and does it itself when none has an offer.
+ */
+export type ModuleExports = {
+  /** What it makes of this file, or null when it isn't one of its own. Synchronous and from the repository alone, since
+   *  the manifest build asks for every file. */
+  offers(file: ExportedFile): ExportOffer | null;
+  /** Whether it can make this one now, on this computer. */
+  ready(file: ExportedFile, choice: Pick<ExportChoice, 'theme'>): ExportReady;
+  /** Does what `ready` named. It may take minutes, so it must leave the dev server free to answer. `base` is the running
+   *  studio's address. */
+  prepare(file: ExportedFile, choice: Pick<ExportChoice, 'theme'>, context: { base: string }): Promise<void>;
+  /** Makes it. An mp4 is handed over as it is; a picture as a lossless PNG at the size asked for, which the exporter
+   *  encodes as the type. */
+  make(file: ExportedFile, choice: ExportChoice): Promise<Buffer>;
+};
+
 /**
  * A module can contribute to the build (<module folder>/build.ts, default export) while it is enabled. `manifest` gets
  * the repo root, the IDs of the enabled modules, and a logger. It runs on every manifest build and returns the module's

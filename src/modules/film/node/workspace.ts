@@ -32,8 +32,8 @@ export function filmNamed(said: string) {
 const made = new Map<string, string>();
 
 /** The folder for a film's footage, its assembled edits and its renders: in the cutting room while that's on, so it's shared by
- *  every worktree and outlives them. */
-export function workOf(dir: string) {
+ *  every worktree and outlives them. Its dark version is filmed beside the light one, and its cuts go with the rest. */
+export function workOf(dir: string, dark = false) {
   const { place } = filmOfFolder(dir);
   let work = made.get(place);
   if (!work) {
@@ -45,5 +45,6 @@ export function workOf(dir: string) {
     made.set(place, work);
   }
   const at = work;
-  return { footage: path.join(at, 'footage'), edit: path.join(at, 'edit'), renders: path.join(at, 'renders') };
+  const own = dark ? '-dark' : '';
+  return { footage: path.join(at, `footage${own}`), edit: path.join(at, `edit${own}`), renders: path.join(at, 'renders') };
 }

@@ -7,6 +7,7 @@ import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
 import { drawingHash } from './node/drawing.ts';
+import { makerOf } from './node/made.ts';
 import { leadOf } from './exportPlan.ts';
 import { prototypeDir } from './places.ts';
 import { prototypeIds, prototypePath } from './node/prototypes.ts';
@@ -76,7 +77,8 @@ export default {
           const source = fs.readFileSync(path.join(dir, folder, file), 'utf8');
           const studioId = /@studio-id ([a-z0-9]+)/.exec(source.slice(0, 200))?.[1];
           if (!studioId) continue; // waiting for its identity, which the dev server or `pnpm studio identify` writes
-          drawings.set(studioId, drawingHash(source));
+          const offer = makerOf(root, where, source)?.offer;
+          drawings.set(studioId, offer?.drawing ?? drawingHash(source));
           const declared = readDeclaration(source);
           const format = declared?.format as FormatId | undefined;
           if (!format || !(format in FORMATS)) {
@@ -120,6 +122,9 @@ export default {
             format,
             formats,
             ...(declared?.still !== undefined && { still: declared.still }),
+            ...(offer && {
+              exports: { types: offer.types, sizes: offer.sizes },
+            }),
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
             ...(declared?.direction && { direction: declared.direction }),
             ...(declared?.live && { live: declared.live }),

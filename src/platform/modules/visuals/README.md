@@ -109,6 +109,8 @@ A frame holds the picture and nothing else. A visual that plays in steps hands i
 - **Save to cloud**, with [Media](../media/README.md) on, writes them to the prototype's `hosted-media/exports/` and records each in its `exports.json` (`saved.ts`): its version, format, type, size, theme, who, when, and a fingerprint of the drawing. A file whose version has been redrawn since says **Changed since**. The fingerprint is the version's own file without its status, direction, type and `live`, so changing a component it imports isn't noticed.
 - The prototype's **Exports** page (`SavedExports.tsx`) lists what's saved and how each file stands, to download or remove.
 
+A version can be something a picture wouldn't do, such as a film. The module whose library shows it then makes the files (its [`exports.ts`](../../context/modules.md#exports-of-its-own), found by `node/made.ts`), in the types and sizes it offers. The dialog says when a theme can't be made yet and what would change that, and plays the dark version before it's saved.
+
 Exporting works in a studio on this computer. From the command line, beside a running studio:
 
 ```sh

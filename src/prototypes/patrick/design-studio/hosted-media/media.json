@@ -1,6 +1,70 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/platform/modules/media/README.md.",
   "files": {
+    "exports/films-home-v08-1600x1000-dark.jpg": {
+      "sha256": "79eb933c09f83da168538d8ab97e25de0e3ed00d7cdf91f3fa30111006762184",
+      "size": 172271
+    },
+    "exports/films-home-v08-1600x1000-dark.mp4": {
+      "sha256": "9166160447b7f9460e319c8a9ceeba7db088f31d9be663335559a116cd8e71ff",
+      "size": 1803598
+    },
+    "exports/films-home-v08-1600x1000.jpg": {
+      "sha256": "3d4c60bc05bc092ad3dce608f4bc7e20b4e5869347d47819dbdcdfa2573f31a0",
+      "size": 208741
+    },
+    "exports/films-home-v08-1600x1000.mp4": {
+      "sha256": "8d4f537b827d12b6c9ea65154c6c769b2166adb4fde5c7ba0c053f4d40258114",
+      "size": 2238092
+    },
+    "exports/films-prototypes-v07-1600x1000-dark.jpg": {
+      "sha256": "70eddc12ada14f9d3ab3be4f1abc5f611a1cdee8fdee8471e735d01bfd6a85dc",
+      "size": 337572
+    },
+    "exports/films-prototypes-v07-1600x1000-dark.mp4": {
+      "sha256": "e2ae34f79bdcd4bdb418f0a576693fa75034329ea1b1a636f1ca5e81d930c2c5",
+      "size": 2710275
+    },
+    "exports/films-prototypes-v07-1600x1000.jpg": {
+      "sha256": "9e5628a824fd5dd6ca4d95859deda09e7486d11876d21d7fea3d5c4ab78f745d",
+      "size": 338331
+    },
+    "exports/films-prototypes-v07-1600x1000.mp4": {
+      "sha256": "279b9cc81d6bcfa07abee1322fb03a3c833fffcdfc15cc0169ec1824cbd46c16",
+      "size": 2697928
+    },
+    "exports/films-systems-v07-1600x1000-dark.jpg": {
+      "sha256": "d12929deebe597900c31cb2ad3edb2df760450d6b367d50bc05f7b0a0aa58868",
+      "size": 252394
+    },
+    "exports/films-systems-v07-1600x1000-dark.mp4": {
+      "sha256": "3a479cb03ffa6af2ba737595b5925a4930b83aa5dbb3f8a5594ecc91e53c9abe",
+      "size": 2440649
+    },
+    "exports/films-systems-v07-1600x1000.jpg": {
+      "sha256": "db2e5909c48cc26f97ecc823a3379f7713f076b193930fbe085bf7d819756b77",
+      "size": 300166
+    },
+    "exports/films-systems-v07-1600x1000.mp4": {
+      "sha256": "e6d9ee28a68906faff4d983adc83ee3ef0ac2b25f0b19dd76ccac8449d7b84bc",
+      "size": 2616505
+    },
+    "exports/films-visuals-v07-1600x1000-dark.jpg": {
+      "sha256": "910720dcd7cb78883e3b52e8bd67c431cff612614266bc73477943688b2e5116",
+      "size": 146471
+    },
+    "exports/films-visuals-v07-1600x1000-dark.mp4": {
+      "sha256": "93735deab474705df9b0af9cf7bca2e93af3364448fa09c6437389dc457f1acb",
+      "size": 1662456
+    },
+    "exports/films-visuals-v07-1600x1000.jpg": {
+      "sha256": "0d3c93bb5c3b11d69add84fc8ef81f414d1596f4a5ef769cc4f0c3c5acb11778",
+      "size": 149514
+    },
+    "exports/films-visuals-v07-1600x1000.mp4": {
+      "sha256": "b2593a744841124cdd80fa71db92bdd7140d0c4f2b13c6fd157b3028b09fd77c",
+      "size": 1637678
+    },
     "films/home-v01.json": {
       "sha256": "d246b2a8ddc0874be50035e995611c4594b87db4d5846dd6db53313d4eb9c35c",
       "size": 1316421
@@ -13,9 +77,21 @@
       "sha256": "eaa40d6abdc945eeec49bfe9c7ba3bbda2fe8aa332d6d08e2d983a0f342606e3",
       "size": 10239912
     },
-    "films/home-v04.mp4": {
-      "sha256": "87274797b5b4ad0a6bec553714c69b8210b08fc80db15e36e88f4111e70c4993",
-      "size": 7847244
+    "films/home-v05.json": {
+      "sha256": "5e4e2b7cf2b17e2f4b0a6cc1ebc9ea1e1eae7b31c973de94f08c809bbd3f56d1",
+      "size": 1501185
+    },
+    "films/home-v06.mp4": {
+      "sha256": "35bf96683b0e3515d29e7b571b7c636b4da7cfcf6c07a2af1fd8de9e62deb642",
+      "size": 640041
+    },
+    "films/home-v07.mp4": {
+      "sha256": "05abed47830564b78f484a0dec919c1860cba2376516ae95bf865e4ab5bf7b8d",
+      "size": 522546
+    },
+    "films/home-v08.mp4": {
+      "sha256": "8d4f537b827d12b6c9ea65154c6c769b2166adb4fde5c7ba0c053f4d40258114",
+      "size": 2238092
     },
     "films/prototypes-v01.json": {
       "sha256": "b251f0d7441cc9fb808682ccfaa79b274de2909ab9eb0e47dfe3decb4e1a28fd",
@@ -29,6 +105,22 @@
       "sha256": "f66860dc974feeea3a6427939ba06967e9d48f547d499ab7d819d205d5d9c03b",
       "size": 9777830
     },
+    "films/prototypes-v04.json": {
+      "sha256": "16f92ee542f251a489d7c5e814e1f69497100b13458162daa5f30e32854400e9",
+      "size": 1233555
+    },
+    "films/prototypes-v05.mp4": {
+      "sha256": "62c08832aa514112d4afbb47438fefd54aa2234ffeeb4944537e421d316b9b89",
+      "size": 906374
+    },
+    "films/prototypes-v06.mp4": {
+      "sha256": "9776066492690b4be8196b1c77aecd257b91e8d32385f82bc3c75a6775adc938",
+      "size": 719890
+    },
+    "films/prototypes-v07.mp4": {
+      "sha256": "279b9cc81d6bcfa07abee1322fb03a3c833fffcdfc15cc0169ec1824cbd46c16",
+      "size": 2697928
+    },
     "films/systems-v01.json": {
       "sha256": "184d5fc8c6bc2e6d8d6076a34aadbb9cb7562a49ac83f8cb5eefa789aef8e56a",
       "size": 1544033
@@ -41,6 +133,22 @@
       "sha256": "f57b2766af02b119b96c4c0e2142d5d4d9576542b263f4e749d974fb96039322",
       "size": 6842468
     },
+    "films/systems-v04.json": {
+      "sha256": "de84b5a8c6a5e196a330bcbd5da112df7c644a92a318f15e8cd748e182d44f4a",
+      "size": 1585512
+    },
+    "films/systems-v05.mp4": {
+      "sha256": "59b4e85ad4e800876257ca2b3e01a0cd9760a32ca1b986333298166b072a6fd2",
+      "size": 755873
+    },
+    "films/systems-v06.mp4": {
+      "sha256": "5e62cc0e2536f1d5db3112776fa353d9ee41d82d89cc7f0963201626f3acc30d",
+      "size": 729182
+    },
+    "films/systems-v07.mp4": {
+      "sha256": "e6d9ee28a68906faff4d983adc83ee3ef0ac2b25f0b19dd76ccac8449d7b84bc",
+      "size": 2616505
+    },
     "films/visuals-v01.json": {
       "sha256": "04ee1d656e0c0cd249cd1b767f4136859cc9dc162e9e8017b89134bce312849e",
       "size": 1404123
@@ -52,6 +160,22 @@
     "films/visuals-v03.mp4": {
       "sha256": "8104f7ab82818218f5ae00dfc1661153ea1c9099eccc20f5df786ca280488e74",
       "size": 4193472
+    },
+    "films/visuals-v04.json": {
+      "sha256": "a929f5584940e29fb5657b2da4fd1de31ca71ad3137efccc61ddb2a1ed1d2fca",
+      "size": 1477246
+    },
+    "films/visuals-v05.mp4": {
+      "sha256": "19381e26e1c2d55bf9c1378bedd59611ea5a9a33e079d6bd02ed7c811b7169f1",
+      "size": 487400
+    },
+    "films/visuals-v06.mp4": {
+      "sha256": "a6446e7e445ea567947d77fb78a1bc660a8900515d8f560f5166f2d4a949b869",
+      "size": 484443
+    },
+    "films/visuals-v07.mp4": {
+      "sha256": "b2593a744841124cdd80fa71db92bdd7140d0c4f2b13c6fd157b3028b09fd77c",
+      "size": 1637678
     }
   }
 }

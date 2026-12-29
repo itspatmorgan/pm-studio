@@ -10,7 +10,8 @@
 import { useSyncExternalStore } from 'react';
 import { callModule, isEnabled } from '#studio/data';
 import { toast } from '#studio/components';
-import { FILE_TYPES, fileSize, isFileType, type ExportSettings, type Scale, type Theme } from './exportPlan.ts';
+import { fileSize, isFileType, isSavedType, type ExportSettings, type Scale, type Theme } from './exportPlan.ts';
+import type { ExportReady } from '#studio/module';
 import type { VisualPrototype } from './visuals.ts';
 
 export const canExport = () => import.meta.env.DEV;
@@ -18,7 +19,12 @@ export const canExport = () => import.meta.env.DEV;
 export const canSave = () => canExport() && isEnabled('media');
 
 const KEY = 'visuals:export-settings';
-const DEFAULT: ExportSettings = { type: 'webp', scales: [1], themes: ['light'] };
+const DEFAULT: ExportSettings = {
+  type: 'webp',
+  scales: [1],
+  themes: ['light'],
+  made: { types: ['mp4'], sizes: ['Web'] },
+};
 const listeners = new Set<() => void>();
 let current: ExportSettings | undefined;
 
@@ -32,6 +38,10 @@ function read(): ExportSettings {
       type: isFileType(stored?.type) ? stored.type : DEFAULT.type,
       scales: scales.length ? scales : DEFAULT.scales,
       themes: themes.length ? themes : DEFAULT.themes,
+      made: {
+        types: stored?.made?.types?.filter(isSavedType) ?? DEFAULT.made!.types,
+        sizes: stored?.made?.sizes?.filter(s => typeof s === 'string') ?? DEFAULT.made!.sizes,
+      },
     };
   } catch {
     current = DEFAULT;
@@ -54,6 +64,7 @@ export function useExportSettings() {
       type: next.type,
       scales: [...next.scales].sort() as Scale[],
       themes: (['light', 'dark'] as Theme[]).filter(t => next.themes.includes(t)),
+      made: next.made ?? DEFAULT.made,
     };
     try {
       localStorage.setItem(KEY, JSON.stringify(current));
@@ -65,17 +76,18 @@ export function useExportSettings() {
   return [settings, change] as const;
 }
 
+const base = () => new URL(import.meta.env.BASE_URL, window.location.origin).href;
 const request = (versions: string[], settings: ExportSettings) => ({
   versions,
   type: settings.type,
   scales: settings.scales,
   themes: settings.themes,
-  base: new URL(import.meta.env.BASE_URL, window.location.origin).href,
+  made: settings.made,
+  base: base(),
 });
 
-// "1 WebP", "3 PNGs", "2 files".
-const files = (count: number, type?: ExportSettings['type']) =>
-  `${count} ${type ? FILE_TYPES[type].label : 'file'}${count === 1 ? '' : 's'}`;
+// "1 file", "3 files".
+const files = (count: number) => `${count} file${count === 1 ? '' : 's'}`;
 const failed = (error: unknown) => ({
   title: error instanceof Error ? error.message : 'Couldn’t export.',
   type: 'error' as const,
@@ -154,12 +166,51 @@ export function saveVisuals(
     .promise(done, {
       loading: { title: `Saving ${label} to the cloud`, type: 'loading' },
       success: ({ saved, bytes }: { saved: string[]; bytes: number }) => ({
-        title: `Saved ${files(saved.length, settings.type)} to the cloud · ${fileSize(bytes)}`,
+        title: `Saved ${files(saved.length)} to the cloud · ${fileSize(bytes)}`,
         ...(onView && { actionProps: { children: 'View exports', onClick: onView } }),
       }),
       error: failed,
     })
     .catch(() => {});
+}
+
+/** Whether a version another module exports can be made now in this theme, and whether that's being seen to. */
+export const readyToMake = (prototype: VisualPrototype, version: string, theme: Theme) =>
+  callModule<ExportReady & { preparing: boolean }>('visuals', 'ready', {
+    item: prototype.studioId,
+    version,
+    theme,
+  });
+
+/** Does what it said would make it ready. The dialog can be closed meanwhile, so it says when it's done. */
+export function prepareToMake(prototype: VisualPrototype, version: string, theme: Theme, label: string) {
+  const done = callModule('visuals', 'prepare', {
+    item: prototype.studioId,
+    version,
+    theme,
+    base: base(),
+  });
+  void toast
+    .promise(done, {
+      loading: {
+        title: `Making ${label} in ${theme}. Leave the studio open`,
+        type: 'loading',
+      },
+      success: () => ({ title: `${label} is ready in ${theme}` }),
+      error: failed,
+    })
+    .catch(() => {});
+  return done;
+}
+
+/** A version's video in this theme, to watch before it's exported. Revoke the address when done. */
+export async function watchMade(prototype: VisualPrototype, version: string, theme: Theme) {
+  const { type, data } = await callModule<{ type: string; data: string }>('visuals', 'watch', {
+    item: prototype.studioId,
+    version,
+    theme,
+  });
+  return URL.createObjectURL(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type }));
 }
 
 /** Removes saved exports from the prototype. */

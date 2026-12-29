@@ -77,3 +77,6 @@ export function inStep(html: string, tracks: Record<string, Track>): string {
     return tag;
   });
 }
+
+/** An edit's page as its dark version is made from it: marked, so what the edit draws itself can answer with `[data-theme='dark']`. */
+export const inDark = (html: string) => html.replace(/<html\b/, '<html data-theme="dark"');

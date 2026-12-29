@@ -12,7 +12,7 @@ export default {
     await skip(1500);
     mark('colors');
     await hold(1000);
-    await click({ x: 320, y: 312 }, 700);
+    await click({ x: 320, y: 229 }, 700);
     mark('swatch');
     await hold(3200);
     await page.evaluate('recolor(700)');

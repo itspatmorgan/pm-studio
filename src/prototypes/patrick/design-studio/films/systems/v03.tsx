@@ -3,7 +3,7 @@ import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/systems-v03.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 16.9, status: 'selected' });
+export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 16.9 });
 
 export default function HomeSystemsRoughCut() {
   const format = useFormat(visual);

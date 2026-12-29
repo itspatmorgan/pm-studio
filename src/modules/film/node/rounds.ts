@@ -1,0 +1,42 @@
+// What each round of a film was made from: rounds.json, beside its script and in Git with it. A version shows a small copy
+// to review; this says which stage it is, which script made it and what its full-size cut is called in the cutting room.
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { takesOf } from '../edit.ts';
+import { scriptsOf } from './scripts.ts';
+
+export type Stage = 'storyboard' | 'rough cut' | 'final cut';
+export type Round = {
+  stage: Stage;
+  shape: string;
+  /** The script's fingerprint when it was made (scriptHash). */
+  script: string;
+  /** The full-size cut's file in the film's renders/, for a final cut. */
+  cut?: string;
+};
+/** By the name of its file in hosted-media/films/, such as hero-v03. */
+export type Rounds = Record<string, Round>;
+
+const FILE = 'rounds.json';
+
+export function readRounds(dir: string): Rounds {
+  const file = path.join(dir, FILE);
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as Rounds) : {};
+}
+
+export function recordRound(dir: string, name: string, round: Round) {
+  const rounds = { ...readRounds(dir), [name]: round };
+  const inOrder = Object.fromEntries(Object.entries(rounds).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync(path.join(dir, FILE), `${JSON.stringify(inOrder, null, 2)}\n`);
+}
+
+/** A fingerprint of everything one shape of a film is made from: its edit, its takes and what they import. */
+export function scriptHash(dir: string, shape: string) {
+  const edit = path.join(dir, shape);
+  const its = fs.readdirSync(edit, { recursive: true, encoding: 'utf8' }).map(f => path.join(edit, f)).filter(f => fs.statSync(f).isFile());
+  const takes = takesOf(fs.readFileSync(path.join(edit, 'index.html'), 'utf8')).flatMap(take => scriptsOf(path.join(dir, `${take}.take.ts`)));
+  const hash = createHash('sha256');
+  for (const file of [...new Set([...its, ...takes])].sort()) hash.update(`${path.relative(dir, file)}\0`).update(fs.readFileSync(file)).update('\0');
+  return hash.digest('hex');
+}

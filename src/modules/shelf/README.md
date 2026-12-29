@@ -1,10 +1,12 @@
 # Public shelf
 
-The studio's media is private, and itspatmorgan.com installs UADS from this repository, where hosted files aren't. So the
-files UADS's parts show are released: copied to a public bucket, at an address that always serves the same bytes.
+The studio's media is private, and itspatmorgan.com takes UADS and its pages from this repository, where hosted files aren't. So the
+files UADS's parts and the site's pages show are released: copied to a public bucket, at an address that always serves the same bytes.
 
 `config.json` names the bucket, its domain, and the folders whose hosted files are all released (`folders`). **Every hosted
 file in those folders becomes public** once it's on `main`. Nothing is ever deleted from the shelf.
+Exports saved from Visuals (`hosted-media/exports/`) are the exception: they stay private, since drafts are among them. To show one on a page,
+copy it into `hosted-media/` itself.
 
 ## Releasing a file
 

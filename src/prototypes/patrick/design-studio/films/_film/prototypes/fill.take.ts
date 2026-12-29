@@ -1,10 +1,11 @@
 import type { Take } from '@module/film';
 import { flatten, opened, viewOf } from './quiet.ts';
 
-// What was asked for, arriving: the same blank wall, framed as it was, and then the city comes up behind it and the branch in front.
+// What was asked for, arriving: the same bare wall, framed as it was. The city comes up behind it and the branch in front, and the
+// camera draws back to the whole studio, as the film opened.
 export default {
   ...opened,
-  async play({ page, mark, hold, look, pointer, skip }) {
+  async play({ page, mark, hold, look, wide, pointer, skip }) {
     await flatten(page);
     await look({ x: 560, y: 520 }, 1.5);
     await skip(1500);
@@ -26,6 +27,9 @@ export default {
       }
     });
     mark('fills');
-    await hold(6500);
+    await hold(2900);
+    wide();
+    mark('back');
+    await hold(4500);
   },
 } satisfies Take;

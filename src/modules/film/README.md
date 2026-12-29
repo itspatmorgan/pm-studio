@@ -12,6 +12,7 @@ src/prototypes/<person>/<prototype>/
   films/_film/hero/             how it's made
     street.take.ts              what to film
     wide/index.html             the edit, one folder for each shape
+    rounds.json                 what each version was made from, written by pnpm film
   hosted-media/films/hero-v02.mp4
 ```
 
@@ -87,13 +88,18 @@ the next, and whoever it's for says yes to one before the next is started:
 pnpm film ada/launch/films/hero --board
 ```
 
-- **Keep every round.** `--board --as v02` draws a storyboard under its own name, so the one before it can still be opened beside it. `--rough --as v03` does the same for a rough cut.
+- **A version is a round to review**: the storyboard, the rough cut, the final cut, then revisions of it. `--add` makes a stage the film's next version, with its file, its view and its line in `rounds.json`. It holds only what a review needs.
+- **The finished film is its export.** A final cut's version is at the web's size; the full one stays in the cutting room, and [Export](#exporting-a-film) works from that.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
 - **Only what changed is done again**: a take whose script, or a script it imports (from its own film or another), is newer
   than its footage, or that was only filmed roughly. It can't tell that the page changed, so name those takes with `--refilm`.
-- **A take can be another film's.** `export default { ...light, theme: 'dark' } satisfies Take` films another take as it is in
-  dark mode. So a film's dark version is a film beside it, `_film/hero-dark/`, whose takes import the light ones.
+- **Light and dark are one film.** The same script is filmed in dark when it's exported in dark. A take that needs more than the
+  theme says so: `dark: { at: '2026-12-10T17:45:00Z' }` films it in the evening. What an edit draws itself, such as a message on
+  paper, has its dark look in its own CSS, under `[data-theme='dark']`.
+- **The page can be as it was.** `before` runs before the page opens and can answer what it asks for differently, such as the
+  studio's `prototypes/manifest.json` without the versions made since. The page then draws itself, so nothing has to be hidden.
+- **A take can be another film's**, with its own settings: `export default { ...street, touch: true } satisfies Take`.
 - **A shot names its moment.** `data-from="tiles+0.5"` starts a shot half a second after the take's `tiles` mark, and
   the start is worked out from it each time, so filming again doesn't move the cuts. A shot whose moment is gone, or that runs
   past its footage, stops the film.
@@ -130,6 +136,15 @@ Films are for sites and social posts: H.264 at 1080p, which every browser plays 
 second, unless the edit's root has `data-fps="60"` for motion that needs it, at twice the frames to film. One file serves
 both: it can't be told from what was rendered, at under half the size.
 
+### Exporting a film
+
+A final cut is exported from its version, as any visual is: Download, or Save to cloud. `exports.ts` offers a video or a still, at full size or for the web
+(1600 pixels on its longer side, about a quarter of the weight), in light and dark.
+
+- It works from the full-size cut that was approved, named in `rounds.json`. Nothing is filmed again to export it.
+- Dark is filmed the first time it's asked for, in about five minutes, and can be watched in the dialog before it's saved. `--final --as v03 --dark` does the same.
+- Once the script has moved on, an older version's missing cut can't be filmed again as it was, so the dialog asks for a new final cut.
+
 ### Where files go
 
 | What | Where | Kept |
@@ -141,13 +156,14 @@ both: it can't be told from what was rendered, at under half the size.
 
 With Cutting room off, the middle two go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
 
-`--to` puts a stage's result in its prototype as it's made:
+`--add` puts a stage's result in its prototype as the next version:
 
 ```sh
-pnpm film patrick/design-studio/films/visuals --rough --as v02 --to visuals-v02
+pnpm film patrick/design-studio/films/visuals --rough --shape screen --add
 ```
 
-It copies the cut to `hosted-media/films/visuals-v02.mp4`, or the storyboard to `visuals-v02.json` with its pictures inside. With
+It puts the cut at `hosted-media/films/visuals-v02.mp4`, or the storyboard at `visuals-v02.json` with its pictures inside, and writes
+`films/visuals/v02.tsx` to show it. `--as v02 --to visuals-v02` does the same without the view, for one you've written. With
 [Media](../../platform/modules/media/README.md) on, the dev server uploads it, so everyone has it and the published studio plays it.
 The library, `@module/film`, has what draws them: `Film` (silent, looping, still for anyone who asked for less motion, with the
 player's controls on hover) and `Storyboard` (every shot on one sheet, each opening large). Both take the file's address and the size to

@@ -8,13 +8,7 @@ import type { Page } from 'playwright';
 import { follow, plan, whole } from '../camera.ts';
 import type { Size, Track } from '../lib/take.ts';
 import { launch } from './record.ts';
-
-export const SHAPES: Record<string, Size> = {
-  wide: { width: 1920, height: 1080 },
-  screen: { width: 1920, height: 1200 },
-  square: { width: 1080, height: 1080 },
-  tall: { width: 1080, height: 1920 },
-};
+import { SHAPES } from './sizes.ts';
 
 const POINTER =
   '<svg width="54" height="61" viewBox="0 0 15 17" style="overflow:visible;filter:drop-shadow(0 3px 5px rgb(0 0 0/.3))"><path d="M1 1v12.2l3.3-3 2.1 4.9 2.3-1-2.1-4.8h4.5z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>';

@@ -8,7 +8,7 @@ import { encode } from './export.ts';
 import { withDeclared } from '../declaration.ts';
 import { drawingHash } from './drawing.ts';
 import { zip } from './zip.ts';
-import { savedProblems, withSaved, withoutSaved, type SavedEntry } from '../saved.ts';
+import { pixelsOf, savedProblems, withSaved, withoutSaved, type SavedEntry } from '../saved.ts';
 import type { Visual, VisualVersion, VisualsContribution } from '../visuals.ts';
 
 const version = (id: string, n: number, status: VisualVersion['status'] = 'exploring'): VisualVersion => ({
@@ -160,4 +160,49 @@ test('a zip of files lists each one, stored as it is', () => {
   assert.equal(file.readUInt32LE(0), 0x04034b50);
   assert.equal(file.readUInt16LE(file.length - 22 + 10), 2, 'two entries in the central directory');
   assert.ok(file.includes(Buffer.from('two!')));
+});
+
+test('a version another module exports is planned in that module’s types and sizes', () => {
+  const film: VisualVersion = {
+    ...picked,
+    exports: {
+      types: ['mp4', 'jpeg'],
+      sizes: [
+        { label: 'Web', width: 400, height: 226 },
+        { label: 'Full', width: 800, height: 450 },
+      ],
+    },
+  };
+  const visual: Visual = { ...card, id: 'sam/launch/film', folder: 'film', versions: [film], selected: film };
+  const both = { ...index, visuals: [visual, scene] };
+  const settings: ExportSettings = { type: 'webp', scales: [2], themes: ['light', 'dark'] };
+  const names = (made?: ExportSettings['made'], what = ['sam/launch/film']) =>
+    planExport(both, what, { ...settings, made }).map(file => file.name);
+  assert.deepEqual(names({ types: ['mp4'], sizes: ['Full'] }), ['film-v02-800x450.mp4', 'film-v02-800x450-dark.mp4']);
+  assert.deepEqual(
+    names(),
+    ['film-v02-400x226.mp4', 'film-v02-400x226-dark.mp4'],
+    'the first of each, when none is chosen',
+  );
+  assert.ok(names(undefined, ['sam/launch/film', 'sam/launch/scenes/hero']).every(name => name.endsWith('.webp')));
+});
+
+test('a saved video records the size its module made it at', () => {
+  const entry: SavedEntry = {
+    file: 'film-v02-400x226.mp4',
+    version: picked.studioId,
+    format: 'card',
+    type: 'mp4',
+    scale: 1,
+    theme: 'light',
+    width: 400,
+    height: 226,
+    bytes: 10,
+    drawing: 'a'.repeat(64),
+    saved: new Date(0).toISOString(),
+    by: null,
+  };
+  assert.deepEqual(savedProblems({ formatVersion: 1, exports: [entry] }), []);
+  assert.deepEqual(pixelsOf(entry), { width: 400, height: 226 });
+  assert.equal(savedProblems({ formatVersion: 1, exports: [{ ...entry, width: 0.5 }] }).length, 1);
 });

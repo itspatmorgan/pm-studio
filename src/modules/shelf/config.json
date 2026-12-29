@@ -1,5 +1,5 @@
 {
   "bucket": "unknown-arts-media",
   "url": "https://media.itspatmorgan.com",
-  "folders": ["src/systems/uads/assets"]
+  "folders": ["src/systems/uads/assets", "src/prototypes/patrick/itspatmorgan-com"]
 }

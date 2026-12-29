@@ -3,7 +3,7 @@ import { asOf, round } from './rounds.ts';
 
 // The third round, beside the two that led to it, and the pick.
 export default {
-  ...round(3),
+  ...round(3, false),
   async play({ page, mark, hold, click, move, skip }) {
     await asOf(page, 3);
     await move({ x: 1180, y: 600 }, 0);

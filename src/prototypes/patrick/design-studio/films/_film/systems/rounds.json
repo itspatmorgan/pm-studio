@@ -1,0 +1,23 @@
+{
+  "systems-v04": {
+    "stage": "storyboard",
+    "shape": "screen",
+    "script": "21facdeac901be58ae45549f2fd1764486e5dc564ee557910c1b75ae210e88a7"
+  },
+  "systems-v05": {
+    "stage": "rough cut",
+    "shape": "screen",
+    "script": "21facdeac901be58ae45549f2fd1764486e5dc564ee557910c1b75ae210e88a7"
+  },
+  "systems-v06": {
+    "stage": "rough cut",
+    "shape": "screen",
+    "script": "07ed30a8e02739f5399645138bfcbb2e61c23f428944bf477b6cb033d4dbc04d"
+  },
+  "systems-v07": {
+    "stage": "final cut",
+    "shape": "screen",
+    "script": "433abfda5cd899f43bd618444432acbe00b6349494bee251e084958d1b6f723f",
+    "cut": "screen-v07.mp4"
+  }
+}

@@ -1,7 +1,8 @@
 import type { Page, Take } from '@module/film';
 
-/** The canvas's own layers, put in the order they had before: the branch third, behind the wall. `forward` is how far it has come
- *  to the front. They're moved on the page only; a take never saves. */
+/** The canvas's own layers, as they were before: only the sky and the wall, with the branch third, behind the wall, once it's added.
+ *  `buildOut()` adds the rest, one after another, and `bringForward()` brings the branch to the front. They're moved on the page only; a take never
+ *  saves. */
 const order = (page: Page) =>
   page.evaluate(() => {
     type Element = {
@@ -10,6 +11,7 @@ const order = (page: Page) =>
       x: number;
       y: number;
       text?: string;
+      opacity?: number;
       groupIds?: string[];
       version: number;
     };
@@ -37,34 +39,52 @@ const order = (page: Page) =>
     };
     const beside = (e: Element) => e.y > 2700 && e.y < 3500 && (e.x === 0 || e.x === 2780);
     let version = 1;
-    const draw = (forward: number, lift: number) => {
+    // In the order they're added, and how far along each is.
+    const added = ['City', 'Haze', 'Branch'];
+    const placeOf = (name: string, forward: number) => names.indexOf(name) + (away[name] ?? 0) * (1 - forward);
+    const draw = (forward: number, lift: number, here = (_: string) => 1) => {
       version++;
+      // Only the layers that are there are counted.
+      const there = names.filter(n => !added.includes(n) || here(n) > 0.5);
+      const numberOf = (name: string) =>
+        1 + there.filter(n => n !== name && Math.round(placeOf(n, forward)) < Math.round(placeOf(name, forward))).length;
       api.updateScene({
         elements: from.map(e => {
           const name = layerOf(e);
           if (beside(e)) return { ...e, opacity: 0, version: e.version + version };
           if (!name) return e;
           const places = (away[name] ?? 0) * (1 - forward);
+          const p = added.includes(name) ? here(name) : 1;
+          const hidden = name === 'Branch' && e.text !== undefined && e !== at(name);
           const said =
             e.text === undefined
               ? {}
               : e === at(name)
-                ? { text: `${names.indexOf(name) + 1 + Math.round(places)}. ${name}` }
+                ? { text: `${numberOf(name)}. ${name}` }
                 : {};
           if ('text' in said) Object.assign(said, { originalText: said.text });
           return {
             ...e,
             ...said,
-            ...(name === 'Branch' && e.text !== undefined && e !== at(name) ? { opacity: 0 } : {}),
+            opacity: hidden ? 0 : Math.round((e.opacity ?? 100) * p),
             x: e.x + places * STEP.x,
-            y: e.y + places * STEP.y - (name === 'Branch' ? lift : 0),
+            y: e.y + places * STEP.y - (name === 'Branch' ? lift : 0) - (1 - p) * 60,
             version: e.version + version,
           };
         }),
       });
     };
-    draw(0, 0);
+    draw(0, 0, () => 0);
     const ease = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
+    (window as unknown as { buildOut(): void }).buildOut = () => {
+      const began = performance.now();
+      const step = () => {
+        const t = performance.now() - began;
+        draw(0, 0, name => ease(Math.min(1, Math.max(0, (t - added.indexOf(name) * 350) / 600))));
+        if (t < 1500) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
     (window as unknown as { bringForward(): void }).bringForward = () => {
       const began = performance.now();
       const step = () => {
@@ -77,7 +97,8 @@ const order = (page: Page) =>
     };
   });
 
-// The canvas where the opening is worked out: the frame pulled apart into its five layers, and the branch brought to the front.
+// The canvas where the scene is worked out: pulled apart into layers, with more added between the sky and the wall, and the branch
+// brought to the front.
 export default {
   address: '/prototypes/fjyyzgfcb0h6dd6e/artifacts/pkggwn6fjpkafgaz',
   viewport: { width: 1440, height: 900 },
@@ -105,7 +126,10 @@ export default {
     mark('layers');
     await hold(700);
     await look({ x: 960, y: 520 }, 1.5);
-    await hold(400);
+    await hold(1233);
+    await page.evaluate('buildOut()');
+    mark('adds');
+    await hold(1500);
     await click({ x: 818, y: 422 }, 800);
     mark('branch');
     await hold(3600);
