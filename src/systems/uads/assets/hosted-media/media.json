@@ -1,6 +1,31 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/platform/modules/media/README.md.",
   "files": {
+    "listening-room/choosing.mp4": {
+      "sha256": "9d6861d977686233367b9b3756cdbdbb2186565edb553f0983ded60da0c8463f",
+      "size": 603291,
+      "released": "https://media.itspatmorgan.com/9d6861d977686233367b9b3756cdbdbb2186565edb553f0983ded60da0c8463f.mp4"
+    },
+    "listening-room/mixing.mp4": {
+      "sha256": "bb4e2b6f79e9e2892a86c83712d9f7f4292ee5e34a74ee4d7689e995d113984a",
+      "size": 434780,
+      "released": "https://media.itspatmorgan.com/bb4e2b6f79e9e2892a86c83712d9f7f4292ee5e34a74ee4d7689e995d113984a.mp4"
+    },
+    "listening-room/room-childs-play.mp4": {
+      "sha256": "70a1ab504ce838c9bc5fed7bc44ddf2225cb4d011d23d0be7003cb3cbd5fbb01",
+      "size": 720326,
+      "released": "https://media.itspatmorgan.com/70a1ab504ce838c9bc5fed7bc44ddf2225cb4d011d23d0be7003cb3cbd5fbb01.mp4"
+    },
+    "listening-room/room-noir.mp4": {
+      "sha256": "354928138ead1e817b6b107e386a866821aa8a5eb7307bc8ca671bcd23d0d51c",
+      "size": 708315,
+      "released": "https://media.itspatmorgan.com/354928138ead1e817b6b107e386a866821aa8a5eb7307bc8ca671bcd23d0d51c.mp4"
+    },
+    "listening-room/room-ocean.mp4": {
+      "sha256": "80d97dc3ac6e2770f49861fe39726090ddc4c4a697f1bc2f038d1062e6911de3",
+      "size": 720780,
+      "released": "https://media.itspatmorgan.com/80d97dc3ac6e2770f49861fe39726090ddc4c4a697f1bc2f038d1062e6911de3.mp4"
+    },
     "patterns/cells-dark.webp": {
       "sha256": "4c6201d3f1d7882765cc9bb2245c822e7f739e7bf452775c6ef44f5a39f9b658",
       "size": 89704,

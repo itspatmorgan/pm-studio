@@ -131,7 +131,7 @@ When a round of films is done, close it the same way each time:
 1. **Keep every version, not only the last.** `pnpm media` says what isn't uploaded yet, and `pnpm media push` sends it. An approved
    film can't be made again exactly once the pages it shows have changed.
 2. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes; the cuts stay in `renders/`.
-3. **Delete from `renders/` what isn't needed**: contact sheets, test clips, and cuts the prototype has.
+3. **Move what's left in `renders/` out of the studio**, to the [cutting room](../cutting-room/README.md): `pnpm cutting-room <project> "<film>" --from films/<film>/renders`. Delete contact sheets and test clips first.
 
 The home page films' first round, for scale: 28 versions kept (56 MB in the cloud), and 466 MB cleared from this computer.
 

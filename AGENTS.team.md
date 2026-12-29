@@ -7,11 +7,22 @@ This is Patrick's personal studio, and it doubles as the lab for Design Studio (
 - Once an experiment holds up on real work, package it and propose it upstream as a Design Studio PR, generalized for the range of people and teams who use the open-source version: no Patrick-specific content, names, or settings.
 - Not everything goes through the lab. Higher-certainty features are built directly in Design Studio, and platform bugs are fixed there first, then arrive here with the next release.
 
+## Heavy files
+
+Decide where a heavy file lives before making it ([Cutting room](src/modules/cutting-room/README.md)):
+
+- **Experiments** (generated or recorded audio, video and images, test renders, iterations nobody browses) are made in the cutting room, outside the repository: `pnpm cutting-room <project> "<what>"` makes a folder and prints its path. Never in the repository, `node_modules/.cache`, or a session's temporary folder.
+- **What a page uses, and every version people browse in the studio,** goes in the prototype's `hosted-media/`.
+- **Video and sound never go in Git,** at any size; `pnpm check` fails on them. In the cloud too, upload them with `pnpm media push <file>`. If the media gateway can't be reached, try `NODE_USE_ENV_PROXY=1`, then stop and tell Patrick the environment needs access (Media's README, "A cloud agent"). Don't shrink a file to fit in Git, commit a stand-in, or leave its `media.json` changed by one.
+- **What itspatmorgan.com shows from UADS** is hosted too, then released: run `pnpm shelf`, which needs no Cloudflare sign-in, and commit `media.json` ([Public shelf](src/modules/shelf/README.md)). Merging to `main` publishes it.
+- **Originals** that can't be made again stay in Patrick's Google Drive, under `Projects/`. Copy from there; never move or change them.
+- A film's footage and renders stay in `films/` while it's being made. When it's done, its renders move to the cutting room.
+
 ## Lab changes to the platform
 
 [`UPSTREAM.md`](UPSTREAM.md) lists every change this studio carries to upstream-owned paths, grouped into packages in the order to propose them, and what stays here. Read it before merging a Design Studio release, changing a platform file, or proposing something upstream, and update it in the same change.
 
-Platform code, comments and documents name no team module (Screens, Film, Functions, Story, Public shelf) and nothing about Patrick's content. When the platform needs to know something a module decides, add a declaration to the module contract (`src/platform/context/modules.md`) instead of naming the module.
+Platform code, comments and documents name no team module (Screens, Film, Functions, Story, Public shelf, Cutting room) and nothing about Patrick's content. When the platform needs to know something a module decides, add a declaration to the module contract (`src/platform/context/modules.md`) instead of naming the module.
 
 ## PM Studio's own identity
 

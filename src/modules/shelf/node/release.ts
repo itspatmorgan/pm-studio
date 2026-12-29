@@ -1,16 +1,17 @@
 // The public shelf: files released for a public site, in a bucket anyone reads at its own domain (config.json). The
 // studio's bucket stays private and cleans itself; the shelf never deletes, and names each file by its SHA-256 hash, so an
-// address always serves the same bytes and can be cached for good. Releasing copies a hosted file there and records its
-// address beside its entry in the folder's media.json, where a site that installs the folder's package reads it.
-//   node src/modules/shelf/node/release.ts <path>     a hosted file, or a folder with some in it
-// Uploads use this machine's Cloudflare sign-in (wrangler): releasing is an Admin's act.
+// address always serves the same bytes and can be cached for good.
+//   pnpm shelf              writes each released file's address beside its entry in media.json. Needs no sign-in.
+//   pnpm shelf --publish    copies the files whose addresses are written and not on the shelf yet. Needs Cloudflare:
+//                           .github/workflows/shelf.yml does it once a change is on main.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-export type Shelf = { bucket: string; url: string };
+/** The bucket, its public address, and the folders whose hosted files are all released. */
+export type Shelf = { bucket: string; url: string; folders: string[] };
 type Manifest = { about?: string; files: Record<string, { sha256: string; size: number; released?: string }> };
 
 // Media's own files (src/platform/modules/media/README.md).
@@ -19,15 +20,17 @@ const MANIFEST = 'media.json';
 const readManifest = (folder: string) => JSON.parse(fs.readFileSync(path.join(folder, MANIFEST), 'utf8')) as Manifest;
 const hashFile = (file: string) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
-/** The hosted files at or under a path, by their manifests. */
-function hostedUnder(root: string, target: string) {
-  const at = path.resolve(root, target);
-  const inside = (file: string) => file === at || file.startsWith(at + path.sep);
-  return fs
-    .globSync(`{src,public}/**/${FOLDER}/${MANIFEST}`, { cwd: root, exclude: file => String(file).includes('node_modules') })
+/** Every hosted file the shelf releases: the ones under its folders, by their manifests. */
+function released(root: string, shelf: Shelf) {
+  return shelf.folders
+    .flatMap(folder => fs.globSync(`${folder}/**/${MANIFEST}`, { cwd: root }))
+    .filter(file => path.basename(path.dirname(file)) === FOLDER)
     .map(file => path.join(root, path.dirname(file)))
-    .flatMap(folder => Object.keys(readManifest(folder).files).map(name => ({ folder, name })))
-    .filter(({ folder, name }) => inside(path.join(folder, name)));
+    .flatMap(folder => Object.entries(readManifest(folder).files).map(([name, entry]) => ({ folder, name, entry })))
+    .map(({ folder, name, entry }) => {
+      const full = path.join(folder, name);
+      return { folder, name, entry, full, shown: path.relative(root, full), url: `${shelf.url}/${shelfKey(name, entry.sha256)}` };
+    });
 }
 
 const TYPES: Record<string, string> = {
@@ -59,50 +62,59 @@ const wrangler: Upload = (bucket, key, file, type) => {
   );
 };
 
-/** Releases every hosted file under `target` to the shelf; returns how many were newly released. A file already on the
- * shelf (by hash) is only recorded. Files must be here and match their manifest: run `pnpm media pull` first. */
-export async function release(
+/** Released files whose address isn't written, or is an earlier version's. */
+export const unrecorded = (root: string, shelf: Shelf) =>
+  released(root, shelf).filter(({ entry, url }) => entry.released !== url);
+
+/** Writes the address of each released file in its manifest, and returns the files it wrote one for. */
+export function record(root: string, shelf: Shelf) {
+  const files = unrecorded(root, shelf);
+  for (const { folder, name, url } of files) {
+    const manifest = readManifest(folder);
+    manifest.files[name] = { ...manifest.files[name], released: url };
+    fs.writeFileSync(path.join(folder, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
+  }
+  return files.map(({ shown }) => shown);
+}
+
+/** Copies released files that aren't on the shelf yet, and returns them. Each must be here as its manifest says. */
+export async function publish(
   root: string,
-  target: string,
   shelf: Shelf,
-  { upload = wrangler, exists = onShelf, log = console.log }: { upload?: Upload; exists?: (url: string) => Promise<boolean>; log?: (s: string) => void } = {},
+  { upload = wrangler, exists = onShelf }: { upload?: Upload; exists?: (url: string) => Promise<boolean> } = {},
 ) {
-  if (!shelf.bucket) throw new Error('No public shelf: set it in src/modules/shelf/config.json.');
-  const files = hostedUnder(root, target);
-  if (!files.length) throw new Error(`No hosted files at ${target}. Release files kept in a ${FOLDER}/ folder.`);
-  let sent = 0;
-  for (const { folder, name } of files) {
-    const full = path.join(folder, name);
-    const entry = readManifest(folder).files[name];
-    const shown = path.relative(root, full);
+  const behind = unrecorded(root, shelf);
+  if (behind.length) throw new Error(`${behind.map(({ shown }) => shown).join(', ')} has no address yet: run pnpm shelf and commit it.`);
+  const files = released(root, shelf);
+  const there = await Promise.all(files.map(({ url }) => exists(url)));
+  const missing = files.filter((_, i) => !there[i]);
+  for (const { full, entry, shown } of missing)
     if (!fs.existsSync(full) || hashFile(full) !== entry.sha256)
       throw new Error(`${shown} isn't here as recorded: run pnpm media pull (or push, if you changed it).`);
-    const key = shelfKey(name, entry.sha256);
-    const url = `${shelf.url}/${key}`;
-    if (entry.released === url) continue;
-    if (!(await exists(url))) {
-      upload(shelf.bucket, key, full, TYPES[path.extname(name).toLowerCase()] ?? 'application/octet-stream');
-      sent++;
-    }
-    const manifest = readManifest(folder);
-    manifest.files[name] = { ...entry, released: url };
-    fs.writeFileSync(path.join(folder, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
-    log(`shelf: released ${shown} at ${url}`);
+  for (const { full, name, entry, url, shown } of missing) {
+    upload(shelf.bucket, shelfKey(name, entry.sha256), full, TYPES[path.extname(name).toLowerCase()] ?? 'application/octet-stream');
+    if (!(await exists(url))) throw new Error(`${shown} was sent, but ${url} doesn't answer.`);
   }
-  return sent;
+  return missing.map(({ shown }) => shown);
 }
 
 async function onShelf(url: string) {
-  const res = await fetch(url, { method: 'HEAD' });
+  // A 404 the network kept from before the upload would hide it, so each question is a new one.
+  const res = await fetch(`${url}?at=${Date.now()}`, { method: 'HEAD' });
+  if (!res.ok && res.status !== 404) throw new Error(`${url} answered ${res.status}.`);
   return res.ok;
 }
 
+export const readShelf = () => JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url), 'utf8')) as Shelf;
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    const target = process.argv[2];
-    if (!target) throw new Error('Name a hosted file or a folder: node src/modules/shelf/node/release.ts <path>');
-    const shelf = JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url), 'utf8')) as Shelf;
-    console.log(`shelf: ${await release(process.cwd(), target, shelf)} uploaded. Commit the manifests.`);
+    const [flag, ...more] = process.argv.slice(2);
+    if (more.length || (flag && flag !== '--publish')) throw new Error('Usage: pnpm shelf [--publish]');
+    const files = flag ? await publish(process.cwd(), readShelf()) : record(process.cwd(), readShelf());
+    for (const file of files) console.log(`shelf: ${flag ? 'published' : 'wrote the address of'} ${file}`);
+    if (!files.length) console.log(`shelf: every released file ${flag ? 'is on the shelf' : 'has its address'}.`);
+    else if (!flag) console.log('shelf: commit media.json. They go on the shelf when the change is on main.');
   } catch (error) {
     console.error(`shelf: ${(error as Error).message}`);
     process.exitCode = 1;

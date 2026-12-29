@@ -34,7 +34,8 @@
     "functions": true,
     "film": true,
     "story": true,
-    "shelf": true
+    "shelf": true,
+    "cutting-room": true
   },
   "systems": [
     "website",
