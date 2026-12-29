@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "exports": [
+    {
+      "file": "films-home-v08-1600x1000-dark.jpg",
+      "version": "44k03870xc728t7p",
+      "format": "video-screen",
+      "type": "jpeg",
+      "scale": 1,
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000,
+      "bytes": 172271,
+      "drawing": "74d4e087d25a0aa1fc15671e7effb2e9a8c2f7ac57631869817348c79ebd6e6f",
+      "saved": "2026-12-29T15:50:05.951Z",
+      "by": null
+    },
+    {
+      "file": "films-home-v08-1600x1000-dark.mp4",
+      "version": "44k03870xc728t7p",
+      "format": "video-screen",
+      "type": "mp4",
+      "scale": 1,
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000,
+      "bytes": 1803598,
+      "drawing": "74d4e087d25a0aa1fc15671e7effb2e9a8c2f7ac57631869817348c79ebd6e6f",
+      "saved": "2026-12-29T15:50:05.951Z",
+      "by": null
+    },
+    {
+      "file": "films-home-v08-1600x1000.jpg",
+      "version": "44k03870xc728t7p",
+      "format": "video-screen",
+      "type": "jpeg",
+      "scale": 1,
+      "theme": "light",
+      "width": 1600,
+      "height": 1000,
+      "bytes": 208741,
+      "drawing": "74d4e087d25a0aa1fc15671e7effb2e9a8c2f7ac57631869817348c79ebd6e6f",
+      "saved": "2026-12-29T15:50:05.951Z",
+      "by": null
+    },
+    {
+      "file": "films-home-v08-1600x1000.mp4",
+      "version": "44k03870xc728t7p",
+      "format": "video-screen",
+      "type": "mp4",
+      "scale": 1,
+      "theme": "light",
+      "width": 1600,
+      "height": 1000,
+      "bytes": 2238092,
+      "drawing": "74d4e087d25a0aa1fc15671e7effb2e9a8c2f7ac57631869817348c79ebd6e6f",
+      "saved": "2026-12-29T15:50:05.951Z",
+      "by": null
+    }
+  ]
+}

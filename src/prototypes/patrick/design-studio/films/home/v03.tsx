@@ -3,7 +3,7 @@ import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/home-v03.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 22.4, status: 'selected', direction: 'Film it again in today’s studio: Visuals is part of each prototype now, and Home has changed.' });
+export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 22.4, direction: 'Film it again in today’s studio: Visuals is part of each prototype now, and Home has changed.' });
 
 export default function HomeHomeRoughCut() {
   const format = useFormat(visual);

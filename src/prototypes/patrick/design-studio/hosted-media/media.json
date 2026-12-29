@@ -1,6 +1,22 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/platform/modules/media/README.md.",
   "files": {
+    "exports/films-home-v08-1600x1000-dark.jpg": {
+      "sha256": "79eb933c09f83da168538d8ab97e25de0e3ed00d7cdf91f3fa30111006762184",
+      "size": 172271
+    },
+    "exports/films-home-v08-1600x1000-dark.mp4": {
+      "sha256": "9166160447b7f9460e319c8a9ceeba7db088f31d9be663335559a116cd8e71ff",
+      "size": 1803598
+    },
+    "exports/films-home-v08-1600x1000.jpg": {
+      "sha256": "3d4c60bc05bc092ad3dce608f4bc7e20b4e5869347d47819dbdcdfa2573f31a0",
+      "size": 208741
+    },
+    "exports/films-home-v08-1600x1000.mp4": {
+      "sha256": "8d4f537b827d12b6c9ea65154c6c769b2166adb4fde5c7ba0c053f4d40258114",
+      "size": 2238092
+    },
     "films/home-v01.json": {
       "sha256": "d246b2a8ddc0874be50035e995611c4594b87db4d5846dd6db53313d4eb9c35c",
       "size": 1316421
@@ -12,10 +28,6 @@
     "films/home-v03.mp4": {
       "sha256": "eaa40d6abdc945eeec49bfe9c7ba3bbda2fe8aa332d6d08e2d983a0f342606e3",
       "size": 10239912
-    },
-    "films/home-v04.mp4": {
-      "sha256": "87274797b5b4ad0a6bec553714c69b8210b08fc80db15e36e88f4111e70c4993",
-      "size": 7847244
     },
     "films/home-v05.json": {
       "sha256": "5e4e2b7cf2b17e2f4b0a6cc1ebc9ea1e1eae7b31c973de94f08c809bbd3f56d1",
@@ -45,6 +57,10 @@
       "sha256": "f66860dc974feeea3a6427939ba06967e9d48f547d499ab7d819d205d5d9c03b",
       "size": 9777830
     },
+    "films/prototypes-v04.json": {
+      "sha256": "16f92ee542f251a489d7c5e814e1f69497100b13458162daa5f30e32854400e9",
+      "size": 1233555
+    },
     "films/systems-v01.json": {
       "sha256": "184d5fc8c6bc2e6d8d6076a34aadbb9cb7562a49ac83f8cb5eefa789aef8e56a",
       "size": 1544033
@@ -57,6 +73,10 @@
       "sha256": "f57b2766af02b119b96c4c0e2142d5d4d9576542b263f4e749d974fb96039322",
       "size": 6842468
     },
+    "films/systems-v04.json": {
+      "sha256": "de84b5a8c6a5e196a330bcbd5da112df7c644a92a318f15e8cd748e182d44f4a",
+      "size": 1585512
+    },
     "films/visuals-v01.json": {
       "sha256": "04ee1d656e0c0cd249cd1b767f4136859cc9dc162e9e8017b89134bce312849e",
       "size": 1404123
@@ -68,6 +88,10 @@
     "films/visuals-v03.mp4": {
       "sha256": "8104f7ab82818218f5ae00dfc1661153ea1c9099eccc20f5df786ca280488e74",
       "size": 4193472
+    },
+    "films/visuals-v04.json": {
+      "sha256": "a929f5584940e29fb5657b2da4fd1de31ca71ad3137efccc61ddb2a1ed1d2fca",
+      "size": 1477246
     }
   }
 }

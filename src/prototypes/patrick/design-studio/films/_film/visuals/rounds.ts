@@ -2,16 +2,34 @@ import type { Page, Take } from '@module/film';
 
 /** The street's share card on its page in Visuals, one version at a time. */
 const VERSIONS = ['h0qxs75bkxe5dcaf', 'xb875tq0xpcnybd7', 'g7yt8g8paema62dm'];
-export const round = (n: 1 | 2 | 3) =>
+type Version = { studioId: string; status: string; live?: string };
+type Visual = { versions: Version[]; selected: Version | null; live: Version | null };
+
+/** `picked` is whether its third version has been picked yet, as it is today. */
+export const round = (n: 1 | 2 | 3, picked = n === 3) =>
   ({
     address: `/prototypes/fjyyzgfcb0h6dd6e/artifacts/${VERSIONS[n - 1]}`,
     viewport: { width: 1440, height: 900 },
     density: 2,
     preroll: 3000,
+    // The studio as it was in that round: the versions made after it aren't there yet, and none is picked or in use.
+    async before(page: Page) {
+      if (picked) return;
+      await page.route('**/prototypes/manifest.json', async route => {
+        const response = await route.fetch();
+        const manifest = await response.json();
+        const card = (manifest.contributions.visuals.visuals as Visual[]).find(v => v.versions.some(e => e.studioId === VERSIONS[0]))!;
+        card.versions = card.versions
+          .filter(v => VERSIONS.indexOf(v.studioId) < n)
+          .map(({ live: _, ...v }) => ({ ...v, status: 'exploring' }));
+        card.selected = null;
+        card.live = null;
+        await route.fulfill({ response, json: manifest });
+      });
+    },
   }) satisfies Partial<Take>;
 
-/** The page as it was in that round: the versions made after it aren't there yet, and it has no direction until it's given one
- *  with `directed`. Nothing done while filming is saved. */
+/** A round's version has no direction until it's given one with `directed`. Nothing done while filming is saved. */
 export async function asOf(page: Page, n: 1 | 2 | 3) {
   await page.route(
     url => url.pathname.includes('/__studio/'),
@@ -23,12 +41,6 @@ export async function asOf(page: Page, n: 1 | 2 | 3) {
   await page.evaluate(n => {
     const label = (e: Element) => e.getAttribute('aria-label') ?? '';
     const hide = () => {
-      for (const b of document.querySelectorAll('button[aria-label^="v0"]'))
-        if (Number(label(b)[2]) > n) b.closest('li')?.style.setProperty('display', 'none');
-      for (const e of document.querySelectorAll<HTMLElement>('main span, main button, main h2'))
-        for (const word of e.childNodes)
-          if (word.nodeType === 3 && word.nodeValue === '3' && e.getBoundingClientRect().top > 690)
-            word.nodeValue = String(n);
       for (const b of document.querySelectorAll<HTMLElement>('main button'))
         if (
           /^Direction/.test(b.textContent ?? '') ||
