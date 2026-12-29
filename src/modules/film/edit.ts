@@ -14,7 +14,7 @@ export const takesOf = (html: string) => [...new Set([...html.matchAll(SHOT)].fl
 export function filmOf(html: string) {
   const root = /<[^>]*\sdata-composition-id="[^"]*"[^>]*>/.exec(html)?.[0] ?? '';
   const length = Number(attribute(root, 'data-duration'));
-  if (!(length > 0)) throw new Error('The edit’s root needs a data-duration: how long the film runs, in seconds.');
+  if (!(length > 0)) throw new Error('The edit’s root needs a data-duration, or shots to work it out from: how long the film runs, in seconds.');
   return { length, fps: Number(attribute(root, 'data-fps') ?? 30) };
 }
 
@@ -26,6 +26,9 @@ function startOf(tag: string, marks: Track['marks']): number | undefined {
   const mark = marks.find(m => m.label === label);
   return mark && Math.round(mark.t + Number(later ?? 0) * 1000) / 1000;
 }
+/** How a shot's tag is read, for timeline.ts. */
+export const tagOf = { attribute, takeOf, startOf };
+
 const missing = (tag: string, take: string, marks: Track['marks']) =>
   new Error(`${attribute(tag, 'id') ?? take} starts from “${attribute(tag, 'data-from')}”, which ${take} doesn't mark. It marks ${marks.map(m => m.label).join(', ') || 'nothing'}.`);
 

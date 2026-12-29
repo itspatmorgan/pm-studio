@@ -38,7 +38,7 @@ export type Take = {
   /** Films the view by itself, without the studio around it. */
   alone?: boolean;
   theme?: 'light' | 'dark';
-  /** What's different when it's filmed in dark (`pnpm film --dark`), besides the theme: such as an evening `at` for work that follows the clock. */
+  /** What's different when it's filmed in dark (`pnpm film --dark`), besides the theme. See it early, with --board --dark or --rough --dark. Such as an evening `at` for work that follows the clock. */
   dark?: Pick<Take, 'at'>;
   /** The page's own date and time when filming starts, for work that follows the clock. */
   at?: string;
@@ -72,6 +72,8 @@ export type Step = {
 export type Track = {
   version: 1;
   fps: number;
+  /** The fingerprint of the script it was filmed from, so it's filmed again only when that changes. */
+  script?: string;
   /** Filmed at half its size, for a rough cut. */
   half: boolean;
   viewport: Size;

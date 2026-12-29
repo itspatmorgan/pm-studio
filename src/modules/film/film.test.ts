@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import { clamp, follow, plan, whole } from './camera.ts';
 import { dueAt, filmOf, inDark, inStep, stillsFrom, takesOf, unreached, withStills } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
+import { captionsOf, laidOut, shotsOf, summaryOf, worries } from './timeline.ts';
 import type { Step, Track } from './lib/take.ts';
 import { sizesOf } from './node/sizes.ts';
-import { versionSource } from './node/version.ts';
+import { noted, versionSource } from './node/version.ts';
 import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
 
 const viewport = { width: 1920, height: 1080 };
@@ -112,7 +113,7 @@ test('a film goes out full, and smaller for a page', () => {
 });
 
 test('a round’s version shows its file, in the type its visual has', () => {
-  const round = { name: 'hero-v02', shape: 'screen', title: 'it’s a hero', type: 'reel', length: 25, up: '../..' };
+  const round = { name: 'hero-v02', shape: 'screen', about: 'It’s a hero', still: 22.5, type: 'reel', up: '../..' };
   const cut = versionSource({ ...round, stage: 'rough cut' });
   assert.match(cut, /from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.mp4'/);
   assert.match(cut, /defineVisual\(\{ format: 'video-screen', type: 'reel', still: 22\.5 \}\)/);
@@ -121,4 +122,51 @@ test('a round’s version shows its file, in the type its visual has', () => {
 
 test('an edit can tell it’s being made in dark', () => {
   assert.equal(inDark('<!doctype html>\n<html lang="en">'), '<!doctype html>\n<html data-theme="dark" lang="en">');
+});
+
+const edit = (inside: string, root = '') => `<div id="root" data-composition-id="main"${root}>${inside}</div>`;
+const video = (id: string, more: string) => `<video id="${id}" class="clip shot" src="assets/footage/street.mp4" ${more}></video>`;
+const starts = (html: string) => Object.fromEntries(shotsOf(html).map(s => [s.id, s.start]));
+
+test('shots follow each other, and share time where one becomes the next', () => {
+  const html = laidOut(edit(video('a', 'data-duration="2"') + video('b', 'data-duration="3" data-enter="grow" data-over="0.5"') + video('c', 'data-duration="1"')));
+  assert.deepEqual(starts(html), { a: 0, b: 1.5, c: 4.5 });
+  assert.equal(filmOf(html).length, 5.5);
+  assert.throws(() => laidOut(edit(video('a', ''))), /a needs a data-duration/);
+});
+
+test('an edit that writes its own times keeps them', () => {
+  const html = edit(video('a', 'data-start="1" data-duration="2" data-track-index="4"'), ' data-start="0" data-duration="9"');
+  assert.equal(laidOut(html), html);
+});
+
+test('a note shows in its shot, for as long as it takes to read', () => {
+  const note = (more: string) => laidOut(edit(`${video('a', 'data-duration="2"')}${video('b', 'data-duration="4"')}<div data-say="ask" class="clip ask"${more}><p>Make it<br>blue.</p></div>`));
+  assert.match(note(' data-in="b" data-at="0.5"'), /id="note-1" data-start="2.5" data-duration="2.114"/);
+  assert.throws(() => note(' data-in="z"'), /“z”, which isn't a shot/);
+  assert.throws(() => note(''), /name one with data-in/);
+});
+
+test('an edit is checked for what went wrong in films before', () => {
+  const two = (more: string) => laidOut(edit(video('a', 'data-duration="2" data-from="tiles"') + video('b', `data-duration="2" ${more}`)));
+  assert.deepEqual(worries(two('data-from="tiles+2"'), { street }), []);
+  assert.match(worries(two('data-from="tiles+1.5"'), { street })[0], /b shows the last 0.50s of a again. End a at 1.5s/);
+  assert.match(worries(two('data-start="1.4"'))[0], /starts 0.60s before a ends/);
+  assert.match(worries(two('data-start="2.5"'))[0], /Nothing shows for 0.50s/);
+  // The cut someone called awkward, and one of the good ones.
+  assert.match(worries(two('data-enter="grow" data-box="1057 762 832 402" data-focus="1150 870 692 304"'))[0], /only 1.20 times/);
+  assert.deepEqual(worries(two('data-enter="into" data-box="1430 736 226 181" data-focus="496 620 804 496"')), []);
+});
+
+test('captions start with their shots, and the film says what it is', () => {
+  const html = laidOut(edit(video('a', 'data-duration="2" data-caption="Say it"') + video('b', 'data-duration="2"') + video('c', 'data-duration="2" data-caption="See it"'), ' data-type="reel" data-about="A street" data-still="5"'));
+  assert.deepEqual(captionsOf(html), [{ at: 0, says: 'Say it' }, { at: 4, says: 'See it' }]);
+  assert.deepEqual(summaryOf(html), { about: 'A street', type: 'reel', length: 6, still: 5 });
+});
+
+test('a note on a round is kept as its direction, once', () => {
+  const source = versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, up: '../..' });
+  const kept = noted(source, "It's too\n slow");
+  assert.match(kept, /still: 2, direction: 'It\\'s too slow' \}\)/);
+  assert.throws(() => noted(kept, 'Again'), /already has a direction/);
 });

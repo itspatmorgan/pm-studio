@@ -29,6 +29,16 @@ export function filmNamed(said: string) {
   throw new Error(`There's no film at ${said}. Its folder is ${EXAMPLE}, and its name is ada/launch/films/hero.`);
 }
 
+/** Where a film that isn't made yet goes, from the name it will have: ada/launch/films/hero. */
+export function filmFolder(said: string) {
+  const at = path.resolve(PROTOTYPES, said.replace(/^src\/prototypes\//, ''));
+  const dir = path.basename(path.dirname(at)) === '_film' ? at : path.join(path.dirname(at), '_film', path.basename(at));
+  const { prototype } = filmOfFolder(dir);
+  if (!fs.existsSync(path.join(PROTOTYPES, prototype))) throw new Error(`There's no prototype at src/prototypes/${prototype}.`);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(path.basename(dir))) throw new Error('A film is named in small letters, numbers and dashes, such as hero.');
+  return dir;
+}
+
 const made = new Map<string, string>();
 
 /** The folder for a film's footage, its assembled edits and its renders: in the cutting room while that's on, so it's shared by

@@ -5,10 +5,13 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { filmOf, inDark, inStep, takesOf } from '../edit.ts';
 import type { Track } from '../lib/take.ts';
+import { captionsOf, shotsOf, summaryOf, worries } from '../timeline.ts';
 import { assemble, type Board, storyboard, undrawn } from './board.ts';
+import { cutsSheet } from './cut.ts';
 import { recordRound, scriptHash, type Stage } from './rounds.ts';
-import { scriptsOf } from './scripts.ts';
-import { versionSource } from './version.ts';
+import { readEdit, scriptsOf, takeHash } from './scripts.ts';
+import { startFilm } from './start.ts';
+import { noted, versionSource } from './version.ts';
 import { H264, SHAPES, toWeb, webSize } from './sizes.ts';
 import { filmNamed, filmOfFolder, ROOT, workOf } from './workspace.ts';
 
@@ -22,10 +25,13 @@ const HELP = `pnpm film <film> <stage>
   --board                a picture of each shot, with its words and length. Films nothing.
   --rough                a small, choppy cut, for its pace: ${ROUGH_FPS} frames a second, a megabyte or two
   --final                the film, at its edit's own frame rate (30 unless its root has data-fps)
-  --clear                deletes its footage, once the film is done. Making it again films every take
+  --clear                deletes its footage and the sheets to look over, once the film is done. Making it again films every take
+  --captions             prints what a page says beside the film, and when, from the edit's data-caption
+  --new                  starts a film: a take and an edit to fill in, for the shapes named
 
-  --dark                 with --final: the same film in dark, beside the light one. Export does this the first time it's asked for
+  --dark                 with any stage: the same film in dark, beside the light one, to look at. It isn't a version: a final one is what Export uses
   --add                  makes it the film's next version, for review: its file, its record and its view (one shape at a time)
+  --note "…"             with --add: what they said about the round before, kept with it as its direction
   --as v02               keeps this round under its own name, so the ones before it stay: <shape>-board-v02.json
   --to hero-v02          also puts what it made in its prototype's hosted-media/films/, under that name: a final cut at the web's size. One shape at a time
   --shape wide,tall      only these edits (all of them unless set)
@@ -33,7 +39,7 @@ const HELP = `pnpm film <film> <stage>
   --url <studio>         the running studio (http://localhost:5173)
 
 <film> is a prototype's film, such as ada/launch/films/hero, whose folder is src/prototypes/ada/launch/films/_film/hero/. It has the takes (<name>.take.ts) and an edit for each shape (${Object.keys(SHAPES).join(', ')}).
-Writes to <prototype>/films/<film>/renders/ in the cutting room: <shape>-board.json and its pictures, <shape>-rough.mp4, then <shape>.mp4, each with a <name>-sheet.jpg that has a still of every second.
+Writes to <prototype>/films/<film>/renders/ in the cutting room: <shape>-board.json and its pictures, <shape>-rough.mp4, then <shape>.mp4, each with a <name>-sheet.jpg that has a still of every second and a <name>-cuts.jpg that has every cut, up close.
 
 pnpm film <name>.take.ts films one take by itself; add --help for how.`;
 
@@ -62,7 +68,10 @@ const trackOf = (dir: string, take: string, dark: boolean): Track | null => {
 function stale(dir: string, take: string, shape: string, fps: number, rough: boolean, dark: boolean) {
   const track = trackOf(dir, take, dark);
   const cut = path.join(workOf(dir, dark).footage, take, `${shape}.mp4`);
-  return !track || !fs.existsSync(cut) || track.fps < fps || (track.half && !rough) || scriptsOf(path.join(dir, `${take}.take.ts`)).some(f => fs.statSync(f).mtimeMs > fs.statSync(cut).mtimeMs);
+  if (!track || !fs.existsSync(cut) || track.fps < fps || (track.half && !rough)) return true;
+  const file = path.join(dir, `${take}.take.ts`);
+  // Footage from before tracks had their script's fingerprint goes by the files' dates.
+  return track.script ? track.script !== takeHash(file) : scriptsOf(file).some(f => fs.statSync(f).mtimeMs > fs.statSync(cut).mtimeMs);
 }
 
 /** Runs takes two at a time. More than that and they only wait for each other. */
@@ -86,7 +95,7 @@ async function filmAll(jobs: { take: string; args: string[] }[]) {
 function editsOf(dir: string, shapes: string[]) {
   const edits = shapes.map(shape => ({ shape, file: path.join(dir, shape, 'index.html') }));
   for (const { file } of edits)
-    for (const take of takesOf(fs.readFileSync(file, 'utf8')))
+    for (const take of takesOf(readEdit(file)))
       if (!fs.existsSync(path.join(dir, `${take}.take.ts`))) throw new Error(`${here(file)} uses ${take}, which has no ${take}.take.ts.`);
   return edits;
 }
@@ -96,9 +105,9 @@ const roundName = ({ rough, dark, as }: { rough: boolean; dark: boolean; as?: st
 
 async function make(dir: string, shapes: string[], { rough, dark, as, refilm, url }: { rough: boolean; dark: boolean; as?: string; refilm: string[]; url: string }) {
   if (!fs.existsSync(HYPERFRAMES)) throw new Error('The editing tools aren’t installed. Run pnpm install --ignore-workspace --ignore-scripts in src/modules/film/editing/.');
-  const edits = editsOf(dir, shapes).map(edit => ({ ...edit, fps: rough ? ROUGH_FPS : filmOf(fs.readFileSync(edit.file, 'utf8')).fps }));
+  const edits = editsOf(dir, shapes).map(edit => ({ ...edit, fps: rough ? ROUGH_FPS : filmOf(readEdit(edit.file)).fps }));
   const takes = new Map<string, string[]>();
-  for (const { shape, file } of edits) for (const take of takesOf(fs.readFileSync(file, 'utf8'))) takes.set(take, [...(takes.get(take) ?? []), shape]);
+  for (const { shape, file } of edits) for (const take of takesOf(readEdit(file))) takes.set(take, [...(takes.get(take) ?? []), shape]);
   for (const take of refilm) if (take !== 'all' && !takes.has(take)) throw new Error(`These edits use no take called “${take}”. They use ${[...takes.keys()].join(', ')}.`);
 
   await filmAll(
@@ -112,9 +121,11 @@ async function make(dir: string, shapes: string[], { rough, dark, as, refilm, ur
   const { renders, edit: assembled } = workOf(dir, dark);
   fs.mkdirSync(renders, { recursive: true });
   for (const { shape, file, fps } of edits) {
-    const html = fs.readFileSync(file, 'utf8');
+    const html = readEdit(file);
     const used = takesOf(html);
-    const next = inStep(html, Object.fromEntries(used.map(take => [take, trackOf(dir, take, dark)!])));
+    const tracks = Object.fromEntries(used.map(take => [take, trackOf(dir, take, dark)!]));
+    const next = inStep(html, tracks);
+    for (const worry of worries(html, tracks)) console.warn(`  Look at this: ${worry}`);
     fs.writeFileSync(assemble(dir, shape, dark), dark ? inDark(next) : next);
     const footage = path.join(assembled, shape, 'assets', 'footage');
     fs.mkdirSync(footage, { recursive: true });
@@ -133,7 +144,10 @@ async function make(dir: string, shapes: string[], { rough, dark, as, refilm, ur
     fs.rmSync(master);
     const sheet = at(`${round}-sheet.jpg`);
     ffmpeg('-i', film, '-vf', `fps=1,scale=-2:360,tile=5x${Math.ceil(filmOf(html).length / 5)}`, '-frames:v', '1', sheet);
-    console.log(`${here(film)}, ${size(film)}. Look at ${path.basename(sheet)}.`);
+    const cuts = at(`${round}-cuts.jpg`);
+    const shots = shotsOf(html);
+    await cutsSheet(film, cuts, fps, shots.slice(1).map((shot, i) => ({ label: `${shots[i].id} to ${shot.id}, ${shot.enter ?? 'a plain cut'}, ${shot.start.toFixed(1)}s`, from: shot.start, until: Math.max(shot.start, shots[i].start + shots[i].length) })));
+    console.log(`${here(film)}, ${size(film)}. Look at ${path.basename(sheet)}, then every cut in ${path.basename(cuts)}.`);
   }
 }
 
@@ -166,13 +180,22 @@ function nextVersion(dir: string) {
 }
 
 /** Adds the version people review a round on. It's left in the running: picking it is theirs. */
-function addVersion(dir: string, version: string, name: string, stage: Stage, shape: string) {
+function addVersion(dir: string, version: string, name: string, stage: Stage, shape: string, note?: string) {
   const visual = visualOf(dir);
   const file = path.join(visual, `${version}.tsx`);
-  const title = path.basename(dir).replaceAll('-', ' ');
+  const { about, still, type } = summaryOf(readEdit(path.join(dir, shape, 'index.html')));
   fs.mkdirSync(visual, { recursive: true });
-  fs.writeFileSync(file, versionSource({ name, stage, shape, title, type: typeIn(visual), length: filmOf(fs.readFileSync(path.join(dir, shape, 'index.html'), 'utf8')).length, up: path.relative(visual, path.join(ROOT, 'src/prototypes', filmOfFolder(dir).prototype)) }), { flag: 'wx' });
+  if (note) keepNote(visual, version, note);
+  fs.writeFileSync(file, versionSource({ name, stage, shape, about: about ?? path.basename(dir).replaceAll('-', ' '), still, type: typeIn(visual) ?? type, up: path.relative(visual, path.join(ROOT, 'src/prototypes', filmOfFolder(dir).prototype)) }), { flag: 'wx' });
   console.log(`${here(file)}. The studio gives it its permanent ID.`);
+}
+
+/** What they said about the round before this one, kept on that round's version. */
+function keepNote(visual: string, version: string, note: string) {
+  const before = path.join(visual, `v${String(Number(version.slice(1)) - 1).padStart(2, '0')}.tsx`);
+  if (!fs.existsSync(before)) throw new Error('--note is about the round before, and there isn’t one yet.');
+  fs.writeFileSync(before, noted(fs.readFileSync(before, 'utf8'), note));
+  console.log(`${here(before)} has their note.`);
 }
 
 /** The visual type its other versions declare, since a visual has one. */
@@ -185,28 +208,34 @@ function typeIn(visual: string) {
 
 function clear(dir: string) {
   for (const each of [workOf(dir), workOf(dir, true)].flatMap(({ footage, edit }) => [footage, edit])) fs.rmSync(each, { recursive: true, force: true });
-  console.log('Cleared the footage. The cuts are kept.');
+  // What was only to look over: sheets of stills, and storyboards drawn before they had a round's name.
+  const { renders } = workOf(dir);
+  const shape = `(${Object.keys(SHAPES).join('|')})`;
+  const passing = new RegExp(`^${shape}.*-(sheet|cuts)\\.jpg$|^${shape}-board(-dark)?(-\\d+\\.jpg|\\.json)$`);
+  if (fs.existsSync(renders)) for (const name of fs.readdirSync(renders)) if (passing.test(name)) fs.rmSync(path.join(renders, name));
+  console.log('Cleared the footage and the sheets. The cuts and each round’s storyboard are kept.');
 }
 
 export async function makeFilm(args: string[]) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { as: { type: 'string' }, to: { type: 'string' }, shape: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, dark: { type: 'boolean', default: false }, add: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
+    options: { as: { type: 'string' }, to: { type: 'string' }, shape: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, dark: { type: 'boolean', default: false }, add: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, captions: { type: 'boolean', default: false }, new: { type: 'boolean', default: false }, note: { type: 'string' }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
   });
   const [film] = positionals;
   if (values.help || !film) console.log(HELP);
+  else if (values.new) startFilm(film, values.shape?.split(',') ?? ['screen']);
   else {
     const dir = filmNamed(film);
     const all = Object.keys(SHAPES).filter(shape => fs.existsSync(path.join(dir, shape, 'index.html')));
     if (!all.length) throw new Error(`${here(dir)}/ has no edits: a folder named ${Object.keys(SHAPES).join(', ')} with an index.html.`);
     const shapes = values.shape?.split(',') ?? all;
     for (const shape of shapes) if (!all.includes(shape)) throw new Error(`${here(dir)}/ has no ${shape} edit. It has ${all.join(', ')}.`);
-    const stages = (['board', 'rough', 'final', 'clear'] as const).filter(stage => values[stage]);
-    if (stages.length !== 1) throw new Error('Name one stage: --board, --rough, --final or --clear.');
+    const stages = (['board', 'rough', 'final', 'clear', 'captions'] as const).filter(stage => values[stage]);
+    if (stages.length !== 1) throw new Error('Name one stage: --board, --rough or --final, or --clear, --captions or --new.');
     if (values.as && (values.clear || !/^[a-z][\w-]*$/.test(values.as))) throw new Error('--as names a round, such as --board --as v02.');
-    if (values.dark && !values.final) throw new Error('--dark films the finished film again in dark: use it with --final.');
     if (values.dark && (values.to || values.add)) throw new Error('A dark film isn’t a version of its own: it’s exported from the light one’s.');
+    if (values.note && !values.add) throw new Error('--note goes with --add: it’s kept with the round before the one being added.');
     if (values.add) {
       if (values.as || values.to || values.clear || shapes.length !== 1) throw new Error('--add names the round itself, one shape at a time: leave out --as and --to, and name the shape with --shape.');
       values.as = nextVersion(dir);
@@ -219,18 +248,25 @@ export async function makeFilm(args: string[]) {
     const refilm = values.refilm?.split(',') ?? [];
     if (values.board) {
       const edits = editsOf(dir, shapes);
-      const takes = undrawn(dir, edits, take => refilm.includes('all') || refilm.includes(take));
-      await filmAll(takes.map(take => ({ take, args: [CLI, path.join(dir, `${take}.take.ts`), '--stills', '--shape', shapes.join(','), '--url', values.url] })));
-      await storyboard(dir, edits, values.as);
+      for (const { file } of edits) for (const worry of worries(readEdit(file))) console.warn(`  Look at this: ${worry}`);
+      const takes = undrawn(dir, edits, values.dark, take => refilm.includes('all') || refilm.includes(take));
+      await filmAll(takes.map(take => ({ take, args: [CLI, path.join(dir, `${take}.take.ts`), '--stills', '--shape', shapes.join(','), '--url', values.url, ...(values.dark ? ['--dark'] : [])] })));
+      await storyboard(dir, edits, values.dark, values.as);
     }
     else if (values.clear) clear(dir);
+    else if (values.captions)
+      for (const shape of shapes) {
+        const html = readEdit(path.join(dir, shape, 'index.html'));
+        const { about, length, still } = summaryOf(html);
+        console.log(JSON.stringify({ shape, about, length, still, captions: captionsOf(html) }, null, 2));
+      }
     else await make(dir, shapes, { rough: values.rough, dark: values.dark, as: values.as, refilm, url: values.url });
     if (values.to) {
       const [shape] = shapes;
       const stage: Stage = values.board ? 'storyboard' : values.rough ? 'rough cut' : 'final cut';
       const made = values.board ? `-board${values.as ? `-${values.as}` : ''}.json` : `${roundName({ rough: values.rough, dark: false, as: values.as })}.mp4`;
       place(dir, path.join(workOf(dir).renders, `${shape}${made}`), stage, shape, values.to);
-      if (values.add) addVersion(dir, values.as!, values.to, stage, shape);
+      if (values.add) addVersion(dir, values.as!, values.to, stage, shape, values.note);
     }
   }
 }
