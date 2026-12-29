@@ -782,8 +782,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     };
   }, [arrival, getAudio]);
 
+  /** The house the street is keeping in place, and for how long after it's closed. */
+  const followedRef = useRef<{ id: string; until: number } | null>(null);
   const scrollToBuilding = useCallback(
     (id: string) => {
+      followedRef.current = null;
       setActiveBuildingId(id);
       setPlace('house');
       const el = houseRefs.current.get(id);
@@ -797,6 +800,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   const scrollToPlace = useCallback(
     (to: 'sign' | 'wall' | 'end') => {
+      followedRef.current = null;
       setPlace(to);
       const el = { sign: signRef, wall: emptyLotRef, end: endRef }[to].current;
       el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -821,7 +825,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const house = tall * 0.75;
     if (house) getAudio().setPosition((container.scrollLeft + container.clientWidth / 2) / house);
 
-    if (viewState !== 'street') return;
+    // On its way back to a house, the street is already at that house, whichever it passes.
+    if (viewState !== 'street' || (isSettling && followedRef.current)) return;
     const center = container.scrollLeft + container.clientWidth / 2;
     let closestId = activeBuildingId;
     let minDist = Infinity;
@@ -893,14 +898,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   /** Which stop the tour is at: each tradition as you come to it, then the lookout. */
   const [tour, setTour] = useState<number | null>(null);
   const isTouring = tour !== null;
-  /** The house the street is keeping in place, and for how long after it's closed. */
-  const followedRef = useRef<{ id: string; until: number } | null>(null);
   const glideRef = useRef(0);
   /** The next thing on the tour, waiting for the walk to end. */
   const stepRef = useRef(0);
   /** While a tile goes back into its wall. */
   const homeRef = useRef(0);
-  /** True while the street comes back to the middle after a house is closed. */
+  /** True while the street comes back to the middle after a house or the form is closed. */
   const [isSettling, setIsSettling] = useState(false);
   useEffect(
     () => () => {
@@ -1012,7 +1015,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     }
     const el = houseRefs.current.get(activeBuildingId);
     putTileBack(middleOf(el, el ? scrollFor(el, 0) : 0));
-    setIsSettling(true);
     // biome-ignore lint/correctness/useExhaustiveDependencies: the helpers only read refs.
   }, [activeBuildingId, getAudio, putTileBack, viewState]);
   useEffect(() => {
@@ -1893,6 +1895,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const unsentHouse = postcard?.unsentId ? buildings.find(house => house.id === postcard.unsentId) : undefined;
   const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
   const follows = isDesigning ? 'wall' : isHouseOpen && (isBeside || isUpright) ? activeBuildingId : null;
+  // Set as it renders, so the street never has a frame in which it snaps before it has come back: the house stands to one
+  // side of the middle then, and in a short window its neighbor is the nearer one.
+  const [lastFollows, setLastFollows] = useState(follows);
+  if (follows !== lastFollows) {
+    setLastFollows(follows);
+    setIsSettling(follows === null);
+  }
 
   /** How much of the window an opened house leaves for its tile and card. */
   const besideWidth = () => Math.max(BESIDE_WIDTH, (streetRef.current?.clientWidth ?? window.innerWidth) * 0.44);
