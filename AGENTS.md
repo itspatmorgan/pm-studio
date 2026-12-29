@@ -36,6 +36,7 @@ Skills are owned by the platform, enabled modules, and registered systems. Inspe
 When the person asks for a canvas (a page of views, documents, and notes arranged together), read [src/platform/modules/canvas/skills/use-canvas/SKILL.md](src/platform/modules/canvas/skills/use-canvas/SKILL.md).
 When the person asks to show a prototype as a user flow, or to map the steps between its views, read [src/platform/modules/canvas/skills/organize-flow/SKILL.md](src/platform/modules/canvas/skills/organize-flow/SKILL.md).
 When the person asks to assign or review team Admins, system maintainers, or contributor permissions, read [src/platform/modules/contributors/skills/use-contributors/SKILL.md](src/platform/modules/contributors/skills/use-contributors/SKILL.md).
+When the person asks to try, generate, record or edit audio, video, images or other heavy media, or asks where experiments and past iterations go, read [src/modules/cutting-room/skills/use-cutting-room/SKILL.md](src/modules/cutting-room/skills/use-cutting-room/SKILL.md).
 When the person asks for a standalone diagram inside a prototype, read [src/platform/modules/diagrams/skills/create-diagram/SKILL.md](src/platform/modules/diagrams/skills/create-diagram/SKILL.md).
 When the person asks to add, tune, save, or remove DialKit dials on a view, read [src/platform/modules/dialkit/skills/use-dialkit/SKILL.md](src/platform/modules/dialkit/skills/use-dialkit/SKILL.md).
 When the person asks for a document inside a prototype, read [src/platform/modules/document/skills/write-document/SKILL.md](src/platform/modules/document/skills/write-document/SKILL.md).
@@ -63,11 +64,20 @@ This is Patrick's personal studio, and it doubles as the lab for Design Studio (
 - Once an experiment holds up on real work, package it and propose it upstream as a Design Studio PR, generalized for the range of people and teams who use the open-source version: no Patrick-specific content, names, or settings.
 - Not everything goes through the lab. Higher-certainty features are built directly in Design Studio, and platform bugs are fixed there first, then arrive here with the next release.
 
+## Heavy files
+
+Decide where a heavy file lives before making it ([Cutting room](src/modules/cutting-room/README.md)):
+
+- **Experiments** (generated or recorded audio, video and images, test renders, iterations nobody browses) are made in the cutting room, outside the repository: `pnpm cutting-room <project> "<what>"` makes a folder and prints its path. Never in the repository, `node_modules/.cache`, or a session's temporary folder.
+- **What a page uses, and every version people browse in the studio,** goes in the prototype's `hosted-media/`.
+- **Originals** that can't be made again stay in Patrick's Google Drive, under `Projects/`. Copy from there; never move or change them.
+- Film's footage and renders stay in `films/`, as its README says.
+
 ## Lab changes to the platform
 
 [`UPSTREAM.md`](UPSTREAM.md) lists every change this studio carries to upstream-owned paths, grouped into packages in the order to propose them, and what stays here. Read it before merging a Design Studio release, changing a platform file, or proposing something upstream, and update it in the same change.
 
-Platform code, comments and documents name no team module (Screens, Film, Functions, Story, Public shelf) and nothing about Patrick's content. When the platform needs to know something a module decides, add a declaration to the module contract (`src/platform/context/modules.md`) instead of naming the module.
+Platform code, comments and documents name no team module (Screens, Film, Functions, Story, Public shelf, Cutting room) and nothing about Patrick's content. When the platform needs to know something a module decides, add a declaration to the module contract (`src/platform/context/modules.md`) instead of naming the module.
 
 ## PM Studio's own identity
 

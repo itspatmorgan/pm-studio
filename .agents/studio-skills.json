@@ -65,6 +65,14 @@
       "kind": "link",
       "hash": "8289cff96ab30a3c65aa5f683132821648e5f212473d03dc900befde94f4a17c"
     },
+    ".agents/skills/studio-module-cutting-room-use-cutting-room/SKILL.md": {
+      "kind": "file",
+      "hash": "e7b749399abeba3e998f627b9499071ab750f878a4521a3a8614a34fc3ad93f2"
+    },
+    ".claude/skills/studio-module-cutting-room-use-cutting-room": {
+      "kind": "link",
+      "hash": "7a48180541d52b71f81cf39ab7aa10dc5973014c6c494704679efa9970306db9"
+    },
     ".agents/skills/studio-module-diagrams-create-diagram/SKILL.md": {
       "kind": "file",
       "hash": "b60dd4da011696c3c7965a8c78e6772a4b73d8a8ee5bec4c6d296374688dcca8"
