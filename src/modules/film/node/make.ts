@@ -3,7 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { filmOf, inStep, takesOf } from '../edit.ts';
+import { filmOf, inDark, inStep, takesOf } from '../edit.ts';
 import type { Track } from '../lib/take.ts';
 import { assemble, type Board, storyboard, undrawn } from './board.ts';
 import { recordRound, scriptHash, type Stage } from './rounds.ts';
@@ -115,7 +115,7 @@ async function make(dir: string, shapes: string[], { rough, dark, as, refilm, ur
     const html = fs.readFileSync(file, 'utf8');
     const used = takesOf(html);
     const next = inStep(html, Object.fromEntries(used.map(take => [take, trackOf(dir, take, dark)!])));
-    fs.writeFileSync(assemble(dir, shape, dark), next);
+    fs.writeFileSync(assemble(dir, shape, dark), dark ? inDark(next) : next);
     const footage = path.join(assembled, shape, 'assets', 'footage');
     fs.mkdirSync(footage, { recursive: true });
     // The same file under two names, not a second copy.

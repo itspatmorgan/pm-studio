@@ -95,7 +95,8 @@ pnpm film ada/launch/films/hero --board
 - **Only what changed is done again**: a take whose script, or a script it imports (from its own film or another), is newer
   than its footage, or that was only filmed roughly. It can't tell that the page changed, so name those takes with `--refilm`.
 - **Light and dark are one film.** The same script is filmed in dark when it's exported in dark. A take that needs more than the
-  theme says so: `dark: { at: '2026-12-10T17:45:00Z' }` films it in the evening.
+  theme says so: `dark: { at: '2026-12-10T17:45:00Z' }` films it in the evening. What an edit draws itself, such as a message on
+  paper, has its dark look in its own CSS, under `[data-theme='dark']`.
 - **The page can be as it was.** `before` runs before the page opens and can answer what it asks for differently, such as the
   studio's `prototypes/manifest.json` without the versions made since. The page then draws itself, so nothing has to be hidden.
 - **A take can be another film's**, with its own settings: `export default { ...street, touch: true } satisfies Take`.

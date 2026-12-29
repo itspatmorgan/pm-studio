@@ -69,6 +69,10 @@
       "sha256": "9776066492690b4be8196b1c77aecd257b91e8d32385f82bc3c75a6775adc938",
       "size": 719890
     },
+    "films/prototypes-v07.mp4": {
+      "sha256": "279b9cc81d6bcfa07abee1322fb03a3c833fffcdfc15cc0169ec1824cbd46c16",
+      "size": 2697928
+    },
     "films/systems-v01.json": {
       "sha256": "184d5fc8c6bc2e6d8d6076a34aadbb9cb7562a49ac83f8cb5eefa789aef8e56a",
       "size": 1544033
@@ -93,6 +97,10 @@
       "sha256": "5e62cc0e2536f1d5db3112776fa353d9ee41d82d89cc7f0963201626f3acc30d",
       "size": 729182
     },
+    "films/systems-v07.mp4": {
+      "sha256": "e6d9ee28a68906faff4d983adc83ee3ef0ac2b25f0b19dd76ccac8449d7b84bc",
+      "size": 2616505
+    },
     "films/visuals-v01.json": {
       "sha256": "04ee1d656e0c0cd249cd1b767f4136859cc9dc162e9e8017b89134bce312849e",
       "size": 1404123
@@ -116,6 +124,10 @@
     "films/visuals-v06.mp4": {
       "sha256": "a6446e7e445ea567947d77fb78a1bc660a8900515d8f560f5166f2d4a949b869",
       "size": 484443
+    },
+    "films/visuals-v07.mp4": {
+      "sha256": "b2593a744841124cdd80fa71db92bdd7140d0c4f2b13c6fd157b3028b09fd77c",
+      "size": 1637678
     }
   }
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clamp, follow, plan, whole } from './camera.ts';
-import { dueAt, filmOf, inStep, stillsFrom, takesOf, unreached, withStills } from './edit.ts';
+import { dueAt, filmOf, inDark, inStep, stillsFrom, takesOf, unreached, withStills } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
 import type { Step, Track } from './lib/take.ts';
 import { sizesOf } from './node/sizes.ts';
@@ -117,4 +117,8 @@ test('a round’s version shows its file, in the type its visual has', () => {
   assert.match(cut, /from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.mp4'/);
   assert.match(cut, /defineVisual\(\{ format: 'video-screen', type: 'reel', still: 22\.5 \}\)/);
   assert.match(versionSource({ ...round, stage: 'storyboard' }), /<Storyboard .*hero|hero-v02\.json\?url/);
+});
+
+test('an edit can tell it’s being made in dark', () => {
+  assert.equal(inDark('<!doctype html>\n<html lang="en">'), '<!doctype html>\n<html data-theme="dark" lang="en">');
 });

@@ -13,5 +13,11 @@
     "stage": "rough cut",
     "shape": "screen",
     "script": "7ae97876d644416a83a9c1c01be67c28de4d89e97e6457b2e13a845510222811"
+  },
+  "prototypes-v07": {
+    "stage": "final cut",
+    "shape": "screen",
+    "script": "7ae97876d644416a83a9c1c01be67c28de4d89e97e6457b2e13a845510222811",
+    "cut": "screen-v07.mp4"
   }
 }

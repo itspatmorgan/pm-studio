@@ -5,6 +5,8 @@ import { CARD, CLOSE, house, visit } from './house.ts';
 // draws back from it to the whole studio.
 export default {
   ...house,
+  // Dusk, when the house's own controls are dark.
+  dark: { at: '2026-12-10T17:45:00Z' },
   async play({ page, mark, hold, look, wide, pointer, skip }) {
     await visit(page, skip);
     await look(CARD, CLOSE);
