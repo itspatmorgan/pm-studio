@@ -77,10 +77,16 @@ export async function record(take: Take, { base, fps, density, half, frame }: Fi
     };
     await run(take.preroll ?? 3000);
 
+    let ms = 0;
+    // Filming a page while its files are edited: the dev server loads it again, and the film shows it happen.
+    const loaded = new Set(page.frames().map(f => f.url()));
+    page.on('request', r => {
+      if (r.isNavigationRequest() && loaded.has(r.url())) problem(`The page loaded again ${(ms / 1000).toFixed(1)}s in. Was the studio edited while it was filmed? Film it again with --refilm.`);
+    });
+
     let at: Point = { x: viewport.width * 0.62, y: viewport.height * 0.74 };
     let down: 0 | 1 = 0;
     let shown = true;
-    let ms = 0;
     let mark: string | undefined;
     let count = 0;
     const film = async () => {

@@ -45,7 +45,8 @@ body {
 /* One line makes a bar 112 tall, with the button the same 24 from its top, end and bottom. More lines leave the button in the corner. */
 .ask {
   position: absolute;
-  width: 640px;
+  /* As wide as its words. A longer one breaks at a <br>, where the thought does. */
+  width: max-content;
   padding: 31px 112px 25px 34px;
   background: var(--ground);
   /* An edge, then a close shadow and a deep one, so it stands off a white page as clearly as off a picture. */

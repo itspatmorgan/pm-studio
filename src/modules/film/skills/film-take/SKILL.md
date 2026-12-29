@@ -5,13 +5,17 @@ description: Film a prototype or a Studio page from a script and cut the takes i
 
 Read the module's [README](../../README.md) first, with what past films taught.
 
-1. Agree what the video shows, where it will be seen (wide, screen, square or tall) and how long it runs. Use only real work and true words. With Visuals on, follow its Reel type (`src/systems/uads/skills/reel/SKILL.md`), or Demo clip (`src/systems/uads/skills/demo-clip/SKILL.md`) for one feature in a square, for how to compose it.
-2. Write each take in the prototype, as `films/_film/<film>/<name>.take.ts`. Mark the moments an edit will cut to.
-3. Write an edit for each shape in `films/_film/<film>/<shape>/index.html`, starting from another film's. Start each shot from a mark with `data-from`.
-   Say what happens in each shot with `data-about`, and join shots with `data-enter` only where a cut has a reason (the README's table).
-4. **Storyboard**: make it with `--board --add`, look at every picture, and show it. Change it until the person says yes. Don't film before then.
-5. **Rough cut**: make it with `--rough --add` and show it, for the pace. Look first at the `<shape>-rough-sheet.jpg` it names for pages still loading, steps that did nothing and controls that aren't part of the story, and read the problems it prints. Change it until they say yes.
-6. **Film**: only when they ask for it, make it with `--final --add`, and look at its stills in every shape, with closer ones around each cut. They choose any music and approve it.
-7. Once they approve the film itself, export it from its version, in light and dark if it's shown in both. Dark is filmed then, so have them watch it before it's saved. Then `--clear` its footage. Never post a film.
+1. Agree what the video shows, where it will be seen (wide, screen, square or tall), whether it's shown in dark too, and how long it runs. Use only real work and true words. With Visuals on, follow its Reel type (`src/systems/uads/skills/reel/SKILL.md`), or Demo clip (`src/systems/uads/skills/demo-clip/SKILL.md`) for one feature in a square, for how to compose it.
+   Write the story as one sentence of requests and what each one leads to, and agree on that before drawing anything.
+2. Start it with `--new`. Write each take in the prototype, as `films/_film/<film>/<name>.take.ts`. Mark the moments an edit will cut to.
+3. Write the edit for each shape (the README's "The edit"): lengths only, since the times are worked out. Start each shot from a mark with `data-from`, say what happens in it with `data-about`, and write the captions if a page will have them.
+   Join shots with `data-enter` only where a cut has a reason (the README's table).
+4. **Storyboard**: make it with `--board --add`, look at every picture, and show it. If it's shown in dark, look at `--board --dark` yourself first. Change it until the person says yes. Don't film before then.
+5. **Rough cut**: make it with `--rough --add` and show it, for the pace. Before you show it, look at both sheets it names: `-sheet.jpg` for pages still loading, steps that did nothing and controls that aren't part of the story, and `-cuts.jpg` for every change of shot. Settle everything it prints as `Look at this`, and the page's problems. Settle dark now too, with `--rough --dark`. Change it until they say yes.
+6. **Film**: only when they ask for it, make it with `--final --add`, and look at both sheets in every shape. They choose any music and approve it.
+7. Once they approve the film itself, export it from its version, in light and dark if it's shown in both. Dark is filmed then, so have them watch it before it's saved. Never post a film.
+8. Close it as the README's "Where files go" ends, including what it taught. Ask before adding a rule that changes how the next film is made.
+
+Each time they say something about a round, add the next one with `--note "…"`, in their words. When you report on a film, say "recording" for a take, and lead with what changed since the round they saw.
 
 With Visuals on, the stages are versions of one Reel or Demo clip visual, so show them there, and take a comment on one as its direction. Without it, send the files.

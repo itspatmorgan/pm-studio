@@ -44,13 +44,13 @@ export const cleanFilm = (dir: string, fps: number) => encoder(path.join(dir, 'c
 /** How every PNG ends: its empty last chunk, with that chunk's checksum. */
 const END = Buffer.from('0000000049454e44ae426082', 'hex');
 
-/** The frames of clean.mp4 one after another, or only those numbered in `only` (in order, each once). PNGs: a second round of
+/** The frames of a film, such as clean.mp4, one after another, or only those numbered in `only` (in order, each once). PNGs: a second round of
  *  JPEG tints white. */
-export async function* frames(dir: string, only?: number[]): AsyncGenerator<string> {
+export async function* frames(film: string, only?: number[]): AsyncGenerator<string> {
   const pick = only ? `select='${only.map(n => `eq(n,${n})`).join('+')}',` : '';
   const child = spawn(
     'ffmpeg',
-    ['-v', 'error', '-i', path.join(dir, 'clean.mp4'), '-vf', `${pick}scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=rgb24`, '-fps_mode', 'passthrough', '-f', 'image2pipe', '-c:v', 'png', '-compression_level', '1', '-'],
+    ['-v', 'error', '-i', film, '-vf', `${pick}scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=rgb24`, '-fps_mode', 'passthrough', '-f', 'image2pipe', '-c:v', 'png', '-compression_level', '1', '-'],
     { stdio: ['ignore', 'pipe', 'inherit'] },
   );
   let rest = Buffer.alloc(0);
@@ -115,7 +115,7 @@ export async function cut(dir: string, track: Track, shape: string) {
     const page = await browser.newPage({ viewport: out, deviceScaleFactor: track.half ? 0.5 : 1 });
     const show = await stage(page, track, out);
     let i = 0;
-    for await (const src of frames(dir)) {
+    for await (const src of frames(path.join(dir, 'clean.mp4'))) {
       await show(src, draws[i++]);
       await film.add(await page.screenshot({ type: 'jpeg', quality: 97 }));
     }
@@ -159,7 +159,7 @@ export async function sheet(dir: string, track: Track) {
   const cells = [{ label: 'Opens', frame: 0, t: 0, box: undefined, mark: undefined }, ...stills, { label: 'Ends', frame: last, t: (last * 1000) / fps, box: undefined, mark: undefined }];
   const numbers = [...new Set(cells.map(c => c.frame))].sort((a, b) => a - b);
   const pictures = new Map<number, string>();
-  for await (const src of frames(dir, numbers)) pictures.set(numbers[pictures.size], src);
+  for await (const src of frames(path.join(dir, 'clean.mp4'), numbers)) pictures.set(numbers[pictures.size], src);
   const percent = (n: number, of: number) => `${(n / of) * 100}%`;
   const html = path.join(dir, 'sheet.html');
   fs.writeFileSync(
@@ -176,6 +176,37 @@ export async function sheet(dir: string, track: Track) {
     const page = await browser.newPage({ viewport: { width: 1800, height: 900 } });
     await page.goto(pathToFileURL(html).href, { waitUntil: 'load' });
     await page.screenshot({ path: path.join(dir, 'sheet.jpg'), type: 'jpeg', quality: 88, fullPage: true });
+  } finally {
+    await browser.close();
+    fs.rmSync(html, { force: true });
+  }
+}
+
+/** Every change from one shot to the next, a row each: just before it, three moments through it, and just after. A still a second misses
+ *  what happens at a cut, which is where a film goes wrong. */
+export async function cutsSheet(film: string, to: string, fps: number, cuts: { label: string; from: number; until: number }[]) {
+  if (!cuts.length) return;
+  const last = Math.floor(cuts.at(-1)!.until * fps) + fps;
+  const rows = cuts.map(({ label, from, until }) => ({
+    label,
+    // A plain cut takes no time, so its five are the frames either side of it.
+    at: (until - from > 0.05 ? [from - 0.05, from + (until - from) * 0.25, (from + until) / 2, from + (until - from) * 0.75, until + 0.05] : [-2, -1, 0, 1, 2].map(n => from + n / fps)).map(t => Math.min(last, Math.max(0, Math.round(t * fps)))),
+  }));
+  const numbers = [...new Set(rows.flatMap(r => r.at))].sort((a, b) => a - b);
+  const pictures = new Map<number, string>();
+  for await (const src of frames(film, numbers)) pictures.set(numbers[pictures.size], src);
+  const html = `${to}.html`;
+  fs.writeFileSync(
+    html,
+    `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:2000px;padding:20px;font:17px system-ui;background:#fff}section{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}p{grid-column:1/-1}img{display:block;width:100%;border:1px solid #ccc}</style>${rows
+      .map(r => `<section><p>${escape(r.label)}</p>${r.at.map(n => (pictures.has(n) ? `<img src="${pictures.get(n)}">` : '<i></i>')).join('')}</section>`)
+      .join('')}`,
+  );
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 2000, height: 100 } });
+    await page.goto(pathToFileURL(html).href, { waitUntil: 'load' });
+    await page.screenshot({ path: to, type: 'jpeg', quality: 86, fullPage: true });
   } finally {
     await browser.close();
     fs.rmSync(html, { force: true });

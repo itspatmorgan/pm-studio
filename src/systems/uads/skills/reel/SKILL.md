@@ -20,6 +20,8 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 
 - Open on the work at its most striking, already moving. The name and address close it. A film about a tool can open
   instead on a problem anyone can see, and close on the same frame with it solved.
+- Write it first as one sentence of what's asked and what follows: each request has to be the reason for the next shot. If a shot needs
+  explaining, its request is wrong.
 - Give each shot one idea, and hold its payoff for about two seconds. Twenty to thirty seconds is plenty.
 - A film about a tool is about what the tool lets someone do. The work open in it is the example: keep the tool on screen, and choose
   one real problem the shots solve together over a list of features.
@@ -34,15 +36,13 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 Its versions are its history, in order: each round of the storyboard, then the rough cut, then the film. A stage is made once the one
 before is picked:
 
-- **Storyboard**: `import film from '../../hosted-media/films/<visual>-v01.json?url'`, then
-  `<Frame format={format}><Storyboard src={film} size={formatOf(format)} /></Frame>`.
-- **Rough cut** and **final**: `import film from '../../hosted-media/films/<visual>-v02.mp4'`, then
-  `<Frame format={format}><Film src={film} size={formatOf(format)} still={visual.still} label='…' /></Frame>`.
+- **Storyboard**: every shot, with what happens in it and the page's caption for it.
+- **Rough cut**: small and choppy, for its pace.
+- **Final cut**: the film.
 
-`Film` and `Storyboard` come from `@module/film`. Put a stage's file there with `pnpm film`'s `--to`, which copies what it made into the
-prototype and puts a storyboard's pictures inside it: `--to <visual>-v02`. The film's script is in `_film/<visual>/`, beside the visual.
+`pnpm film <film> --board --add` makes a stage and its version together; `--rough` and `--final` do the same. The film's script is in `_film/<visual>/`, beside the visual.
 
-Each round the person reviews is a version, never drawn over: keep its file under its own name (`--to …-v02`), and put what they said about the round before in that version's `direction`. Fixes made before they've seen it
+Each round the person reviews is a version, never drawn over: `--add` gives it its own file, and `--note "…"` keeps what they said about the round before as that version's `direction`. Fixes made before they've seen it
 are drawn in place.
 
 Iterate on the storyboard until the story is agreed, and make the film itself only when the person asks for it. A film in
@@ -52,6 +52,7 @@ when they've said yes.
 ## Check it
 
 - A still of every second, in each format: nothing half loaded, no stray control or notice, no caption over its subject.
-- Any jump of a frame or two where nothing should change.
+- Every cut, up close (`-cuts.jpg`): any jump where nothing should change, or between two pictures of nearly the same size.
+- In dark as well, if it's shown there, before the final cut is made.
 - It makes sense with the sound off, and from its picture alone.
 - The film is under 12 MB for half a minute. If it's much more, look for a shot that never rests.

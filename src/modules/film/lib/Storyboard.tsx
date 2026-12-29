@@ -3,7 +3,7 @@ import type { Size } from './Film';
 import { NotHere } from './NotHere';
 
 /** What a storyboard's file holds: a picture of each shot, beside it, and what's said and done there. Times are in seconds. */
-type Board = { length: number; shots: { picture: string; at: number; length: number; words: string; about: string }[] };
+type Board = { length: number; shots: { picture: string; at: number; length: number; words: string; about: string; caption?: string }[] };
 
 const seconds = (n: number) => `${Math.round(n * 10) / 10}s`;
 
@@ -69,6 +69,7 @@ export function Storyboard({ src, size: { width, height } }: { src: string; size
           <p style={{ margin: '18px 0 0', minHeight: type * 1.35 * 3, textWrap: 'pretty' }}>
             <span style={{ opacity: 0.6, fontVariantNumeric: 'tabular-nums' }}>
               {n + 1} · {seconds(shot.length)}
+              {shot.caption && ` · “${shot.caption}”`}
             </span>
             <br />
             {shot.about || shot.words}

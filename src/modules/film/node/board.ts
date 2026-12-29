@@ -4,16 +4,17 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { dueAt, filmOf, stillOf, stillsFrom, takesOf, unreached, withStills } from '../edit.ts';
+import { dueAt, filmOf, inDark, stillOf, stillsFrom, takesOf, unreached, withStills } from '../edit.ts';
 import type { Take } from '../lib/take.ts';
 import { densityFor, drawn } from './cut.ts';
 import { launch, record, viewportOf } from './record.ts';
-import { scriptsOf } from './scripts.ts';
+import { captionsOf } from '../timeline.ts';
+import { readEdit, scriptsOf } from './scripts.ts';
 import { SHAPES } from './sizes.ts';
 import { filmOfFolder, ROOT, workOf } from './workspace.ts';
 
 /** What's beside the pictures, for whatever shows them. Times are in seconds. */
-export type Board = { length: number; shots: { picture: string; at: number; length: number; words: string; about: string }[] };
+export type Board = { length: number; shots: { picture: string; at: number; length: number; words: string; about: string; caption?: string }[] };
 
 /** Plays a take slowly enough to land near each moment; the pictures are drawn at full quality whatever this is. */
 const FPS = 10;
@@ -23,8 +24,8 @@ type Edit = { shape: string; file: string };
 const scriptOf = (dir: string, take: string) => path.join(dir, `${take}.take.ts`);
 
 /** Where a moment's picture is kept until the moment or its script changes, so new words or a new order are drawn at once. */
-const keptAs = (dir: string, take: string, shape: string, moment: string) =>
-  path.join(workOf(dir).footage, '.board', `${createHash('sha256').update(`${scriptsOf(scriptOf(dir, take)).map(f => fs.readFileSync(f, 'utf8')).join('\n')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
+const keptAs = (dir: string, take: string, shape: string, moment: string, dark: boolean) =>
+  path.join(workOf(dir, dark).footage, '.board', `${createHash('sha256').update(`${scriptsOf(scriptOf(dir, take)).map(f => fs.readFileSync(f, 'utf8')).join('\n')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
 
 /** Copies an edit to where it's made, with what every edit uses in `assets/shared-copy/`: Film's cuts, and the film look and fonts of
  *  the system its `data-system` names. Copied each time, so the originals are what's edited. Answers with the copy's page. */
@@ -51,23 +52,23 @@ export function assemble(dir: string, shape: string, dark = false) {
 }
 
 /** The takes with a picture still to be drawn. With `again`, those takes' pictures are forgotten first. */
-export function undrawn(dir: string, edits: Edit[], again: (take: string) => boolean) {
-  const pages = edits.map(e => ({ shape: e.shape, html: fs.readFileSync(e.file, 'utf8') }));
+export function undrawn(dir: string, edits: Edit[], dark: boolean, again: (take: string) => boolean) {
+  const pages = edits.map(e => ({ shape: e.shape, html: readEdit(e.file) }));
   return [...new Set(pages.flatMap(p => takesOf(p.html)))].filter(take => {
-    const pictures = pages.flatMap(({ shape, html }) => stillsFrom(html, take).map(s => keptAs(dir, take, shape, s.moment)));
+    const pictures = pages.flatMap(({ shape, html }) => stillsFrom(html, take).map(s => keptAs(dir, take, shape, s.moment, dark)));
     if (again(take)) for (const picture of pictures) fs.rmSync(picture, { force: true });
     return !pictures.every(picture => fs.existsSync(picture));
   });
 }
 
 /** Plays a take and draws the moments these shapes' edits still have no picture of. */
-export async function drawStills(take: Take, file: string, shapes: string[], url: string) {
+export async function drawStills(take: Take, file: string, shapes: string[], url: string, dark: boolean) {
   const dir = path.dirname(file);
   const name = path.basename(file, '.take.ts');
-  const its = shapes.map(shape => ({ shape, html: fs.readFileSync(path.join(dir, shape, 'index.html'), 'utf8') })).filter(e => takesOf(e.html).includes(name));
-  let left = its.flatMap(e => stillsFrom(e.html, name).map(s => ({ ...s, shape: e.shape }))).filter(s => !fs.existsSync(keptAs(dir, name, s.shape, s.moment)));
+  const its = shapes.map(shape => ({ shape, html: readEdit(path.join(dir, shape, 'index.html')) })).filter(e => takesOf(e.html).includes(name));
+  let left = its.flatMap(e => stillsFrom(e.html, name).map(s => ({ ...s, shape: e.shape }))).filter(s => !fs.existsSync(keptAs(dir, name, s.shape, s.moment, dark)));
   if (!left.length) return;
-  fs.mkdirSync(path.join(workOf(dir).footage, '.board'), { recursive: true });
+  fs.mkdirSync(path.join(workOf(dir, dark).footage, '.board'), { recursive: true });
   const taken: { still: (typeof left)[number]; page: Buffer; frame: number }[] = [];
   const track = await record(take, {
     base: url,
@@ -87,7 +88,7 @@ export async function drawStills(take: Take, file: string, shapes: string[], url
   for (const { shape } of its) {
     const own = taken.filter(t => t.still.shape === shape);
     const pictures = own.length ? await drawn(track, shape, own) : [];
-    for (const [i, picture] of pictures.entries()) fs.writeFileSync(keptAs(dir, name, shape, own[i].still.moment), picture);
+    for (const [i, picture] of pictures.entries()) fs.writeFileSync(keptAs(dir, name, shape, own[i].still.moment, dark), picture);
   }
   for (const problem of track.problems) console.warn(`  ${problem}`);
 }
@@ -107,11 +108,11 @@ const SHOW = `(t => {
 
 /** Draws the sheet's pictures from the stills, which are all there by now. `as` names the round, so each is kept beside the ones
  *  before it. */
-export async function storyboard(dir: string, edits: Edit[], as?: string) {
+export async function storyboard(dir: string, edits: Edit[], dark: boolean, as?: string) {
   const pages = edits.map(edit => {
-    const html = fs.readFileSync(edit.file, 'utf8');
-    const assembled = assemble(dir, edit.shape);
-    const pictures = Object.fromEntries(takesOf(html).flatMap(take => stillsFrom(html, take).map(s => [s.i, pathToFileURL(keptAs(dir, take, edit.shape, s.moment)).href])));
+    const html = readEdit(edit.file);
+    const assembled = assemble(dir, edit.shape, dark);
+    const pictures = Object.fromEntries(takesOf(html).flatMap(take => stillsFrom(html, take).map(s => [s.i, pathToFileURL(keptAs(dir, take, edit.shape, s.moment, dark)).href])));
     return { shape: edit.shape, file: assembled, html, pictures };
   });
   const out = workOf(dir).renders;
@@ -124,8 +125,9 @@ export async function storyboard(dir: string, edits: Edit[], as?: string) {
       // The editing tool makes this before an edit's own script runs.
       await page.addInitScript('window.__timelines = {}');
       const draft = path.join(path.dirname(file), 'board.html');
-      fs.writeFileSync(draft, withStills(html, pictures));
-      const named = `${shape}-board${as ? `-${as}` : ''}`;
+      fs.writeFileSync(draft, withStills(dark ? inDark(html) : html, pictures));
+      const named = `${shape}-board${as ? `-${as}` : ''}${dark ? '-dark' : ''}`;
+      const captions = captionsOf(html);
       const board: Board = { length: filmOf(html).length, shots: [] };
       try {
         await page.goto(pathToFileURL(draft).href, { waitUntil: 'load' });
@@ -142,14 +144,14 @@ export async function storyboard(dir: string, edits: Edit[], as?: string) {
           const words = (await page.evaluate(`${SHOW}(${shot.at + stillOf(shot.length, shot.still)})`)) as string;
           const picture = `${named}-${n + 1}.jpg`;
           await page.screenshot({ path: path.join(out, picture), type: 'jpeg', quality: 82 });
-          board.shots.push({ picture, at: shot.at, length: shot.length, words, about: shot.about });
+          board.shots.push({ picture, at: shot.at, length: shot.length, words, about: shot.about, caption: captions.find(c => c.at === shot.at)?.says });
         }
       } finally {
         fs.rmSync(draft, { force: true });
         await page.close();
       }
       fs.writeFileSync(path.join(out, `${named}.json`), `${JSON.stringify(board, null, 2)}\n`);
-      console.log(`${shape}: ${board.shots.length} shots, ${board.length}s.`);
+      console.log(`${shape}: ${board.shots.length} shots, ${board.length}s. ${path.relative(process.cwd(), path.join(out, `${named}.json`))}`);
     }
   } finally {
     await browser.close();

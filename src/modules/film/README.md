@@ -85,16 +85,21 @@ the next, and whoever it's for says yes to one before the next is started:
 | Film | `--final` | The film, for a site and for a post | 8 minutes; 11 MB a shape |
 
 ```sh
+pnpm film ada/launch/films/hero --new --shape screen
 pnpm film ada/launch/films/hero --board
 ```
 
+`--new` starts one: a take and an edit to fill in, in the look of the design system that has one. Films share nothing, so up to three can be made at once, in separate commands.
+
 - **A version is a round to review**: the storyboard, the rough cut, the final cut, then revisions of it. `--add` makes a stage the film's next version, with its file, its view and its line in `rounds.json`. It holds only what a review needs.
+  `--note "…"` keeps what they said about the round before with that round, as its direction.
 - **The finished film is its export.** A final cut's version is at the web's size; the full one stays in the cutting room, and [Export](#exporting-a-film) works from that.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
-- **Only what changed is done again**: a take whose script, or a script it imports (from its own film or another), is newer
-  than its footage, or that was only filmed roughly. It can't tell that the page changed, so name those takes with `--refilm`.
-- **Light and dark are one film.** The same script is filmed in dark when it's exported in dark. A take that needs more than the
+- **Only what changed is done again**: a take whose script, or a script it imports (from its own film or another), isn't what
+  its footage was filmed from, or that was only filmed roughly. It can't tell that the page changed, so name those takes with `--refilm`.
+- **Light and dark are one film.** The same script is filmed in dark when it's exported in dark. Look at dark early, with
+  `--board --dark` and `--rough --dark`: fixing it after the final cut changes a script that was approved. A take that needs more than the
   theme says so: `dark: { at: '2026-12-10T17:45:00Z' }` films it in the evening. What an edit draws itself, such as a message on
   paper, has its dark look in its own CSS, under `[data-theme='dark']`.
 - **The page can be as it was.** `before` runs before the page opens and can answer what it asks for differently, such as the
@@ -103,7 +108,29 @@ pnpm film ada/launch/films/hero --board
 - **A shot names its moment.** `data-from="tiles+0.5"` starts a shot half a second after the take's `tiles` mark, and
   the start is worked out from it each time, so filming again doesn't move the cuts. A shot whose moment is gone, or that runs
   past its footage, stops the film.
-- **`<shape>-sheet.jpg` has a still of every second**, to look over before anyone watches a cut.
+- **Look before anyone watches.** `<cut>-sheet.jpg` has a still of every second, and `<cut>-cuts.jpg` has every change from one shot to
+  the next, up close: just before it, through it and just after. What it prints as `Look at this` is a mistake a film has had before.
+
+### The edit
+
+An edit says what's in each shot and how long it lasts. When everything starts is worked out (`timeline.ts`), so a longer shot moves
+all that follows it. A time that is written, such as `data-start`, is kept.
+
+| On | Setting | What it is |
+| --- | --- | --- |
+| The root | `data-about` | What the film shows, in a sentence: its label on its version |
+| | `data-still` | The second that stands for it (close to its end unless set) |
+| | `data-type` | The visual type it's reviewed as, such as `reel` |
+| A shot | `data-duration` | How long it lasts, in seconds |
+| | `data-from` | The moment in its take it starts at, such as `tiles+0.5` |
+| | `data-about`, `data-still` | What happens in it, and the second of it the storyboard draws |
+| | `data-caption` | What the page says beside the film from here on. The storyboard shows it, and `--captions` prints them all with their times |
+| | `data-enter`, `data-over` | How it takes over from the last shot, and for how long (0.8 seconds unless set) |
+| A note | `data-in`, `data-at` | The shot it shows in, and how far into it (0.3 seconds unless set) |
+| | `data-duration` | How long it shows: as long as it takes to type and read, unless set |
+
+It's checked each time it's made. Each check is a mistake someone once had to point out: two shots that overlap or leave a gap, footage
+shown twice, and a `grow` or `into` between two pictures of nearly the same size, which reads as a jump.
 
 ### How one shot becomes the next
 
@@ -171,10 +198,12 @@ lay it out at. Each stage is a version of one visual of the type Reel or Demo cl
 
 When a round of films is done, close it the same way each time:
 
-1. **Keep every version, not only the last.** `pnpm media` says what isn't uploaded yet, and `pnpm media push` sends it. An approved
+1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from its exports.
+2. **Keep every version, not only the last.** `pnpm media` says what isn't uploaded yet, and `pnpm media push` sends it. An approved
    film can't be made again exactly once the pages it shows have changed.
-2. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes; the cuts are kept.
-3. **Delete contact sheets and test clips** from the film's `renders/`. The cuts and storyboards stay in the cutting room.
+3. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
+4. **Learn from it.** Read back every note on its rounds, and everything done by hand or twice. What a script can catch becomes a check in `timeline.ts`,
+   with a test; what a command can do becomes part of it; what takes judgment goes under [What we've learned](#what-weve-learned), or in the Reel type if it's about composing. Change what's there before adding to it.
 
 The home page films' first round, for scale: 28 versions kept (56 MB in the cloud), and 466 MB cleared from this computer.
 
@@ -193,6 +222,12 @@ The home page films' first round, for scale: 28 versions kept (56 MB in the clou
 - **One problem, from what's seen to what's asked to what changed.** Open on the problem as it looks, say it in plain words
   anyone would use, then show the change. End on a moment that answers the opening, such as the same link with its new picture.
 - **Every cut says why.** Go into something through the thing clicked, and come back out through the same thing.
+- **Never cut between two views of the same thing at nearly the same size.** It looks like a mistake. Film one take, and let the camera draw back (`look`, then `wide`).
+- **A shot has to follow from the request before it.** A storyboard whose pictures were each fine told a story nobody could follow, since what was asked for didn't lead to
+  what came next. Read the requests and results aloud as one sentence: "You ask for the scene in layers, so it opens into layers."
+- **Say plain things in a note.** The time of day ("at dusk"), not what it looks like ("when the lamps come on"), and nothing that's only there to be charming.
+- **End as soon as it's over.** The click back to the start is the ending; what happened after it was cut.
+- **Film from the product's own state, in dark too.** Colors a take sets itself need their dark values, as do the edit's own cards.
 - **Hide by size as well as by words.** What's around a button can say the same as the button, and hiding it hid a whole street.
 - **End at rest.** Stop whatever a page would do next, such as controls that arrive when an animation ends.
 - **Give a request time to be read.** Typing takes 0.028 seconds a letter; hold it a second and a half after.

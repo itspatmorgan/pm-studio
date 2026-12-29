@@ -7,6 +7,7 @@ import type { Take, Track } from '../lib/take.ts';
 import { drawStills } from './board.ts';
 import { cleanFilm, cut, densityFor, sheet } from './cut.ts';
 import { record, viewportOf } from './record.ts';
+import { takeHash } from './scripts.ts';
 import { SHAPES } from './sizes.ts';
 import { ROOT, workOf } from './workspace.ts';
 
@@ -46,7 +47,7 @@ export async function filmTake(args: string[]) {
   };
   if (values.stills) {
     await answers();
-    return drawStills(take, file, shapes, values.url);
+    return drawStills(take, file, shapes, values.url, values.dark);
   }
 
   const dir = path.join(workOf(path.dirname(file), values.dark).footage, path.basename(file, '.take.ts'));
@@ -61,6 +62,8 @@ export async function filmTake(args: string[]) {
     // Nothing of the last take is left to be mistaken for this one.
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
+    // As it is when filming starts: an edit made meanwhile is a new script.
+    const script = takeHash(file);
     const film = cleanFilm(dir, fps);
     track = await record(take, {
       base: values.url,
@@ -70,6 +73,7 @@ export async function filmTake(args: string[]) {
       frame: async shoot => film.add(await shoot()),
     });
     await film.end();
+    track.script = script;
     // Last, so footage with a track is footage that was finished.
     fs.writeFileSync(kept, `${JSON.stringify(track)}\n`);
     await sheet(dir, track);
