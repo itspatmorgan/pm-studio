@@ -55,8 +55,8 @@ export default {
     if (scriptHash(made.dir, made.round.shape) !== made.round.script)
       return { ready: false, why: `${theme === 'dark' ? 'The dark version hasn’t been filmed' : 'The full-size cut isn’t on this computer'}, and the script has changed since this version. Make a new final cut first.` };
     return theme === 'dark'
-      ? { ready: false, why: 'The dark version hasn’t been filmed yet. It takes about ten minutes, and you can watch it before you export.', prepare: 'Film it in dark' }
-      : { ready: false, why: 'The full-size cut isn’t on this computer. Filming it again takes about ten minutes, and it may differ slightly.', prepare: 'Film it again' };
+      ? { ready: false, why: 'The dark version hasn’t been filmed yet. It takes about five minutes, and you can watch it before you export.', prepare: 'Film it in dark' }
+      : { ready: false, why: 'The full-size cut isn’t on this computer. Filming it again takes about five minutes, and it may differ slightly.', prepare: 'Film it again' };
   },
   async prepare(file, { theme }, { base }) {
     const made = roundOf(file)!;

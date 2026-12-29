@@ -29,6 +29,10 @@
       "sha256": "05abed47830564b78f484a0dec919c1860cba2376516ae95bf865e4ab5bf7b8d",
       "size": 522546
     },
+    "films/home-v08.mp4": {
+      "sha256": "dcae50ec70e610cd6e353024c5dd67f12934e460a860b3bdabf514ee04a2f47c",
+      "size": 2235887
+    },
     "films/prototypes-v01.json": {
       "sha256": "b251f0d7441cc9fb808682ccfaa79b274de2909ab9eb0e47dfe3decb4e1a28fd",
       "size": 1500361

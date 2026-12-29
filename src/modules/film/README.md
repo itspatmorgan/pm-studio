@@ -139,7 +139,7 @@ A final cut is exported from its version, as any visual is: Download, or Save to
 (1600 pixels on its longer side, about a quarter of the weight), in light and dark.
 
 - It works from the full-size cut that was approved, named in `rounds.json`. Nothing is filmed again to export it.
-- Dark is filmed the first time it's asked for, in about ten minutes, and can be watched in the dialog before it's saved. `--final --as v03 --dark` does the same.
+- Dark is filmed the first time it's asked for, in about five minutes, and can be watched in the dialog before it's saved. `--final --as v03 --dark` does the same.
 - Once the script has moved on, an older version's missing cut can't be filmed again as it was, so the dialog asks for a new final cut.
 
 ### Where files go
