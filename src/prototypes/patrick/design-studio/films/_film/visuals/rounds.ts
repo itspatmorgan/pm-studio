@@ -3,7 +3,7 @@ import type { Page, Take } from '@module/film';
 /** The street's share card on its page in Visuals, one version at a time. */
 const VERSIONS = ['h0qxs75bkxe5dcaf', 'xb875tq0xpcnybd7', 'g7yt8g8paema62dm'];
 /** What's asked for in the edit's notes, which the studio then shows as each version's direction. */
-const ASKED = ['Too much like a screenshot. Show the tile sign.', 'Now show Lisbon behind it, as the lamps come on.'];
+const ASKED = ['Too much like a screenshot. Show the tile sign.', 'Now show Lisbon behind it, at dusk.'];
 type Version = { studioId: string; status: string; direction?: string; live?: string };
 type Visual = { versions: Version[]; selected: Version | null; live: Version | null };
 

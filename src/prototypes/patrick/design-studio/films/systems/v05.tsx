@@ -3,7 +3,12 @@ import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/systems-v05.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 19.6 });
+export const visual = defineVisual({
+  format: 'video-screen',
+  type: 'reel',
+  still: 19.6,
+  direction: 'Smooth out the jump at 16 to 17 seconds. The two clips are very close, but look like they’re filmed at slightly different widths.',
+});
 
 export default function Round() {
   const format = useFormat(visual);

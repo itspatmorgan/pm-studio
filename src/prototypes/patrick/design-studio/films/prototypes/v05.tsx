@@ -3,7 +3,12 @@ import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/prototypes-v05.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 17.8 });
+export const visual = defineVisual({
+  format: 'video-screen',
+  type: 'reel',
+  still: 17.8,
+  direction: 'Make it about adding to the environment: break it down into layers, choose their order, and see the changes in the scene. Then just zoom back out, rather than merging the same scene again.',
+});
 
 export default function Round() {
   const format = useFormat(visual);

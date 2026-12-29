@@ -3,7 +3,12 @@ import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/visuals-v05.mp4';
 
-export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 19.3 });
+export const visual = defineVisual({
+  format: 'video-screen',
+  type: 'reel',
+  still: 19.3,
+  direction: 'Don’t say ‘as the lamps come on’. Just describe the time of day.',
+});
 
 export default function Round() {
   const format = useFormat(visual);
