@@ -6,8 +6,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dueAt, filmOf, stillOf, stillsFrom, takesOf, unreached, withStills } from '../edit.ts';
 import type { Take } from '../lib/take.ts';
-import { densityFor, drawn, SHAPES } from './cut.ts';
+import { densityFor, drawn } from './cut.ts';
 import { launch, record, viewportOf } from './record.ts';
+import { scriptsOf } from './scripts.ts';
+import { SHAPES } from './sizes.ts';
 import { filmOfFolder, ROOT, workOf } from './workspace.ts';
 
 /** What's beside the pictures, for whatever shows them. Times are in seconds. */
@@ -20,21 +22,14 @@ type Edit = { shape: string; file: string };
 
 const scriptOf = (dir: string, take: string) => path.join(dir, `${take}.take.ts`);
 
-/** A take's script and those of its own files it's built from, here or in another film, so a change to any of them counts. */
-export function scriptsOf(file: string, seen = new Set<string>()): string[] {
-  if (seen.has(file) || !fs.existsSync(file)) return [...seen];
-  seen.add(file);
-  for (const [, from] of fs.readFileSync(file, 'utf8').matchAll(/from '(\.\.?\/[^']+\.ts)'/g)) scriptsOf(path.join(path.dirname(file), from), seen);
-  return [...seen];
-}
 /** Where a moment's picture is kept until the moment or its script changes, so new words or a new order are drawn at once. */
 const keptAs = (dir: string, take: string, shape: string, moment: string) =>
   path.join(workOf(dir).footage, '.board', `${createHash('sha256').update(`${scriptsOf(scriptOf(dir, take)).map(f => fs.readFileSync(f, 'utf8')).join('\n')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
 
 /** Copies an edit to where it's made, with what every edit uses in `assets/shared-copy/`: Film's cuts, and the film look and fonts of
  *  the system its `data-system` names. Copied each time, so the originals are what's edited. Answers with the copy's page. */
-export function assemble(dir: string, shape: string) {
-  const to = path.join(workOf(dir).edit, shape);
+export function assemble(dir: string, shape: string, dark = false) {
+  const to = path.join(workOf(dir, dark).edit, shape);
   fs.rmSync(to, { recursive: true, force: true });
   fs.cpSync(path.join(dir, shape), to, { recursive: true });
   const page = path.join(to, 'index.html');

@@ -4,6 +4,8 @@ import { clamp, follow, plan, whole } from './camera.ts';
 import { dueAt, filmOf, inStep, stillsFrom, takesOf, unreached, withStills } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
 import type { Step, Track } from './lib/take.ts';
+import { sizesOf } from './node/sizes.ts';
+import { versionSource } from './node/version.ts';
 import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
 
 const viewport = { width: 1920, height: 1080 };
@@ -102,4 +104,17 @@ test('a film is named by its place in its prototype', () => {
   assert.throws(() => at('films/hero'), /isn't one/);
   assert.throws(() => filmOfFolder(`${ROOT}/films/_film/hero`), /isn't one/);
   assert.throws(() => filmNamed('ada/no-such-film'), /no film/);
+});
+
+test('a film goes out full, and smaller for a page', () => {
+  assert.deepEqual(sizesOf({ width: 1920, height: 1200 }).map(s => [s.label, s.width, s.height]), [['Web', 1600, 1000], ['Full', 1920, 1200]]);
+  assert.deepEqual(sizesOf({ width: 1080, height: 1080 }).map(s => s.label), ['Full']);
+});
+
+test('a round’s version shows its file, in the type its visual has', () => {
+  const round = { name: 'hero-v02', shape: 'screen', title: 'it’s a hero', type: 'reel', length: 25, up: '../..' };
+  const cut = versionSource({ ...round, stage: 'rough cut' });
+  assert.match(cut, /from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.mp4'/);
+  assert.match(cut, /defineVisual\(\{ format: 'video-screen', type: 'reel', still: 22\.5 \}\)/);
+  assert.match(versionSource({ ...round, stage: 'storyboard' }), /<Storyboard .*hero|hero-v02\.json\?url/);
 });

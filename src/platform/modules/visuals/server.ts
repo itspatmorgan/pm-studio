@@ -24,6 +24,14 @@
 //
 // download-saved: hands back saved exports as one zip, as they were saved. For any contributor.
 //
+// ready: for a version another module exports (node/made.ts), whether each theme can be made now, and what would change that,
+// such as filming it. For any contributor.
+//
+// prepare: does what `ready` named, in one theme. It may take minutes; asking again while it runs waits for the same work.
+// For whoever may change the prototype.
+//
+// watch: hands back such a version's video in one theme, at its smallest size, to watch before it's exported. For any contributor.
+//
 // remove-saved: deletes saved exports from the prototype and from its exports.json; Media's cleanup deletes the bucket's
 // copy once nothing reaches it. For whoever may change the prototype.
 import fs from 'node:fs';
@@ -35,7 +43,8 @@ import { FORMATS, type FormatId } from './lib/formats.ts';
 import { typesFor } from './visuals.ts';
 import { withDeclared } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, SAVED_NAME, withSaved, withoutSaved, type SavedFile } from './saved.ts';
-import { FILE_TYPES, isFileType, type Scale, type Theme } from './exportPlan.ts';
+import { SAVED_TYPES, isFileType, isSavedType, type SavedType, type Scale, type Theme } from './exportPlan.ts';
+import { makerOf } from './node/made.ts';
 
 const STUDIO_ID = /^[a-z0-9]{16}$/;
 const MAX_DIRECTION = 2000;
@@ -44,6 +53,10 @@ const VERSION = /^v\d{2,}\.tsx$/;
 // What to draw, in which file type, at which sizes and in which themes, from where: the request every export makes.
 function drawingInput(input: Input) {
   const { versions, type, scales, themes, base } = input;
+  const { types = [], sizes = [] } = (input.made ?? {}) as {
+    types?: unknown;
+    sizes?: unknown;
+  };
   if (
     !Array.isArray(versions) ||
     !versions.length ||
@@ -56,6 +69,8 @@ function drawingInput(input: Input) {
     throw new RouteError('Choose 1×, 2× or both.');
   if (!Array.isArray(themes) || !themes.length || !themes.every(t => t === 'light' || t === 'dark'))
     throw new RouteError('Choose light, dark or both.');
+  if (!Array.isArray(types) || !types.every(isSavedType)) throw new RouteError('Choose a file type it’s made in.');
+  if (!Array.isArray(sizes) || !sizes.every(s => typeof s === 'string')) throw new RouteError('Choose a size.');
   if (typeof base !== 'string' || !isLocalStudio(base))
     throw new RouteError(
       'Export from the studio on your computer, or run node src/platform/modules/visuals/node/export.ts.',
@@ -65,14 +80,15 @@ function drawingInput(input: Input) {
     type,
     scales: [...new Set(scales as Scale[])].sort(),
     themes: [...new Set(themes as Theme[])],
+    made: { types: types as SavedType[], sizes: sizes as string[] },
     base,
   };
 }
 
 // Loaded when asked, so the dev server only starts a browser for an export.
-async function draw({ versions, type, scales, themes, base }: ReturnType<typeof drawingInput>) {
+async function draw({ versions, base, ...settings }: ReturnType<typeof drawingInput>) {
   const exporting = await import('./node/export.ts');
-  const drawn = await exporting.drawVisuals({ base, what: versions, type, scales, themes }).catch(error => {
+  const drawn = await exporting.drawVisuals({ base, what: versions, ...settings }).catch(error => {
     throw new RouteError((error as Error).message, 500);
   });
   return { drawn, exporting };
@@ -119,6 +135,23 @@ function versionsIn(dir: string, folder = ''): { id: string; file: string; folde
     return id ? [{ id, file, folder, at }] : [];
   });
 }
+
+// A version another module exports, in one theme: what the ready, prepare and watch routes are about.
+function madeInput(body: unknown) {
+  const input = objectInput(body);
+  const { version, theme } = input;
+  if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
+  if (theme !== 'light' && theme !== 'dark') throw new RouteError('Choose light or dark.');
+  return { item: itemOf(input), version, theme: theme as Theme };
+}
+function makerIn(root: string, item: { path: string; files: { dir: string } }, version: string) {
+  const target = versionsIn(item.files.dir).find(v => v.id === version);
+  const maker = target && makerOf(root, `${item.path}/${target.at}`);
+  if (!maker) throw new RouteError('This version is exported as a picture.', 404);
+  return maker;
+}
+// What's being prepared now, by version and theme, so a dialog closed and opened again finds it still going.
+const preparing = new Map<string, Promise<void>>();
 
 const STATUS_OF = { selected: 'selected', rejected: 'rejected', exploring: undefined } as const;
 const declaredStatus = (source: string) => /\bstatus\s*:\s*['"]selected['"]/.test(source);
@@ -209,7 +242,7 @@ export default function Visual() {
       if (drawn.length === 1)
         return {
           name: drawn[0]!.name,
-          type: FILE_TYPES[drawn[0]!.type].mime,
+          type: SAVED_TYPES[drawn[0]!.type].mime,
           data: drawn[0]!.data.toString('base64'),
           count: 1,
           bytes,
@@ -247,6 +280,60 @@ export default function Visual() {
       const entries = [...exporting.saveDrawn(drawn, asker.id).values()].flat();
       item!.files.updateJson<SavedFile>(EXPORTS_FILE, file => withSaved(file, entries));
       return { saved: entries.map(entry => entry.file), bytes: entries.reduce((sum, entry) => sum + entry.bytes, 0) };
+    },
+  },
+  ready: {
+    allow: 'contributor',
+    item: itemOf,
+    input: madeInput,
+    run: ({ input: { version, theme }, item, root }) => {
+      const { file, module } = makerIn(root, item!, version);
+      return {
+        ...module.ready(file, { theme }),
+        preparing: preparing.has(`${version} ${theme}`),
+      };
+    },
+  },
+  prepare: {
+    allow: 'item-editor',
+    item: input => input.item,
+    input: (body: unknown) => {
+      const { base } = objectInput(body);
+      if (typeof base !== 'string' || !isLocalStudio(base))
+        throw new RouteError('Do this from the studio on your computer.');
+      return { ...madeInput(body), base };
+    },
+    run: async ({ input: { version, theme, base }, item, root }) => {
+      const { file, module } = makerIn(root, item!, version);
+      const key = `${version} ${theme}`;
+      if (!preparing.has(key))
+        preparing.set(
+          key,
+          module.prepare(file, { theme }, { base }).finally(() => preparing.delete(key)),
+        );
+      await preparing.get(key)!.catch(error => {
+        throw new RouteError((error as Error).message, 500);
+      });
+      return { ok: true };
+    },
+  },
+  watch: {
+    allow: 'contributor',
+    item: itemOf,
+    input: madeInput,
+    run: async ({ input: { version, theme }, item, root }) => {
+      const { file, module, offer } = makerIn(root, item!, version);
+      const now = module.ready(file, { theme });
+      if (!now.ready) throw new RouteError(now.why, 409);
+      const { width, height } = [...offer.sizes].sort((a, b) => a.width - b.width)[0]!;
+      const data = await module.make(file, {
+        type: 'mp4',
+        width,
+        height,
+        theme,
+        still: 0,
+      });
+      return { type: SAVED_TYPES.mp4.mime, data: data.toString('base64') };
     },
   },
   'download-saved': {

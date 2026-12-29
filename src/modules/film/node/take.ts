@@ -5,8 +5,9 @@ import { parseArgs } from 'node:util';
 import { runnerImport } from 'vite';
 import type { Take, Track } from '../lib/take.ts';
 import { drawStills } from './board.ts';
-import { cleanFilm, cut, densityFor, SHAPES, sheet } from './cut.ts';
+import { cleanFilm, cut, densityFor, sheet } from './cut.ts';
 import { record, viewportOf } from './record.ts';
+import { SHAPES } from './sizes.ts';
 import { ROOT, workOf } from './workspace.ts';
 
 const HELP = `pnpm film <name>.take.ts
@@ -15,6 +16,7 @@ const HELP = `pnpm film <name>.take.ts
   --fps 30                   frames a second; 60 for fast motion, at twice the time and space
   --half                     at half its size, for a rough cut
   --url <studio>             the running studio (http://localhost:5173)
+  --dark                     in dark mode, with what the take’s own dark settings change, kept beside the light one
   --stills                   only the pictures a storyboard needs of it, for the edits of those shapes (make.ts --board)
   --again                    cut what was filmed last time again, without filming
 
@@ -24,15 +26,16 @@ export async function filmTake(args: string[]) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { shape: { type: 'string', default: 'wide' }, fps: { type: 'string', default: '30' }, half: { type: 'boolean', default: false }, stills: { type: 'boolean', default: false }, url: { type: 'string', default: 'http://localhost:5173' }, again: { type: 'boolean', default: false }, help: { type: 'boolean', default: false } },
+    options: { shape: { type: 'string', default: 'wide' }, fps: { type: 'string', default: '30' }, half: { type: 'boolean', default: false }, dark: { type: 'boolean', default: false }, stills: { type: 'boolean', default: false }, url: { type: 'string', default: 'http://localhost:5173' }, again: { type: 'boolean', default: false }, help: { type: 'boolean', default: false } },
   });
   if (values.help) return void console.log(HELP);
   if (positionals.length !== 1) throw new Error('Film one take at a time.');
   const file = path.resolve(positionals[0]);
   if (!fs.existsSync(file)) throw new Error(`There is no take at ${positionals[0]}.`);
   // Loaded by Vite, as everything in a prototype is.
-  const { default: take } = (await runnerImport<{ default?: Take }>(file, { configFile: false, root: ROOT, logLevel: 'error' })).module;
-  if (!take?.address || !take.play) throw new Error(`${path.basename(file)} exports no take: export default { address, play } satisfies Take.`);
+  const { default: written } = (await runnerImport<{ default?: Take }>(file, { configFile: false, root: ROOT, logLevel: 'error' })).module;
+  if (!written?.address || !written.play) throw new Error(`${path.basename(file)} exports no take: export default { address, play } satisfies Take.`);
+  const take: Take = values.dark ? { ...written, ...written.dark, theme: 'dark' } : written;
   const shapes = values.shape.split(',');
   for (const s of shapes) if (!SHAPES[s]) throw new Error(`No shape “${s}”. There are ${Object.keys(SHAPES).join(', ')}.`);
   const fps = Number(values.fps);
@@ -46,7 +49,7 @@ export async function filmTake(args: string[]) {
     return drawStills(take, file, shapes, values.url);
   }
 
-  const dir = path.join(workOf(path.dirname(file)).footage, path.basename(file, '.take.ts'));
+  const dir = path.join(workOf(path.dirname(file), values.dark).footage, path.basename(file, '.take.ts'));
   const kept = path.join(dir, 'track.json');
   const began = Date.now();
   let track: Track;

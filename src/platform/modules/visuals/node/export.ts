@@ -12,12 +12,13 @@
 //   version it came from, and whether that version has changed since (the `save` route, --save). Needs Media on.
 //
 //   node src/platform/modules/visuals/node/export.ts <what…> (--out <folder> | --save) [--type webp|jpeg|png]
-//     [--scale 1|2|both] [--theme light|dark|both] [--url http://localhost:5173]
+//     [--scale 1|2|both] [--theme light|dark|both] [--size <name,…>] [--url http://localhost:5173]
 //
 // `what` is a prototype (its folder or ID), a visual (ana/onboarding/hero) or a version's ID. A prototype or visual draws the
 // version its card shows: its pick, or its newest version while it has none. A version drawn at several formats
 // (defineVisual `alsoAt`) gives a file for each, drawn with `?format=` in its address, which useFormat reads. The type is
-// WebP unless named. Run it against a running studio: `pnpm dev`, or `pnpm build && pnpm preview` (port 4173).
+// WebP unless named. A version another module exports (node/made.ts) takes its types (mp4 too, several with commas) and its
+// sizes by name (--size web,full). Run it against a running studio: `pnpm dev`, or `pnpm build && pnpm preview` (port 4173).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,16 +28,20 @@ import type { VisualsContribution } from '../visuals.ts';
 import {
   FILE_TYPES,
   isFileType,
+  isSavedType,
   planExport,
   type ExportSettings,
   type FileType,
   type PlannedFile,
+  type SavedType,
   type Scale,
   type Theme,
 } from '../exportPlan.ts';
 import { EXPORTS_FILE, SAVED_DIR, withSaved, type SavedEntry, type SavedFile } from '../saved.ts';
+import { prototypeDir } from '../places.ts';
 import { prototypePath } from './prototypes.ts';
 import { drawingHash } from './drawing.ts';
+import { makerOf } from './made.ts';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 
@@ -68,6 +73,23 @@ export type DrawOptions = ExportSettings & {
   what: string[];
 };
 
+/** A file another module makes. */
+async function makeFile({ visual, version, type, theme, width, height }: PlannedFile) {
+  const maker = makerOf(ROOT, path.join(prototypeDir(visual.prototype), version.path));
+  if (!maker) throw new Error(`Nothing makes ${visual.id} ${version.path} any more. Reload the studio and try again.`);
+  const { file, module } = maker;
+  const now = module.ready(file, { theme });
+  if (!now.ready) throw new Error(now.why);
+  const data = await module.make(file, {
+    type,
+    width,
+    height,
+    theme,
+    still: version.still ?? 0,
+  });
+  return type === 'mp4' ? data : encode(data, type, theme === 'dark');
+}
+
 /** Draws every planned file, in memory. */
 export async function drawVisuals({ base, what, ...settings }: DrawOptions): Promise<Drawn[]> {
   if (!what.length) throw new Error('Name what to export: a prototype, a visual or a version’s ID.');
@@ -79,10 +101,14 @@ export async function drawVisuals({ base, what, ...settings }: DrawOptions): Pro
   if (!index) throw new Error('This studio has no Visuals.');
   const files = planExport(index, what, settings);
   const drawn: Drawn[] = [];
+  if (files[0]?.made) {
+    for (const file of files) drawn.push({ ...file, data: await makeFile(file) });
+    return drawn;
+  }
   const browser = await openBrowser();
   try {
     for (const file of files) {
-      const { visual, version, format, scale, theme, width, height } = file;
+      const { visual, version, format, type, scale, theme, width, height } = file;
       const dark = theme === 'dark';
       const page = await browser.newPage({
         viewport: { width: width / scale, height: height / scale },
@@ -119,7 +145,10 @@ export async function drawVisuals({ base, what, ...settings }: DrawOptions): Pro
         // A script string, since this file runs in Node: the page has a document, this module doesn't.
         await page.evaluate('document.fonts.ready');
         await page.waitForTimeout(Math.max(SETTLE_MS, (version.still ?? 0) * 1000));
-        drawn.push({ ...file, data: await encode(await frame.screenshot({ type: 'png' }), file.type, dark) });
+        drawn.push({
+          ...file,
+          data: await encode(await frame.screenshot({ type: 'png' }), type as FileType, dark),
+        });
       } finally {
         await page.close();
       }
@@ -140,11 +169,13 @@ export function saveDrawn(drawn: Drawn[], by: string | null): Map<string, SavedE
     );
   const saved = new Map<string, SavedEntry[]>();
   const when = new Date().toISOString();
-  for (const { visual, version, format, type, scale, theme, name, data } of drawn) {
+  for (const { visual, version, format, type, scale, theme, name, data, made, width, height } of drawn) {
     const dir = prototypePath(ROOT, visual.prototype);
     fs.mkdirSync(path.join(dir, SAVED_DIR), { recursive: true });
     fs.writeFileSync(path.join(dir, SAVED_DIR, name), data);
-    const drawing = drawingHash(fs.readFileSync(path.join(dir, version.path), 'utf8'));
+    const file = path.join(prototypeDir(visual.prototype), version.path);
+    const drawing =
+      (made && makerOf(ROOT, file)?.offer.drawing) || drawingHash(fs.readFileSync(path.join(ROOT, file), 'utf8'));
     const entries = saved.get(visual.prototype) ?? [];
     entries.push({
       file: name,
@@ -153,6 +184,7 @@ export function saveDrawn(drawn: Drawn[], by: string | null): Map<string, SavedE
       type,
       scale,
       theme,
+      ...(made && { width, height }),
       bytes: data.length,
       drawing,
       saved: when,
@@ -182,7 +214,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   ): T[] | undefined =>
     value === undefined ? one : value === 'both' ? all : parse(value) === undefined ? undefined : [parse(value)!];
   const base = option('url') ?? 'http://localhost:5173/';
-  const type = option('type') ?? 'webp';
+  const types = option('type')?.split(',');
+  const type = types?.find(isFileType) ?? 'webp';
+  const sizes = option('size')
+    ?.split(',')
+    .map(size => size[0]!.toUpperCase() + size.slice(1));
   const scales = both<Scale>(option('scale'), [1], [1, 2], v => (v === '1' ? 1 : v === '2' ? 2 : undefined));
   const themes = both<Theme>(option('theme'), ['light'], ['light', 'dark'], v =>
     v === 'light' || v === 'dark' ? v : undefined,
@@ -191,7 +227,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const save = flag('save');
   const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
   try {
-    if (!isFileType(type)) throw new Error(`--type is one of ${Object.keys(FILE_TYPES).join(', ')}.`);
+    if (types && !types.every(isSavedType))
+      throw new Error(`--type is one of ${Object.keys(FILE_TYPES).join(', ')}, or mp4 for a film.`);
     if (!scales) throw new Error('--scale is 1, 2 or both.');
     if (!themes) throw new Error('--theme is light, dark or both.');
     if (Boolean(out) === save)
@@ -200,7 +237,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       );
     if (save && !canSave())
       throw new Error('--save keeps exports with the prototype in the cloud, which needs Media on. Use --out instead.');
-    const drawn = await drawVisuals({ base, what: args, type, scales, themes });
+    const drawn = await drawVisuals({
+      base,
+      what: args,
+      type,
+      scales,
+      themes,
+      made: { types: (types ?? []) as SavedType[], sizes: sizes ?? [] },
+    });
     if (save) {
       for (const [prototype, entries] of saveDrawn(drawn, null)) {
         const record = path.join(prototypePath(ROOT, prototype), EXPORTS_FILE);

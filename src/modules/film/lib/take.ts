@@ -38,6 +38,8 @@ export type Take = {
   /** Films the view by itself, without the studio around it. */
   alone?: boolean;
   theme?: 'light' | 'dark';
+  /** What's different when it's filmed in dark (`pnpm film --dark`), besides the theme: such as an evening `at` for work that follows the clock. */
+  dark?: Pick<Take, 'at'>;
   /** The page's own date and time when filming starts, for work that follows the clock. */
   at?: string;
   /** How long the page runs before filming starts, in ms. 3000 unless set; 0 films it opening. */

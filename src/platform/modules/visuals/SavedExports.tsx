@@ -52,9 +52,9 @@ import {
 } from '#studio/components';
 import { cn } from '#studio/runtime';
 import { FORMATS } from './lib/formats.ts';
-import { FILE_TYPES, fileSize } from './exportPlan.ts';
+import { SAVED_TYPES, fileSize } from './exportPlan.ts';
 import { canSave, downloadSaved, removeSaved } from './exporting.ts';
-import { SAVED_DIR } from './saved.ts';
+import { SAVED_DIR, pixelsOf } from './saved.ts';
 import { versionHref, versionName, visualName } from './shared.tsx';
 import type { SavedExport, Visual, VisualPrototype, VisualVersion } from './visuals.ts';
 
@@ -133,14 +133,25 @@ function Thumb({ entry }: { entry: SavedExport }) {
       aria-label={`Open ${entry.file}`}
       className='relative block h-9 w-14 shrink-0 overflow-hidden rounded-[4px] bg-muted ring-1 ring-foreground/10 outline-none focus-visible:ring-2 focus-visible:ring-ring'
     >
-      <img
-        src={src(entry)}
-        alt=''
-        loading='lazy'
-        width={format.width}
-        height={format.height}
-        className='absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full'
-      />
+      {entry.type === 'mp4' ? (
+        // Held at its first frame: a row is for telling files apart, and opening one plays it.
+        <video
+          src={src(entry)}
+          preload='metadata'
+          muted
+          playsInline
+          className='absolute inset-0 m-auto max-h-full max-w-full'
+        />
+      ) : (
+        <img
+          src={src(entry)}
+          alt=''
+          loading='lazy'
+          width={format.width}
+          height={format.height}
+          className='absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full'
+        />
+      )}
     </a>
   );
 }
@@ -376,6 +387,7 @@ export function SavedExports({
                   const name = version ? versionName(version) : 'Removed version';
                   const on = selected.has(entry.file);
                   const format = FORMATS[entry.format];
+                  const pixels = pixelsOf(entry);
                   const standing = standingOf(entry, statuses[entry.path], name);
                   return (
                     <TableRow
@@ -421,12 +433,12 @@ export function SavedExports({
                       <TableCell className='text-muted-foreground tabular-nums'>
                         <div className='text-foreground'>{format.label}</div>
                         <div>
-                          {format.width * entry.scale}×{format.height * entry.scale}
+                          {pixels.width}×{pixels.height}
                           {entry.scale === 2 && ' · 2×'}
                         </div>
                       </TableCell>
                       <TableCell className='text-muted-foreground'>
-                        <div className='text-foreground'>{FILE_TYPES[entry.type].label}</div>
+                        <div className='text-foreground'>{SAVED_TYPES[entry.type].label}</div>
                         <div>{entry.theme === 'dark' ? 'Dark' : 'Light'}</div>
                       </TableCell>
                       <TableCell className='text-right text-muted-foreground tabular-nums'>

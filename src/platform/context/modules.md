@@ -107,6 +107,7 @@ These source contracts are 0.x. Review release guidance when updating them.
 | `vite.ts` | Default export: a function returning Vite plugins, added to the dev server and build while the module is on and read once as Vite starts, such as DialKit's helper that saves tuned values into source. Experimental. |
 | `uses.ts` | What still needs the module, as sentences. While there are any, turning it off and removing it are refused. |
 | `build.ts` | Optional work in the build while enabled: `prepare` runs before anything reads the files; `manifest({ root, enabled, includes, out })` returns `{ data, errors }` (and, for a module that adds artifacts, [more](#folder-artifacts)), with `data` stored as `manifest.contributions[<id>]` (its printed problems count as manifest errors); `watch` lists folders whose Markdown changes rebuild the manifest in development; `sourceFiles(data, { root })` lists repo-relative files the Documentation surface may edit. Experimental. |
+| `exports.ts` | The files a module makes itself of what its library shows, such as a recording's video, where a picture of the page wouldn't do. See [Exports of its own](#exports-of-its-own). Experimental. |
 | `lib/index.ts(x)` | Public entry exposed when `lib: true`. |
 | `lib/off.ts(x)` | The public entry while the module is off: the same exports with no Studio behavior. |
 | `detach.ts` | Node: default export `(source: string) => string` that rewrites one file's use of the library into plain code, run by removal. |
@@ -141,6 +142,17 @@ The platform then treats the folder as one artifact: one row in the navigation, 
 A module's build can also say how a file reads where it's shown elsewhere, such as in a document or on a canvas: `describes`, by the file's permanent ID, gives its name and, for a file drawn at one fixed size, that size. The app and the canvas command line read the same entries, so a file is named and sized the same everywhere.
 
 The dev server reads declarations once, as it starts. After editing a `module.ts`, restart it.
+
+## Exports of its own
+
+Visuals exports a version as a picture of its page. A module whose library shows something else, such as a recording, can make the files itself: its `exports.ts` has a default export of type `ModuleExports` from `#studio/module`. Visuals asks each enabled module in turn and names none.
+
+- `offers(file)` says which types and sizes it makes of a prototype's file, or `null` when the file isn't its own. It runs in the manifest build, so it's synchronous and reads only the repository. Its `drawing` fingerprints what the files are made from, which is how a saved export says it has changed since.
+- `ready(file, { theme })` says whether it can make them now, on this computer. If not, `why` says so, and `prepare` names what would change that, as the button that does it.
+- `prepare(file, { theme }, { base })` does it. It can take minutes, so run the work in another process: the dev server has to keep answering.
+- `make(file, choice)` answers with one file: an mp4 as it is, or a lossless PNG that Visuals encodes.
+
+The Export dialog shows the module's types and sizes in place of the pictures', and lets a theme that had to be prepared be watched before it's saved. Several versions exported together are all pictures unless a module makes every one.
 
 ## Module routes
 

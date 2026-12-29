@@ -43,6 +43,13 @@ An address can open a declared state of the studio (`?studio-scene=`), a color m
 
 A visual can be drawn at `video-screen` (1920 by 1200), for a film of a screen set in a page, and at `linkedin-banner` (1584 by 396) and `x-header` (1500 by 500), for a profile's banner: `src/platform/modules/visuals/lib/formats.ts`. To settle first: whether a studio should add formats in a file of its own, as its design systems add visual types.
 
+## 5. Exports a module makes itself
+
+A module can say which files it makes of a version, such as a recording's video, and Export offers those in place of a picture. Documented in `src/platform/context/modules.md` (Exports of its own).
+
+- `ModuleExports` and its types in `src/platform/core/modules/index.ts` and `src/platform/api/module.ts`; `src/platform/node/lib/module-exports.js`; and in `src/platform/modules/visuals/`: `node/made.ts`, `node/export.ts`, `exportPlan.ts`, `exporting.ts`, `ExportDialog.tsx`, `saved.ts`, `SavedExports.tsx`, `server.ts`, `build.ts`, `visuals.ts` and the README.
+- To settle first: Film is its only user so far. Propose it with a second one, or with Film.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

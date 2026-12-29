@@ -1,5 +1,6 @@
 // What the Visuals build puts in the manifest (contributions.visuals), read by the module's pages. Plain data, so Node and the browser share it.
 import type { FormatId } from './lib/formats.ts';
+import type { ExportOffer } from '#studio/module';
 import type { SavedEntry } from './saved.ts';
 
 // Where a version stands: in the running (exploring, when its defineVisual declares no status), picked (selected) or
@@ -17,6 +18,9 @@ export type VisualVersion = {
   formats: FormatId[];
   /** A moving visual's still moment, in seconds (its defineVisual `still`), where a held preview stops. Absent for a still. */
   still?: number;
+  /** The files another module makes of it (its exports.ts), such as a recording's video: Export offers these in place of a
+   * picture of the view. */
+  exports?: Pick<ExportOffer, 'types' | 'sizes'>;
   status: Status;
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;

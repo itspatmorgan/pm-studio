@@ -4,15 +4,30 @@
 // lists every file they make (each chosen version at each of its formats, sizes and themes) by name and pixel size. The
 // plan is exportPlan.ts's, the same one the drawing follows (node/export.ts), so the list is what's downloaded or saved.
 // Saving says once, in the footer, how many files replace one already saved.
-import { useMemo, useSyncExternalStore } from 'react';
+//
+// A version another module exports (ModuleExports), such as a film, has its own choices in place of the pictures': any of the
+// types and sizes that module makes. A theme it can't make yet says why and offers what would change that, and once made it
+// can be watched here before it's downloaded or saved.
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CloudUploadIcon, Download01Icon } from '@hugeicons/core-free-icons';
-import { useManifest } from '#studio/data';
+import { canChangePrototype, allPrototypes, useManifest, useMe } from '#studio/data';
 import { Button, Checkbox, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#studio/components';
 import { cn } from '#studio/runtime';
 import { FORMATS } from './lib/formats.ts';
-import { FILE_TYPES, planExport, type FileType, type Scale, type Theme } from './exportPlan.ts';
-import { downloadVisuals, saveVisuals, useExportSettings } from './exporting.ts';
+import {
+  FILE_TYPES,
+  SAVED_TYPES,
+  chooseVersions,
+  madeOf,
+  offered,
+  planExport,
+  type FileType,
+  type SavedType,
+  type Scale,
+  type Theme,
+} from './exportPlan.ts';
+import { downloadVisuals, prepareToMake, readyToMake, saveVisuals, useExportSettings, watchMade } from './exporting.ts';
 import { data } from './shared.tsx';
 import type { VisualPrototype } from './visuals.ts';
 
@@ -122,6 +137,144 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
+type Readiness = Awaited<ReturnType<typeof readyToMake>>;
+
+/** How a version another module exports stands in one theme: why it can't be made yet, with what would change that, or the
+ * video itself to watch. Nothing for a theme that's ready, but the way to watch it. */
+function MadeTheme({
+  prototype,
+  version,
+  label,
+  theme,
+  canPrepare,
+  onReady,
+}: {
+  prototype: VisualPrototype;
+  version: string;
+  label: string;
+  theme: Theme;
+  canPrepare: boolean;
+  onReady(theme: Theme, ready: boolean): void;
+}) {
+  const [now, setNow] = useState<Readiness | null>(null);
+  const [error, setError] = useState('');
+  const [film, setFilm] = useState('');
+  const [opening, setOpening] = useState(false);
+  const report = useCallback(
+    (next: Readiness) => {
+      setNow(next);
+      onReady(theme, next.ready);
+    },
+    [onReady, theme],
+  );
+  useEffect(() => {
+    let here = true;
+    readyToMake(prototype, version, theme).then(
+      next => here && report(next),
+      (e: Error) => here && setError(e.message),
+    );
+    return () => {
+      here = false;
+      onReady(theme, false);
+    };
+  }, [prototype, version, theme, report, onReady]);
+  useEffect(() => () => URL.revokeObjectURL(film), [film]);
+
+  const watch = async () => {
+    setError('');
+    setOpening(true);
+    await watchMade(prototype, version, theme)
+      .then(setFilm)
+      .catch((e: Error) => setError(e.message));
+    setOpening(false);
+  };
+  const prepare = async () => {
+    setError('');
+    setNow(was => was && { ...was, preparing: true });
+    try {
+      await prepareToMake(prototype, version, theme, label);
+      report(await readyToMake(prototype, version, theme));
+      await watch();
+    } catch (e) {
+      setError((e as Error).message);
+      setNow(was => was && { ...was, preparing: false });
+    }
+  };
+  // Opened while it's being made: join in, so it's shown when it's done.
+  const joining = Boolean(now && !now.ready && now.preparing);
+  useEffect(() => {
+    if (!joining || !canPrepare) return;
+    const timer = setInterval(() => {
+      readyToMake(prototype, version, theme).then(
+        next => {
+          if (next.ready || !next.preparing) report(next);
+        },
+        () => {},
+      );
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [joining, canPrepare, prototype, version, theme, report]);
+
+  // Light is what the version's own page shows, so there's nothing more to see of it here.
+  if (!error && (!now || (now.ready && theme === 'light' && !film))) return null;
+  return (
+    <div className='grid gap-2 text-sm'>
+      {film ? (
+        <video
+          src={film}
+          aria-label={`${label}, ${theme}`}
+          controls
+          autoPlay
+          muted
+          loop
+          playsInline
+          className='w-full rounded-lg ring-1 ring-foreground/10'
+        />
+      ) : now?.ready ? (
+        <div className='flex items-center justify-between gap-3'>
+          <span className='text-muted-foreground'>Dark is ready.</span>
+          <Button variant='outline' size='sm' disabled={opening} onClick={() => void watch()}>
+            {opening ? 'Opening' : 'Watch it'}
+          </Button>
+        </div>
+      ) : (
+        now && (
+          <div className='flex items-center justify-between gap-4 rounded-lg bg-muted px-3 py-2.5'>
+            <p className='text-foreground'>
+              {now.preparing ? `Making the ${theme} version. You can close this and come back.` : now.why}
+            </p>
+            {now.prepare && canPrepare && (
+              <Button size='sm' className='shrink-0' disabled={now.preparing} onClick={() => void prepare()}>
+                {now.preparing ? 'Working' : now.prepare}
+              </Button>
+            )}
+          </div>
+        )
+      )}
+      {error && (
+        <p role='alert' className='text-foreground'>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** One version and theme, saying to the dialog whether it's ready. */
+function MadeStanding({
+  setReady,
+  ...props
+}: Omit<Parameters<typeof MadeTheme>[0], 'onReady'> & {
+  setReady: React.Dispatch<React.SetStateAction<Readonly<Record<string, boolean>>>>;
+}) {
+  const { version } = props;
+  const onReady = useCallback(
+    (theme: Theme, on: boolean) => setReady(was => ({ ...was, [`${version} ${theme}`]: on })),
+    [setReady, version],
+  );
+  return <MadeTheme {...props} onReady={onReady} />;
+}
+
 export function ExportDialog({ from }: { from?: string }) {
   const current = useSyncExternalStore(subscribe, () => (request?.from === from ? request : null));
   const manifest = useManifest();
@@ -135,6 +288,26 @@ export function ExportDialog({ from }: { from?: string }) {
       return [];
     }
   }, [current, index, settings]);
+  // What another module makes of everything chosen, in place of pictures.
+  const offer = useMemo(() => {
+    if (!current || !index) return null;
+    try {
+      return madeOf(chooseVersions(index, current.versions).map(c => c.version));
+    } catch {
+      return null;
+    }
+  }, [current, index]);
+  const sizes = offer?.sizes.map(size => size.label) ?? [];
+  const made = offer && {
+    types: offered(settings.made?.types, offer.types),
+    sizes: offered(settings.made?.sizes, sizes),
+  };
+  const me = useMe();
+  const proto = current && allPrototypes(manifest).find(p => p.studioId === current.prototype.studioId);
+  // Which of the versions and themes chosen can be made now.
+  const [ready, setReady] = useState<Readonly<Record<string, boolean>>>({});
+  const wanted = offer && current ? current.versions.flatMap(v => settings.themes.map(t => `${v} ${t}`)) : [];
+  const waiting = wanted.some(key => !ready[key]);
   const close = () => setRequest(null);
   const saving = current?.destination === 'save';
   const already = new Set(saving ? current.prototype.saved.map(entry => entry.file) : []);
@@ -156,28 +329,55 @@ export function ExportDialog({ from }: { from?: string }) {
         </DialogHeader>
         {/* Settings first, then the files they make, then the action: read top to bottom in the order of choosing. */}
         <div className='grid gap-2'>
-          <Field label='Type' hint={FILE_TYPES[settings.type].note}>
-            <Choice<FileType>
-              label='File type'
-              value={settings.type}
-              options={(Object.keys(FILE_TYPES) as FileType[]).map(type => ({
-                value: type,
-                label: FILE_TYPES[type].label,
-              }))}
-              onChange={type => setSettings({ ...settings, type })}
-            />
-          </Field>
-          <Field label='Size'>
-            <Checks<Scale>
-              label='Size'
-              values={settings.scales}
-              options={[
-                { value: 1, label: '1×' },
-                { value: 2, label: '2×' },
-              ]}
-              onChange={scales => setSettings({ ...settings, scales })}
-            />
-          </Field>
+          {offer && made && (
+            <>
+              <Field label='Type'>
+                <Checks<SavedType>
+                  label='File type'
+                  values={made.types}
+                  options={offer.types.map(type => ({
+                    value: type,
+                    label: SAVED_TYPES[type].label,
+                  }))}
+                  onChange={types => setSettings({ ...settings, made: { ...made, types } })}
+                />
+              </Field>
+              <Field label='Size'>
+                <Checks<string>
+                  label='Size'
+                  values={made.sizes}
+                  options={sizes.map(size => ({ value: size, label: size }))}
+                  onChange={next => setSettings({ ...settings, made: { ...made, sizes: next } })}
+                />
+              </Field>
+            </>
+          )}
+          {!offer && (
+            <>
+              <Field label='Type' hint={FILE_TYPES[settings.type].note}>
+                <Choice<FileType>
+                  label='File type'
+                  value={settings.type}
+                  options={(Object.keys(FILE_TYPES) as FileType[]).map(type => ({
+                    value: type,
+                    label: FILE_TYPES[type].label,
+                  }))}
+                  onChange={type => setSettings({ ...settings, type })}
+                />
+              </Field>
+              <Field label='Size'>
+                <Checks<Scale>
+                  label='Size'
+                  values={settings.scales}
+                  options={[
+                    { value: 1, label: '1×' },
+                    { value: 2, label: '2×' },
+                  ]}
+                  onChange={scales => setSettings({ ...settings, scales })}
+                />
+              </Field>
+            </>
+          )}
           <Field label='Theme'>
             <Checks<Theme>
               label='Theme'
@@ -190,6 +390,21 @@ export function ExportDialog({ from }: { from?: string }) {
             />
           </Field>
         </div>
+        {current && offer && (
+          <div className='grid gap-2'>
+            {current.versions.flatMap(version =>
+              settings.themes.map(theme => (
+                <MadeStanding
+                  key={`${version} ${theme}`}
+                  {...{ version, theme, setReady }}
+                  prototype={current.prototype}
+                  label={current.label}
+                  canPrepare={Boolean(proto && canChangePrototype(proto, me))}
+                />
+              )),
+            )}
+          </div>
+        )}
         {/* One line a file: its name as it lands on disk and its pixel size. The format is named only when a version has
             several, and replacing is said once, in the footer. */}
         <ul
@@ -220,7 +435,7 @@ export function ExportDialog({ from }: { from?: string }) {
           <Button variant='outline' onClick={close}>
             Cancel
           </Button>
-          <Button disabled={!files.length} onClick={run}>
+          <Button disabled={!files.length || waiting} onClick={run}>
             <HugeiconsIcon icon={saving ? CloudUploadIcon : Download01Icon} data-icon='inline-start' />
             {saving ? `Save ${count}` : `Download ${count}`}
           </Button>
