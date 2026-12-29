@@ -5,10 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dueAt, filmOf, stillOf, stillsFrom, takesOf, unreached, withStills } from '../edit.ts';
-import type { Take } from '../take.ts';
+import type { Take } from '../lib/take.ts';
 import { densityFor, drawn, SHAPES } from './cut.ts';
 import { launch, record, viewportOf } from './record.ts';
-import { rendersOf } from './renders.ts';
+import { filmOfFolder, ROOT, workOf } from './workspace.ts';
 
 /** What's beside the pictures, for whatever shows them. Times are in seconds. */
 export type Board = { length: number; shots: { picture: string; at: number; length: number; words: string; about: string }[] };
@@ -29,17 +29,30 @@ export function scriptsOf(file: string, seen = new Set<string>()): string[] {
 }
 /** Where a moment's picture is kept until the moment or its script changes, so new words or a new order are drawn at once. */
 const keptAs = (dir: string, take: string, shape: string, moment: string) =>
-  path.join(dir, 'out', '.board', `${createHash('sha256').update(`${scriptsOf(scriptOf(dir, take)).map(f => fs.readFileSync(f, 'utf8')).join('\n')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
+  path.join(workOf(dir).footage, '.board', `${createHash('sha256').update(`${scriptsOf(scriptOf(dir, take)).map(f => fs.readFileSync(f, 'utf8')).join('\n')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
 
-/** Puts what every edit uses beside this one, where the editing tool can load it: Film's cuts, and the look the films share, from
- *  `films/shared/`. Copied each time, so the originals are what's edited. */
-export function share(edit: string) {
-  const to = path.join(path.dirname(edit), 'assets', 'shared-copy');
+/** Copies an edit to where it's made, with what every edit uses in `assets/shared-copy/`: Film's cuts, and the film look and fonts of
+ *  the system its `data-system` names. Copied each time, so the originals are what's edited. Answers with the copy's page. */
+export function assemble(dir: string, shape: string) {
+  const to = path.join(workOf(dir).edit, shape);
   fs.rmSync(to, { recursive: true, force: true });
-  fs.mkdirSync(to, { recursive: true });
-  const look = path.resolve(path.dirname(edit), '..', '..', 'shared');
-  if (fs.existsSync(look)) fs.cpSync(look, to, { recursive: true });
-  fs.copyFileSync(path.join(import.meta.dirname, '..', 'cuts.js'), path.join(to, 'cuts.js'));
+  fs.cpSync(path.join(dir, shape), to, { recursive: true });
+  const page = path.join(to, 'index.html');
+  const shared = path.join(to, 'assets', 'shared-copy');
+  fs.mkdirSync(shared, { recursive: true });
+  fs.copyFileSync(path.join(import.meta.dirname, '..', 'cuts.js'), path.join(shared, 'cuts.js'));
+  // What the editing tool asks of a project.
+  const { place } = filmOfFolder(dir);
+  fs.writeFileSync(path.join(to, 'meta.json'), JSON.stringify({ id: place.replaceAll('/', '-'), name: place }));
+  const system = /<html\b[^>]*\sdata-system="([\w-]+)"/.exec(fs.readFileSync(page, 'utf8'))?.[1];
+  if (system) {
+    const assets = path.join(ROOT, 'src', 'systems', system, 'assets');
+    const look = path.join(assets, 'film', 'look.css');
+    if (!fs.existsSync(look)) throw new Error(`${system} has no look for films: src/systems/${system}/assets/film/look.css.`);
+    fs.copyFileSync(look, path.join(shared, 'look.css'));
+    if (fs.existsSync(path.join(assets, 'fonts'))) fs.cpSync(path.join(assets, 'fonts'), path.join(shared, 'fonts'), { recursive: true });
+  }
+  return page;
 }
 
 /** The takes with a picture still to be drawn. With `again`, those takes' pictures are forgotten first. */
@@ -59,7 +72,7 @@ export async function drawStills(take: Take, file: string, shapes: string[], url
   const its = shapes.map(shape => ({ shape, html: fs.readFileSync(path.join(dir, shape, 'index.html'), 'utf8') })).filter(e => takesOf(e.html).includes(name));
   let left = its.flatMap(e => stillsFrom(e.html, name).map(s => ({ ...s, shape: e.shape }))).filter(s => !fs.existsSync(keptAs(dir, name, s.shape, s.moment)));
   if (!left.length) return;
-  fs.mkdirSync(path.join(dir, 'out', '.board'), { recursive: true });
+  fs.mkdirSync(path.join(workOf(dir).footage, '.board'), { recursive: true });
   const taken: { still: (typeof left)[number]; page: Buffer; frame: number }[] = [];
   const track = await record(take, {
     base: url,
@@ -102,11 +115,11 @@ const SHOW = `(t => {
 export async function storyboard(dir: string, edits: Edit[], as?: string) {
   const pages = edits.map(edit => {
     const html = fs.readFileSync(edit.file, 'utf8');
-    share(edit.file);
+    const assembled = assemble(dir, edit.shape);
     const pictures = Object.fromEntries(takesOf(html).flatMap(take => stillsFrom(html, take).map(s => [s.i, pathToFileURL(keptAs(dir, take, edit.shape, s.moment)).href])));
-    return { ...edit, html, pictures };
+    return { shape: edit.shape, file: assembled, html, pictures };
   });
-  const out = rendersOf(dir);
+  const out = workOf(dir).renders;
   fs.mkdirSync(out, { recursive: true });
   const browser = await launch();
   try {
@@ -115,7 +128,7 @@ export async function storyboard(dir: string, edits: Edit[], as?: string) {
       const page = await browser.newPage({ viewport: size, deviceScaleFactor: 2 / 3 });
       // The editing tool makes this before an edit's own script runs.
       await page.addInitScript('window.__timelines = {}');
-      const draft = path.join(path.dirname(file), '.board.html');
+      const draft = path.join(path.dirname(file), 'board.html');
       fs.writeFileSync(draft, withStills(html, pictures));
       const named = `${shape}-board${as ? `-${as}` : ''}`;
       const board: Board = { length: filmOf(html).length, shots: [] };

@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { clamp, follow, plan, whole } from './camera.ts';
 import { dueAt, filmOf, inStep, stillsFrom, takesOf, unreached, withStills } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
-import type { Step, Track } from './take.ts';
+import type { Step, Track } from './lib/take.ts';
+import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
 
 const viewport = { width: 1920, height: 1080 };
 const wide = { width: 1920, height: 1080 };
@@ -91,4 +92,14 @@ test('a storyboard shows each shot where its footage would be', () => {
   const html = withStills(`${shot('tiles')}<video src="logo.mp4"></video>`, { 0: 'one.jpg' });
   assert.match(html, /^<img data-shot id="one" src="one.jpg" data-start="0"/);
   assert.match(html, /<video src="logo.mp4">/);
+});
+
+test('a film is named by its place in its prototype', () => {
+  const at = (inside: string) => filmOfFolder(`${ROOT}/src/prototypes/ada/launch/${inside}`);
+  assert.deepEqual(at('films/_film/hero'), { prototype: 'ada/launch', place: 'launch/films/hero' });
+  assert.equal(at('films/_film/hero-dark').place, 'launch/films/hero-dark');
+  assert.equal(at('early-versions/_film/street').place, 'launch/films/early-versions-street');
+  assert.throws(() => at('films/hero'), /isn't one/);
+  assert.throws(() => filmOfFolder(`${ROOT}/films/_film/hero`), /isn't one/);
+  assert.throws(() => filmNamed('ada/no-such-film'), /no film/);
 });

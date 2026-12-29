@@ -39,8 +39,8 @@ before is picked:
 - **Rough cut** and **final**: `import film from '../../hosted-media/films/<visual>-v02.mp4'`, then
   `<Frame format={format}><Film src={film} size={formatOf(format)} still={visual.still} label='…' /></Frame>`.
 
-`Film` and `Storyboard` come from `@module/film`. Put a stage's file there with `make.ts`'s `--to`, which copies what it made into the
-prototype and puts a storyboard's pictures inside it: `--to <person>/<prototype>/<visual>-v02`.
+`Film` and `Storyboard` come from `@module/film`. Put a stage's file there with `pnpm film`'s `--to`, which copies what it made into the
+prototype and puts a storyboard's pictures inside it: `--to <visual>-v02`. The film's script is in `_film/<visual>/`, beside the visual.
 
 Each round the person reviews is a version, never drawn over: keep its file under its own name (`--to …-v02`), and put what they said about the round before in that version's `direction`. Fixes made before they've seen it
 are drawn in place.

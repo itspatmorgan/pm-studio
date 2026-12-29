@@ -102,7 +102,7 @@ function ready(room: string) {
 
 /** A folder other tools of the studio write to, such as a film's cuts, made if it isn't there. */
 export function where(room: string, place: string) {
-  if (!/^[a-z0-9][\w-]*(\/[a-z0-9][\w-]*)*$/i.test(place)) throw new Error(`"${place}" isn't a place in the cutting room, such as films/launch.`);
+  if (!/^[a-z0-9][\w-]*(\/[a-z0-9][\w-]*)*$/i.test(place)) throw new Error(`"${place}" isn't a place in the cutting room, such as launch/films/hero.`);
   ready(room);
   const dir = path.join(room, place);
   fs.mkdirSync(dir, { recursive: true });
@@ -188,8 +188,8 @@ export function promote(root: string, room: string, piece: string, to: string, d
 /** Whether Git holds anything at a path, which then can't be moved out as an experiment. */
 export const tracked = (root: string, full: string) => git(root, 'ls-files', '--', full).trim() !== '';
 
-// Heavy folders that belong here. Films keep their working files beside their takes (../film/README.md).
-const BELONGS = /^(dist|films|\.trash|\.claude\/worktrees|public\/prototypes)(\/|$)|(^|\/)hosted-media(\/|$)/;
+// Heavy folders that belong here.
+const BELONGS = /^(dist|\.trash|\.claude\/worktrees|public\/prototypes)(\/|$)|(^|\/)hosted-media(\/|$)/;
 const CACHE = 'node_modules/.cache';
 // The studio's own caches and its tools'. Anything else there was put there by hand.
 const CACHES = /^(studio-.+|wrangler)$/;

@@ -18,7 +18,7 @@ pnpm cutting-room view <experiment>            a page to hear, watch and compare
 pnpm cutting-room promote <file> --to <prototype>   put a chosen piece in its hosted media, and note where it went
   --as <name>      under another name
   --replace        in place of a different file with that name
-pnpm cutting-room where <place>                a folder for a tool to write to, such as films/launch`;
+pnpm cutting-room where <place>                a folder for a tool to write to, such as launch/films/hero`;
 const root = fileURLToPath(new URL('../../../../', import.meta.url)).replace(/\/$/, '');
 
 /** The experiments: each project's folders, by their path in the room. */
@@ -124,6 +124,7 @@ try {
     } else if (first === 'where') {
       only();
       console.log(where(room, second));
+      follow(root, room);
     } else {
       only('from', 'date', 'new');
       start(room, first, second, values);

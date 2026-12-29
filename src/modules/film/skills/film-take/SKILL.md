@@ -6,8 +6,8 @@ description: Film a prototype or a Studio page from a script and cut the takes i
 Read the module's [README](../../README.md) first, with what past films taught.
 
 1. Agree what the video shows, where it will be seen (wide, screen, square or tall) and how long it runs. Use only real work and true words. With Visuals on, follow its Reel type (`src/systems/uads/skills/reel/SKILL.md`), or Demo clip (`src/systems/uads/skills/demo-clip/SKILL.md`) for one feature in a square, for how to compose it.
-2. Write each take as `films/<film>/<name>.take.ts`. Mark the moments an edit will cut to.
-3. Write an edit for each shape in `films/<film>/<shape>/index.html`, starting from the first reel's. Start each shot from a mark with `data-from`.
+2. Write each take in the prototype, as `films/_film/<film>/<name>.take.ts`. Mark the moments an edit will cut to.
+3. Write an edit for each shape in `films/_film/<film>/<shape>/index.html`, starting from another film's. Start each shot from a mark with `data-from`.
    Say what happens in each shot with `data-about`, and join shots with `data-enter` only where a cut has a reason (the README's table).
 4. **Storyboard**: make it with `--board`, look at every picture, and show it. Change it until the person says yes. Don't film before then.
 5. **Rough cut**: make it with `--rough` and show it, for the pace. Look first at the `<shape>-rough-sheet.jpg` it names for pages still loading, steps that did nothing and controls that aren't part of the story, and read the problems it prints. Change it until they say yes.

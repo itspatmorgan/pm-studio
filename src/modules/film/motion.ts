@@ -1,4 +1,4 @@
-import type { Point } from './take.ts';
+import type { Point } from './lib/take.ts';
 
 // How a hand moves the pointer, and how a finger scrolls.
 
