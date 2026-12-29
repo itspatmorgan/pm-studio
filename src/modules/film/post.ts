@@ -1,5 +1,6 @@
-// A post's words as X shows and counts them, for the page a thread is looked over on (node/review.ts).
-const LINK = /https?:\/\/[^\s]+/g;
+// A post's words as X shows and counts them, for the page a thread is looked over on (node/review.ts). The page has these same functions,
+// so each uses only what's exported here.
+export const LINK = /https?:\/\/[^\s]+/g;
 
 /** The most a post holds. */
 export const LIMIT = 280;
@@ -13,6 +14,7 @@ export function postLength(words: string) {
 
 /** A link as it's shown: no https://, and only the start of a long path. */
 export function linkShown(link: string) {
+  if (!URL.canParse(link)) return link;
   const { host, pathname, search } = new URL(link);
   const rest = `${pathname}${search}`.replace(/^\/$/, '');
   return `${host.replace(/^www\./, '')}${rest.length > 15 ? `${rest.slice(0, 15)}…` : rest}`;

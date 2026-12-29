@@ -9,6 +9,7 @@ import { along, frameMs, travel } from './motion.ts';
 import { captionsOf, laidOut, loudnessOf, shotsOf, soundsOf, summaryOf, worries } from './timeline.ts';
 import type { Step, Track } from './lib/take.ts';
 import { editsIn, editsOf } from './node/edits.ts';
+import { reviewServer } from './node/review.ts';
 import { sizesOf } from './node/sizes.ts';
 import { noted, versionSource } from './node/version.ts';
 import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
@@ -226,4 +227,27 @@ test('a post is shown and counted as X does', () => {
   assert.equal(linkShown('https://www.example.com/'), 'example.com');
   assert.equal(linkShown('https://github.com/ada-lovelace/engine'), 'github.com/ada-lovelace/e…');
   assert.equal(postHtml('<b> by @ada'), '&lt;b&gt; by <a href="https://x.com/ada" target="_blank" rel="noreferrer">@ada</a>');
+});
+
+test('a review saves a post to its own file, and only what its page asks for', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-review-'));
+  fs.mkdirSync(path.join(dir, '01-hook'));
+  const file = path.join(dir, '01-hook', 'words.md');
+  fs.writeFileSync(file, 'Before\n');
+  const server = reviewServer(dir, [{ name: '01-hook', at: '01-hook/wide', cut: '01-hook', shape: 'wide', file: '' }]);
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const put = async (body: object, { name = '01-hook', from = origin } = {}) =>
+    (await fetch(`${origin}/words/${name}`, { method: 'PUT', headers: { 'content-type': 'application/json', origin: from }, body: JSON.stringify(body) })).status;
+  try {
+    assert.equal(await put({ words: 'After', was: 'Before' }), 200);
+    assert.equal(fs.readFileSync(file, 'utf8'), 'After\n');
+    assert.equal(await put({ words: 'Late', was: 'Before' }), 409);
+    assert.equal(await put({ words: 'Theirs', was: 'After' }, { from: 'https://example.com' }), 403);
+    assert.equal(await put({ words: 'Lost', was: '' }, { name: '..%2F..%2Fother' }), 404);
+    assert.equal(fs.readFileSync(file, 'utf8'), 'After\n');
+  } finally {
+    server.close();
+    fs.rmSync(dir, { recursive: true });
+  }
 });

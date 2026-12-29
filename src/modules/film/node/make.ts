@@ -29,7 +29,7 @@ const HELP = `pnpm film <film> <stage>
   --final                the film, at its edit's own frame rate (30 unless its root has data-fps)
   --clear                deletes its footage and the sheets to look over, once the film is done. Making it again films every take
   --captions             prints what a page says beside the film, and when, from the edit's data-caption
-  --review               one page with every film of a set, in order, with the words around each. Opens it
+  --review               one page with every film of a set, in order, with the words around each to read and edit. Opens it, and runs until stopped
   --new                  starts a film: a take and an edit to fill in, for the shapes named
 
   --dark                 with any stage: the same film in dark, beside the light one, to look at. It isn't a version: a final one is what Export uses
@@ -264,7 +264,7 @@ export async function makeFilm(args: string[]) {
       await storyboard(dir, edits, values.dark, values.as);
     }
     else if (values.clear) clear(dir);
-    else if (values.review) reviewPage(dir, edits);
+    else if (values.review) await reviewPage(dir, edits);
     else if (values.captions)
       for (const { name, file } of edits) {
         const html = readEdit(file);

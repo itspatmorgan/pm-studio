@@ -120,7 +120,8 @@ pnpm film ada/launch/making-of/thread --review
 ```
 
 `--review` makes one page that reads as the thread will on X: each film under its words, playing muted as it reaches the middle, with links and length as X shows and counts them.
-The words are `words.md` in each film's folder, and who posts them is `posted-by.json` in the set's: `{ "name", "handle", "picture" }`, the picture beside it.
+Click a post's words to edit them there. They're saved as they're typed to `words.md` in the film's folder, and counted against X's limit. It runs until it's stopped, so start it in
+the background, and read `words.md` again before using or changing the words: someone may have edited them since. Who posts them is `posted-by.json` in the set's: `{ "name", "handle", "picture" }`, the picture beside it.
 
 ### Given the whole job
 
