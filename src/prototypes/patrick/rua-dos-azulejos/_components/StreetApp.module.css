@@ -42,13 +42,16 @@
   pointer-events: none;
 }
 
-.beforeDawn .dawn {
-  opacity: 1;
+.beforeDawn {
+  /* Not quite 1: behind something solid the browser skips drawing the street, and would start on it as the dark lifts */
+  opacity: 0.99;
 }
 
 .world {
   position: absolute;
   inset: 0;
+  /* Keeps the street as it was first drawn while the camera moves over it, so it isn't drawn again at each new size */
+  will-change: transform;
 }
 
 .arriving .world {
@@ -56,15 +59,10 @@
   pointer-events: none;
 }
 
-.dockAnchor {
-  transition: opacity 700ms var(--ease-standard), translate 900ms var(--ease-standard);
-}
-
 .arriving .dockAnchor,
 .arriving .emptyLotPill,
 .arriving .explore {
   opacity: 0;
-  translate: 0 20px;
 }
 
 .arriving .dockSurface {
@@ -134,7 +132,6 @@
   position: absolute;
   inset: 0;
   background-color: var(--sky);
-  transition: background-color 700ms var(--ease-standard);
 }
 
 /* The scroller reaches down over the road, so the road scrolls with the houses, on the same layer: kept in step by
@@ -166,7 +163,6 @@
   background: rgb(73, 69, 63);
   filter: var(--light);
   pointer-events: none;
-  transition: filter 700ms var(--ease-standard);
 }
 
 /* The light's color, multiplied into each part's own picture rather than blended over what's behind */
@@ -175,7 +171,6 @@
   background-color: var(--tint);
   background-blend-mode: multiply;
   background-repeat: repeat;
-  transition: background-color 700ms var(--ease-standard);
 }
 
 .roadKerb {
@@ -240,6 +235,13 @@
    --sky is the sky's color at the very top, --tint is multiplied over a photo, and --light follows it. The light falls
    on each house, not the street as a whole, so one can catch more of it than its neighbors. Every --light lists the same
    functions, so one fades into the next. */
+/* The lamps and drainpipes are graded as the houses are, but at night they have no lamplight of their own to stand in. */
+.sunDay,
+.sunGolden,
+.sunDusk {
+  --metal: var(--light);
+}
+
 .sunDay {
   --sky: #5f9bd3;
   --tint: #e9f1ff;
@@ -268,6 +270,7 @@
 /* Night is dusk with the sky gone and people home. The house is dark but for the lamps, whose pools are .lit's
    gradient, so the grade itself stays near full light. */
 .sunNight {
+  --metal: brightness(0.4) contrast(1.02) saturate(0.8);
   --sky: #060a16;
   --tint: #ffffff;
   --light: brightness(1) contrast(1.02) saturate(0.94);
@@ -276,8 +279,7 @@
 }
 
 .housePhotoFrame,
-.emptyLotFrame,
-.partyWallJoint {
+.emptyLotFrame {
   filter: var(--light);
   transition: filter 700ms var(--ease-standard);
 }
@@ -288,58 +290,36 @@
   filter: none;
 }
 
-/* An open scene's next light, over its last one */
-/* The light that has arrived, in the frame's flow, so the frame keeps its picture's size */
-.settledLight {
-  display: contents;
+/* A change of light or weather is one picture fading into the next (_lib/lightFade.ts), so what's under it goes straight to
+   the new light. */
+.root[data-changing],
+.root[data-changing] *,
+.root[data-changing] *::before,
+.root[data-changing] *::after {
+  transition: none !important;
 }
 
-.newLight {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  animation: lightArrives 700ms var(--ease-standard);
-  pointer-events: none;
-}
-
-@keyframes lightArrives {
-  from {
-    opacity: 0;
-  }
-}
-
-/* What falls on a house beside the light itself: the light's color, and the sun or a street lamp when it's the one you're on. */
+/* What falls on a house beside the light itself: the light's color, the night, and the sun or the lamps. Each has its own
+   layer, because a gradient or a blend can't fade into another. They go by --shown, a number (_lib/shown.ts), not by a
+   transition of opacity: Safari's engine takes a layer whose opacity is moving out of the picture it's blended with, and
+   it hung over the wall as fog. */
 .lit > div:first-child::before,
-.lit > div:first-child::after {
+.sunNight .lit > div:first-child::after,
+.streetLight::before,
+.streetLight::after {
+  --shown: 1;
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  opacity: 0;
-  transition: opacity 700ms var(--ease-standard);
+  opacity: var(--shown);
+  transition: --shown 700ms var(--ease-standard);
   pointer-events: none;
 }
 
 .lit > div:first-child::before {
   background-color: var(--tint);
   mix-blend-mode: multiply;
-  opacity: 1;
-  transition: background-color 700ms var(--ease-standard), opacity 700ms var(--ease-standard);
-}
-
-.lit > div:first-child::after {
-  background: linear-gradient(116deg, rgba(255, 214, 140, 0.62) 0%, rgba(255, 206, 128, 0.34) 46%, rgba(255, 196, 120, 0) 82%);
-  mix-blend-mode: soft-light;
-}
-
-.sunDusk .lit > div:first-child::after {
-  /* From the lamp at each corner */
-  --glow: rgba(255, 190, 96, 1) 0%, rgba(255, 168, 78, 0.62) 34%, rgba(255, 150, 60, 0) 100%;
-  background:
-    radial-gradient(66% 50% at 0% 54%, var(--glow)),
-    radial-gradient(66% 50% at 100% 54%, var(--glow));
-  opacity: 0.8;
 }
 
 /* After dark the house takes its light from the lamp at each corner, so each pool shows its tiles in their own color. */
@@ -350,12 +330,33 @@
     rgb(46, 53, 80);
   background-blend-mode: screen;
   mix-blend-mode: multiply;
-  opacity: 1;
 }
 
-.sunNight .partyWallJoint,
-.sunNight .lanternFrame {
-  filter: brightness(0.4) contrast(1.02) saturate(0.8);
+/* The sun on the house you're on, and the lamps on every house at blue hour */
+.streetLight {
+  display: contents;
+}
+
+.streetLight::before,
+.streetLight::after {
+  --shown: 0;
+  mix-blend-mode: soft-light;
+}
+
+.streetLight::before {
+  background: linear-gradient(116deg, rgba(255, 214, 140, 0.62) 0%, rgba(255, 206, 128, 0.34) 46%, rgba(255, 196, 120, 0) 82%);
+}
+
+.streetLight::after {
+  /* From the lamp at each corner */
+  --glow: rgba(255, 190, 96, 1) 0%, rgba(255, 168, 78, 0.62) 34%, rgba(255, 150, 60, 0) 100%;
+  background:
+    radial-gradient(66% 50% at 0% 54%, var(--glow)),
+    radial-gradient(66% 50% at 100% 54%, var(--glow));
+}
+
+.sunDusk:not(.sunNight) .streetLight::after {
+  --shown: 0.8;
 }
 
 /* Over the night's shade, which falls on the wall and not on the light inside */
@@ -363,13 +364,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  opacity: 0;
-  transition: opacity 900ms var(--ease-standard);
   pointer-events: none;
-}
-
-.windowsLit {
-  opacity: 1;
 }
 
 .windowsPhoto {
@@ -391,7 +386,6 @@
 .roofCut {
   background-color: var(--sky);
   mask-size: 100% 100%;
-  transition: background-color 700ms var(--ease-standard);
 }
 
 /* After dark, the house being designed, or open beside its tile, is lit well enough to judge its colors by. */
@@ -402,12 +396,17 @@
 
 .designing .sunDusk .emptyLot > div:first-child::before,
 .sunDusk .openHouse > div:first-child::before {
-  opacity: 0.12;
+  --shown: 0.12;
 }
 
-.designing .sunDusk .emptyLot > div:first-child::after,
-.sunDusk .openHouse > div:first-child::after {
-  opacity: 0.4;
+.designing .sunDusk:not(.sunNight) .emptyLot .streetLight::after,
+.sunDusk:not(.sunNight) .openHouse .streetLight::after {
+  --shown: 0.4;
+}
+
+.designing .sunNight .emptyLot > div:first-child::after,
+.sunNight .openHouse > div:first-child::after {
+  --shown: 0.4;
 }
 
 /* The house you're on catches the light, and a cloud passes over the rest. The open scenes don't change: there's
@@ -421,8 +420,9 @@
     filter: var(--light-lit);
   }
 
-  .strolling .lit:has(.houseHitButton:hover) > div:first-child::after {
-    opacity: 1;
+  .strolling:not(.sunDusk) .lit:has(.houseHitButton:hover) .streetLight::before,
+  .strolling.sunDusk:not(.sunNight) .lit:has(.houseHitButton:hover) .streetLight::after {
+    --shown: 1;
   }
 }
 
@@ -434,8 +434,9 @@
   filter: var(--light-lit);
 }
 
-.strolling .lit:has(.houseHitButton:focus-visible) > div:first-child::after {
-  opacity: 1;
+.strolling:not(.sunDusk) .lit:has(.houseHitButton:focus-visible) .streetLight::before,
+.strolling.sunDusk:not(.sunNight) .lit:has(.houseHitButton:focus-visible) .streetLight::after {
+  --shown: 1;
 }
 
 /* With a house open, the light and the focus fall away from it on both sides, so there is no line where the street
@@ -537,6 +538,11 @@
   background: #1c2026;
 }
 
+/* Out of the opening's sight: drawn once the camera has stopped, so it has less to carry. */
+.offstage {
+  visibility: hidden;
+}
+
 /* Their words sit a little to one side of the photo's middle, and a phone has room only for the words. */
 .startSlot {
   scroll-margin-left: -2.2vh;
@@ -615,6 +621,8 @@
 .nearWall {
   position: relative;
   height: 100%;
+  /* Keeps the pillar's shade on the wall. Without it, Safari's engine can draw the shade itself, in white. */
+  isolation: isolate;
 }
 
 /* After sunset the picture's pillar keeps the light it was painted in, where the houses' takes the hour's color and
@@ -654,16 +662,11 @@
   width: auto;
   transform-origin: 0 0;
   translate: calc(-3% + var(--past, 0) * -11%) -1%;
+  /* The opening's camera moves this from its closest (NEAR in StreetApp.tsx) */
   scale: 1.08;
-  transition: scale 3600ms cubic-bezier(0.6, 0, 0.16, 1);
   animation:
     branchSways 11s ease-in-out infinite alternate,
     leavesStir 4.7s ease-in-out infinite alternate;
-}
-
-/* Close to the sign the branch is closer still, so it falls away fastest as the camera pulls back. */
-.upClose .nearBranch {
-  scale: 1.34;
 }
 
 @keyframes cloudsPass {
@@ -761,19 +764,19 @@
 .drainpipe,
 .lantern {
   height: 100%;
+  filter: var(--metal);
   background: var(--photo) 0 0 / 100% 100% var(--tint);
   background-blend-mode: multiply;
   mask: var(--photo) 0 0 / 100% 100%;
-  transition: background-color 700ms var(--ease-standard);
 }
 
 /* Once this light's own pictures are drawn (_lib/tinted.ts), they replace the tint and mask, which Safari can drop for
    a frame while the street moves. */
 .cutouts .drainpipe,
 .cutouts .lantern {
+  filter: none;
   background: var(--cut) 0 0 / 100% 100% no-repeat;
   mask: none;
-  transition: background-image 700ms var(--ease-standard);
 }
 
 /* Their shadows on the wall: close behind the pipe, and wider under the lamp, which stands out from it */
@@ -811,8 +814,6 @@
   position: relative;
   z-index: 0;
   height: 100%;
-  filter: var(--light);
-  transition: filter 700ms var(--ease-standard);
 }
 
 /* The same lamp with its glass lit, over the unlit one */
@@ -822,7 +823,6 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 900ms var(--ease-standard);
 }
 
 .lamp::before {
@@ -841,9 +841,10 @@
     rgba(255, 150, 60, 0) 100%
   );
   mix-blend-mode: screen;
-  opacity: 0;
+  --shown: 0;
+  opacity: var(--shown);
   transform: translate(-50%, -50%);
-  transition: opacity 900ms var(--ease-standard);
+  transition: --shown 900ms var(--ease-standard);
 }
 
 /* Its light on the pavement below */
@@ -858,7 +859,6 @@
   mix-blend-mode: screen;
   opacity: 0;
   transform: translateX(-50%);
-  transition: opacity 900ms var(--ease-standard);
 }
 
 .sunDusk .lamp::after {
@@ -874,14 +874,14 @@
 }
 
 .sunDusk .lamp::before {
-  opacity: 0.82;
+  --shown: 0.82;
 }
 
 /* Both lamps of the house you're on burn a little brighter */
 @media (hover: hover) {
   .strolling.sunDusk .lit:has(.houseHitButton:hover) .lamp::before,
   .strolling.sunDusk > :has(+ .lit .houseHitButton:hover) .lamp::before {
-    opacity: 1;
+    --shown: 1;
   }
 }
 
@@ -928,8 +928,10 @@
   color: var(--color-on-primary);
   white-space: nowrap;
   transform: translate(-50%, -50%);
-  transition: opacity 240ms ease, translate 900ms var(--ease-standard);
+  transition: opacity 240ms ease;
   pointer-events: none;
+  /* Always a layer of its own, so the street around it isn't drawn again as it comes and goes */
+  will-change: opacity;
 }
 
 .emptyLotPillHidden {
@@ -953,7 +955,8 @@
   right: 24px;
   z-index: 24;
   transform: translateY(-50%);
-  transition: opacity 500ms ease 500ms, translate 900ms var(--ease-standard) 500ms;
+  transition: opacity 500ms ease 500ms;
+  will-change: opacity;
 }
 
 /* In a wide window it stands on the page rather than the house, so it's 43.1% down the street, which ends --below the
@@ -979,6 +982,7 @@
   transition: opacity 300ms ease, visibility 0s 300ms;
 }
 
+/* It makes way for the controls. */
 @keyframes soundHintArrives {
   from {
     opacity: 0;
@@ -1044,9 +1048,11 @@
 }
 
 /* Continuous Foreground Atmosphere */
+/* This and the wires keep the width they had in the opening, --led pixels wider than the window (StreetApp.tsx). Fitted to
+   the window again as it lands, they'd change shape in view. */
 .sunWashOverlay {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 calc(-1 * var(--led, 0px));
   z-index: 7;
   pointer-events: none;
   background: linear-gradient(
@@ -1062,7 +1068,7 @@
 .tramWireOverlay {
   position: absolute;
   top: 0;
-  left: 0;
+  left: calc(-1 * var(--led, 0px));
   right: 0;
   height: 36%;
   z-index: 8;
@@ -1101,23 +1107,9 @@
   margin: 0;
 }
 
-.signPaint {
+.brushedWords {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.signStroke {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: signBrush 1s cubic-bezier(0.45, 0.1, 0.4, 1) forwards;
-}
-
-@keyframes signBrush {
-  to {
-    stroke-dashoffset: 0;
-  }
+  pointer-events: none;
 }
 
 /* ============================================================================
@@ -1173,9 +1165,7 @@
 .dockSurface {
   position: relative;
   pointer-events: auto;
-  background: color-mix(in srgb, var(--color-surface-container-low) 96%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--color-surface-container-low);
   box-shadow: var(--shadow-3);
   border-radius: var(--radius-xl);
   transform-origin: bottom center;
@@ -1185,7 +1175,7 @@
 
 /* A floating toolbar, a step up from the sheets it opens */
 .dockBar {
-  background: color-mix(in srgb, var(--color-surface-container) 96%, transparent);
+  background: var(--color-surface-container);
 }
 
 .dockSurfaceExpanded {
@@ -1995,11 +1985,6 @@
   padding: 0;
 }
 
-.pigmentLabel {
-  color: var(--color-on-surface-variant);
-  margin-left: 2px;
-}
-
 .actionGroup {
   display: inline-flex;
   align-items: center;
@@ -2144,16 +2129,10 @@
 }
 
 /* No sun breaks through the cloud: a low mist instead, thickest far up the street */
-.sunWashOverlay {
-  transition: opacity 700ms var(--ease-standard), background-color 700ms var(--ease-standard);
-}
-
-/* A color and a shape apart, since a color fades into the next light's and a gradient only jumps */
 .raining .sunWashOverlay {
   background: rgb(var(--mist));
   mask: linear-gradient(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.04));
   mix-blend-mode: normal;
-  animation: wetArrives 1400ms var(--ease-standard);
 }
 
 .raining .sunNight.sunWashOverlay {
@@ -2188,14 +2167,6 @@
     );
   mix-blend-mode: screen;
   pointer-events: none;
-  transition: background-color 700ms var(--ease-standard);
-  animation: wetArrives 1400ms var(--ease-standard);
-}
-
-@keyframes wetArrives {
-  from {
-    opacity: 0;
-  }
 }
 
 /* The street the house is reflected in: from where it meets the pavement down, as tall again as the house, faded and
@@ -2216,7 +2187,6 @@
     repeating-linear-gradient(rgb(0 0 0) 0, rgb(0 0 0 / 0.7) 7px, rgb(0 0 0) 13px),
     repeating-linear-gradient(rgb(0 0 0 / 0.75) 0, rgb(0 0 0) 9px, rgb(0 0 0 / 0.75) 23px);
   mask-composite: intersect;
-  animation: wetArrives 1400ms var(--ease-standard);
 }
 
 .puddleMirror {
@@ -2227,7 +2197,6 @@
   height: 100%;
   transform: scaleY(-1);
   filter: blur(1.6px) brightness(1);
-  transition: filter 700ms var(--ease-standard);
 }
 
 .puddleMirror > div {
@@ -2248,14 +2217,12 @@
   z-index: 1;
   pointer-events: none;
   mix-blend-mode: multiply;
-  transition: opacity 700ms var(--ease-standard), background-color 700ms var(--ease-standard);
 }
 
 .puddleMirror > div::before {
   background-color: var(--tint);
 }
 
-/* Each light's grade is its own layer, faded in and out with the houses' */
 .puddleMirror > div::after {
   background: rgb(60, 66, 96);
   opacity: 0;
@@ -2280,10 +2247,6 @@
 }
 
 /* Wet stones are darker, and shine where they catch the light */
-.road {
-  transition: filter 700ms var(--ease-standard), opacity 700ms var(--ease-standard);
-}
-
 .raining .road {
   z-index: 8;
 }
@@ -2309,7 +2272,6 @@
   filter: blur(2px);
   opacity: 0;
   transform: translateX(-50%);
-  transition: opacity 900ms var(--ease-standard);
 }
 
 .raining .sunDusk .lampWet {
@@ -2325,7 +2287,6 @@
   height: 100%;
   pointer-events: none;
   transition: opacity 700ms var(--ease-standard);
-  animation: wetArrives 1400ms var(--ease-standard);
 }
 
 .rainAway {

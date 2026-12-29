@@ -1,3 +1,4 @@
+import { whenQuiet } from './opening';
 // How the street's sound is put together, shared by the street (streetSound.ts) and the Sound view (soundDesk.ts), so
 // what's judged there is what visitors hear.
 
@@ -326,10 +327,9 @@ function space(ctx: BaseAudioContext, out: AudioNode) {
   };
   /** Makes the rooms for these lengths ahead, one at a time while the page is quiet. */
   const prepare = (sizes: number[]) => {
-    const soon = globalThis.requestIdleCallback ?? ((then: () => void) => setTimeout(then, 1200));
     const left = sizes.filter(size => !rooms.has(size));
     if (!left.length) return;
-    soon(() => {
+    whenQuiet(() => {
       roomOf(left[0]!);
       prepare(left.slice(1));
     });

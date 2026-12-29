@@ -281,27 +281,28 @@
   outline: none;
 }
 
+/* The color fades, not the layer's opacity: Safari lifts a fading layer and the icon over it onto layers of their own while it
+   lasts, and rounds the icon to another pixel, so it wiggled. */
 .material-theme .state-layer::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: currentColor;
-  opacity: 0;
+  background: transparent;
   pointer-events: none;
-  transition: opacity var(--duration-effects-fast) var(--ease-effects-fast);
+  transition: background-color var(--duration-effects-fast) var(--ease-effects-fast);
 }
 
 .material-theme .state-layer:hover::before {
-  opacity: var(--state-hover);
+  background: color-mix(in srgb, currentColor var(--state-hover), transparent);
 }
 
 .material-theme .state-layer:is(:focus-visible, :active)::before {
-  opacity: var(--state-pressed);
+  background: color-mix(in srgb, currentColor var(--state-pressed), transparent);
 }
 
 .material-theme .state-layer:is(:disabled, [data-disabled])::before {
-  opacity: 0;
+  background: transparent;
 }
 
 .material-theme .state-layer:focus-visible {

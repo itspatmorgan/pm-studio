@@ -33,15 +33,21 @@ async function askLisbon(): Promise<boolean | null> {
   }
 }
 
-/** Lisbon's rain now. Dry until it's known, and dry if it can't be. `asks` false keeps it dry and asks no one. */
-export function useLisbonRain(asks: boolean) {
+/**
+ * Lisbon's rain now, and whether that's known yet. Dry until it's known, and dry if it can't be. `asks` false keeps it
+ * dry and asks no one, which is known from the start.
+ */
+export function useLisbonRain(asks: boolean): { rain: boolean; known: boolean } {
   const [rain, setRain] = useState(false);
+  const [known, setKnown] = useState(!asks);
   useEffect(() => {
     if (!asks) return undefined;
     let live = true;
     const ask = () =>
       void askLisbon().then(answer => {
-        if (live && answer !== null) setRain(answer);
+        if (!live) return;
+        if (answer !== null) setRain(answer);
+        setKnown(true);
       });
     ask();
     const id = window.setInterval(ask, EVERY);
@@ -50,5 +56,5 @@ export function useLisbonRain(asks: boolean) {
       window.clearInterval(id);
     };
   }, [asks]);
-  return rain;
+  return { rain, known };
 }
