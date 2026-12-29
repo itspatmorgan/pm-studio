@@ -1826,9 +1826,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       probe.hidden = true;
       lit.className = sunClassOf(light);
       rootRef.current?.parentElement?.appendChild(probe);
-      const tint = getComputedStyle(lit).getPropertyValue('--tint').trim();
+      const read = getComputedStyle(lit);
+      const [tint, metal] = ['--tint', '--metal'].map(name => read.getPropertyValue(name).trim()) as [string, string];
       probe.remove();
-      style = Promise.all([tintCutout(drainpipe1, tint, 1600), tintCutout(drainpipe2, tint, 1600), tintCutout(lantern, tint, 320)]).then(
+      style = Promise.all([tintCutout(drainpipe1, tint, metal, 1600), tintCutout(drainpipe2, tint, metal, 1600), tintCutout(lantern, tint, metal, 320)]).then(
         ([pipe1, pipe2, lamp]) => ({ '--pipe-1': `url(${pipe1})`, '--pipe-2': `url(${pipe2})`, '--lantern-cut': `url(${lamp})` }) as CSSProperties,
         () => ({}),
       );
