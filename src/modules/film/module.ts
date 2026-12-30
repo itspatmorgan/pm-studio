@@ -13,6 +13,9 @@ export default {
   optional: true,
   settings: { group: 'prototyping', order: 7 },
   dependencies: { dialkit: '3.0.0' },
-  worksWith: { 'cutting-room': 'Keeps footage, cuts and storyboards in the cutting room, outside the studio.' },
+  worksWith: {
+    'cutting-room': 'Keeps footage, cuts and storyboards in the cutting room, outside the studio.',
+    media: 'Keeps a copy of a video’s footage for other computers, and downloads it when they work on the video.',
+  },
   instructions: [{ path: 'skills/film-take/', when: 'asks for a video, clip, reel or screen recording of a prototype or a Studio page' }],
 } satisfies ModuleSpec;

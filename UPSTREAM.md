@@ -87,6 +87,12 @@ An agent reads what the person has open and selected with `pnpm studio here`, an
 - **What each page adds**: `DocumentEditor.tsx` (package 8), `Canvas.tsx` and `agent.ts` in Canvas, and `VisualPage.tsx` in Visuals.
 - **Guidance**: `src/platform/AGENTS.md`, the `use-canvas` skill, and the Manual's `agent.md`.
 
+## 10. Sources in Media
+
+What a hosted file was made from is kept for everyone and downloaded only when asked for, so work goes on from another computer without everyone downloading it. Documented in `src/platform/modules/media/README.md` (Sources).
+
+- **Media** (`src/platform/modules/media/`): `SOURCES`, `pull` with paths and `drop` in `node/media.ts` and its test, `node/cli.ts`, `app.tsx`, the README, the `use-media` skill, and the Manual's `media.md`.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

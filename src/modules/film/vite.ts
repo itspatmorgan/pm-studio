@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { answerLive, liveEdit } from './node/live.ts';
+import { answerLive, arrivals, liveEdit } from './node/live.ts';
 
 // Plays an edit live in a local studio (VideoPage.tsx), at <base>__film/ and then the edit's own folder. The published site has no
 // footage, so there's nothing for it there.
@@ -41,8 +41,13 @@ export default function video(): Plugin[] {
           const tell = (_: string, file: string) => void (file.startsWith(own) && response.write('data: changed\n\n'));
           response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
           response.write(': open\n\n');
+          const arrived = (dir: string) => void (dir === edit.dir && response.write('data: changed\n\n'));
           server.watcher.on('all', tell);
-          response.on('close', () => server.watcher.off('all', tell));
+          arrivals.on('footage', arrived);
+          response.on('close', () => {
+            server.watcher.off('all', tell);
+            arrivals.off('footage', arrived);
+          });
         });
       },
     },

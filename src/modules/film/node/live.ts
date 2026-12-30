@@ -1,6 +1,7 @@
 // Plays an edit live for a local studio, straight from its script: nothing is rendered. The page is live.js, which asks here for the
 // edit as it's set now and draws it with the compositor that makes the video, from small copies of the footage.
 import { createHash } from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -11,9 +12,10 @@ import type { Track } from '../lib/take.ts';
 import { type Heard, loudnessOf, shotsOf, soundsOf, trimsOf } from '../timeline.ts';
 import { answering, fileAt, fromHere, placesOf } from './assets.ts';
 import { mix, ran } from './compose.ts';
+import { canFetch, fetchFootage, listedAt } from './footage.ts';
 import { videoFileOf } from './videos.ts';
 import { readRounds, roundsOf } from './rounds.ts';
-import { dialsOf, readEdit } from './scripts.ts';
+import { dialsOf, readEdit, takeHash } from './scripts.ts';
 import { SHAPES } from './sizes.ts';
 import { videoOfFolder, ROOT, workOf } from './workspace.ts';
 
@@ -24,6 +26,25 @@ const WIDE = 1280;
 
 /** Something to tell whoever's watching: a cut that can't be played as it's set, or footage that isn't here. */
 class Said extends Error {}
+
+/** Says a video's folder once what could be downloaded of its footage has been. */
+export const arrivals = new EventEmitter().setMaxListeners(0);
+/** Whether each download asked for is still under way, by what was asked for and what the cloud had then. */
+const downloads = new Map<string, boolean>();
+/** Whether footage is on its way. `current` takes only what was filmed from the scripts as they are. */
+function coming(dir: string, takes: string[], current = false) {
+  if (!canFetch(dir, takes)) return false;
+  const scripts = new Map(takes.map(take => [take, takeHash(path.join(dir, `${take}.take.ts`))]));
+  const key = JSON.stringify([dir, current, listedAt(dir), ...scripts]);
+  if (!downloads.has(key)) {
+    downloads.set(key, true);
+    void fetchFootage(dir, takes, (take, track) => !current || track.script === scripts.get(take)).then(came => {
+      downloads.set(key, false);
+      if (came.length || !current) arrivals.emit('footage', dir);
+    });
+  }
+  return downloads.get(key)!;
+}
 
 const copying = new Map<string, Promise<string>>();
 /** A small copy of a take's footage, with every frame of it, made again when the take has been filmed again. */
@@ -51,11 +72,13 @@ function cutOf(dir: string, file: string, asked?: Dials) {
   const raw = readEdit(file, dials);
   const { footage } = workOf(dir);
   const tracks: Record<string, Track> = {};
-  for (const take of takesOf(raw)) {
-    const track = path.join(footage, take, 'track.json');
-    if (!fs.existsSync(track)) throw new Said(`“${take}” hasn’t been filmed on this computer.`);
-    tracks[take] = JSON.parse(fs.readFileSync(track, 'utf8')) as Track;
-  }
+  const trackIn = (take: string) => path.join(footage, take, 'track.json');
+  const missing = takesOf(raw).filter(take => !fs.existsSync(trackIn(take)));
+  if (missing.length) throw new Said(coming(dir, missing) ? 'Its footage is being downloaded.' : `“${missing[0]}” hasn’t been filmed on this computer.`);
+  for (const take of takesOf(raw)) tracks[take] = JSON.parse(fs.readFileSync(trackIn(take), 'utf8')) as Track;
+  // Filmed again on another computer since: what's here plays until that arrives.
+  const older = Object.keys(tracks).filter(take => tracks[take]!.script !== takeHash(path.join(dir, `${take}.take.ts`)));
+  if (older.length) coming(dir, older, true);
   const shots = shotsOf(raw).map(({ id }) => id);
   for (const dial of Object.values(dials ?? {})) if (isStretch(dial) && dial.in && !shots.includes(dial.in)) throw new Said(`“${dial.label}” is in ${dial.in}, which isn’t a shot. The shots are ${shots.join(', ')}.`);
   return { dials, tracks, footage, html: inStep(raw, tracks) };

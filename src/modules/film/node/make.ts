@@ -11,6 +11,7 @@ import { assemble, type Board, storyboard, undrawn } from './board.ts';
 import { compose, ran } from './compose.ts';
 import { cutsSheet } from './cut.ts';
 import { type AsOf, type Edit, editsIn, editsOf, notesFor, visualOf } from './edits.ts';
+import { dropFootage, fetchFootage, shareFootage } from './footage.ts';
 import { videoFileOf, keepVersion } from './videos.ts';
 import { readRounds, recordRound, roundsOf, scriptHash, type Stage, versionAfter } from './rounds.ts';
 import { readEdit, takeHash } from './scripts.ts';
@@ -28,7 +29,7 @@ const HELP = `pnpm film <video> <stage>
   --board                a picture of each shot, with its words and length. Films nothing.
   --rough                a small, choppy cut, for its pace: ${ROUGH_FPS} frames a second, a megabyte or two
   --final                the video, at its edit's own frame rate (30 unless its root has data-fps)
-  --clear                deletes its footage and the sheets to look over, once the video is done. Making it again films every take
+  --clear                deletes its footage, here and in the cloud, and the sheets to look over, once the video is done. Making it again films every take
   --status               where each video stands: its newest version, whether it's picked, what they've asked for, and its link
   --captions             prints what a page says beside the video, and when, from the edit's data-caption
   --new                  starts a video: its file, a take and an edit to fill in, for the shapes named
@@ -64,8 +65,7 @@ const trackOf = (dir: string, take: string, dark: boolean): Track | null => {
 };
 
 /** Whether a take has to be filmed: never filmed densely enough for these shapes, changed since, or more roughly than is wanted now. */
-function stale(dir: string, take: string, shapes: string[], fps: number, rough: boolean, dark: boolean) {
-  const track = trackOf(dir, take, dark);
+function stale(dir: string, take: string, track: Track | null, { shapes, fps, rough }: { shapes: string[]; fps: number; rough: boolean }) {
   if (!track?.shapes || !shapes.every(shape => track.shapes!.includes(shape)) || track.fps < fps || (track.half && !rough)) return true;
   const file = path.join(dir, `${take}.take.ts`);
   return track.script !== takeHash(file);
@@ -114,14 +114,20 @@ async function make(dir: string, wanted: Edit[], { rough, dark, asOf, refilm, ur
   for (const edit of edits) for (const take of takesOf(edit.html)) uses.set(take, [...(uses.get(take) ?? []), edit]);
   for (const take of refilm) if (take !== 'all' && !uses.has(take)) throw new Error(`These edits use no take called “${take}”. They use ${[...uses.keys()].join(', ')}.`);
 
+  const needs = new Map(
+    [...uses].map(([take, its]) => [take, { shapes: [...new Set(its.map(e => e.shape))], fps: Math.max(...its.map(e => e.fps)), rough }]),
+  );
+  const again = (take: string) => refilm.includes('all') || refilm.includes(take);
+  // Another computer may have filmed it already.
+  const missing = [...needs].filter(([take, need]) => !again(take) && stale(dir, take, trackOf(dir, take, dark), need)).map(([take]) => take);
+  if (missing.length && !dark) for (const take of await fetchFootage(dir, missing, (take, track) => !stale(dir, take, track, needs.get(take)!))) console.log(`Downloaded ${take}, as another computer filmed it.`);
+
   // An edit is made as soon as its own takes are filmed, while others still are.
   const filming = lanes(TAKES);
   const making = lanes(1);
   const filmed = new Map(
-    [...uses].map(([take, its]) => {
-      const fps = Math.max(...its.map(e => e.fps));
-      const shapes = [...new Set(its.map(e => e.shape))];
-      const done = !refilm.includes('all') && !refilm.includes(take) && !stale(dir, take, shapes, fps, rough, dark);
+    [...needs].map(([take, { shapes, fps }]) => {
+      const done = !again(take) && !stale(dir, take, trackOf(dir, take, dark), { shapes, fps, rough });
       const args = [CLI, path.join(dir, `${take}.take.ts`), '--footage', '--shape', shapes.join(','), '--fps', String(fps), '--url', url, ...(rough ? ['--half'] : []), ...(dark ? ['--dark'] : [])];
       return [take, done ? Promise.resolve() : filming(() => play({ take, args }))];
     }),
@@ -130,6 +136,8 @@ async function make(dir: string, wanted: Edit[], { rough, dark, asOf, refilm, ur
     await every(takesOf(edit.html).map(take => filmed.get(take)!));
     await making(() => render(dir, edit, { rough, dark, as: asOf(edit) }));
   }));
+  // Every edit's, since this may have made only some of them.
+  if (!dark) await shareFootage(dir, [...uses.keys()], new Set(editsIn(dir).flatMap(edit => takesOf(readEdit(edit.file)))));
 }
 
 async function render(dir: string, { html, fps, ...edit }: Edit & { html: string; fps: number }, { rough, dark, as }: { rough: boolean; dark: boolean; as?: string }) {
@@ -235,7 +243,8 @@ function typeIn(visual: string) {
   }
 }
 
-function clear(dir: string) {
+async function clear(dir: string) {
+  await dropFootage(dir);
   for (const each of [workOf(dir), workOf(dir, true)].flatMap(({ footage, edit }) => [footage, edit])) fs.rmSync(each, { recursive: true, force: true });
   // What was only to look over: sheets of stills, and storyboards drawn before they had a round's name.
   const { renders } = workOf(dir);
@@ -288,7 +297,7 @@ export async function makeFilm(args: string[]) {
       await storyboard(dir, edits, values.dark, asOf);
     }
     else if (values.status) console.log(statusOf(dir, edits, values.url));
-    else if (values.clear) clear(dir);
+    else if (values.clear) await clear(dir);
     else if (values.captions)
       for (const { name, file } of edits) {
         const html = readEdit(file);

@@ -4,6 +4,8 @@
 // pnpm media push       uploads hosted files the manifests don't have yet (what the dev server does on its own)
 //                       A file named after it goes up whatever its state
 // pnpm media pull       downloads hosted files missing here (what the dev server and the build do on their own)
+//                       What others were made from comes only when it's named: pnpm media pull <file or folder>...
+// pnpm media drop <file or folder>...   deletes hosted files here and from their manifests, downloaded or not
 // pnpm media drafts     what's in the cloud that only earlier versions use; --apply keeps it on this computer instead
 // pnpm media test       checks that the gateway does what Media needs
 // pnpm media prune      what's stored, what's still used, and what nothing reaches any more; --apply deletes that (the
@@ -18,13 +20,15 @@ import { Stop } from './cloudflare.ts';
 import { CONFIG_FILE, readyConfig } from './config.ts';
 import { testGateway } from './conformance.ts';
 import { draftsOf } from './drafts.ts';
-import { keepHere, pull, push, status } from './media.ts';
+import { drop, keepHere, pull, push, status } from './media.ts';
 import { setup } from './setup.ts';
 
 const root = process.cwd();
 const USAGE = `pnpm media                       hosted files, and where each one is
 pnpm media setup [--check]       set up where they are kept, or see what's left to do
 pnpm media push | pull           upload or download what's missing
+pnpm media pull <path>...        download only these, including what others were made from (sources/)
+pnpm media drop <path>...        delete these here and from their manifests
 pnpm media drafts [folder] [--apply]   what only earlier versions use, and keep it on this computer alone
 pnpm media test                  check the gateway
 pnpm media prune [--apply]       what's stored that nothing uses
@@ -62,7 +66,19 @@ const commands: Record<string, () => Promise<void>> = {
     );
   },
   async pull() {
-    console.log(`media: ${await pull(root, { gateway: readyConfig(root).gateway })} pulled.`);
+    console.log(
+      `media: ${await pull(root, { gateway: readyConfig(root).gateway }, targets.length ? targets.map(each => path.resolve(root, each)) : undefined)} pulled.`,
+    );
+  },
+  async drop() {
+    if (!targets.length) throw new Error('Name what to delete: pnpm media drop <file or folder>');
+    const dropped = drop(
+      root,
+      targets.map(each => path.resolve(root, each)),
+    );
+    console.log(
+      `media: ${dropped} deleted here and from ${dropped === 1 ? 'its manifest' : 'their manifests'}. Commit the change.`,
+    );
   },
   async drafts() {
     const within = target ? path.resolve(root, target) + path.sep : root + path.sep;
@@ -122,6 +138,7 @@ const commands: Record<string, () => Promise<void>> = {
 
 let values: { check?: boolean; apply?: boolean; yes?: boolean; account?: string; name?: string; gateway?: string } = {};
 let target: string | undefined;
+let targets: string[] = [];
 try {
   const { values: flags, positionals } = parseArgs({
     allowPositionals: true,
@@ -135,7 +152,8 @@ try {
     },
   });
   values = flags;
-  target = positionals[1];
+  targets = positionals.slice(1);
+  target = targets[0];
   const command = commands[positionals[0] ?? 'list'];
   if (!command) throw new Error(`There's no \`pnpm media ${positionals[0]}\`.\n${USAGE}`);
   // Setup turns it on.

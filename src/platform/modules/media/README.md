@@ -19,9 +19,11 @@ public/hosted-media/launch.mp4                                 served at /hosted
 
 | Command | What it does |
 | --- | --- |
-| `pnpm media` | Lists hosted files: uploaded, not uploaded, missing here, changed here, out of date, or left over (below). |
+| `pnpm media` | Lists hosted files: uploaded, not uploaded, missing here, on request, changed here, out of date, or left over (below). |
 | `pnpm media setup` | Sets up where files are kept, and turns Media on. `--check` only looks. |
 | `pnpm media push`, `pnpm media pull` | Uploads or downloads what's missing. The dev server does both on its own, so these are for jobs without one. |
+| `pnpm media pull <path>...` | Downloads only these files or folders, including [sources](#sources). |
+| `pnpm media drop <path>...` | Deletes these files or folders here and from their manifests, whether or not they were ever downloaded. |
 | `pnpm media drafts [folder]` | Lists what's in the cloud that only earlier versions use. `--apply` keeps it on this computer alone ([Earlier work](#earlier-work)). |
 | `pnpm media test` | Checks that the gateway does what Media needs. |
 | `pnpm media prune` | Shows what's stored and what nothing uses. `--apply` deletes that, as the weekly cleanup does. Admins of the repository only. |
@@ -34,6 +36,12 @@ Switching branches, or pulling a teammate's change, leaves hosted files where th
 - Work that exists only here is never replaced: a file **changed here** stays, with a note, until you upload it or delete it.
 
 Each file can be up to 100 MB, Cloudflare's limit for one request. Files are stored by their SHA-256 hash, so the same file is stored once, and a move or rename changes only the manifest.
+
+## Sources
+
+What a hosted file was made from, such as the footage behind a video, goes in a folder named `sources/` inside `hosted-media/`. It's uploaded and listed like any other file, and `pnpm check` expects it to be. It's downloaded only when someone names it, with `pnpm media pull <path>`, so opening or building the studio never waits for it. `pnpm media` lists one that isn't here as **on request**. A page shouldn't import one: a build doesn't download it.
+
+A module that makes files from others can put them here and ask for them when it needs them, so the work goes on from any computer.
 
 ## Earlier work
 

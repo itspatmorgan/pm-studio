@@ -150,7 +150,7 @@ Feedback usually comes in chat, about several videos at once, while someone watc
 ### Directing a video as it plays
 
 A video can be an artifact of its prototype, `<name>.otio`. Opened in a local studio, it plays from its edit and its footage, with nothing rendered (`live.js`): a change to the edit, by hand on
-the page or in its files, shows in a moment. So settle the pace here, and finish it with `--final --add` once it's right. Anywhere else, such as on another computer or online, its page plays the finished video.
+the page or in its files, shows in a moment. So settle the pace here, and finish it with `--final --add` once it's right. Where there's no footage, such as online, its page plays the finished video.
 
 - **The file is [OpenTimelineIO](https://opentimelineio.readthedocs.io)**, the open format editors exchange cuts in (`video.ts`). Its clips are the cut, written from the edit each time it's set, and its markers are the
   notes. What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, and `kept`, the ways of setting it kept to compare. Another editor opens the cut, sound and notes, but not
@@ -272,6 +272,7 @@ Download on a video's page hands over the finished video at full size. A video w
 | Takes and edits | `_film/`, in the prototype | In Git, as they're text |
 | The video, and how its edit is set | `<name>.otio` in the prototype, and `dials.json` beside the edit | In Git |
 | Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<video>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second video in two shapes) |
+| A copy of the footage, for other computers | `hosted-media/sources/films/<video>/`, in the prototype | Online, until `--clear` ([Working from another computer](#working-from-another-computer)) |
 | Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved video can't be made again exactly, so export the one that's picked |
 | The finished video, 1600 pixels wide | `hosted-media/videos/<name>.mp4`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
 | Earlier versions | Their full-size cuts, in `renders/` | On the computer that made them. A visual's are in `hosted-media/videos/` there, and everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
@@ -284,11 +285,21 @@ The library, `@module/film`, has what draws them: `Video` (silent, looping, stil
 player's controls on hover) and `Storyboard` (every shot on one sheet, each opening large). Both take the file's address and the size to
 lay it out at.
 
+### Working from another computer
+
+With [Media](../../platform/modules/media/README.md#sources) on, `--rough` and `--final` leave a copy of the light footage they used in the prototype, and the running studio uploads it. Commit `media.json` with the scripts. On another computer, or for a cloud agent:
+
+- **Opening the video** downloads its footage, shows the finished version meanwhile, and then plays it from its script. A take that was filmed again elsewhere since replaces the older one here.
+- **Making it** downloads each take that was filmed from the same script, and films only the rest.
+- Nobody else downloads it. If it can't be reached, the takes are filmed as before.
+
+Dark footage, and a file over 100 MB, stay on the computer that made them.
+
 When a round of videos is done, close it the same way each time:
 
 1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from its exports.
 2. **Keep every cut in the cutting room.** Never delete an earlier version's file: it's the only copy.
-3. **Clear the footage** with `--clear` on each video. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
+3. **Clear the footage** with `--clear` on each video, which takes it out of the cloud too. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
 4. **Learn from it.** Read back every note on its rounds, and everything done by hand or twice. What a script can catch becomes a check in `timeline.ts`,
    with a test; what a command can do becomes part of it; what takes judgment goes under [What we've learned](#what-weve-learned), or in the Reel type if it's about composing. Change what's there before adding to it.
 

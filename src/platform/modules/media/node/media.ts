@@ -14,6 +14,10 @@ import './network.ts';
 
 export const FOLDER = 'hosted-media';
 export const MANIFEST = 'media.json';
+/** Inside a hosted folder: what its files were made from, such as a video's footage. Uploaded like the rest, and downloaded
+ * only when it's asked for, since most people who open the studio never need it. */
+export const SOURCES = 'sources';
+const isSource = (name: string) => name.startsWith(`${SOURCES}/`);
 const ROOTS = ['src', 'public'];
 const SKIP = new Set(['node_modules', '.git', 'dist', '.trash']);
 // Written into every manifest, so whoever opens the folder (on GitHub, where only this file shows) knows what it is.
@@ -33,6 +37,8 @@ export type State =
   | 'uploaded'
   | 'not uploaded'
   | 'missing here'
+  /** What something was made from, which is downloaded only when it's asked for. */
+  | 'on request'
   /** New work that isn't in the bucket yet. */
   | 'changed here'
   /** An older version than the manifest's, which the next pull replaces. */
@@ -125,7 +131,7 @@ function localFiles(folder: string, dir = folder): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return localFiles(folder, full);
-    const rel = path.relative(folder, full).split(path.sep).join('/');
+    const rel = nameIn(folder, full);
     return rel === MANIFEST || entry.name.startsWith('.') ? [] : [rel];
   });
 }
@@ -136,11 +142,17 @@ export async function hashFile(file: string): Promise<string> {
   return hash.digest('hex');
 }
 
+/** What a hosted file is called in its folder's manifest. */
+const nameIn = (folder: string, full: string) => path.relative(folder, full).split(path.sep).join('/');
+
+const within = (full: string, places: readonly string[]) =>
+  places.some(place => full === place || full.startsWith(place + path.sep));
+
 type Kept = ReturnType<typeof wasKept>;
 
 // Whether the bucket and this copy agree about one hosted file. `entry` is what its manifest says, if it's in it.
-async function stateOf(full: string, entry: Entry | undefined, kept: Kept): Promise<State> {
-  if (!fs.existsSync(full)) return entry?.local ? 'elsewhere' : 'missing here';
+async function stateOf(full: string, name: string, entry: Entry | undefined, kept: Kept): Promise<State> {
+  if (!fs.existsSync(full)) return entry?.local ? 'elsewhere' : isSource(name) ? 'on request' : 'missing here';
   const sha256 = await hashFile(full);
   if (!entry) return kept(full, sha256) ? 'left over' : 'not uploaded';
   if (sha256 === entry.sha256) return entry.local ? 'only here' : 'uploaded';
@@ -155,8 +167,9 @@ export async function fileStates(root: string, files: readonly string[]): Promis
     const full = path.resolve(root, file);
     const folder = hostedFolderOf(full);
     if (!folder || !full.startsWith(root + path.sep)) continue;
-    const entry = readManifest(folder).files[path.relative(folder, full).split(path.sep).join('/')];
-    if (entry || fs.existsSync(full)) states[file] = await stateOf(full, entry, kept);
+    const name = nameIn(folder, full);
+    const entry = readManifest(folder).files[name];
+    if (entry || fs.existsSync(full)) states[file] = await stateOf(full, name, entry, kept);
   }
   return states;
 }
@@ -171,7 +184,7 @@ export async function status(root: string): Promise<Row[]> {
     for (const name of [...names].sort()) {
       const full = path.join(folder, name);
       const entry = files[name];
-      const state = await stateOf(full, entry, kept);
+      const state = await stateOf(full, name, entry, kept);
       const size = fs.existsSync(full) ? fs.statSync(full).size : entry!.size;
       rows.push({ file: path.relative(root, full), state, size });
     }
@@ -294,8 +307,9 @@ export async function eachAtOnce<T>(items: T[], run: (item: T) => Promise<void>)
   );
 }
 
-/** Downloads hosted files that are missing here, or older than their manifest says. One changed here since stays as it is. */
-export async function pull(root: string, { gateway, log = console.log }: Options) {
+/** Downloads hosted files that are missing here, or older than their manifest says. One changed here since stays as it is.
+ * What others were made from (SOURCES) comes only when `only` names it: files or folders, as absolute paths. */
+export async function pull(root: string, { gateway, log = console.log }: Options, only?: readonly string[]) {
   const missing: { folder: string; name: string; entry: Entry }[] = [];
   const here: { file: string; sha256: string }[] = [];
   const kept = wasKept(root);
@@ -303,6 +317,7 @@ export async function pull(root: string, { gateway, log = console.log }: Options
     for (const [name, entry] of Object.entries(readManifest(folder).files)) {
       if (entry.local) continue;
       const full = path.join(folder, name);
+      if (only && !within(full, only)) continue;
       if (fs.existsSync(full)) {
         const sha256 = await hashFile(full);
         if (sha256 === entry.sha256) {
@@ -315,7 +330,7 @@ export async function pull(root: string, { gateway, log = console.log }: Options
           );
           continue;
         }
-      }
+      } else if (isSource(name) && !only) continue;
       missing.push({ folder, name, entry });
     }
   }
@@ -355,7 +370,7 @@ export async function keepHere(root: string, drafts: Iterable<string>, apply = f
   for (const full of drafts) {
     const folder = hostedFolderOf(full);
     if (!folder) continue;
-    const name = path.relative(folder, full).split(path.sep).join('/');
+    const name = nameIn(folder, full);
     const entry = readManifest(folder).files[name];
     if (!entry || entry.local) continue;
     const row = { file: path.relative(root, full), size: entry.size };
@@ -378,7 +393,7 @@ export async function keepHere(root: string, drafts: Iterable<string>, apply = f
 export function isElsewhere(file: string): boolean {
   const folder = hostedFolderOf(file);
   if (!folder || fs.existsSync(file)) return false;
-  return Boolean(readManifest(folder).files[path.relative(folder, file).split(path.sep).join('/')]?.local);
+  return Boolean(readManifest(folder).files[nameIn(folder, file)]?.local);
 }
 
 /** Drops a file's manifest entry once it's deleted here, unless an earlier version still shows its still in its place. Its
@@ -386,11 +401,33 @@ export function isElsewhere(file: string): boolean {
 export function forget(file: string, drafts?: () => ReadonlySet<string>) {
   const folder = hostedFolderOf(file);
   if (!folder || fs.existsSync(file)) return false;
-  const name = path.relative(folder, file).split(path.sep).join('/');
+  const name = nameIn(folder, file);
   // Asked before locking: the dev server calls this for every deletion in the folder, the lock's own included.
   const entry = readManifest(folder).files[name];
   if (!entry || (entry.local && drafts?.().has(file))) return false;
   return updateManifest(folder, files => !fs.existsSync(file) && delete files[name]);
+}
+
+/** Deletes hosted files here and from their manifests, whether or not they were ever downloaded: files or folders, as
+ * absolute paths. Their stored copies go once nothing reaches them (cleanup.ts). */
+export function drop(root: string, places: readonly string[]) {
+  let dropped = 0;
+  for (const folder of hostedFolders(root)) {
+    const its = (name: string) => within(path.join(folder, name), places);
+    for (const name of localFiles(folder)) if (its(name)) fs.rmSync(path.join(folder, name), { force: true });
+    // A folder that was named goes too, once it's empty.
+    for (const place of places)
+      if (place.startsWith(folder + path.sep) && fs.existsSync(place) && !localFiles(folder, place).length)
+        fs.rmSync(place, { recursive: true });
+    if (!Object.keys(readManifest(folder).files).some(its)) continue;
+    updateManifest(folder, files => {
+      const going = Object.keys(files).filter(its);
+      for (const name of going) delete files[name];
+      dropped += going.length;
+      return going.length > 0;
+    });
+  }
+  return dropped;
 }
 
 // The credential this machine already has, so readers take no step: a GitHub Actions OIDC token in CI, a token in the

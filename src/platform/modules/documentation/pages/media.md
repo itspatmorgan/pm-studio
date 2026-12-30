@@ -18,6 +18,8 @@ Media also keeps the pictures that cards and canvases show. Each is taken once a
 
 A video's older versions stay on the computer that made them, so your storage holds the current one. They still play there. Teammates and the published site see a picture of each, with its direction. To keep an older version playing for everyone, ask your agent to keep it online.
 
+What a file was made from, such as the recordings behind a video, can go in a folder named `sources` inside `hosted-media`. It's stored for everyone and downloaded only when it's needed, so it never slows down opening the studio.
+
 Delete the file to take it out of the project. Its stored copy goes a few weeks later, once no recent version of your work uses it. If something was shared by mistake and has to go now, ask your agent to purge it.
 
 ## Who can see the files?
