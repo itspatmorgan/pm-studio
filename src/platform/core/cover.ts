@@ -93,6 +93,8 @@ export type CoverRequest = {
   height: number;
   /** Seconds to let it move before it's taken, past the recipe's settle: a view's declared still moment. */
   still?: number;
+  /** Taken as someone who asked for less motion sees it, in place of waiting for `still`. */
+  atRest?: true;
   /** What it's for, when not a card. `share`: a shared link (src/platform/core/share.ts): one, in light mode, at
    *  1200 × 630. `embed`: a view another file shows (FileTypeSpec.shows), kept at the page's own size, with a small copy. */
   kind?: 'share' | 'embed';
@@ -115,6 +117,9 @@ export type ModuleCoverRequest = {
   height: number;
   /** Seconds to let it move before it's taken, for a drawing whose best moment isn't its first. */
   still?: number;
+  /** It shows that moment by itself to someone who asked for less motion, so it's taken that way: at once, and always the
+   * same frame, where waiting lands a little to either side of it. */
+  atRest?: true;
   /** What else the picture depends on that isn't a file, such as a fingerprint of the drawing alone. */
   parts?: unknown[];
   /** The files and folders it's drawn from, beside its system's theme and the app's styles. A code or style file brings

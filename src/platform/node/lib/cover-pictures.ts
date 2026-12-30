@@ -336,7 +336,7 @@ export async function captureCovers(
     const page = await context.newPage();
     try {
       await page.setViewportSize({ width: request.width, height: request.height });
-      await page.emulateMedia({ colorScheme: themes[0]! });
+      await page.emulateMedia({ colorScheme: themes[0]!, reducedMotion: request.atRest ? 'reduce' : null });
       await openDrawn(page, request, themes[0]!, root);
       if (request.whole) {
         await showWhole(page, request);
@@ -430,7 +430,7 @@ async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, r
     await page.waitForFunction(`!document.querySelector('${DRAWING}')`, null, { timeout: DRAW_MS }).catch(() => {});
     await page.evaluate("document.documentElement.dataset.picturing = ''");
   } else {
-    // Moving, so it reaches its still moment, and inert, so nothing on it reacts to the pointer.
+    // Moving, so it reaches its still moment (or shows it by itself, `atRest`), and inert, so nothing on it reacts to the pointer.
     const config: Config = {
       target: request.target,
       href: request.href,

@@ -61,6 +61,7 @@ With Media on, a moving visual keeps only its current version's film in the clou
 - **The declaration**: `drafts` in `src/platform/core/modules/index.ts` and `src/platform/context/modules.md`.
 - **Media** (`src/platform/modules/media/`): `node/drafts.ts`, `node/media.ts`, `node/cleanup.ts`, `node/cli.ts` (`pnpm media drafts`), `vite.ts`, `check.ts`, `app.tsx`, their tests, the README and the `use-media` skill, and the Manual's `media.md`.
 - **Visuals** (`src/platform/modules/visuals/`): `node/drafts.ts` and its test, `online` in `lib/visual.ts`, `declaration.ts` and `node/drawing.ts`, `leadOf` in `exportPlan.ts`, `build.ts`, and the README. `VisualPage.tsx` shows a version's direction where it can't be edited.
+- A film's picture is its own still (`atRest` in `src/platform/core/cover.ts`, `covers.ts` and `cover-pictures.ts`; `filmsIn` in `visuals/node/drafts.ts`), so an earlier version doesn't change when it's pointed at or opened.
 
 ## Stays here
 
