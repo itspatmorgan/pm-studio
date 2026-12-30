@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/sublime
 import { ART, StatusPill } from '@/systems/uads/components/sublime/published';
 
 // The rule auto-accepted over the bottom edge, as wide as the card. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
-export const visual = defineVisual({ format: 'card', type: 'project-card', direction: 'Inset it from the sides so ADÉ’s card reads behind it, and let it play: In Progress while ADÉ works, then Auto-Accepted.' });
+export const visual = defineVisual({ format: 'card', type: 'project-card', note: 'The rule covers the art. Move it over the card’s bottom edge, inset from its sides.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

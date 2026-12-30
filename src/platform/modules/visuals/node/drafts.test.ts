@@ -27,17 +27,16 @@ test('the newest version’s video is online, and earlier ones are drafts', () =
   assert.deepEqual(studio({ v01: '', v02: '', v03: '' }), ['hero-v01', 'hero-v02']);
 });
 
-test('a pick is the one online, and a rejected version never is while another stands', () => {
-  assert.deepEqual(studio({ v01: "status: 'selected'", v02: '', v03: '' }), ['hero-v02', 'hero-v03']);
-  assert.deepEqual(studio({ v01: '', v02: '', v03: "status: 'rejected'" }), ['hero-v01', 'hero-v03']);
+test('an older version chosen as the current one is online instead of the newest', () => {
+  assert.deepEqual(studio({ v01: 'current: true', v02: '', v03: '' }), ['hero-v02', 'hero-v03']);
 });
 
-test('one kept online, or in use somewhere, stays', () => {
-  assert.deepEqual(studio({ v01: 'online: true', v02: "live: 'example.com'", v03: '', v04: '' }), ['hero-v03']);
+test('one in use somewhere stays', () => {
+  assert.deepEqual(studio({ v01: '', v02: "live: 'example.com'", v03: '' }), ['hero-v01']);
 });
 
 test('one with nothing to show in its place, or that something else plays, stays', () => {
-  assert.deepEqual(studio({ v01: "direction: 'no still'", v02: '', v03: '' }), ['hero-v02']);
+  assert.deepEqual(studio({ v01: "note: 'no still'", v02: '', v03: '' }), ['hero-v02']);
   assert.deepEqual(
     studio({ v01: '', v02: '', v03: '' }, { 'story.tsx': "import first from './hosted-media/videos/hero-v01.mp4';" }),
     ['hero-v02'],
@@ -54,7 +53,7 @@ test('a name elsewhere counts only with its prototype', () => {
   assert.deepEqual(studio(three, { [elsewhere]: '../launch/hosted-media/videos/hero-v01.mp4' }), ['hero-v02']);
 });
 
-test('keeping a version online doesn’t count as redrawing it', () => {
+test('making a version current, or noting why it was made, doesn’t count as redrawing it', () => {
   const version = (more: string) => `export const visual = defineVisual({ format: 'slide', still: 2${more} });\n`;
-  assert.equal(drawingHash(version(', online: true')), drawingHash(version('')));
+  assert.equal(drawingHash(version(", current: true, note: 'Bigger'")), drawingHash(version('')));
 });

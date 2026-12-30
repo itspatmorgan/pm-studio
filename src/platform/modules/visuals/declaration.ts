@@ -1,7 +1,7 @@
 // Reading and changing what a version declares in its own file: the object passed to defineVisual (lib/visual.ts).
 // The build reads it (build.ts) and the module's route changes it (server.ts), as the view type reads and sets a view's
 // /** @lofi */ marker. Only the plain fields are read here, written as literals: a format, the formats it's also drawn
-// at, a visual type, a status, a direction, where it's live and a still moment. A change rewrites one field in place
+// at, a visual type, a note, whether it's current, where it's live and a still moment. A change rewrites one field in place
 // and leaves the rest of the file as its author wrote it.
 // Plain code with no imports, so Node and the browser share it.
 
@@ -13,13 +13,13 @@ export type Declaration = {
   /** `alsoAt`, when the version declares it: a list of format literals. */
   alsoAt?: string[];
   type?: string;
-  status?: string;
-  direction?: string;
+  /** Why it was made. */
+  note?: string;
+  /** Whether it's chosen as the current version over a newer one. */
+  current?: boolean;
   /** Where this version is in use, when it's the live one. */
   live?: string;
   still?: number;
-  /** Whether it keeps its video online though it isn't the current version. */
-  online?: boolean;
 };
 
 // Where the object passed to defineVisual( starts and ends ({ to }), or null when the file has none.
@@ -65,40 +65,40 @@ export function readDeclaration(source: string): Declaration | null {
     format: text('format'),
     ...(list !== undefined && { alsoAt: [...list.matchAll(new RegExp(STRING, 'g'))].map(m => unquote(m[0])) }),
     type: text('type'),
-    status: text('status'),
-    direction: text('direction'),
+    ...(text('note') !== undefined && { note: text('note') }),
+    ...(field('current', 'true').test(body) && { current: true }),
     ...(text('live') !== undefined && { live: text('live') }),
     ...(still && { still: Number(still) }),
-    ...(field('online', 'true').test(body) && { online: true }),
   };
 }
 
-// The file with one of its version's fields set to `value`, or taken out when `value` is undefined (a version back in the
-// running, a direction cleared, its type left out of a drawing's fingerprint). Throws when the file declares no
+// The file with one of its version's fields set to `value`, or taken out when `value` is undefined (a version that's no
+// longer the chosen one, its type left out of a drawing's fingerprint). Throws when the file declares no
 // defineVisual to change.
 export function withDeclared(
   source: string,
-  key: 'status' | 'direction' | 'type' | 'live',
-  value: string | undefined,
+  key: 'note' | 'current' | 'type' | 'live',
+  value: string | true | undefined,
 ): string {
   const at = span(source);
   if (!at) throw new Error('This version declares no defineVisual({ … }).');
   let body = source.slice(at.open, at.close + 1);
-  const pattern = field(key, STRING);
+  const pattern = field(key, `${STRING}|true`);
+  const literal = value === undefined || value === true ? 'true' : quote(value);
   const multiline = body.includes('\n');
   if (pattern.test(body)) {
     body =
       value === undefined
-        ? body.replace(new RegExp(String.raw`\s*\b${key}\s*:\s*(?:${STRING})\s*,?`), '')
-        : body.replace(pattern, (_, lead: string) => `${lead}${key}: ${quote(value)}`);
+        ? body.replace(new RegExp(String.raw`\s*\b${key}\s*:\s*(?:${STRING}|true)\s*,?`), '')
+        : body.replace(pattern, (_, lead: string) => `${lead}${key}: ${literal}`);
   } else if (value !== undefined) {
     const inner = body.slice(1, -1).trimEnd();
     const comma = inner && !inner.endsWith(',') ? ',' : '';
     if (multiline) {
       const indent = /\n([ \t]+)\S/.exec(body)?.[1] ?? '  ';
       const closing = /\n([ \t]*)\}$/.exec(body)?.[1] ?? '';
-      body = `{${inner}${comma}\n${indent}${key}: ${quote(value)},\n${closing}}`;
-    } else body = `{${inner}${comma} ${key}: ${quote(value)} }`;
+      body = `{${inner}${comma}\n${indent}${key}: ${literal},\n${closing}}`;
+    } else body = `{${inner}${comma} ${key}: ${literal} }`;
   }
   if (!multiline) body = body.replace(/,\s*\}$/, ' }').replace(/^\{\s*,?\s*/, '{ ');
   return source.slice(0, at.open) + body + source.slice(at.close + 1);

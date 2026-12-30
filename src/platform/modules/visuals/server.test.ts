@@ -63,7 +63,7 @@ function studio() {
   };
 }
 
-test('a visual in a prototype is its owner’s to make and pick, and the build reports it as one artifact', async () => {
+test('a visual in a prototype is its owner’s to make and change, and the build reports it as one artifact', async () => {
   const { dir, call, build } = studio();
   // A prototype's own numbered views aren't visuals.
   fs.mkdirSync(path.join(dir, 'early'));
@@ -76,7 +76,7 @@ test('a visual in a prototype is its owner’s to make and pick, and the build r
   const made = await call(SAM, 'create-visual', make);
   const { version } = made.body as { version: string };
   assert.deepEqual(made.body, { visual: 'src/prototypes/sam/launch/hero', version, path: 'hero/v01.tsx' });
-  assert.equal((await call(SAM, 'record', { version, status: 'selected' })).status, 200);
+  assert.equal((await call(SAM, 'make-current', { version })).status, 200);
 
   const built = build();
   assert.deepEqual(built.problems, []);
@@ -91,7 +91,7 @@ test('a visual in a prototype is its owner’s to make and pick, and the build r
         lead: version,
         label: 'Card · Hero',
         description: 'Project card · 800×450',
-        standing: 'Picked v01 · 1 version',
+        standing: 'v01 · 1 version',
       },
     ],
   });
@@ -100,7 +100,7 @@ test('a visual in a prototype is its owner’s to make and pick, and the build r
 
 test('every version that moves has a picture, so a list of them plays none', () => {
   const { write, build } = studio();
-  write('video/v01.tsx', 'a1'.repeat(8), "format: 'slide', still: 4, status: 'selected'");
+  write('video/v01.tsx', 'a1'.repeat(8), "format: 'slide', still: 4");
   write('video/v02.tsx', 'b2'.repeat(8), "format: 'slide', still: 7");
   write('card/v01.tsx', 'c3'.repeat(8), "format: 'card'");
   write('card/v02.tsx', 'd4'.repeat(8), "format: 'card'");
@@ -135,13 +135,16 @@ test('a visual’s type is optional, and one the studio doesn’t have is refuse
   assert.equal((media.body as { path: string }).path, 'hosted-media-2/v01.tsx');
 });
 
-test('picking a version puts the visual’s previous pick back in the running', async () => {
+test('making a version current says so only on an older one, and only once', async () => {
   const { read, write, call } = studio();
-  write('hero/v01.tsx', 'a'.repeat(16), "format: 'card', type: 'project-card', status: 'selected'");
+  write('hero/v01.tsx', 'a'.repeat(16), "format: 'card', type: 'project-card', current: true");
   write('hero/v02.tsx', 'b'.repeat(16), "format: 'card', type: 'project-card'");
-  assert.equal((await call(SAM, 'record', { version: 'b'.repeat(16), status: 'selected' })).status, 200);
-  assert.doesNotMatch(read('hero/v01.tsx'), /status/);
-  assert.match(read('hero/v02.tsx'), /status: 'selected'/);
+  write('hero/v03.tsx', 'c'.repeat(16), "format: 'card', type: 'project-card'");
+  const saying = () => ['v01', 'v02', 'v03'].filter(name => /current: true/.test(read(`hero/${name}.tsx`)));
+  assert.equal((await call(SAM, 'make-current', { version: 'b'.repeat(16) })).status, 200);
+  assert.deepEqual(saying(), ['v02']);
+  assert.equal((await call(SAM, 'make-current', { version: 'c'.repeat(16) })).status, 200);
+  assert.deepEqual(saying(), [], 'the newest is current without saying so');
 });
 
 test('a prototype left out of what’s being built takes its visuals with it', () => {
@@ -174,18 +177,18 @@ test('a version drawn at several formats lists them, and the build refuses one i
   assert.match(bad.problems.join('\n'), /names cover twice/);
 });
 
-test('a visual has at most one live version, and the build lists it beside the pick', () => {
+test('a visual has at most one live version, and the build lists it beside the current one', () => {
   const { write, build } = studio();
   const art = "format: 'cover', type: 'article-cover'";
   write('art/v01.tsx', 'e'.repeat(16), `${art}, live: 'example.com'`);
-  write('art/v02.tsx', 'f'.repeat(16), `${art}, status: 'selected'`);
+  write('art/v02.tsx', 'f'.repeat(16), art);
   const good = build();
   assert.deepEqual(good.problems, []);
   const visual = good.data!.visuals[0]!;
   assert.equal(visual.live?.path, 'art/v01.tsx');
   assert.equal(visual.live?.live, 'example.com');
-  assert.equal(visual.selected?.path, 'art/v02.tsx');
-  write('art/v02.tsx', 'f'.repeat(16), `${art}, status: 'selected', live: 'example.com'`);
+  assert.equal(visual.current.path, 'art/v02.tsx');
+  write('art/v02.tsx', 'f'.repeat(16), `${art}, live: 'example.com'`);
   const bad = build();
   assert.equal(bad.errors, 1);
   assert.match(bad.problems.join('\n'), /more than one live version \(v01\.tsx, v02\.tsx\)/);

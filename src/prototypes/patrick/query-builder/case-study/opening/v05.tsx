@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/work-ca
 import { EntityPill, SourceIcon } from '@/systems/uads/components/query-builder';
 
 // The builder behind and the code in front, over the controls. Built from the card's own parts (ProjectCardStage, the builder's controls, the J1QL code) at the card's size.
-export const visual = defineVisual({ format: 'card', type: 'project-card', status: 'rejected', direction: 'The code hides the controls it maps to. Lift it into the empty space above them.' });
+export const visual = defineVisual({ format: 'card', type: 'project-card', note: 'Backwards: the code is the one thing to read. Put it in front, small, with the builder behind.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

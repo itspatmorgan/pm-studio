@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/sublime
 import { ART, Icon } from '@/systems/uads/components/sublime/published';
 
 // ADÉ with the rule it's writing in front, still In Progress. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
-export const visual = defineVisual({ format: 'card', type: 'project-card', direction: 'Reads as unfinished. Show the rule landing.' });
+export const visual = defineVisual({ format: 'card', type: 'project-card', note: 'Now it’s a mascot. Show what it did.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

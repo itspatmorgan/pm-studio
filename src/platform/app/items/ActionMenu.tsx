@@ -17,6 +17,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/platform/systems/studio/components/dropdown-menu';
 
@@ -25,6 +28,8 @@ export type MenuAction = {
   label: string;
   icon: typeof MoreHorizontalIcon;
   onSelect: () => void;
+  /** Asks which before it acts: each choice is in a menu of its own beside it, and acts instead. */
+  choices?: { label: string; onSelect: () => void }[];
   disabled?: boolean;
   destructive?: boolean;
 };
@@ -67,16 +72,31 @@ export function ActionMenu({
           {shown.map((group, g) => (
             <Fragment key={g}>
               {g > 0 && <DropdownMenuSeparator />}
-              {group.map(action => (
-                <DropdownMenuItem
-                  key={action.label}
-                  disabled={action.disabled}
-                  variant={action.destructive ? 'destructive' : 'default'}
-                  onClick={() => setTimeout(action.onSelect)}
-                >
-                  <HugeiconsIcon icon={action.icon} /> {action.label}
-                </DropdownMenuItem>
-              ))}
+              {group.map(action =>
+                action.choices?.length ? (
+                  <DropdownMenuSub key={action.label}>
+                    <DropdownMenuSubTrigger>
+                      <HugeiconsIcon icon={action.icon} /> {action.label}
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className='min-w-40'>
+                      {action.choices.map(choice => (
+                        <DropdownMenuItem key={choice.label} onClick={() => setTimeout(choice.onSelect)}>
+                          {choice.label}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                ) : (
+                  <DropdownMenuItem
+                    key={action.label}
+                    disabled={action.disabled}
+                    variant={action.destructive ? 'destructive' : 'default'}
+                    onClick={() => setTimeout(action.onSelect)}
+                  >
+                    <HugeiconsIcon icon={action.icon} /> {action.label}
+                  </DropdownMenuItem>
+                ),
+              )}
             </Fragment>
           ))}
         </DropdownMenuContent>

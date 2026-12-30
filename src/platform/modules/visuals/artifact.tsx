@@ -13,7 +13,7 @@ import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { NewVisualDialog } from './NewVisualDialog.tsx';
 import { SavedMark, VisualMenu } from './VisualMenu.tsx';
 import { EXPORTS_PAGE, exportsLink, SavedExports } from './SavedExports.tsx';
-import { Cover, data, leadOf, visualName, visualsOf } from './shared.tsx';
+import { Cover, data, visualName, visualsOf } from './shared.tsx';
 import { VisualPage } from './VisualPage.tsx';
 
 // What the module's index has of a prototype (VisualPrototype), and its visuals by their folders.
@@ -66,7 +66,7 @@ function ExportSelected({ proto, folders }: { proto: Prototype; folders: readonl
       from,
       destination,
       prototype,
-      versions: chosen.map(visual => leadOf(visual).studioId),
+      versions: chosen.map(visual => visual.current.studioId),
       label: chosen.length === 1 ? visualName(chosen[0]!) : `${chosen.length} visuals`,
       onView: () => void navigate(exportsLink(prototype) as never),
     });

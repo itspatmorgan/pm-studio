@@ -11,30 +11,30 @@ import { zip } from './zip.ts';
 import { pixelsOf, savedProblems, withSaved, withoutSaved, type SavedEntry } from '../saved.ts';
 import type { Visual, VisualVersion, VisualsContribution } from '../visuals.ts';
 
-const version = (id: string, n: number, status: VisualVersion['status'] = 'exploring'): VisualVersion => ({
+const version = (id: string, n: number): VisualVersion => ({
   studioId: id.repeat(16),
   path: `card/v0${n}.tsx`,
   format: 'card',
   formats: ['card'],
-  status,
 });
-const picked = version('b', 2, 'selected');
+const chosen = version('b', 2);
 const card: Visual = {
   id: 'sam/launch/card',
   prototype: 'sam/launch',
   prototypeStudioId: 'p'.repeat(16),
   folder: 'card',
   type: 'project-card',
-  versions: [version('a', 1), picked, version('d', 3)],
-  selected: picked,
+  versions: [version('a', 1), chosen, version('d', 3)],
+  current: chosen,
   live: null,
 };
+const newest = version('e', 2);
 const scene: Visual = {
   ...card,
   id: 'sam/launch/scenes/hero',
   folder: 'scenes/hero',
-  versions: [version('c', 1), version('e', 2)],
-  selected: null,
+  versions: [version('c', 1), newest],
+  current: newest,
   live: null,
 };
 const index: VisualsContribution = {
@@ -46,30 +46,23 @@ const index: VisualsContribution = {
 };
 const webp = { type: 'webp', scale: 1, theme: 'light' } as const;
 
-test('a prototype or visual draws the version its card shows: its pick, or its newest', () => {
+test('a prototype or visual draws the version its card shows: its current one', () => {
   assert.deepEqual(
     chooseVersions(index, ['sam/launch']).map(c => c.version.studioId),
-    [picked.studioId, 'e'.repeat(16)],
+    [chosen.studioId, 'e'.repeat(16)],
   );
   assert.equal(chooseVersions(index, ['p'.repeat(16)]).length, 2);
   assert.equal(chooseVersions(index, ['sam/launch', 'sam/launch/card']).length, 2, 'a version is drawn once');
 });
 
-test('a visual whose newest version was rejected shows the newest still in the running', () => {
-  const lead = (...versions: VisualVersion[]) =>
-    chooseVersions({ ...index, visuals: [{ ...scene, versions }] }, [scene.id])[0]!.version.studioId[0];
-  assert.equal(lead(version('c', 1), version('e', 2), version('f', 3, 'rejected')), 'e');
-  assert.equal(lead(version('c', 1, 'rejected'), version('e', 2, 'rejected')), 'e');
-});
-
-test('a version’s ID draws that version, picked or not', () => {
+test('a version’s ID draws that version, current or not', () => {
   const [chosen] = chooseVersions(index, ['c'.repeat(16)]);
   assert.equal(chosen!.visual.id, 'sam/launch/scenes/hero');
   assert.throws(() => chooseVersions(index, ['nothing']), /Nothing called/);
 });
 
 test('a file is named by its visual, its version, its size, theme, scale and type', () => {
-  assert.equal(fileName(card, picked, webp), 'card-v02-800x450.webp');
+  assert.equal(fileName(card, chosen, webp), 'card-v02-800x450.webp');
   assert.equal(
     fileName(card, card.versions[0]!, { type: 'png', scale: 2, theme: 'dark' }),
     'card-v01-800x450-dark@2x.png',
@@ -79,11 +72,11 @@ test('a file is named by its visual, its version, its size, theme, scale and typ
 
 test('a plan has a file for each format, theme and scale of each chosen version', () => {
   const art = {
-    ...picked,
+    ...chosen,
     format: 'link-preview' as const,
     formats: ['link-preview' as const, 'social-portrait' as const],
   };
-  const visual: Visual = { ...card, id: 'brand/art', folder: 'art', versions: [art], selected: art };
+  const visual: Visual = { ...card, id: 'brand/art', folder: 'art', versions: [art], current: art };
   const settings: ExportSettings = { type: 'webp', scales: [2], themes: ['light'] };
   assert.deepEqual(
     planExport({ ...index, visuals: [visual] }, ['brand/art'], settings).map(f => [f.name, f.width, f.height]),
@@ -120,11 +113,8 @@ test('each type is encoded as itself, without metadata, and WebP is smaller than
 
 test('a drawing’s fingerprint ignores where the version stands, what comes next and what it’s for', () => {
   const source = `export const visual = defineVisual({ format: 'card', type: 'project-card' });\nexport default () => null;\n`;
-  const picked = source.replace(
-    "type: 'project-card'",
-    "type: 'project-card', status: 'selected', direction: 'Bigger'",
-  );
-  assert.equal(drawingHash(picked), drawingHash(source));
+  const chosen = source.replace("type: 'project-card'", "type: 'project-card', current: true, note: 'Bigger'");
+  assert.equal(drawingHash(chosen), drawingHash(source));
   assert.equal(drawingHash(source.replace('project-card', 'article-cover')), drawingHash(source));
   assert.equal(drawingHash(withDeclared(source, 'live', 'example.com/work')), drawingHash(source));
   assert.notEqual(drawingHash(source.replace('null', '<div />')), drawingHash(source));
@@ -171,7 +161,7 @@ test('a zip of files lists each one, stored as it is', () => {
 
 test('a version another module exports is planned in that module’s types and sizes', () => {
   const video: VisualVersion = {
-    ...picked,
+    ...chosen,
     exports: {
       types: ['mp4', 'jpeg'],
       sizes: [
@@ -180,7 +170,7 @@ test('a version another module exports is planned in that module’s types and s
       ],
     },
   };
-  const visual: Visual = { ...card, id: 'sam/launch/video', folder: 'video', versions: [video], selected: video };
+  const visual: Visual = { ...card, id: 'sam/launch/video', folder: 'video', versions: [video], current: video };
   const both = { ...index, visuals: [visual, scene] };
   const settings: ExportSettings = { type: 'webp', scales: [2], themes: ['light', 'dark'] };
   const names = (made?: ExportSettings['made'], what = ['sam/launch/video']) =>
@@ -197,7 +187,7 @@ test('a version another module exports is planned in that module’s types and s
 test('a saved video records the size its module made it at', () => {
   const entry: SavedEntry = {
     file: 'video-v02-400x226.mp4',
-    version: picked.studioId,
+    version: chosen.studioId,
     format: 'card',
     type: 'mp4',
     scale: 1,

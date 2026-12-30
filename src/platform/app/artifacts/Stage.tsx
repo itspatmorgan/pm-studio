@@ -20,16 +20,6 @@ export const stageChoice = (on: boolean) =>
       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
   );
 
-/** The button under the work that says something about it, which opens a sheet to write in. */
-export const stagePill =
-  'flex h-7 max-w-[min(100%,32rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring';
-
-/** The sheet that button opens, above it. Its text field and its row of buttons fill it. */
-export const stageSheet =
-  'absolute bottom-full z-20 mb-3 w-[min(400px,calc(100vw-32px))] overflow-hidden rounded-xl surface-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none';
-export const stageSheetField =
-  'max-h-[240px] min-h-[96px] resize-none rounded-none border-0 bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed shadow-none focus-visible:ring-0 md:text-sm dark:bg-transparent';
-
 /** A control's tooltip: what it does, and its key when it has one. */
 export function StageTip({ label, keys, children }: { label: string; keys?: string; children: ReactElement }) {
   return (

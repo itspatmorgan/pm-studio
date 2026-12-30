@@ -3,11 +3,6 @@ import type { FormatId } from './lib/formats.ts';
 import type { ExportOffer } from '#studio/module';
 import type { SavedEntry } from './saved.ts';
 
-// Where a version stands: in the running (exploring, when its defineVisual declares no status), picked (selected) or
-// rejected. A visual has at most one pick: the one a card shows and an export draws. Rejected versions fold away.
-export const STATUSES = ['exploring', 'rejected', 'selected'] as const;
-export type Status = (typeof STATUSES)[number];
-
 export type VisualVersion = {
   /** The view's permanent id: its address in its prototype is artifacts/<this>. */
   studioId: string;
@@ -21,16 +16,15 @@ export type VisualVersion = {
   /** The files another module makes of it (its exports.ts), such as a recording's video: Export offers these in place of a
    * picture of the view. */
   exports?: Pick<ExportOffer, 'types' | 'sizes'>;
-  status: Status;
-  /** What the next version should change from this one (its defineVisual `direction`). */
-  direction?: string;
+  /** Why it was made (its defineVisual `note`). */
+  note?: string;
   /** Where it's in use, when it's the version people see now (its defineVisual `live`). */
   live?: string;
 };
 
 // A visual: one image in a prototype, drawn at one format and made better version by version. It is a folder of versions
 // (<prototype>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
-// hold no versions group visuals. Its versions declare its visual type, if it has one, and at most one is picked.
+// hold no versions group visuals. Its versions declare its visual type, if it has one, and one of them is current.
 export type Visual = {
   /** Its prototype's ID and its folder's path, such as samples/launch/launch-post, as the command line names it. */
   id: string;
@@ -44,9 +38,9 @@ export type Visual = {
   type: string | null;
   /** Versions in order, v01 first. */
   versions: VisualVersion[];
-  /** The selected version's view, or null while none is. */
-  selected: VisualVersion | null;
-  /** The version in use, or null while none has been put to use. It can differ from the pick. */
+  /** The version that stands for it, which a card shows and an export draws: its newest, or the one chosen over it. */
+  current: VisualVersion;
+  /** The version in use, or null while none has been put to use. It can differ from the current one. */
   live: VisualVersion | null;
 };
 
@@ -96,7 +90,7 @@ export type VisualType = {
   description: string;
   /** What they get back, in a sentence or two: New visual shows it for the type chosen. */
   gives: string;
-  /** Where its pick goes when it's put to use (into the system, or exported into the site): "Once picked". */
+  /** Where its current version goes when it's put to use (into the system, or exported into the site). */
   ships: string;
   file: string;
 };

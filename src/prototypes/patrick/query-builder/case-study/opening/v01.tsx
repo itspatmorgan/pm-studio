@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/work-ca
 import { EntityPill, SourceIcon } from '@/systems/uads/components/query-builder';
 
 // The visual builder alone, as one panel: a first pass at the Work card. Built from the card's own parts (ProjectCardStage, the builder's controls, the J1QL code) at the card's size.
-export const visual = defineVisual({ format: 'card', type: 'project-card', direction: 'The controls alone look like any form. Show that they write a query language.' });
+export const visual = defineVisual({ format: 'card', type: 'project-card' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

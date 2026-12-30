@@ -4,7 +4,7 @@ import { PatternGround } from '@/systems/uads/components/design-studio';
 import { PageCard } from '../../_components/PageCard';
 
 // Design Studio's card: its name, the headline its page opens with as its line, and the drawing beside that headline.
-export const visual = defineVisual({ format: 'link-preview', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com/design-studio' });
+export const visual = defineVisual({ format: 'link-preview', type: 'link-preview', live: 'the link preview for itspatmorgan.com/design-studio' });
 
 export default function Version() {
   return (

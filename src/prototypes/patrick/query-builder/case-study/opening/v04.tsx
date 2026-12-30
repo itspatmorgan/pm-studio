@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/work-ca
 import { SourceIcon } from '@/systems/uads/components/query-builder';
 
 // Layered, but inverted: the code as the panel behind, the builder's controls in front. Built from the card's own parts (ProjectCardStage, the builder's controls, the J1QL code) at the card's size.
-export const visual = defineVisual({ format: 'card', type: 'project-card', direction: 'Backwards: the code is the one thing to read. Put it in front, small, with the builder behind.' });
+export const visual = defineVisual({ format: 'card', type: 'project-card', note: 'Two panels side by side read as a diagram. Layer them, so the code sits over the builder it came from.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);
