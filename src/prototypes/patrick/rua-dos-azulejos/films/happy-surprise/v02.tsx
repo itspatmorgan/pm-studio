@@ -1,0 +1,15 @@
+/** @studio-id b7sty50ts9n1vpq4 */
+import { Film } from '@module/film';
+import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
+import film from '../../hosted-media/films/happy-surprise-v02.mp4';
+
+export const visual = defineVisual({ format: 'slide', still: 7.4 });
+
+export default function Round() {
+  const format = useFormat(visual);
+  return (
+    <Frame format={format}>
+      <Film src={film} size={formatOf(format)} still={visual.still} label={'A tile drawn in code, the same tile from Nano Banana, and a house wearing it: the final cut'} />
+    </Frame>
+  );
+}

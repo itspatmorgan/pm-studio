@@ -8,6 +8,18 @@
   "systemId": "mjtm3petbytyk4py",
   "order": [
     "street.tsx",
+    "making-of",
+    "making-of/how-it-was-made.md",
+    "making-of/visual-breakdown.excalidraw",
+    "making-of/sound-design.tsx",
+    "making-of/design-system.tsx",
+    "making-of/design-brief.md",
+    "making-of/tile-history.md",
+    "early-versions",
+    "early-versions/evolution.excalidraw",
+    "early-versions/restoration.tsx",
+    "early-versions/tile-atlas.tsx",
+    "early-versions/tile-wall.tsx",
     "visuals",
     "visuals/featured-image",
     "visuals/share-card",
@@ -24,18 +36,7 @@
     "films/design-a-house",
     "films/nano-banana-builds-it",
     "films/try-it",
-    "making-of",
-    "making-of/how-it-was-made.md",
-    "making-of/visual-breakdown.excalidraw",
-    "making-of/sound-design.tsx",
-    "making-of/design-system.tsx",
-    "making-of/design-brief.md",
-    "making-of/tile-history.md",
-    "early-versions",
-    "early-versions/evolution.excalidraw",
-    "early-versions/restoration.tsx",
-    "early-versions/tile-atlas.tsx",
-    "early-versions/tile-wall.tsx"
+    "films/look-around"
   ],
   "share": "g7yt8g8paema62dm"
 }

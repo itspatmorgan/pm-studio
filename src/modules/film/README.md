@@ -268,6 +268,9 @@ The home page films' first round, for scale: 28 versions kept (56 MB in the clou
 - **Stay in one place.** Someone watching keeps a map of where they are, and a cut to the far end of a page, or to another version of it, loses them. Change one thing (the light, the weather, a style) while
   the view stays, or go there in one unbroken move.
 - **Open a set on the finished thing,** at its best and without a cut. How it was made comes after.
+- **Open boldly, and get to the reveal within two seconds.** Someone scrolling past gives it no longer. Move fast at the start and spend the time settling, with one still point for the eye to
+  hold. A sweep past things nobody has time to look at loses them as surely as a slow start.
+- **Film one move once in each state, and fade between them.** A page may skip its own fade while it moves. Takes of the same steady drift, each begun where the film has got to, line up exactly.
 - **Pick one light for a set, daylight unless it says otherwise,** and change it only in the film about the light. Each film is watched after another one.
 - **A picture that explains arrives over what it explains.** A template cut to by itself looked like a mistake. Faded in over the house drawn on it, in the same place, it needed no words.
 - **Show the layers someone already laid out.** A canvas that takes a thing apart, with its labels, says it better than its pictures one after another. Its camera can be moved in a take.

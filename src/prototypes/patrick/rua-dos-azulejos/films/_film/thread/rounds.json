@@ -6,12 +6,26 @@
     "script": "2bafbb39097f69b0a17ec28842bdce54da2552c75be683a4bdf9956c8b088663",
     "cut": "03-blocky-v01.mp4"
   },
+  "blocky-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "03-blocky",
+    "script": "8d81dd1a15e4443993cf6d3cc28e946262f1cbe5ce416ba47e396ae3de8977ed",
+    "cut": "03-blocky-v02.mp4"
+  },
   "day-to-night-v01": {
     "stage": "final cut",
     "shape": "wide",
     "of": "05-day-to-night",
     "script": "a76f6659a8f93fa20a2cda09039356dd8b50f807cd058a4f0f6fc0b17ee79ffd",
     "cut": "05-day-to-night-v01.mp4"
+  },
+  "day-to-night-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "05-day-to-night",
+    "script": "c117955383fbc70e9a9390d16e78c89eca243340b1a672491eb1d31654ed6c93",
+    "cut": "05-day-to-night-v02.mp4"
   },
   "design-a-house-v01": {
     "stage": "final cut",
@@ -27,6 +41,13 @@
     "script": "6de16910662e33284aa1ba32c56c36a716032ef050efe4b2bfd4a1933e5c5d96",
     "cut": "04-happy-surprise-v01.mp4"
   },
+  "happy-surprise-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "04-happy-surprise",
+    "script": "9d6faf259f7db465b5a551aef7b707c03bae463fb58a3b0b7cd6d9bb918922b8",
+    "cut": "04-happy-surprise-v02.mp4"
+  },
   "hook-v01": {
     "stage": "final cut",
     "shape": "wide",
@@ -41,12 +62,33 @@
     "script": "56ca36ceac9cf1895c745f07ea799eca19ad41416edf23aba3c67059dcd377c7",
     "cut": "01-hook-v02.mp4"
   },
+  "hook-v03": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "01-hook",
+    "script": "0bf5ee695a422485734d06c4cf48be0dc4ff1fcaf6d5e21647c941797fcff86b",
+    "cut": "01-hook-v03.mp4"
+  },
+  "hook-v04": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "01-hook",
+    "script": "08691dbf5e1427ee72a621667a7317926feb1dc67317d33c19b3dcfd1d45d21f",
+    "cut": "01-hook-v04.mp4"
+  },
   "light-and-rain-v01": {
     "stage": "final cut",
     "shape": "wide",
     "of": "07-light-and-rain",
     "script": "3d0816cd17d4aa89c6efff992e6a7a8e09d1c096a8e23b0b8f346118f62d2943",
     "cut": "07-light-and-rain-v01.mp4"
+  },
+  "look-around-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "12-look-around",
+    "script": "fa206eccb4fea5097224f139df5f1f7de6f963d081f8c60e2990f7f3c3af3c02",
+    "cut": "12-look-around-v01.mp4"
   },
   "nano-banana-builds-it-v01": {
     "stage": "final cut",
@@ -75,6 +117,13 @@
     "of": "08-sound",
     "script": "9303678e707fcbf03684731b2a1e1e3aaa6cf5bbae8c520a5295b2b52f2bfbb4",
     "cut": "08-sound-v01.mp4"
+  },
+  "sound-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "08-sound",
+    "script": "d4ae9d7b0c33ee2fb4311fd2df7337f7f744679704d593c8ac3249934493103d",
+    "cut": "08-sound-v02.mp4"
   },
   "try-it-v01": {
     "stage": "final cut",

@@ -3,7 +3,7 @@ import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/day-to-night-v01.mp4';
 
-export const visual = defineVisual({ format: 'slide', still: 14 });
+export const visual = defineVisual({ format: 'slide', still: 14, direction: 'Would be nice if this transitioned smoothly like it does in the app instead of the instant cuts.' });
 
 export default function Round() {
   const format = useFormat(visual);

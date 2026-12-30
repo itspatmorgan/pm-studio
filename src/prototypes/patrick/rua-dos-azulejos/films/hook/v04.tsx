@@ -1,0 +1,15 @@
+/** @studio-id ve467wx93thr2a1e */
+import { Film } from '@module/film';
+import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
+import film from '../../hosted-media/films/hook-v04.mp4';
+
+export const visual = defineVisual({ format: 'slide', still: 9 });
+
+export default function Round() {
+  const format = useFormat(visual);
+  return (
+    <Frame format={format}>
+      <Film src={film} size={formatOf(format)} still={visual.still} label={'One tile, drawn back from until it is a house on a street: the final cut'} />
+    </Frame>
+  );
+}

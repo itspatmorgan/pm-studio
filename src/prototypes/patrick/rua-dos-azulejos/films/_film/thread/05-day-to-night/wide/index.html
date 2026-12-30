@@ -13,10 +13,14 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="The end of the street, never leaving it, as its light goes from day to night and round to day, and then it rains" data-loudness="-20" data-fps="60">
-      <video id="shot-1" class="clip shot" data-about="Day, golden hour, blue hour, night, day again, and then rain, as the view drifts" data-duration="15.6" data-still="13" src="assets/footage/lookout.mp4" data-from="day" muted playsinline></video>
-      <audio src="assets/footage/sound-day.wav" data-duration="12.5" data-gain="0" data-fade-in="0.4" data-fade-out="2"></audio>
-      <audio src="assets/footage/sound-rain.wav" data-at="10.6" data-gain="0" data-fade-in="2" data-fade-out="1.4"></audio>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="The end of the street, never leaving it, as its light fades from day to night and round to a rainy day" data-loudness="-20" data-fps="60">
+      <video id="shot-1" class="clip shot" data-about="Day" data-duration="3.2" src="assets/footage/lookout-day.mp4" data-from="light" muted playsinline></video>
+      <video id="shot-2" class="clip shot" data-about="Golden hour" data-duration="3.4" data-enter="dissolve" data-over="0.9" src="assets/footage/lookout-golden.mp4" data-from="light" muted playsinline></video>
+      <video id="shot-3" class="clip shot" data-about="Blue hour" data-duration="3.4" data-enter="dissolve" data-over="0.9" src="assets/footage/lookout-blue.mp4" data-from="light" muted playsinline></video>
+      <video id="shot-4" class="clip shot" data-about="Night" data-duration="3.4" data-enter="dissolve" data-over="0.9" src="assets/footage/lookout-night.mp4" data-from="light" muted playsinline></video>
+      <video id="shot-5" class="clip shot" data-about="Day again, in the rain" data-duration="5.4" data-enter="dissolve" data-over="0.9" src="assets/footage/lookout-rain.mp4" data-from="light" muted playsinline></video>
+      <audio src="assets/footage/sound-day.wav" data-duration="11.4" data-gain="0" data-fade-in="0.4" data-fade-out="2"></audio>
+      <audio src="assets/footage/sound-rain.wav" data-at="9.6" data-gain="0" data-fade-in="1.6" data-fade-out="1.4"></audio>
     </div>
     <script>
       window.__timelines["main"] = film(gsap.timeline({ paused: true }));
