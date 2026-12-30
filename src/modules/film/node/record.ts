@@ -4,10 +4,13 @@ import { chromium, type Locator } from 'playwright';
 import { along, ease, frameMs, travel } from '../motion.ts';
 import type { Box, Kit, Point, Size, Step, Take, Target, Track } from '../lib/take.ts';
 import { type Hearing, hearPage } from './sound.ts';
-import { arrivals, holdTime, takeClock } from './clock.ts';
+import { arrivals, holdFrames, holdTime, takeClock } from './clock.ts';
+
+// Chrome draws as soon as it's asked. By default it waits for the screen's next refresh, and a frame of film asks several times.
+const ARGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-frame-rate-limit', '--disable-gpu-vsync'];
 
 export const launch = () =>
-  chromium.launch({ channel: process.env.CHROME_PATH ? undefined : 'chrome', executablePath: process.env.CHROME_PATH, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch());
+  chromium.launch({ channel: process.env.CHROME_PATH ? undefined : 'chrome', executablePath: process.env.CHROME_PATH, args: ARGS }).catch(() => chromium.launch());
 
 export const viewportOf = (take: Take): Size => take.viewport ?? { width: 1920, height: 1080 };
 
@@ -75,6 +78,7 @@ export async function record(take: Take, { base, fps, density, half, frame, hear
       to => to.host === new URL(base).host && to.searchParams.has('token'),
       () => {},
     );
+    await holdFrames(context);
     await page.goto('about:blank');
     await open(url);
     const arrived = arrivals(page);

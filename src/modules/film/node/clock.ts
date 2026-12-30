@@ -22,8 +22,30 @@ const PREPARE = `(() => {
   };
 })()`;
 
-const STEP = `(async step => {
+/** Runs before the page's own code, once its clock is held: the page draws once for each step, at the step's own time. Playwright's
+ *  clock draws every 16 ms instead, and a film frame is 16.7, so every 24th frame held two of the page's and whatever a script moved
+ *  jumped. A page inside this one that can't be reached keeps Playwright's. */
+export const FRAMES = `(() => {
+  try { void window.top.document; } catch { return; }
+  const waiting = (window.__filmWaiting = new Map());
+  let last = 0;
+  window.requestAnimationFrame = f => (waiting.set(++last, f), last);
+  window.cancelAnimationFrame = id => void waiting.delete(id);
+})()`;
+
+export const STEP = `(async step => {
   const seeks = [];
+  const draw = w => {
+    try { void w.document; } catch { return; }
+    // One asked for while these run is for the next step, and one called off by another doesn't run.
+    for (const id of [...(w.__filmWaiting?.keys() ?? [])]) {
+      const f = w.__filmWaiting.get(id);
+      if (!w.__filmWaiting.delete(id)) continue;
+      try { f(w.performance.now()); } catch (error) { w.reportError(error); }
+    }
+    for (let i = 0; i < w.frames.length; i++) draw(w.frames[i]);
+  };
+  draw(window);
   const visit = w => {
     let doc;
     try { doc = w.document; } catch { return; }
@@ -100,6 +122,9 @@ export async function holdTime(context: BrowserContext, at: Date) {
   await context.addInitScript(PREPARE);
   await context.clock.install({ time: at });
 }
+
+/** Once the clock is held, before the page to film opens: it draws only as it's stepped. */
+export const holdFrames = (context: BrowserContext) => context.addInitScript(FRAMES);
 
 export async function takeClock(context: BrowserContext, page: Page, density: number): Promise<Clock> {
   const { width, height } = page.viewportSize()!;

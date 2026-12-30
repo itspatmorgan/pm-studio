@@ -1,5 +1,6 @@
 import { BEDS, BRUSHES, CLINKS, MOMENTS, PHRASES, SETS, SOUNDS, TOUCH } from '../_data/streetSounds';
 import mix from '../_sound/mix.json';
+import { whenQuiet } from './opening';
 import { rainSound } from './rainSound';
 import {
   BEDS_IN_RAIN,
@@ -388,11 +389,21 @@ export class StreetSound {
     this.timers.add(timer);
   }
 
+  /** Until the street can be heard, its recordings leave the connection to the opening's pictures. */
+  private wanted() {
+    if (this.playing) return Promise.resolve();
+    return new Promise<void>(resolve => {
+      this.ctx!.addEventListener('statechange', () => this.playing && resolve());
+      whenQuiet(resolve);
+    });
+  }
+
   private load(url: string): Promise<AudioBuffer> {
     const known = this.buffers.get(url);
     if (known) return known;
     const ctx = this.ctx!;
-    const loading = fetch(url)
+    const loading = this.wanted()
+      .then(() => fetch(url))
       .then(response => {
         if (!response.ok) throw new Error(`Sound ${url}: ${response.status}`);
         return response.arrayBuffer();

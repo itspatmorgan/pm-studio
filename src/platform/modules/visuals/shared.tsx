@@ -91,8 +91,8 @@ export function Live({
   width: number;
   height: number;
   interactive?: boolean;
-  // Holds the view's motion a moment after it draws, so it costs nothing while nobody is looking at it (the view
-  // module's still embeds). Turning it off plays it again from where it stopped.
+  // It isn't being watched, so it costs nothing: its picture shows, and nothing of it runs or downloads. One with no picture
+  // yet is drawn, and its motion held a moment after (the view module's still embeds).
   still?: boolean;
   /** What stands in for it while there's no picture and nothing drawn. */
   icon?: IconSvgElement;
@@ -108,11 +108,14 @@ export function Live({
     const timer = setTimeout(() => setReached(true), settle * 1000);
     return () => clearTimeout(timer);
   }, [settle, reached]);
+  // Its picture is of it at its first format (build.ts `covers`).
+  const pictured = at === version.format ? version.studioId : undefined;
+  const picture = useCoverPicture(pictured);
   return (
     <LivePreview
       origin={origin}
-      // Its picture is of it at its first format (build.ts `covers`).
-      picture={at === version.format ? version.studioId : undefined}
+      picture={pictured}
+      pictureOnly={still && Boolean(picture)}
       viewport={FORMATS[at].width}
       search={at === version.format ? undefined : `?format=${at}`}
       label={`${visualName(visual)}, ${versionName(version)}`}

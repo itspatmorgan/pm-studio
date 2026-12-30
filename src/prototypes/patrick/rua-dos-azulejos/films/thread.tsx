@@ -1,11 +1,13 @@
 /** @studio-id k3wmmqb3n651hs37 */
 // The films as the thread they're for on X. Its words are in _thread/posts.json, and are saved there as they're edited here.
-import { filmsIn, Posts, Thread } from '@module/film';
 import { callFunction } from '@module/functions';
 import type savePosts from '../_functions/save-posts';
 import avatar from '../_thread/avatar.jpg';
+import { filmsIn } from '../_thread/films';
+import { Posts } from '../_thread/posts';
 import file from '../_thread/posts.json';
 import address from '../_thread/posts.json?url';
+import { Thread } from '../_thread/Thread';
 import meta from '../meta.json';
 
 const posts = new Posts(file, address, next => callFunction<typeof savePosts>(meta, 'save-posts', next));

@@ -57,6 +57,7 @@ cutting room ([Where files go](#where-files-go)), and clears what the last run l
   Anything to be seen goes through the kit's calls, which film as they go.
 - **Time only moves when a frame is taken.** Dates, timers, animation frames, CSS animations and videos are all held.
   `skip` runs the page off camera, at real speed or slower, so what it loads can arrive. `at` sets the page's own clock.
+- **The page draws once for each frame of film**, so what a script moves goes at an even pace, and the same take films the same way twice (`clock.ts`). Chrome isn't held to the screen's refresh, which would double the wait for a frame.
 - **A slow load takes no time.** Each frame waits, with the clock held, for what the page has asked for (up to five seconds; not
   recordings, which stream as they play). So a film doesn't depend on how fast the machine was.
 - **No frame is ever a file.** Each goes straight into `clean.mp4`, and is read back from it to be cut.
@@ -130,22 +131,8 @@ pnpm film ada/launch/films/thread --status
 
 `--add` makes each film's next version, and gives a new film its place after the one before it. `--status` says where each stands: its newest version, whether it's picked, anything asked for next, whether its script has changed since, and its link.
 
-What the set is for, such as the thread or the page the films go on, is an ordinary view beside them, so they're judged where they'll be seen. It plays each film's pick, or its newest that isn't rejected (`filmsIn`).
-For a thread, the library draws the whole page as X does, with each post's length counted and its words edited in place (`Thread`, `Posts`):
-
-```tsx
-// films/thread.tsx
-import { filmsIn, Posts, Thread } from '@module/film';
-
-const posts = new Posts(file, address, next => callFunction<typeof savePosts>(meta, 'save-posts', next));
-if (import.meta.hot) import.meta.hot.accept(['../_thread/posts.json', '../_thread/posts.json?url'], posts.sync);
-const films = filmsIn('films', import.meta.glob('./*/v*.tsx', { eager: true, import: 'visual' }), import.meta.glob('../hosted-media/films/*.mp4', { eager: true, import: 'default', query: '?url' }));
-
-export default () => <Thread by={{ name: 'Ada', handle: 'ada', picture }} posts={posts} films={films} />;
-```
-
-`file` is `_thread/posts.json`: each post's words by its film's name, in order. `address` is the same file's `?url`. A [function](../functions/README.md) of the prototype's saves it; Rua dos Azulejos has one to start from
-(`src/prototypes/patrick/rua-dos-azulejos/films/thread.tsx` and `_functions/save-posts.ts`). Read `posts.json` again before changing it, since someone may have edited it in the view.
+What the set is for, such as the thread or the page the films go on, is an ordinary view beside them, built in the prototype, so they're judged where they'll be seen. It plays each film's pick, or its newest that isn't rejected,
+and gives a film its `src` only once it's scrolled near, since a page of films otherwise downloads them all. `src/prototypes/patrick/rua-dos-azulejos/films/thread.tsx` is one to copy.
 
 ### A round of notes
 
@@ -257,8 +244,9 @@ A final cut is exported from its version, as any visual is: Download, or Save to
 | --- | --- | --- |
 | Takes and edits | `_film/`, in the prototype | In Git, as they're text |
 | Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<film>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second film in two shapes) |
-| Cuts and storyboards | There too, in `renders/` | For good: they can't be made again exactly |
-| The versions people watch | `hosted-media/films/`, in the prototype | In [Media](../../platform/modules/media/README.md) |
+| Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved film can't be made again exactly, so export the one that's picked |
+| The versions people watch, 1600 pixels wide | `hosted-media/films/`, in the prototype | Every one, in [Media](../../platform/modules/media/README.md): a few megabytes each, and nobody downloads one until they watch it |
+| The finished film, full size | The version's [export](#exporting-a-film) | What gets posted or put on a page. Only the picked version needs one |
 
 With Cutting room off, the middle two go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
 

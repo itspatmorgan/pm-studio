@@ -1,14 +1,13 @@
 // One post of the thread as X draws it: its words, changed where they are, over its film.
 import { Link } from '@module/prototypes';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
-import { Bookmark02Icon, BubbleChatIcon, FavouriteIcon, RepeatIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
-import type { FilmVersion } from '../versions';
+import { Icon } from '@/systems/material/components/icon';
+import type { FilmVersion } from './films';
 import type { Status } from './posts';
 import styles from './Thread.module.css';
 import { LIMIT, postLength, postParts } from './words';
 
-const ACTIONS = [BubbleChatIcon, RepeatIcon, FavouriteIcon, Bookmark02Icon];
+const ACTIONS = ['chat_bubble', 'repeat', 'favorite', 'bookmark'];
 const SAID: Record<Status, string> = { saving: 'Saving', saved: 'Saved', unsaved: 'Not saved. Trying again.' };
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
@@ -38,8 +37,8 @@ export function Post({ id, by, words, status, film, sound, onSound, onPress, onW
         <Words words={words} label={film?.name ?? id} editable={import.meta.env.DEV} onChange={onWrite} />
         {film ? <Clip film={film} sound={sound} onSound={onSound} onPress={onPress} /> : <p className={styles.none}>Not filmed yet</p>}
         <div className={styles.does}>
-          {ACTIONS.map((icon, i) => (
-            <HugeiconsIcon key={i} icon={icon} size={18} />
+          {ACTIONS.map(name => (
+            <Icon key={name} name={name} size={18} />
           ))}
         </div>
       </div>
@@ -132,7 +131,9 @@ function Clip({ film, sound, onSound, onPress }: { film: FilmVersion; sound: boo
   return (
     <div className={styles.film}>
       <video
-        src={film.src}
+        key={film.src}
+        // Loaded by the thread as it's scrolled near (Thread.tsx).
+        data-src={film.src}
         aria-label={film.name}
         muted={!sound}
         loop
@@ -144,7 +145,7 @@ function Clip({ film, sound, onSound, onPress }: { film: FilmVersion; sound: boo
       />
       <span className={styles.left}>{clock(left)}</span>
       <button type="button" className={styles.sound} aria-label={sound ? 'Mute' : 'Unmute'} onClick={() => onSound(!sound)}>
-        <HugeiconsIcon icon={sound ? VolumeHighIcon : VolumeOffIcon} size={18} />
+        <Icon name={sound ? 'volume_up' : 'volume_off'} size={18} />
       </button>
     </div>
   );

@@ -3,14 +3,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import vm from 'node:vm';
 import { clamp, follow, plan, whole } from './camera.ts';
 import { dueAt, filmOf, inDark, inStep, onCanvas, stillsFrom, takesOf, unreached } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
 import { captionsOf, laidOut, loudnessOf, shotsOf, soundsOf, summaryOf, worries } from './timeline.ts';
 import type { Step, Track } from './lib/take.ts';
+import { FRAMES, STEP } from './node/clock.ts';
 import { editsIn, editsOf, notesFor, visualOf } from './node/edits.ts';
 import { sizesOf } from './node/sizes.ts';
-import { filmsIn } from './lib/versions.ts';
 import { declared, noted, versionSource } from './node/version.ts';
 import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
 
@@ -236,12 +237,33 @@ test('each film of a set is a visual beside the others', () => {
   assert.equal(visualOf('/launch/films/_film/hero', {}), '/launch/films/hero');
 });
 
-test('a page plays each film’s pick, or its newest that isn’t rejected', () => {
-  const files = Object.fromEntries(['01', '02', '03'].map(v => [`../hosted-media/films/hook-v${v}.mp4`, `/hook-${v}`]));
-  const played = (...status: (string | undefined)[]) => filmsIn('films', Object.fromEntries(status.map((s, i) => [`./hook/v0${i + 1}.tsx`, { status: s }])), files)('hook');
-  assert.deepEqual(played(undefined, undefined), { src: '/hook-02', path: 'films/hook/v02', name: 'Hook', number: 2, status: undefined });
-  assert.equal(played(undefined, undefined, 'rejected')?.src, '/hook-02');
-  assert.equal(played('selected', undefined, undefined)?.src, '/hook-01');
-  assert.equal(played(undefined, undefined, undefined, undefined)?.src, '/hook-03', 'a storyboard has nothing to play');
-  assert.equal(filmsIn('films', {}, files)('hook'), undefined);
+test('the page draws once for each frame of film, so nothing a script moves jumps', async () => {
+  const failed: unknown[] = [];
+  const page: Record<string, unknown> = {
+    document: { getAnimations: () => [], querySelectorAll: () => [] },
+    frames: [],
+    performance: { now: () => now },
+    reportError: (error: unknown) => failed.push(error),
+    __filmFrame: (f: () => void) => f(),
+  };
+  page.window = page.top = page;
+  vm.createContext(page);
+  vm.runInContext(FRAMES, page);
+  const { requestAnimationFrame: ask, cancelAnimationFrame: callOff } = page as unknown as Window;
+  let now = 0;
+  const drawn: number[] = [];
+  const draw = (at: number) => void (drawn.push(at), ask(draw));
+  ask(draw);
+  let calledOff = false;
+  ask(() => { throw new Error('one page script fails'); });
+  ask(() => callOff(last));
+  const last = ask(() => { calledOff = true; });
+  const times: number[] = [];
+  for (let i = 0; i < 120; i++) {
+    times.push((now += frameMs(i, 60)));
+    await vm.runInContext(`${STEP}(16)`, page);
+  }
+  assert.deepEqual(drawn, times);
+  assert.equal(failed.length, 1);
+  assert.equal(calledOff, false);
 });

@@ -95,7 +95,7 @@ The module comes with six, in `skills/`, for every prototype. **A team's own typ
 
 **Put to use**, on a pick that isn't live, copies the job for an agent (`putToUsePrompt` in `shared.tsx`), since moving a drawing into a system or a site is code. Picking never changes what's in use by itself.
 
-Only the stage plays. Thumbnails hold still, and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`.
+Only the stage plays. A thumbnail of a version that moves is a picture, so a list of them runs and downloads nothing, and it plays while it's pointed at. Thumbnails and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`.
 
 ### Playback
 
