@@ -164,7 +164,7 @@ function useSave(proto: Prototype) {
   };
 }
 
-// One version drawn to fit a box at its true shape. Thumbnails stay inert; the stage is `interactive`, so the visual can
+// One version drawn to fit a box at its true shape. Thumbnails take no input, and a moving one plays while it's pointed at; the stage is `interactive`, so the visual can
 // be hovered, played and picked apart with an element selector to point an agent at one part of it.
 function Fitted({
   visual,
