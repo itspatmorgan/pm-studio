@@ -1,6 +1,6 @@
 {
-  "fade": {"label":"Fade to night","value":0.5,"min":0.2,"max":1,"step":0.05,"unit":"s"},
-  "gain": {"label":"Street sound","value":-9,"min":-30,"max":0,"step":1,"unit":"dB"},
+  "fade": {"label":"Fade to night","group":"Moves","value":0.5,"min":0.2,"max":1,"step":0.05,"unit":"s"},
+  "gain": {"label":"Street","group":"Sounds","value":-9,"min":-30,"max":0,"step":1,"unit":"dB"},
   "build": {"label":"Building","group":"Shots","value":17.8,"min":12,"max":19.5,"step":0.1,"unit":"s"},
   "tile": {"label":"The tile","group":"Shots","value":1.5,"min":0.8,"max":5,"step":0.1,"unit":"s"},
   "house": {"label":"The house","group":"Shots","value":1.5,"min":1.1,"max":5,"step":0.1,"unit":"s"},

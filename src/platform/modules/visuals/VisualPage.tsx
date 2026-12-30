@@ -474,7 +474,7 @@ function Versions({
     else if (right > list.scrollLeft + list.clientWidth - 12) list.scrollLeft = right - list.clientWidth + 12;
   }, [current.studioId, open]);
   // Everything in the chain is sized from the thumbnails' height, so it scales as one visual rather than reflowing.
-  const H = Math.max(40, panel.height - STAGE_TOOLBAR - CHAIN_PAD * 2 - TITLE - 2);
+  const H = Math.max(40, panel.size - STAGE_TOOLBAR - CHAIN_PAD * 2 - TITLE - 2);
   // The even gap between cards, scaled with them.
   const gap = Math.round(Math.min(14, Math.max(8, H * 0.08)));
   const copy = (text: string, title: string) =>
@@ -788,7 +788,7 @@ function Versions({
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
         }}
         className='flex min-w-0 items-start overflow-x-auto px-3 [scrollbar-width:thin]'
-        style={{ height: panel.height - STAGE_TOOLBAR, paddingTop: CHAIN_PAD, gap }}
+        style={{ height: panel.size - STAGE_TOOLBAR, paddingTop: CHAIN_PAD, gap }}
       >
         {shown.map(version => {
           const format = FORMATS[version.format];

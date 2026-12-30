@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { type Dials, moved, sameSetting, setTo, settingOf, withDials } from './dials.ts';
+import { type Dials, moved, sameSetting, setTo, parseDials, settingOf, withDials } from './dials.ts';
 import { type Clip, type Shown, editAt, idIn, parseFilm, problemsOf, tracksOf, withId, writeFilm } from './film.ts';
-import { clock, rowsOf, ticksOf } from './lanes.ts';
+import { clock, groupsOf, labelled, lanesOf, nameOf, ticksOf } from './lanes.ts';
 import { trimsOf } from './timeline.ts';
 
 const dials: Dials = {
   pull: { label: 'Pull back', at: 1, for: 2, from: 0, until: 4 },
-  length: { label: 'Length', value: 10, min: 4, max: 10, step: 0.1 },
+  length: { label: 'Length', group: 'Shots', value: 10, min: 4, max: 10, step: 0.1 },
 };
 
 test('an edit reads its dials by name, and says when one is missing', () => {
@@ -63,10 +63,24 @@ test('clips that share time go on tracks of their own, with gaps between', () =>
 
 const shown = (name: string, kind: Shown['kind'], at: number, length: number): Shown => ({ name, kind, file: '', from: 0, at, length });
 
-test('shots that show at once take turns on two rows, and a sound that plays often has one', () => {
-  const { shots, sounds } = rowsOf([shown('day', 'Video', 0, 3), shown('dusk', 'Video', 2.5, 3), shown('night', 'Video', 5, 3), shown('tap-1', 'Audio', 1, 0.2), shown('sea', 'Audio', 0, 8), shown('tap-2', 'Audio', 1.1, 0.2)]);
-  assert.deepEqual(shots.map(row => row.clips.map(clip => clip.name)), [['day', 'night'], ['dusk']]);
-  assert.deepEqual(sounds.map(row => [row.name, row.clips.length]), [['Sea', 1], ['Tap', 2]]);
+test('what overlaps takes turns on two rows, and a sound that plays often has one name', () => {
+  assert.deepEqual(lanesOf([{ from: 0, to: 3 }, { from: 2.5, to: 5.5 }, { from: 5, to: 8 }]), [0, 1, 0]);
+  assert.deepEqual(lanesOf([{ from: 5, to: 8 }, { from: 0, to: 5 }]), [0, 0]);
+  const all = [shown('tap-1', 'Audio', 1, 0.2), shown('sea', 'Audio', 0, 8), shown('tap-2', 'Audio', 1.1, 0.2), { ...shown('desk', 'Audio', 0, 2), called: 'Guitar' }];
+  assert.deepEqual(groupsOf(all, nameOf).map(([name, each]) => [name, each.length]), [['Tap', 2], ['Sea', 1], ['Guitar', 1]]);
+});
+
+test('a bar’s name goes in it when it fits, and never past the end of the film', () => {
+  assert.equal(labelled('Rain', { left: 100, width: 200 }, 900).at, 'in');
+  assert.equal(labelled('Rain', { left: 100, width: 10 }, 900).at, 'after');
+  const last = labelled('Rain', { left: 880, width: 10 }, 900);
+  assert.equal(last.at, 'before');
+  assert.ok(last.from < 880 && last.to === 890);
+});
+
+test('a dial says which kind of thing it sets', () => {
+  assert.throws(() => parseDials('{"pace":{"label":"Pace","value":1,"min":0,"max":2,"step":1}}'), /pace.*Shots, Moves, Sounds/);
+  assert.equal(Object.keys(parseDials('{"back":{"label":"Draw back","at":0,"for":1,"from":0,"until":2}}')).length, 1);
 });
 
 test('times are marked far enough apart to read, however long the film or close the view', () => {
@@ -80,7 +94,7 @@ test('a shot whose length is a dial can be trimmed by its end', () => {
 });
 
 test('an edit can ask for a sum of dials, or for a move as the seconds it runs between', () => {
-  const set: Dials = { start: { label: 'Start', value: 0.9, min: 0, max: 2, step: 0.1 }, end: { label: 'End', value: 13.4, min: 9, max: 13.4, step: 0.1 }, roof: { label: 'In to the roof', in: 'shot-4', at: 0.7, for: 1.4, from: 0, until: 6 } };
+  const set: Dials = { start: { label: 'Start', group: 'Shots', value: 0.9, min: 0, max: 2, step: 0.1 }, end: { label: 'End', group: 'Shots', value: 13.4, min: 9, max: 13.4, step: 0.1 }, roof: { label: 'In to the roof', in: 'shot-4', at: 0.7, for: 1.4, from: 0, until: 6 } };
   const html = withDials('<head></head><video data-duration="{end-start}" data-from="wall+{start+0.3}" data-view-over="{roof}" src="tap-{1-5}.wav">', set);
   assert.match(html, /data-duration="12.5" data-from="wall\+1.2" data-view-over="0.7 2.1" src="tap-\{1-5\}.wav"/);
 });

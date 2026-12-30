@@ -1,25 +1,29 @@
-// The film from end to end, in the panel along the bottom: its shots, the moves that can be set, and its sounds, each on a row. Rows
-// scroll under the ruler, and zooming in spreads time out, so it holds one shot or fifty. Drag anywhere to look around; drag a move, or
-// either end of it, to change when it happens. Folded, it's one line that still plays the film.
+// The film from end to end, in the panel along the bottom. The column on the left says what kind of thing a row holds (Notes, Shots, Moves,
+// Sounds), and each thing carries its own name. Rows scroll under the ruler, and zooming in spreads time out, so it holds one shot or
+// fifty. Drag anywhere to look around; drag a move, or either end of it, to change when it happens. Folded, it's one line that still
+// plays the film.
 import { type KeyboardEvent, memo, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { Film01Icon, MinusSignIcon, EaseInOutIcon, PauseIcon, PlayIcon, PlusSignIcon, PreviousIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
+import { MinusSignIcon, PauseIcon, PlayIcon, PlusSignIcon, PreviousIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
 import { cn } from '#studio/runtime';
 import { STAGE_TOOLBAR, StagePanel, stageControl, StageTip, useSize, useStagePanel } from '#studio/ui';
-import { type Amount, isStretch, moved, type Part, type Stretch } from './dials.ts';
+import { type Amount, isStretch, type Kind, moved, type Part, type Stretch } from './dials.ts';
 import type { Note, Peaks, Shown } from './film.ts';
 import type { Desk } from './FilmPage';
 import { type Live, useLive } from './FilmStage';
-import { clock, nameOf, rowsOf, ticksOf } from './lanes.ts';
+import { KIND } from './kinds';
+import { clock, groupsOf, labelled, lanesOf, nameOf, ticksOf } from './lanes.ts';
 
-const PANEL = { initial: 220, min: 120, max: 640, share: 0.6 };
+const PANEL = { initial: 260, min: 120, max: 640, share: 0.6 };
 /** The column that names the rows, the ruler, and each kind of row, in pixels. */
-const NAMES = 184;
+const NAMES = 100;
 const RULER = 24;
+const NOTE = 24;
 const SHOT = 52;
 const MOVE = 26;
 const SOUND = 32;
 const AFTER = 36;
+const GAP = 4;
 const CLOSEST = 24;
 const NUDGE = 0.05;
 
@@ -53,7 +57,7 @@ export function FilmTimeline(desk: Desk) {
         </>
       }
     >
-      <Tracks {...desk} height={panel.height - STAGE_TOOLBAR} zoom={zoom} onZoom={closer} />
+      <Tracks {...desk} height={panel.size - STAGE_TOOLBAR} zoom={zoom} onZoom={closer} />
     </StagePanel>
   );
 }
@@ -133,7 +137,7 @@ function within(dial: Stretch, clips: Shown[]) {
 
 const inside = (n: number, least: number, most: number) => Math.min(most, Math.max(least, n));
 
-function Tracks({ live, directing, editable, height, zoom, onZoom }: Desk & { height: number; zoom: number; onZoom(by: number): void }) {
+function Tracks({ live, directing, editable, height, zoom, onZoom, note: open, onNote }: Desk & { height: number; zoom: number; onZoom(by: number): void }) {
   const [measure, room] = useSize<HTMLDivElement>();
   const view = useRef<HTMLDivElement>(null);
   const clips = useLive(live, state => state.clips);
@@ -142,10 +146,33 @@ function Tracks({ live, directing, editable, height, zoom, onZoom }: Desk & { he
   const { film } = useSyncExternalStore(directing.subscribe, directing.now);
   // While the film's own length is being dragged, a second stays as wide as it was, so what's held stays under the pointer.
   const [held, setHeld] = useState<number>();
+  const [moving, setMoving] = useState(false);
   const scale = (Math.max(120, room.width - NAMES - AFTER) * zoom) / (held ?? (now || 1));
   const width = Math.max(now, held ?? 0) * scale;
-  const { shots, sounds } = useMemo(() => rowsOf(clips), [clips]);
-  const moves = Object.entries(dials ?? {}).flatMap(([name, dial]) => (isStretch(dial) ? [{ name, ...within(dial, clips) }] : []));
+  const edge = width + AFTER;
+  const shots = useMemo(() => {
+    const seen = clips.filter(({ kind }) => kind === 'Video');
+    const lanes = lanesOf(seen.map(({ at, length }) => ({ from: at, to: at + length })));
+    return seen.map((clip, i) => ({ clip, lane: lanes[i]! }));
+  }, [clips]);
+  const moves = Object.entries(dials ?? {}).flatMap(([name, stretch]) => {
+    if (!isStretch(stretch)) return [];
+    const { dial, from } = within(stretch, clips);
+    const left = (from + dial.at) * scale;
+    const bar = Math.max(20, dial.for * scale);
+    return [{ name, dial, from, left, width: bar, label: labelled(`${dial.label} 0.00s`, { left, width: bar }, edge) }];
+  });
+  // What's being dragged stays on its row until it's let go.
+  const rows = useRef<number[]>([]);
+  if (!moving) rows.current = lanesOf(moves.map(({ label }) => label));
+  // A sound that plays often is named once.
+  const sounds = groupsOf(clips.filter(({ kind }) => kind === 'Audio'), nameOf).map(([name, all]) => {
+    const each = [...all].sort((a, b) => a.at - b.at);
+    const left = each[0]!.at * scale;
+    const end = Math.max(...each.map(({ at, length }) => (at + length) * scale));
+    return { name, clips: each, left, width: end - left, label: labelled(name, { left, width: end - left, first: each[0]!.length * scale }, edge) };
+  });
+  const heard = lanesOf(sounds.map(({ label }) => label));
 
   // Zooming keeps what's under the pointer where it is, or the playhead when it's done with a button.
   const keep = useRef<{ time: number; x: number }>(undefined);
@@ -242,50 +269,76 @@ function Tracks({ live, directing, editable, height, zoom, onZoom }: Desk & { he
             <div className='sticky left-0 z-10 shrink-0 bg-background' style={{ width: NAMES }} />
             <div className='relative flex-1 cursor-ew-resize touch-none' {...scrub}>
               <Ruler length={Math.max(now, held ?? 0)} scale={scale} />
-              <Marks live={live} notes={film.notes} scale={scale} />
               <Playhead live={live} scale={scale} head />
             </div>
           </div>
-          <div className='relative flex flex-col gap-1 py-1.5'>
-            {shots.map(({ name, clips: each }, i) => (
-              <Track key={name} icon={Film01Icon} name={name} again={i > 0} height={SHOT} scrub={scrub}>
-                {each.map(clip => {
-                  const trims = clip.trims && dials?.[clip.trims];
-                  const set = editable && clip.trims && trims && !isStretch(trims) ? trim(clip.trims, trims) : undefined;
-                  return (
-                    <Placed key={`${clip.name} ${clip.at}`} clip={clip} scale={scale}>
-                      <ShotCard clip={clip} live={live} width={clip.length * scale} />
-                      {set && (
-                        <button
-                          type='button'
-                          aria-label={`${nameOf(clip)}, end`}
-                          className={cn(END, 'right-0')}
-                          onPointerDown={e => {
-                            setHeld(now);
-                            drag(set, () => setHeld(undefined))(e);
-                          }}
-                          onKeyDown={nudge(set)}
-                        />
-                      )}
-                    </Placed>
-                  );
-                })}
-              </Track>
-            ))}
-            {moves.map(({ name, dial, from }) => (
-              <Track key={name} icon={EaseInOutIcon} name={dial.label} about={dial.about} height={MOVE} scrub={scrub}>
-                <Move dial={dial} from={from} scale={scale} editable={editable} handle={part => ({ onPointerDown: drag(place(name, dial, from, part)), onKeyDown: nudge(place(name, dial, from, part)) })} />
-              </Track>
-            ))}
-            {sounds.map(({ name, clips: each }) => (
-              <Track key={name} icon={VolumeHighIcon} name={name} height={SOUND} scrub={scrub}>
-                {each.map(clip => (
-                  <Placed key={`${clip.name} ${clip.at}`} clip={clip} scale={scale}>
-                    <Wave clip={clip} live={live} />
-                  </Placed>
+          <div className='relative flex flex-col gap-2 py-1.5'>
+            {film.notes.length > 0 && (
+              <Rows kind='Notes' lanes={[0]} height={NOTE} scrub={scrub}>
+                {film.notes.map((note, i) => (
+                  <NoteMark key={note.id} note={note} left={note.at * scale} room={((film.notes[i + 1]?.at ?? Number.POSITIVE_INFINITY) - note.at) * scale} on={open?.id === note.id} onOpen={() => onNote({ at: note.at, id: note.id })} />
                 ))}
-              </Track>
-            ))}
+              </Rows>
+            )}
+            <Rows kind='Shots' lanes={shots.map(({ lane }) => lane)} height={SHOT} scrub={scrub}>
+              {shots.map(({ clip, lane }, i) => {
+                const trims = clip.trims && dials?.[clip.trims];
+                const set = editable && clip.trims && trims && !isStretch(trims) ? trim(clip.trims, trims) : undefined;
+                return (
+                  <Placed key={clip.id ?? i} clip={clip} scale={scale} top={lane * (SHOT + GAP)} height={SHOT}>
+                    <ShotCard clip={clip} live={live} width={clip.length * scale} />
+                    {set && (
+                      <button
+                        type='button'
+                        aria-label={`${nameOf(clip)}, end`}
+                        className={cn(END, 'right-0')}
+                        onPointerDown={e => {
+                          setHeld(now);
+                          drag(set, () => setHeld(undefined))(e);
+                        }}
+                        onKeyDown={nudge(set)}
+                      />
+                    )}
+                  </Placed>
+                );
+              })}
+            </Rows>
+            {moves.length > 0 && (
+              <Rows kind='Moves' lanes={rows.current} height={MOVE} scrub={scrub}>
+                {moves.map(({ name, dial, from, left, width: bar, label }, i) => (
+                  <div key={name} title={dial.about} className='absolute inset-x-0' style={{ top: (rows.current[i] ?? 0) * (MOVE + GAP), height: MOVE }}>
+                    <Move
+                      dial={dial}
+                      left={left}
+                      width={bar}
+                      editable={editable}
+                      handle={part => ({
+                        onPointerDown: e => {
+                          setMoving(true);
+                          drag(place(name, dial, from, part), () => setMoving(false))(e);
+                        },
+                        onKeyDown: nudge(place(name, dial, from, part)),
+                      })}
+                    />
+                    <BarName name={dial.label} says={`${dial.for.toFixed(2)}s`} left={left} width={bar} label={label} />
+                  </div>
+                ))}
+              </Rows>
+            )}
+            {sounds.length > 0 && (
+              <Rows kind='Sounds' lanes={heard} height={SOUND} scrub={scrub}>
+                {sounds.map(({ name, clips: each, left, width: all, label }, i) => (
+                  <div key={name} role='group' aria-label={name} className='absolute inset-x-0' style={{ top: heard[i]! * (SOUND + GAP), height: SOUND }}>
+                    {each.map((clip, k) => (
+                      <Placed key={k} clip={clip} scale={scale} top={0} height={SOUND}>
+                        <Wave clip={clip} live={live} />
+                      </Placed>
+                    ))}
+                    <BarName name={name} left={left} width={all} label={label} />
+                  </div>
+                ))}
+              </Rows>
+            )}
           </div>
           <div aria-hidden className='pointer-events-none absolute inset-y-0 z-10' style={{ left: NAMES }}>
             <Playhead live={live} scale={scale} />
@@ -308,25 +361,24 @@ const Ruler = memo(({ length, scale }: { length: number; scale: number }) => (
   </>
 ));
 
-const Marks = memo(({ live, notes, scale }: { live: Live; notes: Note[]; scale: number }) => (
-  <>
-    {notes.map(note => (
-      <StageTip key={note.id} label={note.says}>
-        <button
-          type='button'
-          aria-label={`Note at ${note.at.toFixed(1)} seconds: ${note.says}`}
-          className='absolute top-0.5 z-20 size-2 -translate-x-1/2 cursor-pointer rounded-full bg-info-foreground outline-none after:absolute after:-inset-1.5 focus-visible:ring-2 focus-visible:ring-ring'
-          style={{ left: note.at * scale }}
-          onPointerDown={e => e.stopPropagation()}
-          onClick={() => {
-            live.pause();
-            live.seek(note.at);
-          }}
-        />
-      </StageTip>
-    ))}
-  </>
-));
+/** A note at its moment, as much of it as there's room for. Opening it is how it's read, changed or removed (FilmPage, NoteSheet). */
+function NoteMark({ note, left, room, on, onOpen }: { note: Note; left: number; room: number; on: boolean; onOpen(): void }) {
+  return (
+    <button
+      type='button'
+      data-note-trigger=''
+      title={note.says}
+      aria-label={`Note at ${note.at.toFixed(1)} seconds: ${note.says}`}
+      aria-expanded={on}
+      className={cn('absolute inset-y-0.5 flex min-w-3 items-center gap-1.5 overflow-hidden rounded-r-md border-l-2 border-info-foreground bg-muted px-1.5 text-[11px] text-foreground outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring', on && 'bg-foreground/15')}
+      style={{ left, maxWidth: Math.max(12, Math.min(220, room - 3)) }}
+      onPointerDown={e => e.stopPropagation()}
+      onClick={onOpen}
+    >
+      <span className='truncate'>{note.says}</span>
+    </button>
+  );
+}
 
 /** Moved by itself with every frame, so nothing else on the timeline is drawn again. */
 function Playhead({ live, scale, head }: { live: Live; scale: number; head?: boolean }) {
@@ -337,12 +389,16 @@ function Playhead({ live, scale, head }: { live: Live; scale: number; head?: boo
 }
 
 type Scrubs = { onPointerDown(e: PointerEvent<HTMLElement>): void; onPointerMove(e: PointerEvent<HTMLElement>): void };
-function Track({ icon, name, about, again, height, scrub, children }: { icon: IconSvgElement; name: string; about?: string; /** It goes on from the row above, which says what they are. */ again?: boolean; height: number; scrub: Scrubs; children: ReactNode }) {
+/** The rows that hold one kind of thing, named once. */
+function Rows({ kind, lanes, height, scrub, children }: { kind: Kind | 'Notes'; lanes: number[]; height: number; scrub: Scrubs; children: ReactNode }) {
+  const count = Math.max(0, ...lanes) + 1;
   return (
-    <div role='group' aria-label={name} className='flex' style={{ height }}>
-      <div title={about ?? name} className='sticky left-0 z-20 flex shrink-0 items-center gap-[13px] bg-background pr-3 pl-[13px] text-xs text-muted-foreground' style={{ width: NAMES }}>
-        {!again && <HugeiconsIcon icon={icon} size={14} className='shrink-0' />}
-        {!again && <span className='truncate'>{name}</span>}
+    <div role='group' aria-label={kind} className='flex' style={{ height: count * (height + GAP) - GAP }}>
+      <div className='sticky left-0 z-20 shrink-0 bg-background' style={{ width: NAMES }}>
+        <span title={KIND[kind].about} className='flex w-fit items-center gap-2 pl-[13px] text-xs text-muted-foreground' style={{ height }}>
+          <HugeiconsIcon icon={KIND[kind].icon} size={14} className='shrink-0' />
+          {kind}
+        </span>
       </div>
       <div className='relative flex-1 touch-none' {...scrub}>
         {children}
@@ -351,11 +407,22 @@ function Track({ icon, name, about, again, height, scrub, children }: { icon: Ic
   );
 }
 
-const Placed = ({ clip, scale, children }: { clip: Shown; scale: number; children: ReactNode }) => (
-  <div className='absolute inset-y-0' style={{ left: clip.at * scale, width: Math.max(3, clip.length * scale - 1) }}>
+const Placed = ({ clip, scale, top, height, children }: { clip: Shown; scale: number; top: number; height: number; children: ReactNode }) => (
+  <div className='absolute' style={{ top, height, left: clip.at * scale, width: Math.max(3, clip.length * scale - 1) }}>
     {children}
   </div>
 );
+
+/** What a bar is called, in it or beside it. */
+function BarName({ name, says, left, width, label }: { name: string; says?: string; left: number; width: number; label: ReturnType<typeof labelled> }) {
+  const at = label.at === 'in' ? { left: left + 10 } : label.at === 'after' ? { left: left + width + 6 } : { left: label.from, width: left - label.from - 6 };
+  return (
+    <span className={cn('pointer-events-none absolute inset-y-0 z-[1] flex items-center gap-1.5 text-[11px] whitespace-nowrap text-foreground', label.at === 'before' && 'justify-end')} style={at}>
+      {name}
+      {says && <span className='text-muted-foreground tabular-nums'>{says}</span>}
+    </span>
+  );
+}
 
 /** A shot: a card with its name over its pictures, as a visual's version is. */
 const ShotCard = memo(({ clip, live, width }: { clip: Shown; live: Live; width: number }) => {
@@ -378,25 +445,17 @@ const ShotCard = memo(({ clip, live, width }: { clip: Shown; live: Live; width: 
   );
 });
 
-function Move({ dial, from, scale, editable, handle }: { dial: Stretch; from: number; scale: number; editable: boolean; handle(part: Part): { onPointerDown(e: PointerEvent<HTMLElement>): void; onKeyDown(e: KeyboardEvent): void } }) {
-  const width = dial.for * scale;
-  const left = (from + dial.at) * scale;
-  const says = `${dial.for.toFixed(2)}s`;
+function Move({ dial, left, width, editable, handle }: { dial: Stretch; left: number; width: number; editable: boolean; handle(part: Part): { onPointerDown(e: PointerEvent<HTMLElement>): void; onKeyDown(e: KeyboardEvent): void } }) {
   return (
-    <>
-      <div className='absolute inset-y-0 rounded-md bg-foreground/10 ring-1 ring-foreground/15 ring-inset hover:bg-foreground/15' style={{ left, width: Math.max(20, width) }}>
-        {editable && (
-          <>
-            <button type='button' aria-label={`${dial.label}, ${dial.at.toFixed(2)} to ${(dial.at + dial.for).toFixed(2)} seconds`} {...handle('whole')} className='absolute inset-0 cursor-grab touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing' />
-            <button type='button' aria-label={`${dial.label}, start`} {...handle('start')} className={cn(END, 'left-0')} />
-            <button type='button' aria-label={`${dial.label}, end`} {...handle('end')} className={cn(END, 'right-0')} />
-          </>
-        )}
-      </div>
-      <span className='pointer-events-none absolute inset-y-0 flex items-center text-[11px] text-muted-foreground tabular-nums' style={{ left: width > 72 ? left + 14 : left + Math.max(20, width) + 6 }}>
-        {says}
-      </span>
-    </>
+    <div className='absolute inset-y-0 rounded-md bg-foreground/10 ring-1 ring-foreground/15 ring-inset hover:bg-foreground/15' style={{ left, width }}>
+      {editable && (
+        <>
+          <button type='button' aria-label={`${dial.label}, ${dial.at.toFixed(2)} to ${(dial.at + dial.for).toFixed(2)} seconds`} {...handle('whole')} className='absolute inset-0 cursor-grab touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing' />
+          <button type='button' aria-label={`${dial.label}, start`} {...handle('start')} className={cn(END, 'left-0')} />
+          <button type='button' aria-label={`${dial.label}, end`} {...handle('end')} className={cn(END, 'right-0')} />
+        </>
+      )}
+    </div>
   );
 }
 
@@ -432,7 +491,7 @@ const Wave = memo(({ clip, live }: { clip: Shown; live: Live }) => {
   return (
     <div className='absolute inset-0 overflow-hidden rounded-md bg-muted'>
       {shape && (
-        <svg aria-hidden viewBox={`0 0 ${shape.count} 100`} preserveAspectRatio='none' className='size-full fill-foreground/35'>
+        <svg aria-hidden viewBox={`0 0 ${shape.count} 100`} preserveAspectRatio='none' className='size-full fill-foreground/20'>
           <polygon points={shape.points} />
         </svg>
       )}

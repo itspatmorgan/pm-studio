@@ -152,16 +152,20 @@ the page or in its files, shows in a moment. So settle the pace here, and make t
 - **The file is [OpenTimelineIO](https://opentimelineio.readthedocs.io)**, the open format editors exchange cuts in (`film.ts`). Its clips are the cut, written from the edit each time it's set, and its markers are the
   notes. What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, and `kept`, the ways of setting it kept to compare. Another editor opens the cut, sound and notes, but not
   the camera moves, which are in the edit's script. It names footage by its take, so the editor asks where that is.
-- **What can be set by hand** is in `dials.json`, beside the edit's `index.html`, by name. A stretch of time is `{ label, at, for, from, until }` in seconds, and a number is `{ label, value, min, max, step, unit }`. `about` says what turning it does, on hover, and `group` puts it under a heading that folds, for an edit with many. The
+- **What can be set by hand** is in `dials.json`, beside the edit's `index.html`, by name. A stretch of time is `{ label, at, for, from, until }` in seconds, and a number is `{ label, value, min, max, step, unit }`. A number also has a `group`, what it sets: `Shots`, `Moves` or `Sounds`. `about` says what turning it does, on hover. The
   edit's script reads `dials.pull.at`, `dials.pull.for` and `dials.length`, and an attribute takes a number by name: `data-duration="{length}"`. It can be a sum, such as `{end-start}`. Name each for what someone sees happen, not for the technique.
-- **Each part of the page is for one thing.** The timeline along the bottom is *when*: every shot, stretch and sound on a row of its own, worked out from the edit, so nothing is added to it by hand. The panel beside the film is *how*: its numbers,
-  the settings kept to compare, and the notes. A new kind of thing in a film is a new row (`lanes.ts`), and a new way to set one is a dial.
+- **Each part of the page is for one thing.** The header says which **version** it is: a way of setting the dials that was saved (`kept`), beside the ones to compare it with. The timeline along the bottom is *when*: a kind of thing on
+  the left, and each thing's own name on it, worked out from the edit, so nothing is added to it by hand. The panel beside the film is its **dials**, and only those. A new kind of thing in a film is a new row (`kinds.ts`), and a new way to
+  set one is a dial.
+- **There are four words for what's on the timeline, and the panel uses the same ones.** *Shots* are what you see. *Moves* are the camera moves and fades that can be retimed. *Sounds* are what you hear. *Notes* are what's been said.
+- **Name every shot and sound for what someone sees or hears:** `data-name="The brush"`, not its file or take. A shot whose whole length is a dial is called what the dial is, so it needs none. A dial that sets one sound's loudness has the sound's name.
+- **Dials come from whoever makes the film,** and the panel says so. "Ask for another dial" copies the start of a request to your agent.
 - **A shot's end can be dragged** when its length is a dial, and it's called what the dial is. Any other shot is as long as the edit says.
 - **A film cut from one recording** has `start` and `end`, where in it the film begins and ends: `data-from="empty+{start}" data-duration="{end-start}"`. Then no way of setting it runs past what was filmed.
 - **A move inside a shot** is a stretch with `in`, the shot's id, and its times are from that shot's start: `data-view-over="{roof}"`. It goes where the shot goes. A sound does the same with `data-in`, or `data-through` and `data-past`.
 - **Give a dial only the room it has.** `max` is what the footage allows, and `min` leaves time for the fades either side. Its first value is what the film is now, so turning a finished film into a live one changes nothing.
 - **The file can be anywhere in the prototype**, such as a folder of its own beside the finished visuals: `edit` may start with `../`.
-- **A note** is left at the moment it's about, and `--status` lists them. Once one is answered, take its marker out of the file.
+- **A note** is written under the film, about the moment that's showing, and then lives on the timeline: open it there to read, change or remove it. `--status` lists them. Once one is answered, take its marker out of the file.
 - It plays small copies of the footage (`small.mp4`, beside each take's `clean.mp4`), made the first time. The finished film never uses them.
 
 ### Given the whole job

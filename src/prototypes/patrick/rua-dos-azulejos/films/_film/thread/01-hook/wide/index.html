@@ -23,9 +23,9 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="One tile, drawn back from until it is a house on a street" data-loudness="-22" data-fps="60">
-      <video id="shot-1" class="clip shot" data-about="Out from one tile to the house that wears it and the street it stands on, without a cut" data-duration="{length-sooner}" data-still="4.4" src="assets/footage/pull.mp4" data-from="house+{sooner}" muted playsinline></video>
+      <video id="shot-1" class="clip shot" data-name="Tile to street" data-about="Out from one tile to the house that wears it and the street it stands on, without a cut" data-duration="{length-sooner}" data-still="4.4" src="assets/footage/pull.mp4" data-from="house+{sooner}" muted playsinline></video>
       <div id="tiles" class="clip" data-start="0" data-duration="4"></div>
-      <audio src="assets/footage/desk.wav" data-from="guitar+0.6" data-gain="0" data-fade-in="0.4" data-fade-out="2"></audio>
+      <audio data-name="Guitar" src="assets/footage/desk.wav" data-from="guitar+0.6" data-gain="0" data-fade-in="0.4" data-fade-out="2"></audio>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });

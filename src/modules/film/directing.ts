@@ -146,5 +146,6 @@ export class Directing {
     const id = crypto.randomUUID().slice(0, 8);
     this.change((film, set) => ({ ...film, notes: [...film.notes, { id, at: Math.round(at * 100) / 100, says, set }].sort((a, b) => a.at - b.at) }));
   };
+  reword = (id: string, says: string) => this.change(film => ({ ...film, notes: film.notes.map(note => (note.id === id ? { ...note, says } : note)) }));
   unsay = (id: string) => this.change(film => ({ ...film, notes: film.notes.filter(note => note.id !== id) }));
 }

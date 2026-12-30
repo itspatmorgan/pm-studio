@@ -14,10 +14,10 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="A tile comes out of a wall in 3D, turns in the hand, goes back, and night falls" data-loudness="-23" data-fps="60">
-      <video id="shot-1" class="clip shot" data-about="The whole wall. A tile is pulled out, turned, looked at and put back, and the light goes to blue hour" data-duration="{end-start}" data-still="4.6" src="assets/footage/wall.mp4" data-from="wall+{start}" muted playsinline></video>
-      <audio src="prototype/hosted-media/sounds/tile-scrape.wav" data-on="pull" data-gain="{scrape}"></audio>
-      <audio src="prototype/hosted-media/sounds/tile-lift.wav" data-on="pull" data-at="0.25" data-gain="{lift}"></audio>
-      <audio src="prototype/hosted-media/sounds/tile-set-1.wav" data-on="back" data-at="0.55" data-gain="{set}"></audio>
+      <video id="shot-1" class="clip shot" data-name="The wall" data-about="The whole wall. A tile is pulled out, turned, looked at and put back, and the light goes to blue hour" data-duration="{end-start}" data-still="4.6" src="assets/footage/wall.mp4" data-from="wall+{start}" muted playsinline></video>
+      <audio data-name="Scrape" src="prototype/hosted-media/sounds/tile-scrape.wav" data-on="pull" data-gain="{scrape}"></audio>
+      <audio data-name="Lift" src="prototype/hosted-media/sounds/tile-lift.wav" data-on="pull" data-at="0.25" data-gain="{lift}"></audio>
+      <audio data-name="Set back" src="prototype/hosted-media/sounds/tile-set-1.wav" data-on="back" data-at="0.55" data-gain="{set}"></audio>
     </div>
     <script>
       window.__timelines["main"] = film(gsap.timeline({ paused: true }));

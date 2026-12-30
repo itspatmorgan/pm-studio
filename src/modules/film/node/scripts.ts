@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { type Dials, withDials } from '../dials.ts';
+import { type Dials, parseDials, withDials } from '../dials.ts';
 import { laidOut } from '../timeline.ts';
 
 /** A take's script and those of its own files it's built from, here or in another film, so a change to any of them counts. */
@@ -18,7 +18,7 @@ export const takeHash = (file: string) => scriptsOf(file).reduce((hash, f) => ha
 /** What can be set by hand in an edit (dials.ts), if anything can. */
 export function dialsOf(file: string): Dials | undefined {
   const dials = path.join(path.dirname(file), 'dials.json');
-  return fs.existsSync(dials) ? (JSON.parse(fs.readFileSync(dials, 'utf8')) as Dials) : undefined;
+  return fs.existsSync(dials) ? parseDials(fs.readFileSync(dials, 'utf8')) : undefined;
 }
 
 /** An edit as it's set, with every time it leaves out worked out. `dials` are tried in place of its own. */

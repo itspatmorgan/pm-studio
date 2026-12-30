@@ -15,20 +15,27 @@ export function groupsOf<T>(all: T[], name: (each: T) => string): [string, T[]][
   return [...groups];
 }
 
-export type Row = { name: string; clips: Shown[] };
-/** Shots share a row until two show at once, as they do while one becomes the next, and then take turns. Each sound has a row of its
- *  own, however often it plays. */
-export function rowsOf(clips: Shown[]): { shots: Row[]; sounds: Row[] } {
-  const inOrder = [...clips].sort((a, b) => a.at - b.at);
-  const shots: Row[] = [];
-  for (const clip of inOrder) {
-    if (clip.kind !== 'Video') continue;
-    const row = shots.find(({ clips: before }) => before.at(-1)!.at + before.at(-1)!.length <= clip.at + 0.001);
-    if (row) row.clips.push(clip);
-    else shots.push({ name: shots.length ? `Shots ${shots.length + 1}` : 'Shots', clips: [clip] });
+/** Which row each of these goes on, from where it begins and ends: the first with room for it, so what overlaps takes turns. */
+export function lanesOf(all: { from: number; to: number }[]): number[] {
+  const ends: number[] = [];
+  const lanes = new Array<number>(all.length);
+  for (const [i, { from, to }] of [...all.entries()].sort(([, a], [, b]) => a.from - b.from)) {
+    const free = ends.findIndex(end => end <= from + 0.001);
+    const lane = free < 0 ? ends.length : free;
+    ends[lane] = to;
+    lanes[i] = lane;
   }
-  const sounds = groupsOf(inOrder.filter(({ kind }) => kind === 'Audio'), nameOf).map(([name, all]) => ({ name, clips: all }));
-  return { shots, sounds };
+  return lanes;
+}
+
+const LETTER = 6.2;
+/** Where a bar's name goes, in pixels: in it when it fits, or else after it, or before it when the film ends there. `from` and `to` are
+ *  the room the two take together. `first` is how wide the part that would hold it is. */
+export function labelled(name: string, { left, width, first = width }: { left: number; width: number; first?: number }, edge: number) {
+  const room = Math.ceil(name.length * LETTER) + 18;
+  if (first >= room) return { at: 'in' as const, from: left, to: left + width };
+  if (left + width + room <= edge || left < room) return { at: 'after' as const, from: left, to: left + width + room };
+  return { at: 'before' as const, from: left - room, to: left + width };
 }
 
 const STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];

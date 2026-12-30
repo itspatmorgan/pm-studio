@@ -81,16 +81,16 @@ function clipsOf({ dir, folder, file, footage, html, tracks, heard, dials }: { d
   const trims = trimsOf(fs.readFileSync(file, 'utf8'));
   const pictures = shotsOf(html).flatMap(({ id, start, length, tag }): Shown[] => {
     const about = tagOf.attribute(tag, 'data-about');
-    const shot = { id, kind: 'Video' as const, at: start, length, about, trims: trims[id]?.dial, called: trims[id]?.whole ? dials?.[trims[id].dial]?.label : undefined };
+    const shot = { id, kind: 'Video' as const, at: start, length, about, trims: trims[id]?.dial, called: tagOf.attribute(tag, 'data-name') ?? (trims[id]?.whole ? dials?.[trims[id].dial]?.label : undefined) };
     const take = tagOf.takeOf(tag);
     if (take) return [{ ...shot, name: take, file: `${take}/clean.mp4`, from: Number(tagOf.attribute(tag, 'data-media-start') ?? 0), strip: stripOf(path.join(footage, take), tracks[take]!) }];
     const src = tagOf.attribute(tag, 'src');
     return [{ ...shot, name: src ? path.basename(src, path.extname(src)) : id, file: src ?? '', from: 0, picture: src }];
   });
-  const sounds = heard.map(({ src, at, from, seconds }): Shown => {
+  const sounds = heard.map(({ name: called, shot, src, at, from, seconds }): Shown => {
     const name = path.basename(src, path.extname(src));
     const recording = recordingOf(dir, folder, footage, src);
-    return { name, kind: 'Audio', file: src.startsWith('assets/footage/') ? `${name}/sound.wav` : src, from, at, length: Math.min(seconds, lengthOf(recording) - from), peaks: recording && fs.existsSync(recording) ? `peaks/${drawn(recording)}.json` : undefined };
+    return { name, called: called ?? pictures.find(({ id }) => id && id === shot)?.called, kind: 'Audio', file: src.startsWith('assets/footage/') ? `${name}/sound.wav` : src, from, at, length: Math.min(seconds, lengthOf(recording) - from), peaks: recording && fs.existsSync(recording) ? `peaks/${drawn(recording)}.json` : undefined };
   });
   return [...pictures, ...sounds];
 }

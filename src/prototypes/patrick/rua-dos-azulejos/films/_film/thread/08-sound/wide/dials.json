@@ -1,5 +1,5 @@
 {
-  "fade": {"label":"Fade to the street","value":0.6,"min":0.2,"max":1.5,"step":0.05,"unit":"s"},
+  "fade": {"label":"Fade to the street","group":"Moves","value":0.6,"min":0.2,"max":1.5,"step":0.05,"unit":"s"},
   "street": {"label":"Street and bells","group":"Shots","value":6,"min":2,"max":9,"step":0.1,"unit":"s"},
   "tram": {"label":"Tram","group":"Shots","value":4.6,"min":2,"max":6.4,"step":0.1,"unit":"s"},
   "guitar": {"label":"Guitar","group":"Shots","value":4.4,"min":2,"max":12,"step":0.1,"unit":"s"},

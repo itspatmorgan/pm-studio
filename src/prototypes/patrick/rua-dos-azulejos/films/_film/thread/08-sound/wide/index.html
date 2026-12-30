@@ -18,7 +18,7 @@
       <video id="shot-2" class="clip shot" data-about="The tram comes by" data-duration="{tram}" data-sound="0" data-fade="0.15" src="assets/footage/desk.mp4" data-from="tram+0.3" muted playsinline></video>
       <video id="shot-3" class="clip shot" data-about="The guitar begins" data-duration="{guitar}" data-sound="0" data-fade="0.15" src="assets/footage/desk.mp4" data-from="guitar+0.3" muted playsinline></video>
       <video id="shot-4" class="clip shot" data-about="The street, with the guitar playing on" data-duration="{last}" data-enter="dissolve" data-over="{fade}" src="assets/footage/passing.mp4" data-from="street" muted playsinline></video>
-      <audio src="assets/footage/desk.wav" data-in="shot-4" data-from="guitar+{guitar+0.3}" data-gain="0" data-fade-in="0.15" data-fade-out="2"></audio>
+      <audio data-name="Guitar carries on" src="assets/footage/desk.wav" data-in="shot-4" data-from="guitar+{guitar+0.3}" data-gain="0" data-fade-in="0.15" data-fade-out="2"></audio>
     </div>
     <script>
       window.__timelines["main"] = film(gsap.timeline({ paused: true }));

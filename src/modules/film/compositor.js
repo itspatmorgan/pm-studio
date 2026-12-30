@@ -109,19 +109,20 @@ window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
     ctx.globalAlpha = 1;
   };
 
-  /** Moves the edit to a time, before its shots are drawn. Answers with what's on then. */
+  const onAt = t => clips.filter(c => t >= c.at - 1e-6 && t < c.until - 1e-6);
+  /** Moves the edit to a time, without drawing its shots. */
   const move = t => {
-    const on = clips.filter(c => t >= c.at - 1e-6 && t < c.until - 1e-6);
     for (const { e } of clips) e.style.visibility = 'hidden';
-    for (const { e } of on) e.style.visibility = 'visible';
+    for (const { e } of onAt(t)) e.style.visibility = 'visible';
     for (const line of Object.values(window.__timelines)) line.seek(t);
-    return on;
   };
 
   /** Moves the edit to a time and draws it. Answers with the canvas that is the whole frame, when one is. */
   const show = async t => {
-    const on = move(t);
+    const on = onAt(t);
     for (const clip of on) if (clip.ctx) await draw(clip, t);
+    // Only once they're drawn: footage opened for the first time takes a moment, and what was showing stays until then.
+    move(t);
     if (extras || on.length !== 1 || !on[0].ctx) return null;
     const { opacity, transform, clipPath, filter } = getComputedStyle(on[0].e);
     const still = opacity === '1' && filter === 'none' && ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(transform) && (clipPath === 'none' || /^inset\((0(px|%) ?)+\)$/.test(clipPath));

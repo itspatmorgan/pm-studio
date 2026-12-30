@@ -10,7 +10,7 @@
     "stage": "final cut",
     "shape": "wide",
     "of": "03-blocky",
-    "script": "722a07bc1550228060d324e1c76a77a672b02680554c581c8faecb335c79aaa0",
+    "script": "184be2a89eb97a3369b7f7e373862c33a0a0a759315473b26c2dbaa1afa7d045",
     "cut": "03-blocky-v02.mp4"
   },
   "day-to-night-v01": {
@@ -24,14 +24,14 @@
     "stage": "final cut",
     "shape": "wide",
     "of": "05-day-to-night",
-    "script": "c5a0a779f329fd851449f48dcb3496274e9d61e0169d0c2a0befb6952a18fee1",
+    "script": "15a8031178c4fdeae7fc96901e630833cceae116f3ea51a6914ef1ac780791bc",
     "cut": "05-day-to-night-v02.mp4"
   },
   "design-a-house-v01": {
     "stage": "final cut",
     "shape": "wide",
     "of": "09-design-a-house",
-    "script": "229e74ca2da0e2846b8acedfa57942f67c213296e3bb2b8c65e5dc999fccf5b9",
+    "script": "e885bf1e535b8d6399f6ece30afedcfa1a12bda2d36445e651bea5bfb209f38e",
     "cut": "09-design-a-house-v01.mp4"
   },
   "happy-surprise-v01": {
@@ -87,28 +87,28 @@
     "stage": "final cut",
     "shape": "wide",
     "of": "07-light-and-rain",
-    "script": "a5739677b9c19745bddc72ff9b53629ac43289e4058cc78c670d3650c1f3a0b4",
+    "script": "17fa1f6881e312888f0c676d57456bc0c449e7855aa3ceac0194888db4bcf617",
     "cut": "07-light-and-rain-v02.mp4"
   },
   "look-around-v01": {
     "stage": "final cut",
     "shape": "wide",
     "of": "12-look-around",
-    "script": "fd9784ed4f3736961842800a1d8f194d4b8605c85e44aff85ba1824fb02fad1d",
+    "script": "d8f0b500873df15bc09c22f1715616e537740850a459a4873f0ba5d29c1a958b",
     "cut": "12-look-around-v01.mp4"
   },
   "nano-banana-builds-it-v01": {
     "stage": "final cut",
     "shape": "wide",
     "of": "10-nano-banana-builds-it",
-    "script": "b92f683dc99762dec9586397535e5cb765f94526758c261900ba0c36e86f16c0",
+    "script": "9c3736d33d2976ab6ef2c0a7b2b03d737d07b202e487f5524162846a6ec34f41",
     "cut": "10-nano-banana-builds-it-v01.mp4"
   },
   "one-shot-v01": {
     "stage": "final cut",
     "shape": "wide",
     "of": "02-one-shot",
-    "script": "6b07bea8aee1ebaeaaba27eb4b8b6f81f4ab9ee5cdc469eae5ef6a25231e7f59",
+    "script": "4737e7be918a4d8f6f7ccc2c74c09c3f084f2795199f273e0cbf7cdcfe93027f",
     "cut": "02-one-shot-v01.mp4"
   },
   "one-street-v01": {
@@ -136,14 +136,14 @@
     "stage": "final cut",
     "shape": "wide",
     "of": "08-sound",
-    "script": "2b5007a2774837d196d52db9cd7ea1e63beb785984800c48e36b3ea320efa3e0",
+    "script": "7ff6201abf19abdf0f5b66e9d9e49bea367777c6bb5de32b5a39fecf84bae954",
     "cut": "08-sound-v02.mp4"
   },
   "try-it-v01": {
     "stage": "final cut",
     "shape": "wide",
     "of": "11-try-it",
-    "script": "8a96d716033ce1d6f8de11d3f6d84f7e7a5d22639141118a74262dc35049d73e",
+    "script": "cca24870dfb93ad88d331b4636d8a9e81269b3378db09722529cd5b9c9767d95",
     "cut": "11-try-it-v01.mp4"
   }
 }

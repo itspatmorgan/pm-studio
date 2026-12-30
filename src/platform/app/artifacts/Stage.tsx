@@ -1,9 +1,9 @@
 // What a page that shows one piece of work at a time is built from, such as a visual's or a film's: a header beside the
-// studio's floating bar, the work on a stage, and a panel along the bottom that folds to one line. Sharing them is what
-// keeps those pages in line with each other.
-import { useState, type ReactElement, type ReactNode } from 'react';
+// studio's floating bar, the work on a stage, and panels along the bottom or the right side that fold to one line. Sharing
+// them is what keeps those pages, and the panels on one page, in line with each other.
+import { useState, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUp01Icon } from '@hugeicons/core-free-icons';
 import { Kbd, Tooltip, TooltipContent, TooltipTrigger } from '#studio/components';
 import { cn } from '#studio/runtime';
 
@@ -106,11 +106,15 @@ export function StageHeader({
   );
 }
 
-/** Its toolbar's height, which is left out of the height its content is given. */
+/** The bottom panel's toolbar height, which is left out of the height its content is given. */
 export const STAGE_TOOLBAR = 30;
+// What a panel folds to.
+const FOLDED = 32;
 
 type Sizes = {
-  /** In pixels: where it opens, its smallest and its largest. */
+  /** Which edge of the page it's on. */
+  side?: 'bottom' | 'right';
+  /** How tall it is, or how wide on the right side, in pixels: where it opens, its smallest and its largest. */
   initial: number;
   min: number;
   max: number;
@@ -118,157 +122,197 @@ type Sizes = {
   share: number;
 };
 
-/** Whether a bottom panel is open and how tall it is, both remembered in this browser under `key`. */
-export function useStagePanel(key: string, { initial, min, max, share }: Sizes) {
+/** Whether a panel is open and how much room it has, both remembered in this browser under `key`. */
+export function useStagePanel(key: string, { side = 'bottom', initial, min, max, share }: Sizes) {
   const [open, setOpen] = useRemembered(key, true);
-  const [height, setHeight, rememberHeight] = useRememberedSize(`${key}-height`, initial);
-  const most = () => Math.max(min, Math.min(max, Math.round(window.innerHeight * share)));
+  const [size, setSize, rememberSize] = useRememberedSize(`${key}-${side === 'bottom' ? 'height' : 'width'}`, initial);
+  const most = () => Math.max(min, Math.min(max, Math.round((side === 'bottom' ? innerHeight : innerWidth) * share)));
+  const clamp = (next: number) => Math.min(most(), Math.max(min, Math.round(next)));
   const resize = (next: number) => {
-    const clamped = Math.min(most(), Math.max(min, Math.round(next)));
-    setHeight(clamped);
+    const clamped = clamp(next);
+    setSize(clamped);
     return clamped;
   };
-  const shownHeight = Math.max(min, Math.min(height, typeof window === 'undefined' ? height : most()));
-  return { open, setOpen, height: shownHeight, resize, rememberHeight, initial, min, max };
+  return { side, open, setOpen, size: clamp(size), resize, rememberSize, initial, min, max };
 }
 
-/** The panel along the bottom. Open, a toolbar over its content; folded, one line that still does the job. Drag its top
- * edge (or focus it and use the arrow keys) to give it more room, and double-click it to go back to where it opens. */
+/** A panel along the bottom or the right side. Open, a toolbar over its content; folded, one line that can still do the
+ * job. Both sides ease, fold and resize the same way: drag the inner edge (or focus it and use the arrow keys) to give it
+ * more room, and double-click it to go back to where it opens. */
 export function StagePanel({
   panel,
   label,
   toolbar,
   folded,
+  over,
   children,
 }: {
   panel: ReturnType<typeof useStagePanel>;
   /** What's in it, as a name: "Versions". */
   label: string;
   /** What its toolbar holds after the button that folds it. */
-  toolbar: ReactNode;
+  toolbar?: ReactNode;
   /** What its line holds when it's folded, after the button that opens it. */
-  folded: ReactNode;
+  folded?: ReactNode;
+  /** On the right side, it opens over the page rather than beside it, for where there's no room. */
+  over?: boolean;
   children: ReactNode;
 }) {
-  const { open, setOpen, height, resize, rememberHeight, initial, min, max } = panel;
+  const { side, open, setOpen, size, resize, rememberSize, initial, min, max } = panel;
   const [dragging, setDragging] = useState(false);
+  const right = side === 'right';
   const named = label.toLowerCase();
-  return (
-    // Both states stay mounted: the panel's height eases between them while each fades, so opening and closing it
-    // doesn't jump. The hidden one is inert.
+  const toggle = (
+    <StageTip label={`${open ? 'Hide' : 'Show'} ${named}`}>
+      <button
+        type='button'
+        aria-expanded={open}
+        aria-label={`${open ? 'Hide' : 'Show'} ${named}`}
+        onClick={() => setOpen(!open)}
+        className={cn(stageControl, 'size-6')}
+      >
+        <HugeiconsIcon
+          icon={right ? (open ? ArrowRight01Icon : ArrowLeft01Icon) : open ? ArrowDown01Icon : ArrowUp01Icon}
+          size={14}
+        />
+      </button>
+    </StageTip>
+  );
+  const layer = (on: boolean) =>
+    cn(
+      'absolute transition-opacity duration-150 motion-reduce:transition-none',
+      right ? 'inset-y-0 left-0 flex flex-col' : 'inset-x-0 top-0',
+      on ? 'opacity-100 delay-75' : 'opacity-0',
+    );
+  const section = (
+    // Both states stay mounted: the panel's size eases between them while each fades, so opening and closing it doesn't
+    // jump. The hidden one is inert, and what's in the open one keeps its width, so it doesn't reflow as it's uncovered.
     <section
       aria-label={label}
       className={cn(
-        'relative shrink-0 border-t border-border',
-        !dragging && 'transition-[height] duration-150 ease-out motion-reduce:transition-none',
+        'shrink-0 border-border',
+        right ? 'border-l' : 'border-t',
+        over ? 'absolute inset-y-0 right-0 z-30 bg-background' : 'relative',
+        over && open && 'shadow-lg',
+        !dragging && 'duration-150 ease-out motion-reduce:transition-none',
+        !dragging && (right ? 'transition-[width]' : 'transition-[height]'),
       )}
-      style={{ height: (open ? height : 32) + 1 }}
+      style={{ [right ? 'width' : 'height']: (open ? size : FOLDED) + 1 }}
     >
-      {/* The resize handle, the same as the sidebar's (SectionNav): a thin strip over the top border that lights the border
-          on hover, focus and while dragging; the resize cursor holds everywhere while dragging; double-click resets; arrows
-          step (Shift for more), Home and End go to the limits, Enter resets. */}
       {open && (
-        <div
-          role='separator'
-          aria-orientation='horizontal'
-          aria-label={`Resize ${named}`}
-          aria-valuemin={min}
-          aria-valuemax={max}
-          aria-valuenow={height}
-          title='Drag to resize. Double-click to reset.'
-          tabIndex={0}
-          onPointerDown={event => {
-            if (event.button !== 0) return;
-            event.preventDefault();
-            const start = { y: event.clientY, height };
-            setDragging(true);
-            document.body.style.cursor = 'row-resize';
-            document.body.style.userSelect = 'none';
-            const move = (e: PointerEvent) => resize(start.height + start.y - e.clientY);
-            const up = (e: PointerEvent) => {
-              rememberHeight(resize(start.height + start.y - e.clientY));
-              setDragging(false);
-              document.body.style.cursor = '';
-              document.body.style.userSelect = '';
-              window.removeEventListener('pointermove', move);
-              window.removeEventListener('pointerup', up);
-              window.removeEventListener('pointercancel', up);
-            };
-            window.addEventListener('pointermove', move);
-            window.addEventListener('pointerup', up);
-            window.addEventListener('pointercancel', up);
-          }}
-          onDoubleClick={() => rememberHeight(resize(initial))}
-          onKeyDown={event => {
-            const step = event.shiftKey ? 24 : 8;
-            const next = {
-              ArrowUp: height + step,
-              ArrowDown: height - step,
-              Home: min,
-              End: max,
-              Enter: initial,
-            }[event.key];
-            if (next === undefined) return;
-            event.preventDefault();
-            event.stopPropagation();
-            rememberHeight(resize(next));
-          }}
-          className={cn(
-            'absolute inset-x-0 top-0 z-10 h-1.5 -translate-y-1/2 cursor-row-resize touch-none',
-            'after:absolute after:inset-x-0 after:top-1/2 after:h-px after:transition-colors',
-            'hover:after:bg-ring focus-visible:outline-none focus-visible:after:bg-ring',
-            dragging && 'after:bg-ring',
-          )}
+        <Resize
+          {...{ side, named, size, resize, rememberSize, initial, min, max, dragging }}
+          onDragging={setDragging}
         />
       )}
       <div className='absolute inset-0 overflow-hidden'>
-        <div
-          inert={open}
-          className={cn(
-            'absolute inset-x-0 top-0 transition-opacity duration-150 motion-reduce:transition-none',
-            open ? 'opacity-0' : 'opacity-100 delay-75',
-          )}
-        >
-          <div className='flex h-8 items-center gap-2 px-2'>
-            <StageTip label={`Show ${named}`}>
-              <button
-                type='button'
-                aria-expanded={false}
-                aria-label={`Show ${named}`}
-                onClick={() => setOpen(true)}
-                className={cn(stageControl, 'size-6')}
-              >
-                <HugeiconsIcon icon={ArrowDown01Icon} size={14} className='rotate-180' />
-              </button>
-            </StageTip>
+        <div inert={open} className={layer(!open)}>
+          {/* On the right side its first line sits level with the page's header. */}
+          <div className={cn('flex items-center gap-2', right ? 'h-[52px] px-1 pt-3' : 'h-8 px-2')}>
+            {!open && toggle}
             {folded}
           </div>
         </div>
-        <div
-          inert={!open}
-          className={cn(
-            'absolute inset-x-0 top-0 transition-opacity duration-150 motion-reduce:transition-none',
-            open ? 'opacity-100 delay-75' : 'opacity-0',
-          )}
-        >
-          <div className='flex items-center gap-2 px-2' style={{ height: STAGE_TOOLBAR }}>
-            <StageTip label={`Hide ${named}`}>
-              <button
-                type='button'
-                aria-expanded
-                aria-label={`Hide ${named}`}
-                onClick={() => setOpen(false)}
-                className={cn(stageControl, 'size-6')}
-              >
-                <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
-              </button>
-            </StageTip>
+        <div inert={!open} className={layer(open)} style={right ? { width: size } : undefined}>
+          <div
+            className={cn('flex shrink-0 items-center gap-2', right ? 'h-[52px] pr-3 pl-1 pt-3' : 'px-2')}
+            style={right ? undefined : { height: STAGE_TOOLBAR }}
+          >
+            {open && toggle}
             <span className='text-xs font-medium text-foreground'>{label}</span>
             {toolbar}
           </div>
-          {children}
+          {right ? <div className='min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]'>{children}</div> : children}
         </div>
       </div>
     </section>
+  );
+  // Over the page, its line keeps its place.
+  return over ? (
+    <div className='relative shrink-0' style={{ width: FOLDED + 1 }}>
+      {section}
+    </div>
+  ) : (
+    section
+  );
+}
+
+/** The resize handle, the same as the sidebar's (SectionNav): a thin strip over the inner border that lights the border on
+ * hover, focus and while dragging; the resize cursor holds everywhere while dragging; double-click resets; arrows step
+ * (Shift for more), Home and End go to the limits, Enter resets. */
+function Resize({
+  side,
+  named,
+  size,
+  resize,
+  rememberSize,
+  initial,
+  min,
+  max,
+  dragging,
+  onDragging,
+}: Omit<ReturnType<typeof useStagePanel>, 'open' | 'setOpen'> & {
+  named: string;
+  dragging: boolean;
+  onDragging(dragging: boolean): void;
+}) {
+  const right = side === 'right';
+  const [grow, shrink] = right ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+  const hold = (event: PointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    // Captured, so a drag over the work on stage, which can be a page of its own, still arrives here.
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    const at = (e: { clientX: number; clientY: number }) => (right ? e.clientX : e.clientY);
+    const from = at(event);
+    let now = size;
+    onDragging(true);
+    document.body.style.cursor = right ? 'col-resize' : 'row-resize';
+    document.body.style.userSelect = 'none';
+    const move = (e: globalThis.PointerEvent) => {
+      now = resize(size + from - at(e));
+    };
+    const end = () => {
+      rememberSize(now);
+      onDragging(false);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('lostpointercapture', end);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('lostpointercapture', end);
+  };
+  const step = (event: KeyboardEvent) => {
+    const by = event.shiftKey ? 24 : 8;
+    const next = { [grow!]: size + by, [shrink!]: size - by, Home: min, End: max, Enter: initial }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    rememberSize(resize(next));
+  };
+  return (
+    <div
+      role='separator'
+      aria-orientation={right ? 'vertical' : 'horizontal'}
+      aria-label={`Resize ${named}`}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={size}
+      title='Drag to resize. Double-click to reset.'
+      tabIndex={0}
+      onPointerDown={hold}
+      onDoubleClick={() => rememberSize(resize(initial))}
+      onKeyDown={step}
+      className={cn(
+        'absolute z-10 touch-none after:absolute after:transition-colors',
+        right
+          ? 'inset-y-0 left-0 w-1.5 -translate-x-1/2 cursor-col-resize after:inset-y-0 after:left-1/2 after:w-px'
+          : 'inset-x-0 top-0 h-1.5 -translate-y-1/2 cursor-row-resize after:inset-x-0 after:top-1/2 after:h-px',
+        'hover:after:bg-ring focus-visible:outline-none focus-visible:after:bg-ring',
+        dragging && 'after:bg-ring',
+      )}
+    />
   );
 }

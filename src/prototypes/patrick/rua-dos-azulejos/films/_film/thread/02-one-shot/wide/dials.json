@@ -1,5 +1,5 @@
 {
-  "start": {"label":"Start","about":"Where in the recording it starts.","value":0,"min":0,"max":3,"step":0.1,"unit":"s"},
-  "end": {"label":"End","about":"Where in the recording it ends.","value":10.4,"min":6,"max":10.8,"step":0.1,"unit":"s"},
+  "start": {"label":"Start","about":"Where in the recording it starts.","group":"Shots","value":0,"min":0,"max":3,"step":0.1,"unit":"s"},
+  "end": {"label":"End","about":"Where in the recording it ends.","group":"Shots","value":10.4,"min":6,"max":10.8,"step":0.1,"unit":"s"},
   "back": {"label":"Draw back","in":"shot-1","at":0,"for":10.4,"from":0,"until":10.8}
 }

@@ -18,7 +18,7 @@ export type Clip = { name: string; kind: 'Video' | 'Audio'; file: string; from: 
 export type Shown = Clip & {
   /** Which shot of the edit it is. */
   id?: string;
-  /** What it's called, when a dial that sets its whole length says. */
+  /** What it's called: the edit's `data-name`, or the dial that sets how long it is. */
   called?: string;
   about?: string;
   /** Its footage, as `count` small pictures side by side, one every so many seconds. */

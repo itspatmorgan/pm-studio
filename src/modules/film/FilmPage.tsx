@@ -1,17 +1,18 @@
 // A film, playing from its script. What's set here shows at once and nothing is rendered. Each part of the page is for one thing: the
-// stage shows it, the timeline says when everything happens, and the panel beside them is how it's set and what's been said.
+// header says which version it is, the stage shows it and takes notes, the timeline says when everything happens, and the panel of dials
+// is what can be set.
 // It's built like a visual's page (#studio/ui, Stage), so the two read as a family.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Add01Icon, Undo03Icon, Redo03Icon, Note01Icon, SlidersHorizontalIcon } from '@hugeicons/core-free-icons';
-import { Button, Kbd, Textarea } from '#studio/components';
+import { Add01Icon, Undo03Icon, Redo03Icon } from '@hugeicons/core-free-icons';
+import { Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger, Kbd, Textarea } from '#studio/components';
 import { artifactLabel, canChangePrototype, readSource, useMe } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { StageHeader, stagePill, stageSheet, stageSheetField, StageTip, useRemembered, useSize } from '#studio/ui';
+import { stageChoice, StageHeader, stagePill, stageSheet, stageSheetField, StageTip, useSize, useStagePanel } from '#studio/ui';
 import { sameSetting, settingOf } from './dials.ts';
 import { Directing } from './directing.ts';
-import { editAt, type Note, parseFilm } from './film.ts';
-import { FilmSettings } from './FilmSettings';
+import { editAt, parseFilm } from './film.ts';
+import { FilmDials } from './FilmDials';
 import { FilmStage, type Live, useLive } from './FilmStage';
 import type { LoadedFilm } from './load';
 import { FilmTimeline } from './FilmTimeline';
@@ -24,6 +25,7 @@ const PAD_Y = 28;
 const PILL = 28;
 /** Narrower than this, the panel opens over the film rather than beside it. */
 const BESIDE = 860;
+const DIALS = { side: 'right' as const, initial: 288, min: 220, max: 480, share: 0.8 };
 
 export default function FilmPage({ proto, item, film }: LoadedFilm) {
   const me = useMe();
@@ -52,32 +54,25 @@ export default function FilmPage({ proto, item, film }: LoadedFilm) {
 
   const [page, room] = useSize<HTMLElement>();
   const beside = room.width >= BESIDE;
-  const [open, setOpen] = useRemembered('film:settings', true);
+  const panel = useStagePanel('film:dials', DIALS);
+  // Over the film it's only open while it's wanted.
   const [over, setOver] = useState(false);
-  const shown = beside ? open : over;
-  const show = beside ? setOpen : setOver;
+  const [note, setNote] = useState<OpenNote>();
 
   const missing = !film || !edit ? 'This film needs the folder of its edit. Open its source to fix it.' : !import.meta.env.DEV ? 'This film plays from its footage, in the studio on the computer that has it.' : undefined;
   const size = SIZES[edit?.split('/').at(-1) ?? 'wide']!;
   const editable = canChangePrototype(proto, me);
-  const desk = live && directing ? { live, directing, editable } : undefined;
+  const desk = live && directing ? { live, directing, editable, note, onNote: setNote } : undefined;
   return (
     <main ref={page} data-full-bleed='' className='flex min-h-0 min-w-0 flex-1 flex-col'>
       <div className='relative flex min-h-0 flex-1'>
         <div className='flex min-w-0 flex-1 flex-col'>
-          <StageHeader title={title} about={<About size={size} desk={desk} />}>
+          <StageHeader title={title} about={<About size={size} desk={desk} />} beside={desk && <Versions {...desk} />}>
             {desk && <Steps {...desk} />}
-            {desk && !shown && (
-              <StageTip label='Show settings'>
-                <Button variant='ghost' size='icon-sm' aria-label='Show settings' onClick={() => show(true)}>
-                  <HugeiconsIcon icon={SlidersHorizontalIcon} />
-                </Button>
-              </StageTip>
-            )}
           </StageHeader>
           {missing ? <Said>{missing}</Said> : <Stage size={size} folder={`prototypes/${proto.contributorKey}/${proto.id}/${edit}`} title={title} onLive={setLive} desk={desk} />}
         </div>
-        {desk && shown && <FilmSettings {...desk} over={!beside} onClose={() => show(false)} />}
+        {desk && <FilmDials {...desk} panel={beside ? panel : { ...panel, open: over, setOpen: setOver }} over={!beside} title={title} path={`src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`} />}
       </div>
       {desk && <FilmTimeline {...desk} />}
       {desk && <Keys {...desk} />}
@@ -85,31 +80,74 @@ export default function FilmPage({ proto, item, film }: LoadedFilm) {
   );
 }
 
-export type Desk = { live: Live; directing: Directing; editable: boolean };
+/** The note being written, or the one opened to read, change or remove, and the moment it's about. */
+export type OpenNote = { at: number; id?: string };
+export type Desk = { live: Live; directing: Directing; editable: boolean; note?: OpenNote; onNote(note?: OpenNote): void };
 
 const Said = ({ children }: { children: string }) => <p className='m-auto max-w-md p-8 text-center text-sm text-balance text-muted-foreground'>{children}</p>;
 
-/** Its size, how long it runs, and which of the settings kept is the one showing. */
+/** Its size and how long it runs. */
 function About({ size, desk }: { size: { width: number; height: number }; desk?: Desk }) {
   return (
     <p className='truncate'>
       {size.width}×{size.height}
-      {desk && <SetAs {...desk} />}
+      {desk && <Runs {...desk} />}
     </p>
   );
 }
-function SetAs({ live, directing }: Desk) {
+function Runs({ live, directing }: Desk) {
   const length = useLive(live, state => state.length);
-  const dials = useLive(live, state => state.dials);
-  const { film, saving } = useSyncExternalStore(directing.subscribe, directing.now);
-  const now = dials && settingOf(dials);
-  const as = now && film.kept.find(({ set }) => sameSetting(now, set))?.name;
+  const { saving } = useSyncExternalStore(directing.subscribe, directing.now);
   return (
     <>
       {length > 0 && <>&nbsp;·&nbsp;{length.toFixed(1)}s</>}
-      {as && <>&nbsp;·&nbsp;{as}</>}
       {saving === 'failed' && <span role='status' className='text-destructive'>&nbsp;·&nbsp;Not saved yet</span>}
     </>
+  );
+}
+
+/** The versions of this film: each is a way of setting its dials that was saved, and plays from the start when it's chosen. */
+function Versions({ live, directing, editable }: Desk) {
+  const dials = useLive(live, state => state.dials);
+  const { film } = useSyncExternalStore(directing.subscribe, directing.now);
+  if (!dials) return null;
+  const now = settingOf(dials);
+  const saved = film.kept.some(({ set }) => sameSetting(now, set));
+  if (saved && film.kept.length === 1 && !editable) return null;
+  return (
+    <div role='group' aria-label='Versions' className='ml-2 flex min-w-0 items-center gap-1 overflow-x-auto p-0.5 [scrollbar-width:none]'>
+      {film.kept.map(({ name, set }) => {
+        const on = sameSetting(now, set);
+        const play = () => {
+          if (!on) directing.use(set);
+          live.seek(0);
+          live.play();
+        };
+        return (
+          <ContextMenu key={name}>
+            <ContextMenuTrigger className='flex shrink-0'>
+              <StageTip label={`Play version ${name}`}>
+                <button type='button' aria-pressed={on} className={stageChoice(on)} onClick={play}>
+                  {name}
+                </button>
+              </StageTip>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem onClick={play}>Play version {name}</ContextMenuItem>
+              {editable && <ContextMenuItem onClick={() => directing.forget(name)}>Remove version {name}</ContextMenuItem>}
+            </ContextMenuContent>
+          </ContextMenu>
+        );
+      })}
+      {editable && !saved && (
+        <StageTip label='Save how the dials are set now, to compare'>
+          <button type='button' className={cn(stageChoice(false), 'flex shrink-0 items-center gap-1 pl-1.5')} onClick={directing.keepThis}>
+            <HugeiconsIcon icon={Add01Icon} size={12} />
+            Save version
+          </button>
+        </StageTip>
+      )}
+    </div>
   );
 }
 
@@ -185,16 +223,17 @@ function Opening({ live }: Desk) {
   );
 }
 
-/** Says something about the moment that's showing, or shows what's been said about it. */
-function NotePill({ live, directing, editable }: Desk) {
+/** Where a note is written, about the moment that's showing. Once it's added it's on the timeline, and opening it there brings it back here. */
+function NotePill({ live, directing, editable, note, onNote }: Desk) {
   const { film } = useSyncExternalStore(directing.subscribe, directing.now);
-  const [about, setAbout] = useState<number | null>(null);
   const ready = useLive(live, state => state.ready);
   const playing = useLive(live, state => state.playing);
-  const here = useLive(live, state => (state.playing ? undefined : film.notes.find(note => Math.abs(note.at - state.at) < 0.05)));
+  const read = note?.id ? film.notes.find(({ id }) => id === note.id) : undefined;
   const write = () => {
     live.pause();
-    setAbout(live.state().at);
+    const { at } = live.state();
+    // Said twice about one moment, it's one note.
+    onNote({ at, id: directing.now().film.notes.find(each => Math.abs(each.at - at) < 0.05)?.id });
   };
   useEffect(() => {
     if (!editable || !ready) return;
@@ -206,32 +245,43 @@ function NotePill({ live, directing, editable }: Desk) {
     addEventListener('keydown', press);
     return () => removeEventListener('keydown', press);
   }, [editable, ready, live]);
+  useEffect(() => {
+    if (!note?.id) return;
+    live.pause();
+    live.seek(note.at);
+  }, [note?.id, live]);
   // Playing on leaves the moment it was about.
   useEffect(() => {
-    if (playing) setAbout(null);
+    if (playing) onNote();
   }, [playing]);
-  if (!ready || !editable) return null;
+  if (!ready || (!editable && !note)) return null;
   return (
     <div className='absolute bottom-3 left-1/2 z-10 -translate-x-1/2'>
-      {about !== null && <NoteSheet at={about} onClose={() => setAbout(null)} onSay={says => directing.say(about, says)} />}
-      <StageTip label='Say what feels off at this moment' keys='N'>
-        <button type='button' data-note-trigger aria-expanded={about !== null} onClick={() => (about === null ? write() : setAbout(null))} className={cn(stagePill, about !== null && 'border-foreground/40')}>
-          <HugeiconsIcon icon={here ? Note01Icon : Add01Icon} size={13} className='shrink-0 text-muted-foreground' />
-          {here ? <Says note={here} /> : <span className='text-foreground'>Add note</span>}
-        </button>
-      </StageTip>
+      {note && (!note.id || read) && (
+        <NoteSheet
+          key={note.id ?? note.at}
+          at={note.at}
+          said={read?.says}
+          editable={editable}
+          onClose={() => onNote()}
+          onSay={says => (read ? directing.reword(read.id, says) : directing.say(note.at, says))}
+          onRemove={read && (() => directing.unsay(read.id))}
+        />
+      )}
+      {editable && (
+        <StageTip label='Say what feels off at this moment' keys='N'>
+          <button type='button' data-note-trigger='' aria-expanded={!!note} onClick={() => (note ? onNote() : write())} className={cn(stagePill, note && 'border-foreground/40')}>
+            <HugeiconsIcon icon={Add01Icon} size={13} className='shrink-0 text-muted-foreground' />
+            <span className='text-foreground'>Add note</span>
+          </button>
+        </StageTip>
+      )}
     </div>
   );
 }
-const Says = ({ note }: { note: Note }) => (
-  <>
-    <span className='shrink-0 font-medium text-foreground tabular-nums'>{note.at.toFixed(1)}s</span>
-    <span className='min-w-0 truncate text-muted-foreground'>{note.says}</span>
-  </>
-);
 
-function NoteSheet({ at, onClose, onSay }: { at: number; onClose(): void; onSay(says: string): void }) {
-  const [says, setSays] = useState('');
+function NoteSheet({ at, said = '', editable, onClose, onSay, onRemove }: { at: number; said?: string; editable: boolean; onClose(): void; onSay(says: string): void; onRemove?: () => void }) {
+  const [says, setSays] = useState(said);
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const away = (event: PointerEvent) => {
@@ -243,13 +293,14 @@ function NoteSheet({ at, onClose, onSay }: { at: number; onClose(): void; onSay(
     return () => document.removeEventListener('pointerdown', away);
   }, [onClose]);
   const add = () => {
-    if (says.trim()) onSay(says.trim());
+    if (says.trim() && says.trim() !== said) onSay(says.trim());
     onClose();
   };
   return (
     <div ref={sheet} role='dialog' aria-label={`Note at ${at.toFixed(1)} seconds`} className={cn(stageSheet, 'left-1/2 origin-bottom -translate-x-1/2')}>
       <Textarea
         autoFocus
+        readOnly={!editable}
         aria-label={`Note at ${at.toFixed(1)} seconds`}
         value={says}
         onChange={e => setSays(e.target.value)}
@@ -260,13 +311,28 @@ function NoteSheet({ at, onClose, onSay }: { at: number; onClose(): void; onSay(
           e.preventDefault();
           e.stopPropagation();
         }}
-        placeholder={`What feels off at ${at.toFixed(1)}s?`}
+        placeholder='What feels off here?'
         className={stageSheetField}
       />
-      <div className='flex items-center justify-end px-2.5 pb-2.5'>
-        <Button variant='secondary' size='sm' disabled={!says.trim()} onClick={add}>
-          Add note <Kbd>↵</Kbd>
-        </Button>
+      <div className='flex items-center gap-1 px-2.5 pb-2.5'>
+        <span className='mr-auto pl-1.5 text-xs text-muted-foreground tabular-nums'>At {at.toFixed(1)}s</span>
+        {editable && onRemove && (
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={() => {
+              onRemove();
+              onClose();
+            }}
+          >
+            Remove
+          </Button>
+        )}
+        {editable && (
+          <Button variant='secondary' size='sm' disabled={!says.trim() || says.trim() === said} onClick={add}>
+            {onRemove ? 'Save' : 'Add note'} <Kbd>↵</Kbd>
+          </Button>
+        )}
       </div>
     </div>
   );
