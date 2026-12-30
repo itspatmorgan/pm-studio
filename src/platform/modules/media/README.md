@@ -22,6 +22,7 @@ public/hosted-media/launch.mp4                                 served at /hosted
 | `pnpm media` | Lists hosted files: uploaded, not uploaded, missing here, changed here, out of date, or left over (below). |
 | `pnpm media setup` | Sets up where files are kept, and turns Media on. `--check` only looks. |
 | `pnpm media push`, `pnpm media pull` | Uploads or downloads what's missing. The dev server does both on its own, so these are for jobs without one. |
+| `pnpm media drafts [folder]` | Lists what's in the cloud that only earlier versions use. `--apply` keeps it on this computer alone ([Earlier work](#earlier-work)). |
 | `pnpm media test` | Checks that the gateway does what Media needs. |
 | `pnpm media prune` | Shows what's stored and what nothing uses. `--apply` deletes that, as the weekly cleanup does. Admins of the repository only. |
 | `pnpm media purge <file> --yes` | Deletes one file everywhere now, for something shared by mistake. Admins of the repository only. |
@@ -33,6 +34,16 @@ Switching branches, or pulling a teammate's change, leaves hosted files where th
 - Work that exists only here is never replaced: a file **changed here** stays, with a note, until you upload it or delete it.
 
 Each file can be up to 100 MB, Cloudflare's limit for one request. Files are stored by their SHA-256 hash, so the same file is stored once, and a move or rename changes only the manifest.
+
+## Earlier work
+
+A module can say that only earlier work uses a file, such as the film of a visual's older version (`drafts` in its `build.ts`; [Earlier versions](../visuals/README.md#earlier-versions)). Media keeps such a file on the computer that made it, so the cloud holds what's current:
+
+- **Its entry in `media.json` says `"local": true`.** It isn't uploaded, other computers don't download it or miss it, and `pnpm check` passes without it.
+- **An import of it gives an empty address** in a published site, and on a computer that doesn't have it, so what imports it shows something in its place.
+- **While `pnpm dev` runs, it follows the work.** A film that a newer version replaces leaves the cloud, and one that's picked again goes back up. What was already in the cloud for earlier work when the server started stays there until `pnpm media drafts --apply`.
+- **A file leaves the cloud only from a computer that has it whole.** The stored copy is then deleted like any other nothing uses ([Deleting](#deleting)). After that, that computer has the only copy: back it up.
+- **If one becomes current where it isn't,** `pnpm check` fails and says so.
 
 ## Cards' pictures
 

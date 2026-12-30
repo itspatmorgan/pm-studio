@@ -48,7 +48,8 @@ A selected element names the component it came from, which is often the system's
 whose `@studio-id` is in the page's address. Change the system's component only when the person asks for that, since
 everything that uses the system draws it.
 
-To start the next version, copy the one it comes from to the next number in the same folder. Remove its `@studio-id`
+If a version's file says what made it, make the next one that way: copying it would show the same thing again. Otherwise,
+to start the next version, copy the one it comes from to the next number in the same folder. Remove its `@studio-id`
 line, `status`, `live` and `direction`, then make the change. Earlier versions must keep looking as they did, so when the
 change is to something they share, copy that into the prototype's `_components` or the version itself, and change the copy.
 

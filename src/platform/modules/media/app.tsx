@@ -9,6 +9,8 @@ import type { State } from './node/media.ts';
 const STATUS: Record<State, FileStatus> = {
   uploaded: { label: 'In the cloud', tone: 'done' },
   'left over': { label: 'In the cloud', tone: 'done' },
+  'only here': { label: 'Earlier version, only on this computer', tone: 'done' },
+  elsewhere: { label: 'Earlier version, on the computer that made it', tone: 'done' },
   'not uploaded': { label: 'Not in the cloud yet', tone: 'pending' },
   'changed here': { label: 'Changes not in the cloud yet', tone: 'pending' },
   'missing here': { label: 'Not on this computer', tone: 'problem' },

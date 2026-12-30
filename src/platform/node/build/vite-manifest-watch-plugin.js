@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { knowledgeOwners, skillCatalog, syncSkillAdapters } from '../lib/agent-skills.js';
+import { isHelper } from '../../core/fileTypes.ts';
 import { MODULE_ROOTS, SYSTEM_ROOTS } from '../../core/roots.ts';
 import { SYSTEM_SPECS } from '../../modules/systems/node/systems.js';
 import { fileURLToPath } from 'node:url';
@@ -72,6 +73,8 @@ function relevant(file, kind) {
   if (inside(SYSTEM_CONTENT, file)) return kind !== 'change' || file.endsWith('.md');
   if (file.endsWith('.md') && /src[\\/]platform[\\/]core[\\/]/.test(file)) return true;
   if (![PROTOS, ...PROTOTYPE_DIRS].some(dir => inside(dir, file))) return false;
+  // What's in a folder or file that starts with an underscore isn't in the manifest, so an edit to it changes nothing there.
+  if (kind === 'change' && relativePath(file).split('/').some(isHelper)) return false;
   return (
     kind !== 'change' ||
     path.basename(file) === 'meta.json' ||

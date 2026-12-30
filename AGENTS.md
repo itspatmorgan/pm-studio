@@ -64,6 +64,22 @@ This is Patrick's personal studio, and it doubles as the lab for Design Studio (
 - Once an experiment holds up on real work, package it and propose it upstream as a Design Studio PR, generalized for the range of people and teams who use the open-source version: no Patrick-specific content, names, or settings.
 - Not everything goes through the lab. Higher-certainty features are built directly in Design Studio, and platform bugs are fixed there first, then arrive here with the next release.
 
+## Start from what Studio has
+
+Anything Patrick will look at, read or edit is one of Studio's own elements, in the prototype it's about. Before building it, name the element it is:
+
+| What it is | The element |
+| --- | --- |
+| Something with rounds to compare, pick or export: a film, a cover, a graphic | A **visual**, each round a version |
+| Something to use, read or edit in place, such as a thread made of films | A **view** (`.tsx`), which saves through a [function](src/modules/functions/README.md) |
+| Words | A **document** |
+| Things side by side, or a flow | A **canvas** |
+| Several that belong together | A **folder** in the prototype, which shows as a group |
+
+- **When one nearly fits, extend it.** Add the format, type or option it's missing, in the module that owns it. Don't write an exception that says it doesn't apply here: that's how the films ended up outside Visuals.
+- **A page, server or HTML file of its own is a sign to stop**, even to show something quickly, and so is improving one that's already there. A request to change a workaround is the moment to replace it.
+- **If nothing fits**, say which elements you tried and what's missing, and ask Patrick before making a new kind of thing, such as a page a module adds to prototypes.
+
 ## Heavy files
 
 Decide where a heavy file lives before making it ([Cutting room](src/modules/cutting-room/README.md)):

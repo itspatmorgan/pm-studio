@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ExportChoice, ExportedFile, ModuleExports } from '#studio/module';
+import { editsIn } from './node/edits.ts';
 import { readRounds, scriptHash, type Round } from './node/rounds.ts';
 import { SHAPES, sizesOf, toWeb } from './node/sizes.ts';
 import { workOf } from './node/workspace.ts';
@@ -16,15 +17,23 @@ type Made = { dir: string; name: string; round: Round };
 function roundOf({ root, file, source }: ExportedFile): Made | null {
   const name = /hosted-media\/films\/([\w-]+)\.mp4['"?]/.exec(source)?.[1];
   if (!name) return null;
-  // Beside the visual's own folder: films/hero's script is films/_film/hero.
-  const visual = path.dirname(path.join(root, file));
-  const dir = path.join(path.dirname(visual), '_film', path.basename(visual));
-  const round = readRounds(dir)[name];
-  return round?.stage === 'final cut' && round.cut ? { dir, name, round } : null;
+  // Beside the visual's own folder: films/hero's script is films/_film/hero, or in a set there, such as films/_film/thread.
+  const scripts = path.join(path.dirname(path.dirname(path.join(root, file))), '_film');
+  if (!fs.existsSync(scripts)) return null;
+  for (const folder of fs.readdirSync(scripts, { withFileTypes: true })) {
+    if (!folder.isDirectory()) continue;
+    const dir = path.join(scripts, folder.name);
+    const round = readRounds(dir)[name];
+    if (round) return round.stage === 'final cut' && round.cut ? { dir, name, round } : null;
+  }
+  return null;
 }
 
 const cutOf = ({ dir, round }: Made, theme: ExportChoice['theme']) =>
   path.join(workOf(dir).renders, theme === 'dark' ? round.cut!.replace(/\.mp4$/, '-dark.mp4') : round.cut!);
+
+/** Its edit's folder in the film's. */
+const atOf = ({ dir, round }: Made) => (round.of ? (editsIn(dir).find(edit => edit.name === round.of)?.at ?? round.shape) : round.shape);
 
 /** Runs a program without holding up the studio, which has the pages being filmed to serve. */
 const run = (command: string, args: string[], cwd?: string) =>
@@ -53,7 +62,7 @@ export default {
     if (!made) return { ready: false, why: 'This version isn’t a final cut.' };
     if (fs.existsSync(cutOf(made, theme))) return { ready: true };
     // Filming a script that has moved on would make another film than the one that was approved.
-    if (scriptHash(made.dir, made.round.shape) !== made.round.script)
+    if (scriptHash(made.dir, atOf(made)) !== made.round.script)
       return { ready: false, why: `${theme === 'dark' ? 'The dark version hasn’t been filmed' : 'The full-size cut isn’t on this computer'}, and the script has changed since this version. Make a new final cut first.` };
     return theme === 'dark'
       ? { ready: false, why: 'The dark version hasn’t been filmed yet. It takes about five minutes, and you can watch it before you export.', prepare: 'Film it in dark' }
@@ -62,8 +71,8 @@ export default {
   async prepare(file, { theme }, { base }) {
     const made = roundOf(file)!;
     const cli = path.join(import.meta.dirname, 'node', 'cli.ts');
-    const as = path.basename(made.round.cut!, '.mp4').slice(made.round.shape.length + 1);
-    await run(process.execPath, [cli, made.dir, '--final', '--shape', made.round.shape, '--url', base, ...(as ? ['--as', as] : []), ...(theme === 'dark' ? ['--dark'] : [])], file.root);
+    const as = path.basename(made.round.cut!, '.mp4').slice((made.round.of ?? made.round.shape).length + 1);
+    await run(process.execPath, [cli, made.dir, '--final', '--shape', made.round.shape, ...(made.round.of ? ['--cut', atOf(made).split(path.sep)[0]!] : []), '--url', base, ...(as ? ['--as', as] : []), ...(theme === 'dark' ? ['--dark'] : [])], file.root);
   },
   async make(file, { type, width, height, theme, still }) {
     const made = roundOf(file)!;

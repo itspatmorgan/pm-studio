@@ -2,7 +2,7 @@
 // and each file's name. The Export dialog (ExportDialog.tsx) shows this plan before anything is drawn, and the drawing
 // (node/export.ts) follows it, so what the dialog lists is what's downloaded or saved.
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import type { Visual, VisualVersion, VisualsContribution } from './visuals.ts';
+import type { Status, Visual, VisualVersion, VisualsContribution } from './visuals.ts';
 
 /** The file types an export writes, each encoded for the web (node/export.ts). Each note is a few words that hold for
  * every visual. */
@@ -62,8 +62,9 @@ const versionFile = (version: VisualVersion) =>
     .at(-1)!
     .replace(/\.tsx$/, '');
 
-/** The version a prototype or visual stands for: the one its card shows, its pick or else its newest. */
-export const leadOf = (visual: Visual) => visual.selected ?? visual.versions.at(-1)!;
+/** The version a prototype or visual stands for: the one its card shows, its pick, or else its newest that isn't rejected. */
+export const leadOf = <V extends { status: Status }>(visual: { selected: V | null; versions: V[] }) =>
+  visual.selected ?? visual.versions.findLast(v => v.status !== 'rejected') ?? visual.versions.at(-1)!;
 
 /** A file's name: the visual's folder (its slashes as dashes), the version, the format when the version has more than
  * one, the format's size, then the theme and scale when they aren't the default. scenes/team-control's v03 at 1120 × 720,

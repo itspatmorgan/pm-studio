@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
+import vm from 'node:vm';
 import { clamp, follow, plan, whole } from './camera.ts';
-import { dueAt, filmOf, inDark, inStep, stillsFrom, takesOf, unreached, withStills } from './edit.ts';
+import { dueAt, filmOf, inDark, inStep, onCanvas, stillsFrom, takesOf, unreached } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
-import { captionsOf, laidOut, shotsOf, summaryOf, worries } from './timeline.ts';
+import { captionsOf, laidOut, loudnessOf, shotsOf, soundsOf, summaryOf, worries } from './timeline.ts';
 import type { Step, Track } from './lib/take.ts';
+import { FRAMES, STEP } from './node/clock.ts';
+import { editsIn, editsOf, notesFor, visualOf } from './node/edits.ts';
 import { sizesOf } from './node/sizes.ts';
-import { noted, versionSource } from './node/version.ts';
+import { declared, noted, versionSource } from './node/version.ts';
 import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
 
 const viewport = { width: 1920, height: 1080 };
@@ -91,10 +97,12 @@ test("a storyboard's picture is taken when its moment comes, not before", () => 
   assert.match(unreached(stills[0], 'street', street.marks, 5).message, /runs past street/);
 });
 
-test('a storyboard shows each shot where its footage would be', () => {
-  const html = withStills(`${shot('tiles')}<video src="logo.mp4"></video>`, { 0: 'one.jpg' });
-  assert.match(html, /^<img data-shot id="one" src="one.jpg" data-start="0"/);
+test('each shot becomes a canvas, and its sounds are left out', () => {
+  const html = onCanvas(`${shot('tiles')}<video src="logo.mp4"></video><img class="clip shot" src="prototype/hosted-media/a.jpg" /><img class="logo" src="b.svg"><audio src="c.wav"></audio>`);
+  assert.match(html, /^<canvas data-shot="0"[^>]*id="one"[^>]*><\/canvas>/);
   assert.match(html, /<video src="logo.mp4">/);
+  assert.match(html, /<canvas data-shot class="clip shot" data-picture="prototype\/hosted-media\/a.jpg"><\/canvas><img class="logo"/);
+  assert.doesNotMatch(html, /<audio/);
 });
 
 test('a film is named by its place in its prototype', () => {
@@ -113,9 +121,10 @@ test('a film goes out full, and smaller for a page', () => {
 });
 
 test('a round’s version shows its file, in the type its visual has', () => {
-  const round = { name: 'hero-v02', shape: 'screen', about: 'It’s a hero', still: 22.5, type: 'reel', up: '../..' };
+  const round = { name: 'hero-v02', shape: 'screen', about: 'It’s a hero', still: 22.5, type: 'reel', up: '../..', made: 'ada/launch/films/hero' };
   const cut = versionSource({ ...round, stage: 'rough cut' });
   assert.match(cut, /from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.mp4'/);
+  assert.match(cut, /import poster from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.jpg'/);
   assert.match(cut, /defineVisual\(\{ format: 'video-screen', type: 'reel', still: 22\.5 \}\)/);
   assert.match(versionSource({ ...round, stage: 'storyboard' }), /<Storyboard .*hero|hero-v02\.json\?url/);
 });
@@ -164,9 +173,98 @@ test('captions start with their shots, and the film says what it is', () => {
   assert.deepEqual(summaryOf(html), { about: 'A street', type: 'reel', length: 6, still: 5 });
 });
 
-test('a note on a round is kept as its direction, once', () => {
-  const source = versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, up: '../..' });
+test('a note on a round is kept as its direction, after what they wrote there', () => {
+  const source = versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, up: '../..', made: 'ada/launch/films/hero' });
   const kept = noted(source, "It's too\n slow");
   assert.match(kept, /still: 2, direction: 'It\\'s too slow' \}\)/);
-  assert.throws(() => noted(kept, 'Again'), /already has a direction/);
+  assert.equal(declared(kept, 'direction'), "It's too slow");
+  assert.equal(noted(kept, "It's too slow"), kept);
+  const more = noted(kept, 'And too loud');
+  assert.equal(declared(more, 'direction'), "It's too slow And too loud");
+  assert.equal(more.match(/direction:/g)?.length, 1);
+  assert.equal(declared(noted(kept.replace(/, direction.*\}\)/, ", direction: 'Quicker', status: 'selected' })"), 'Louder'), 'status'), 'selected');
+});
+
+const heardIn = (inside: string, root = '') => soundsOf(laidOut(edit(inside, root)), { street });
+const audio = (more: string, src = 'tap-{1-2}.wav') => `<audio src="${src}" ${more}></audio>`;
+
+test('a sound plays at a time in a shot, and stops with the film', () => {
+  const shots = video('a', 'data-duration="2"') + video('b', 'data-duration="3"');
+  assert.deepEqual(heardIn(shots + audio('data-in="b" data-at="0.5" data-gain="-6" data-fade-out="1"', 'bell.wav')), [{ src: 'bell.wav', at: 2.5, from: 0, seconds: 2.5, gain: -6, fadeIn: 0.03, fadeOut: 1 }]);
+  assert.equal(heardIn(shots + audio('data-through="a"', 'bell.wav'))[0].seconds, 2);
+  assert.throws(() => heardIn(shots + audio('data-in="z"')), /“z”, which isn't a shot/);
+});
+
+test('a sound lands on every moment its take marked, and takes turns', () => {
+  const tiles = street.marks.find(m => m.label === 'tiles')!.t / 1000;
+  const shots = video('a', `data-duration="2" data-media-start="${tiles - 0.5}"`) + video('b', `data-duration="2" data-media-start="${tiles - 1}"`);
+  assert.deepEqual(heardIn(shots + audio('data-on="tiles" data-at="0.1"')).map(s => [s.src, Math.round(s.at * 100) / 100]), [['tap-1.wav', 0.6], ['tap-2.wav', 3.1]]);
+  assert.throws(() => heardIn(shots + audio('data-on="rain"')), /plays on “rain”, which no shot shows/);
+});
+
+test('what a page played goes with its shot, and fades where the shots do', () => {
+  const [a, b] = heardIn(video('a', 'data-duration="2" data-sound="0"') + video('b', 'data-duration="3" data-enter="dissolve" data-over="0.5" data-sound="-3" data-media-start="4"'));
+  assert.deepEqual([a.src, a.at, a.seconds, a.fadeOut], ['assets/footage/street.wav', 0, 2, 0.5]);
+  assert.deepEqual([b.at, b.from, b.gain, b.fadeIn], [1.5, 4, -3, 0.5]);
+});
+
+test('an edit says how loud its film is', () => {
+  assert.equal(loudnessOf(edit('', ' data-loudness="-20"')), -20);
+  assert.equal(loudnessOf(edit('')), undefined);
+});
+
+test('films in a set each have a folder, and are named by it', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-'));
+  for (const at of ['01-hook/wide', '02-wall/wide', '02-wall/tall']) {
+    fs.mkdirSync(path.join(dir, at), { recursive: true });
+    fs.writeFileSync(path.join(dir, at, 'index.html'), '');
+  }
+  fs.mkdirSync(path.join(dir, 'pictures'));
+  const names = (edits: { name: string }[]) => edits.map(e => e.name);
+  assert.deepEqual(names(editsIn(dir)), ['01-hook', '02-wall-wide', '02-wall-tall']);
+  assert.deepEqual(names(editsOf(dir, { cuts: ['02'], shapes: ['tall'] })), ['02-wall-tall']);
+  assert.throws(() => editsOf(dir, { cuts: ['09'] }), /no film called 09/);
+  const some = editsOf(dir, { shapes: ['wide'] });
+  assert.deepEqual([...notesFor(some, ['02: Quieter', '01: Quicker', '02: At 1:30 too'])], [['02-wall-wide', 'Quieter At 1:30 too'], ['01-hook', 'Quicker']]);
+  assert.deepEqual([...notesFor(some.slice(0, 1), ['Quicker'])], [['01-hook', 'Quicker']]);
+  assert.throws(() => notesFor(some, ['Quicker']), /Say which film/);
+  assert.throws(() => notesFor(some, ['09: Quicker']), /No film being made/);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test('each film of a set is a visual beside the others', () => {
+  const dir = '/launch/films/_film/thread';
+  assert.equal(visualOf(dir, { cut: '03-wall' }), '/launch/films/wall');
+  assert.equal(visualOf('/launch/films/_film/hero', {}), '/launch/films/hero');
+});
+
+test('the page draws once for each frame of film, so nothing a script moves jumps', async () => {
+  const failed: unknown[] = [];
+  const page: Record<string, unknown> = {
+    document: { getAnimations: () => [], querySelectorAll: () => [] },
+    frames: [],
+    performance: { now: () => now },
+    reportError: (error: unknown) => failed.push(error),
+    __filmFrame: (f: () => void) => f(),
+  };
+  page.window = page.top = page;
+  vm.createContext(page);
+  vm.runInContext(FRAMES, page);
+  const { requestAnimationFrame: ask, cancelAnimationFrame: callOff } = page as unknown as Window;
+  let now = 0;
+  const drawn: number[] = [];
+  const draw = (at: number) => void (drawn.push(at), ask(draw));
+  ask(draw);
+  let calledOff = false;
+  ask(() => { throw new Error('one page script fails'); });
+  ask(() => callOff(last));
+  const last = ask(() => { calledOff = true; });
+  const times: number[] = [];
+  for (let i = 0; i < 120; i++) {
+    times.push((now += frameMs(i, 60)));
+    await vm.runInContext(`${STEP}(16)`, page);
+  }
+  assert.deepEqual(drawn, times);
+  assert.equal(failed.length, 1);
+  assert.equal(calledOff, false);
 });

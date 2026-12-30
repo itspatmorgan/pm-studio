@@ -39,7 +39,7 @@ export default function Hero() {
 
 - A **visual is a folder** of versions (`v01.tsx`, `v02.tsx`…), named by its folder: `launch-post` shows as "Launch Post". It's renamed, moved, deleted and ordered in the navigation like any folder, with its links kept. It holds only its versions, since the navigation shows it as one row; the build refuses anything else in it. A folder with no versions groups visuals.
 - A **version** is a view that exports `visual`, made with `defineVisual`. Each declares its own facts there, so there is no record to keep in step with the files. A prototype's other numbered views (`early/v01.tsx`) aren't visuals: only a folder whose versions declare one is.
-- Every version has a permanent ID, as any view does. A link to a visual is a link to the version that stands for it: its pick, or its newest while it has none.
+- Every version has a permanent ID, as any view does. A link to a visual is a link to the version that stands for it: its pick, or while it has none, its newest that isn't rejected.
 
 What a version declares (`lib/visual.ts`), read and changed in place by `declaration.ts`:
 
@@ -52,6 +52,7 @@ What a version declares (`lib/visual.ts`), read and changed in place by `declara
 | `direction` | What the next version should change from this one. |
 | `live` | Where it's in use, such as `'example.com/work'`. At most one per visual. It can trail the pick while a new direction is explored. |
 | `still` | For a moving visual, the moment that tells its story, in seconds: where thumbnails, cards and exports hold it. |
+| `online` | `true` keeps an earlier version's film online ([Earlier versions](#earlier-versions)). |
 
 ## Formats
 
@@ -95,7 +96,13 @@ The module comes with six, in `skills/`, for every prototype. **A team's own typ
 
 **Put to use**, on a pick that isn't live, copies the job for an agent (`putToUsePrompt` in `shared.tsx`), since moving a drawing into a system or a site is code. Picking never changes what's in use by itself.
 
-Only the stage plays. Thumbnails hold still, and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`.
+Only the stage plays. A thumbnail of a version that moves is a picture, so a list of them runs and downloads nothing, and it plays while it's pointed at. Thumbnails and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`.
+
+### Earlier versions
+
+With [Media](../media/README.md) on, a visual that moves keeps one film online: its current version's, which is the pick, or the newest that isn't rejected. An earlier version's film stays on the computer that made it and plays there as before. Everywhere else, the version shows its still and its direction. `online: true` keeps one playing for everyone, such as to show how the work got there, and so does `live`.
+
+A film stays behind (`node/drafts.ts`) only when its version imports a picture of the same name beside it (`hero-v01.mp4` and `hero-v01.jpg`) and shows that when the film's address is empty, and when nothing else in `src/` names the film. Every other hosted file is online, whichever version uses it.
 
 ### Playback
 

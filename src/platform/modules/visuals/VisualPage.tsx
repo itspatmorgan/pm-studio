@@ -10,7 +10,7 @@
 //   strip, and it can be dragged taller within bounds. Keys do the routine: ← newer, → older, P S X U flag, C compare,
 //   D direction. Flags and directions show at once and save to the version's own defineVisual through the module's route (server.ts).
 //
-// Performance: only the stage plays; thumbnails are still.
+// Performance: only the stage plays. A thumbnail is a picture, and one of a moving version plays while it's pointed at.
 import {
   useCallback,
   useEffect,
@@ -187,8 +187,15 @@ function Fitted({
   const item = proto.artifacts.find(a => a.studioId === version.studioId);
   const width = Math.max(0, format.width * scale);
   const height = Math.max(0, format.height * scale);
+  // Resting on it plays it. Passing over it doesn't start anything.
+  const [pointed, setPointed] = useState(false);
+  const rest = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(rest.current), []);
+  const plays = still && version.still !== undefined;
   return (
     <div
+      onPointerEnter={plays ? () => (rest.current = window.setTimeout(setPointed, 200, true)) : undefined}
+      onPointerLeave={plays ? () => (window.clearTimeout(rest.current), setPointed(false)) : undefined}
       className={cn('shrink-0 overflow-hidden rounded-lg bg-muted/50 ring-1 ring-foreground/[0.07]', className)}
       style={{ width, height }}
     >
@@ -199,7 +206,7 @@ function Fitted({
           origin={{ proto, item }}
           width={width}
           height={height}
-          still={still}
+          still={still && !pointed}
           interactive={interactive}
           at={at}
         />
@@ -1506,7 +1513,7 @@ function VisualDetail({
               )}
             </figure>
           ))}
-        {!comparing && (editable || playback) && (
+        {!comparing && (editable || playback || current.direction) && (
           // One strip under the visual: its playback at the left when it plays in steps, and the pill, centred without it.
           <div
             className={cn(
@@ -1516,6 +1523,23 @@ function VisualDetail({
             style={{ width: strip }}
           >
             {playback && <PlaybackBar playback={playback} wrap={narrow} className='flex-1' />}
+            {!editable && current.direction && (
+              // Where it can't be written, such as a published studio, the same pill is read: on hover, or in place on a tap.
+              <Tip label={current.direction}>
+                <div
+                  tabIndex={0}
+                  className={cn(
+                    'group flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none focus:rounded-xl focus:py-1.5 focus-visible:ring-2 focus-visible:ring-ring',
+                    playback ? 'max-w-[45%] shrink-0' : 'max-w-[min(100%,32rem,calc(100vw-4rem))]',
+                  )}
+                >
+                  <HugeiconsIcon icon={Note01Icon} size={13} className='shrink-0 text-muted-foreground' />
+                  <span className='min-w-0 truncate text-muted-foreground group-focus:whitespace-normal'>
+                    {current.direction}
+                  </span>
+                </div>
+              </Tip>
+            )}
             {editable && (
               // Feedback on the version on stage: its direction, what the next version should change from it. The pill opens
               // the direction sheet (D does too), which saves the direction on this version and copies the prompt for the

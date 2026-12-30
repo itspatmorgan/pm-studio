@@ -6,6 +6,7 @@ import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
+import { draftsIn } from './node/drafts.ts';
 import { drawingHash } from './node/drawing.ts';
 import { makerOf } from './node/made.ts';
 import { leadOf } from './exportPlan.ts';
@@ -38,6 +39,7 @@ const declaresVisual = (dir: string, files: string[]) =>
 // in the manifest and counts each problem, so a visual whose visual type, format or pick is wrong fails the build instead
 // of drawing wrongly.
 export default {
+  drafts: ({ root }) => draftsIn(root),
   manifest({ root, out, includes }) {
     let errors = 0;
     const fail = (where: string, message: string) => {
@@ -228,22 +230,24 @@ export default {
           size: { name: format.label, width: format.width, height: format.height },
         };
       }
-    // A picture of each visual's lead version, at its first format, which its card shows instead of drawing it live. It's
-    // drawn from its own source (without its status and direction, which don't change how it looks) and what that imports.
-    const covers: ModuleCoverRequest[] = visuals.map(visual => {
+    // A picture of each visual's lead version, at its first format, which its card shows instead of drawing it live, and of
+    // every version that moves, so a list of them runs and downloads none until it's pointed at.
+    // Each is drawn from its own source (without its status and direction, which don't change how it looks) and what that imports.
+    const covers: ModuleCoverRequest[] = visuals.flatMap(visual => {
       const lead = leadOf(visual);
-      const format = FORMATS[lead.format];
-      const source = fs.readFileSync(pathOf(visual, lead.path), 'utf8');
-      return {
-        prototype: visual.prototypeStudioId,
-        artifact: { path: lead.path, studioId: lead.studioId },
-        width: format.width,
-        height: format.height,
-        ...(lead.still && { still: lead.still }),
-        parts: [drawingHash(source)],
-        inputs: [],
-        importsOf: [pathOf(visual, lead.path)],
-      };
+      return [lead, ...visual.versions.filter(version => version !== lead && version.still)].map(version => {
+        const format = FORMATS[version.format];
+        return {
+          prototype: visual.prototypeStudioId,
+          artifact: { path: version.path, studioId: version.studioId },
+          width: format.width,
+          height: format.height,
+          ...(version.still && { still: version.still }),
+          parts: [drawingHash(fs.readFileSync(pathOf(visual, version.path), 'utf8'))],
+          inputs: [],
+          importsOf: [pathOf(visual, version.path)],
+        };
+      });
     });
     // What a link to a prototype shows when it's shared: a visual drawn at a link preview's shape where one is, otherwise its
     // first visual at its own format, fitted to the card.

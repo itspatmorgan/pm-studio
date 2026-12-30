@@ -6,7 +6,7 @@ import type { Track } from './lib/take.ts';
 /** A shot or a note: anything in an edit with `clip` in its class. */
 const CLIP = /<(?:video|div|img|section)\b[^>]*\sclass="(?:[^"]*\s)?clip(?:\s[^"]*)?"[^>]*>/g;
 const ROOT = /<[^>]*\sdata-composition-id="[^"]*"[^>]*>/;
-const { attribute, takeOf, startOf } = tagOf;
+const { attribute, takeOf, heardOf, startOf, AUDIO } = tagOf;
 
 /** How long a change from one shot to the next takes, in seconds, unless `data-over` says. */
 const OVER = 0.8;
@@ -101,4 +101,65 @@ export function summaryOf(html: string) {
   const still = attribute(root, 'data-still');
   // Close to the end, where a film rests.
   return { about: attribute(root, 'data-about'), type: attribute(root, 'data-type'), length, still: Math.round((still ? stillOf(length, still) : length * 0.9) * 10) / 10 };
+}
+
+/** A sound in the finished film. Times are in seconds, and `gain` in decibels. */
+export type Heard = { src: string; at: number; from: number; seconds: number; gain: number; fadeIn: number; fadeOut: number };
+
+/** How loud the whole film should be, in LUFS, if its edit says. */
+export function loudnessOf(html: string) {
+  const said = attribute(ROOT.exec(html)?.[0] ?? '', 'data-loudness');
+  return said === undefined ? undefined : Number(said);
+}
+
+/** Everything a film plays, from an edit whose shots are in step with their takes: a shot's own sound (`data-sound`), and each `<audio>`,
+ *  at a time, in a shot, or on every moment its take marked with a name (`data-on`). */
+export function soundsOf(html: string, tracks: Record<string, Track>): Heard[] {
+  const shots = shotsOf(html);
+  const { length } = summaryOf(html);
+  /** Too short to hear, and long enough that a cut in the middle of a wave doesn't click. */
+  const EDGE = 0.03;
+  const edgeOf = (shot: Shot) => Number(attribute(shot.tag, 'data-fade') ?? EDGE);
+  const mediaOf = (shot: Shot) => Number(attribute(shot.tag, 'data-media-start') ?? 0);
+  const own = shots.flatMap((shot, i) => {
+    const gain = attribute(shot.tag, 'data-sound');
+    const take = takeOf(shot.tag);
+    if (gain === undefined || !take) return [];
+    const next = shots[i + 1];
+    // Where one shot becomes the next, so do their sounds.
+    const over = (a: Shot | undefined, b: Shot | undefined) => (a && b?.enter ? Math.max(EDGE, a.start + a.length - b.start) : EDGE);
+    return [{ src: `assets/footage/${take}.wav`, at: shot.start, from: mediaOf(shot), seconds: shot.length, gain: Number(gain), fadeIn: Math.max(edgeOf(shot), over(shots[i - 1], shot)), fadeOut: Math.max(edgeOf(shot), over(shot, next)) }];
+  });
+  const laid = [...html.matchAll(AUDIO)].flatMap(([tag]) => {
+    const src = attribute(tag, 'src') ?? '';
+    const number = (name: string, or: number) => Number(attribute(tag, name) ?? or);
+    const named = (name: string) => {
+      const id = attribute(tag, name);
+      const shot = shots.find(s => s.id === id);
+      if (id && !shot) throw new Error(`${src} plays in “${id}”, which isn't a shot. The shots are ${shots.map(s => s.id).join(', ')}.`);
+      return shot;
+    };
+    const within = named('data-in');
+    const through = named('data-through');
+    const on = attribute(tag, 'data-on');
+    const later = number('data-at', 0);
+    const times = on
+      ? (within ? [within] : shots).flatMap(shot => {
+          const track = tracks[takeOf(shot.tag) ?? ''];
+          const media = mediaOf(shot);
+          return (track?.marks ?? []).filter(m => m.label === on && m.t / 1000 >= media - 0.001 && m.t / 1000 < media + shot.length).map(m => shot.start + m.t / 1000 - media + later);
+        })
+      : [number('data-start', within?.start ?? 0) + later];
+    if (!times.length) throw new Error(`${src} plays on “${on}”, which no shot shows.`);
+    const heard = heardOf(tag);
+    const from = heard && attribute(tag, 'data-from') ? startOf(tag, tracks[heard]?.marks ?? []) : number('data-from', 0);
+    if (from === undefined) throw new Error(`${src} starts from “${attribute(tag, 'data-from')}”, which ${heard} doesn't mark.`);
+    const [, first, last] = /\{(\d+)-(\d+)\}/.exec(src) ?? [];
+    return times.map((at, i) => {
+      const end = through ? through.start + through.length : length;
+      const fade = number('data-fade', EDGE);
+      return { src: first ? src.replace(/\{\d+-\d+\}/, String(Number(first) + (i % (Number(last) - Number(first) + 1)))) : src, at: Math.max(0, at), from, seconds: number('data-duration', end - at), gain: number('data-gain', 0), fadeIn: number('data-fade-in', fade), fadeOut: number('data-fade-out', fade) };
+    });
+  });
+  return [...own, ...laid].filter(({ at, seconds }) => at < length && seconds > 0);
 }

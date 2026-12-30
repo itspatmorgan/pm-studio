@@ -52,7 +52,8 @@ const git = (root: string, args: string[]) =>
 const isManifest = (file: string) => file === `${FOLDER}/${MANIFEST}` || file.endsWith(`/${FOLDER}/${MANIFEST}`);
 
 function hashesOf(manifest: Manifest, into: Set<string>) {
-  for (const entry of Object.values(manifest.files ?? {})) into.add(entry.sha256);
+  // One that stays on its own computer has no stored copy to keep.
+  for (const entry of Object.values(manifest.files ?? {})) if (!entry.local) into.add(entry.sha256);
 }
 
 /** Every stored file something can still reach: branch tips, recent commits and this working copy (see above). */

@@ -24,6 +24,9 @@ export type VisualMeta = {
   live?: string;
   /** For a still of a moving visual (a poster, reduced motion): the moment that tells the story on its own, in seconds. */
   still?: number;
+  /** Keeps this version's film online once a newer one takes its place, such as to show how the work got there. Without it, an
+   *  earlier version's film stays on the computer that made it, and its still shows everywhere else (README.md, Earlier versions). */
+  online?: true;
 };
 
 export const defineVisual = (meta: VisualMeta): VisualMeta => meta;

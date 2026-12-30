@@ -7,8 +7,25 @@ const SHOT = /<video\b[^>]*>/g;
 const attribute = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
 const takeOf = (tag: string) => /^assets\/footage\/([\w-]+)\.mp4$/.exec(attribute(tag, 'src') ?? '')?.[1];
 
-/** The takes an edit is cut from, each once. */
-export const takesOf = (html: string) => [...new Set([...html.matchAll(SHOT)].flatMap(([tag]) => takeOf(tag) ?? []))];
+const AUDIO = /<audio\b[^>]*>/g;
+/** The take whose own sound an edit's `<audio>` plays. */
+const heardOf = (tag: string) => /^assets\/footage\/([\w-]+)\.wav$/.exec(attribute(tag, 'src') ?? '')?.[1];
+
+/** The takes an edit is cut from, each once: those it shows, and those it only plays the sound of. */
+export const takesOf = (html: string) => [...new Set([...[...html.matchAll(SHOT)].flatMap(([tag]) => takeOf(tag) ?? []), ...[...html.matchAll(AUDIO)].flatMap(([tag]) => heardOf(tag) ?? [])])];
+
+/** Each shot of footage: which it is, its take, and the second of it the shot starts at. */
+export const sourcesOf = (html: string) => [...html.matchAll(SHOT)].flatMap(([tag], i) => (takeOf(tag) ? [{ i, take: takeOf(tag)!, from: Number(attribute(tag, 'data-media-start') ?? 0) }] : []));
+
+/** The edit with a canvas in place of each shot, for compositor.js to draw on: footage by its place in the edit, a picture by its address.
+ *  Its sounds are mixed apart, so nothing of them is loaded. */
+export function onCanvas(html: string): string {
+  let i = -1;
+  return html
+    .replace(/<audio\b[^>]*>(?:\s*<\/audio>)?/g, '')
+    .replace(/(<video\b[^>]*>)(?:\s*<\/video>)?/g, (whole, tag: string) => (i++, takeOf(tag) ? `${tag.replace(/^<video/, `<canvas data-shot="${i}"`).replace(/\ssrc="[^"]*"/, '')}</canvas>` : whole))
+    .replace(/<img\b[^>]*>/g, tag => (/\sclass="(?:[^"]*\s)?shot(?:\s[^"]*)?"/.test(tag) ? `${tag.replace(/^<img/, '<canvas data-shot').replace(/\ssrc="/, ' data-picture="').replace(/\s*\/?>$/, '>')}</canvas>` : tag));
+}
 
 /** The composition's own settings: how long it runs, in seconds, and its frames a second. 30 unless it says otherwise. */
 export function filmOf(html: string) {
@@ -27,7 +44,7 @@ function startOf(tag: string, marks: Track['marks']): number | undefined {
   return mark && Math.round(mark.t + Number(later ?? 0) * 1000) / 1000;
 }
 /** How a shot's tag is read, for timeline.ts. */
-export const tagOf = { attribute, takeOf, startOf };
+export const tagOf = { attribute, takeOf, heardOf, startOf, AUDIO };
 
 const missing = (tag: string, take: string, marks: Track['marks']) =>
   new Error(`${attribute(tag, 'id') ?? take} starts from “${attribute(tag, 'data-from')}”, which ${take} doesn't mark. It marks ${marks.map(m => m.label).join(', ') || 'nothing'}.`);
@@ -53,12 +70,6 @@ export const dueAt = (stills: Still[], ms: number, marks: Track['marks']) => sti
 export function unreached({ tag }: Still, take: string, marks: Track['marks'], seconds: number) {
   if (startOf(tag, marks) === undefined) return missing(tag, take, marks);
   return new Error(`${attribute(tag, 'id') ?? take} runs past ${take}, which is ${seconds.toFixed(1)}s long.`);
-}
-
-/** The edit with a picture in place of each shot, for a page that has no footage to play. */
-export function withStills(html: string, pictures: Record<number, string>): string {
-  let i = -1;
-  return html.replace(SHOT, tag => (pictures[++i] ? tag.replace(/^<video/, '<img data-shot').replace(/\ssrc="[^"]*"/, ` src="${pictures[i]}"`) : tag));
 }
 
 /** The edit with each shot starting where its moment now is. Throws when a shot's moment is gone, or runs past its take. */

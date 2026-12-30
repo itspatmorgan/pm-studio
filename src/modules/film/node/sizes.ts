@@ -12,8 +12,9 @@ export const SHAPES: Record<string, Size> = {
 /** H.264 plays in every browser and is what the social sites ask for. `faststart` lets it play before it has all arrived. */
 export const H264 = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'];
 
-/** The longer side of a film on a page. */
+/** The longer side of a film on a page, and the most it may weigh for each second: 5 Mb, so even a phone's connection keeps ahead of it. */
 const WEB = 1600;
+const MOST = ['-maxrate', '5M', '-bufsize', '10M'];
 const even = (n: number) => Math.round(n / 2) * 2;
 
 /** A shape's own size, and one for a page where that's smaller. */
@@ -26,4 +27,4 @@ export function sizesOf({ width, height }: Size) {
 }
 export const webSize = (size: Size) => sizesOf(size)[0];
 
-export const toWeb = ({ width, height }: Size) => ['-vf', `scale=${width}:${height}:flags=lanczos`, ...H264, '-preset', 'slow', '-crf', '26'];
+export const toWeb = ({ width, height }: Size) => ['-vf', `scale=${width}:${height}:flags=lanczos`, ...H264, '-preset', 'slow', '-crf', '26', ...MOST];

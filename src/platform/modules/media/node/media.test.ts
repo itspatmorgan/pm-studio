@@ -9,7 +9,17 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
-import { forget, hostedFolderOf, pull, push, readManifest, status, updateManifest } from './media.ts';
+import {
+  forget,
+  hostedFolderOf,
+  isElsewhere,
+  keepHere,
+  pull,
+  push,
+  readManifest,
+  status,
+  updateManifest,
+} from './media.ts';
 
 // The stand-in gateway's credential. A GitHub Actions job that may ask for an OIDC token (the build job, to pull hosted
 // files) would otherwise send that first, which the stand-in doesn't know.
@@ -248,4 +258,75 @@ test('hosted files keep Media from being turned off; an empty studio does not', 
   await push(root, { gateway: gw.url, log: quiet });
   const [reason] = uses({ root });
   assert.match(reason, /hosts 1 file in src\/prototypes\/someone\/demo\/hosted-media/);
+});
+
+test('a file only earlier work uses is recorded and stays here, and goes up once it is current again', async t => {
+  const gw = await gateway();
+  t.after(gw.close);
+  const { root, folder, clip } = studio();
+  const drafts = new Set([clip]);
+  const state = async () => (await status(root)).map(row => row.state);
+
+  assert.equal(await push(root, { gateway: gw.url, log: quiet, drafts }), 0);
+  assert.equal(gw.store.size, 0);
+  assert.equal(readManifest(folder).files['clip.mp4']!.local, true);
+  assert.deepEqual(await state(), ['only here']);
+  assert.equal(await push(root, { gateway: gw.url, log: quiet, drafts, all: true }), 0);
+
+  // Another clone has the manifest and not the file: nothing asks for it, and it isn't an error.
+  const bytes = fs.readFileSync(clip);
+  fs.rmSync(clip);
+  assert.equal(await pull(root, { gateway: gw.url, log: quiet }), 0);
+  assert.deepEqual(await state(), ['elsewhere']);
+  assert.equal(isElsewhere(clip), true);
+  assert.equal(
+    forget(clip, () => drafts),
+    false,
+    'its version still shows its still',
+  );
+
+  fs.writeFileSync(clip, bytes);
+  assert.equal(await push(root, { gateway: gw.url, log: quiet, drafts: new Set() }), 1);
+  assert.deepEqual(await state(), ['uploaded']);
+  assert.equal(readManifest(folder).files['clip.mp4']!.local, undefined);
+});
+
+test('a file leaves the cloud only from a computer that has it whole', async t => {
+  const gw = await gateway();
+  t.after(gw.close);
+  const { root, folder, clip } = studio();
+  await push(root, { gateway: gw.url, log: quiet });
+  const local = () => readManifest(folder).files['clip.mp4']!.local;
+
+  assert.equal((await keepHere(root, [clip])).leaving.length, 1);
+  assert.equal(local(), undefined, 'only says so until it is told to');
+  const bytes = fs.readFileSync(clip);
+  fs.rmSync(clip);
+  assert.equal((await keepHere(root, [clip], true)).notHere.length, 1);
+  assert.equal(local(), undefined, 'the cloud has the only copy');
+  fs.writeFileSync(clip, 'something else');
+  assert.equal((await keepHere(root, [clip], true)).notHere.length, 1);
+  fs.writeFileSync(clip, bytes);
+  assert.equal((await keepHere(root, [clip], true)).leaving.length, 1);
+  assert.equal(local(), true);
+
+  // Named again after that, it goes back up though this computer had it from the bucket.
+  assert.equal(await push(root, { gateway: gw.url, log: quiet, drafts: new Set() }), 0, 'the bucket still had it');
+  assert.equal(local(), undefined);
+});
+
+test('files that are alike in one folder all arrive', async t => {
+  const gw = await gateway();
+  t.after(gw.close);
+  const { root, folder, clip } = studio();
+  const names = Array.from({ length: 8 }, (_, i) => path.join(folder, `same-${i}.mp4`));
+  for (const file of names) fs.copyFileSync(clip, file);
+  await push(root, { gateway: gw.url, log: quiet });
+  for (const file of names) fs.rmSync(file);
+  assert.equal(await pull(root, { gateway: gw.url, log: quiet }), names.length);
+  for (const file of names) assert.deepEqual(fs.readFileSync(file), fs.readFileSync(clip));
+  assert.deepEqual(
+    fs.readdirSync(folder).filter(name => name.startsWith('.media-')),
+    [],
+  );
 });

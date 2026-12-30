@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Rua dos Azulejos: the happy surprise</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <style>
+      html, body { margin: 0; background: #10182f; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="A tile drawn in code, the same tile from Nano Banana, and a house wearing it" data-fps="60">
+      <video id="shot-1" class="clip shot" data-about="The tile drawn in code, close up" data-duration="2" data-view="0 172 1200" data-view-to="24 186 1150" data-view-ease="none" src="assets/footage/tile.mp4" data-from="tile" muted playsinline></video>
+      <img id="shot-2" class="clip shot" data-about="Nano Banana’s tile, the same size in the same place" data-duration="2" data-fit="contain" data-size="0.9" data-ground="#10182f" data-view-to="60 34 1800" data-view-ease="none" src="prototype/hosted-media/pictures/tile-1755.jpg" alt="" />
+      <img id="shot-3" class="clip shot" data-about="The house Nano Banana made to wear it, whole and on its own" data-duration="4.2" data-fit="contain" data-size="0.9" data-ground="#10182f" data-view-to="60 34 1800" data-view-ease="none" src="prototype/hosted-media/pictures/street-1755.jpg" alt="" />
+    </div>
+    <script>
+      window.__timelines["main"] = film(gsap.timeline({ paused: true }));
+    </script>
+  </body>
+</html>

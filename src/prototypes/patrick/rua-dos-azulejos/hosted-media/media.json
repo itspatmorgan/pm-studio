@@ -1,6 +1,231 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/platform/modules/media/README.md.",
   "files": {
+    "exports/films-blocky-v02-1920x1080.mp4": {
+      "sha256": "b3b531d3932f5a15e3cca4f36d256004c6df3760d9ffdc96a159c5afa403ed24",
+      "size": 7852934
+    },
+    "exports/films-day-to-night-v02-1920x1080.mp4": {
+      "sha256": "f0d3453a472cee8f8723c811f78474ad732f377f28cc88b6b6b9d37a6d2f3699",
+      "size": 10582871
+    },
+    "exports/films-design-a-house-v01-1920x1080.mp4": {
+      "sha256": "8e6f17451a6ed0ed2804bf369326506f68530d0c8eeb9778a9e20915589f5a6d",
+      "size": 4266870
+    },
+    "exports/films-happy-surprise-v02-1920x1080.mp4": {
+      "sha256": "7614795f41f2151d8a8d7d6a06bcedecb29b30f2267f2799ca759458106c8703",
+      "size": 8568578
+    },
+    "exports/films-hook-v04-1920x1080.mp4": {
+      "sha256": "db61f3cbf43fb3d263ad87dd2c216b45104d92f1fee9912ca7e8df4f3949e5cf",
+      "size": 20281306
+    },
+    "exports/films-light-and-rain-v02-1920x1080.mp4": {
+      "sha256": "9514e244c162e9893584d00af38870a516df3ec012fa268e676dfb4dc85f4e01",
+      "size": 6296294
+    },
+    "exports/films-look-around-v01-1920x1080.mp4": {
+      "sha256": "2dd1b6666f15de610e04c412115abc5f58f18a431db66ec8d0d33f53a44c4082",
+      "size": 16188789
+    },
+    "exports/films-nano-banana-builds-it-v01-1920x1080.mp4": {
+      "sha256": "dcc444737f5631bd7f05ec354f0bc6d32fe480a120c4bb2bf23a7ad3ec17448e",
+      "size": 15542178
+    },
+    "exports/films-one-shot-v01-1920x1080.mp4": {
+      "sha256": "9c9307dbccaf3ac1d618b55e983d14cb6a322bdf6b1154dd9de6fd66e666b944",
+      "size": 5877785
+    },
+    "exports/films-one-street-v02-1920x1080.mp4": {
+      "sha256": "c9e65f8f33f43bdbb7772e34343b2193d89b8cb0003680149fac152cc5d8f94b",
+      "size": 15224261
+    },
+    "exports/films-sound-v02-1920x1080.mp4": {
+      "sha256": "45d53f91025f858c1af8dd43a04130d1a5e1ffdccac66d120c4ca5d09358f362",
+      "size": 7546396
+    },
+    "exports/films-try-it-v01-1920x1080.mp4": {
+      "sha256": "8fec559ffb5040a5aa5acdf9e29ba6fa6d7ca711fd9196ebb92e4e42b34f91f8",
+      "size": 3162534
+    },
+    "films/blocky-v01.jpg": {
+      "sha256": "e2ee185b8e4b5741b4461c214382501f413c6d5d43e0ed88025c247b2d82430f",
+      "size": 131120
+    },
+    "films/blocky-v01.mp4": {
+      "sha256": "1ad16139bd98fd8375e36c77605ee340eb9e83bd1cc596b3ba30c81b1c59ac7b",
+      "size": 2112176,
+      "local": true
+    },
+    "films/blocky-v02.jpg": {
+      "sha256": "e2ee185b8e4b5741b4461c214382501f413c6d5d43e0ed88025c247b2d82430f",
+      "size": 131120
+    },
+    "films/blocky-v02.mp4": {
+      "sha256": "0eebbd8f42c40b3b312b39763b75ed327e986c87af5b4c8d5ef0dedf6dda104d",
+      "size": 1889658
+    },
+    "films/day-to-night-v01.jpg": {
+      "sha256": "87751923f85b8dfd67874c5c65d1f2c85f67096cfdb58d07306c2898fe6b60a2",
+      "size": 186787
+    },
+    "films/day-to-night-v01.mp4": {
+      "sha256": "cefca3a1ceeeddad3d16352ee13727633fa8d838330529f144d5e3f45229e3a0",
+      "size": 2843332,
+      "local": true
+    },
+    "films/day-to-night-v02.jpg": {
+      "sha256": "ea379d12872005c2849469bd6904eb12e88bd4e1b9b791e189f65e9ace16ec93",
+      "size": 186037
+    },
+    "films/day-to-night-v02.mp4": {
+      "sha256": "41b70da5c32740dbfb3a264cfcda8ce0eeeb99887a73c3ca97b22faf11ce90b0",
+      "size": 3186856
+    },
+    "films/design-a-house-v01.jpg": {
+      "sha256": "7d94c1ca50d74dab889c968894be1db1a28f73086d8da3b28d37cab6b147ed45",
+      "size": 247527
+    },
+    "films/design-a-house-v01.mp4": {
+      "sha256": "77a080f8c38ac09490eec5e257878066dfde9736934685ab217f9efb6ca2d1cc",
+      "size": 1702023
+    },
+    "films/happy-surprise-v01.jpg": {
+      "sha256": "da6b3c80a58577f87b01a4269110d507d54104efaf23c5728308bab99fc4fd70",
+      "size": 222041
+    },
+    "films/happy-surprise-v01.mp4": {
+      "sha256": "3b6278ad47befd4821ad47d44b0771281d666ceaa87f8030a8e2b78bce1ec9f5",
+      "size": 1988910,
+      "local": true
+    },
+    "films/happy-surprise-v02.jpg": {
+      "sha256": "219f290d6618e23cbf399920a081cfbcb6282c740193b657e77cdf188241a695",
+      "size": 112016
+    },
+    "films/happy-surprise-v02.mp4": {
+      "sha256": "bdc60b684670b99e89967e3fa86d2035b4699303454e2b59a5c6898e16cbf50e",
+      "size": 1288462
+    },
+    "films/hook-v01.jpg": {
+      "sha256": "a2b98578b0166393266d6180f297731fce0dbe5df3bd3c411025e89547db44e8",
+      "size": 271207
+    },
+    "films/hook-v01.mp4": {
+      "sha256": "8eefeb20d45ef7da5ca6fd307e8e03bf5ff9cf4f82d60f5799c8967f9cefe363",
+      "size": 4129828,
+      "local": true
+    },
+    "films/hook-v02.jpg": {
+      "sha256": "aa16f1c4d14dca53b7fa07d8b43a612b3c848d760a3dc1d56546cc7b8ad726d7",
+      "size": 140130
+    },
+    "films/hook-v02.mp4": {
+      "sha256": "82a223d874430ecd16f1b981b58aaf37d11e414880cf1e582cc1b4a9926885c8",
+      "size": 5810645,
+      "local": true
+    },
+    "films/hook-v03.jpg": {
+      "sha256": "196a6aa9dc6f9ce62be67b01c964fc1bf1f2e4eb3d5704169abc415b293b5f7c",
+      "size": 264785
+    },
+    "films/hook-v03.mp4": {
+      "sha256": "20e6723c34e174d6a1e6decea6347aa69f6a10394d11ec159a09e6ec6f68c939",
+      "size": 8283590,
+      "local": true
+    },
+    "films/hook-v04.jpg": {
+      "sha256": "2a229ce3928565992b675053d62fb0ef83ce84756c8cbea2ffb6a0be2daa2819",
+      "size": 256776
+    },
+    "films/hook-v04.mp4": {
+      "sha256": "cac2388707339ab62fdcf5044b266edcf2c5faf6ff6bb75641bd01213cb7234b",
+      "size": 4797979
+    },
+    "films/light-and-rain-v01.jpg": {
+      "sha256": "0d7b721104739eaaf5ad445ce6c125876e5de3a7961ae7c00aef3702ffc7ca76",
+      "size": 74731
+    },
+    "films/light-and-rain-v01.mp4": {
+      "sha256": "72b78d718056a49e542dd5d4517d5b48c8ece1e38bdec17b24d467e24bc4ac5b",
+      "size": 1598429,
+      "local": true
+    },
+    "films/light-and-rain-v02.jpg": {
+      "sha256": "26bd8644f895459f57f2ecfdc1d2b67420360d94b933700f5c9cf57a20203fb9",
+      "size": 82151
+    },
+    "films/light-and-rain-v02.mp4": {
+      "sha256": "7de585627af33292b9286e6ac30982511ae0cd556319da5ae3ec6d936d1500d3",
+      "size": 1752372
+    },
+    "films/look-around-v01.jpg": {
+      "sha256": "5538427877e90ff990deb1b91e6ea3e0be8005893ec015fd128d5e2fb16c3193",
+      "size": 191822
+    },
+    "films/look-around-v01.mp4": {
+      "sha256": "ce856ebb44a9430831403f1d421ef9d11d12a53d5b27c2efc28448763ab8444e",
+      "size": 4173664
+    },
+    "films/nano-banana-builds-it-v01.jpg": {
+      "sha256": "a86e1897c628fea8dddb7bcaa84f3e60ff61c266152c2ceb9c828633b322aa44",
+      "size": 119821
+    },
+    "films/nano-banana-builds-it-v01.mp4": {
+      "sha256": "39624e7a95588df7596a75ea0b8ba8f54e3b0174d5b754f23e838ac83af05f9a",
+      "size": 4110572
+    },
+    "films/one-shot-v01.jpg": {
+      "sha256": "7076585c96375064033d49911b55ec1cf598091df50b036d847f9f0e016f2dbf",
+      "size": 108825
+    },
+    "films/one-shot-v01.mp4": {
+      "sha256": "9d6daa247a5ef61c0b134060eee083e0840fca6a76b103ffa0bd7125b03e839c",
+      "size": 1768896
+    },
+    "films/one-street-v01.jpg": {
+      "sha256": "8928e6d5966aaf4ba1a5729823d0526722970560f4fccdd43ec1a8c1cb0fd857",
+      "size": 252156
+    },
+    "films/one-street-v01.mp4": {
+      "sha256": "31354ed7b645b9ed17ed7b39dda9887de9af491528a24ea6d87ffcb7c500e2db",
+      "size": 4471815,
+      "local": true
+    },
+    "films/one-street-v02.jpg": {
+      "sha256": "164261296f08865b2e26ef851d837b31eacd11b59bed7a2869a47f4bb27c7a42",
+      "size": 249988
+    },
+    "films/one-street-v02.mp4": {
+      "sha256": "1ad280945be4e2c28a29db8aa226576d7997ca2f0c05c359836676dab8b55677",
+      "size": 4435557
+    },
+    "films/sound-v01.jpg": {
+      "sha256": "4d5644e6d6aaf83492f6d33a42b5bf7a3ee8a1abb2e2717f54ed0ec7a888229c",
+      "size": 238546
+    },
+    "films/sound-v01.mp4": {
+      "sha256": "3eb281b80db60425d687e3eaa6c06ba275fcb0cba745367ee8fa4617c510b670",
+      "size": 2478214,
+      "local": true
+    },
+    "films/sound-v02.jpg": {
+      "sha256": "af62e7316e005831962936ce86a2a53ceaa5a1f779dc9d6ea63ddfeb762b7a7e",
+      "size": 243120
+    },
+    "films/sound-v02.mp4": {
+      "sha256": "0accb5d76e582c7924305932ae1a60f3b66b2275a858fdcba08921d6fda3ab4e",
+      "size": 2463561
+    },
+    "films/try-it-v01.jpg": {
+      "sha256": "7c94e86c404d99d4663d5d5b694a72d3c6919e1b027d31cfe3bfbb11f18c0b78",
+      "size": 272956
+    },
+    "films/try-it-v01.mp4": {
+      "sha256": "6959148a3332a7f412de18111b497612d60a5d4860314f4776906f850a3a59ad",
+      "size": 1277616
+    },
     "houses/house-1797306795713-tile.jpg": {
       "sha256": "14f24850d0429c3c20bb710231d4bb99f179634977c08a3e634f3e76d3fe95c2",
       "size": 126834
@@ -492,6 +717,26 @@
     "pictures/exploded/house-together.webp": {
       "sha256": "9009969acc7cafc8fff8d0107e20c4d4e4f7a6f518d0d40f55407b2562f9e5be",
       "size": 415540
+    },
+    "pictures/exploded/night-1-house.webp": {
+      "sha256": "a3cb47407c796653ec9442fb6c460469fa99434ec1d85cb09e53b7667b15375c",
+      "size": 550430
+    },
+    "pictures/exploded/night-2-shade.webp": {
+      "sha256": "806aadbb522b34e21be8cec1ebe5b54a40a15e70292b21b2b4e51220d60285f4",
+      "size": 20200
+    },
+    "pictures/exploded/night-3-windows.webp": {
+      "sha256": "24a18dec5f7b4b69a7c79af182e01f8b470bf291baa98dd6df5d562708e9ff7e",
+      "size": 63416
+    },
+    "pictures/exploded/night-4-lamps.webp": {
+      "sha256": "44c261dd7c0a7211839d2ea27bf2c1ed7ab2488862440b963ff0f0e5c601d63b",
+      "size": 271200
+    },
+    "pictures/exploded/night-together.webp": {
+      "sha256": "773e25b9b5e74c4c20b35f5b9c89066031284b6b06bb2f2e1cc1ea34ca841504",
+      "size": 352302
     },
     "pictures/exploded/opening-1-sky.webp": {
       "sha256": "9ed5f9775967deef8281f772b210e70b648efa9bf56b5be18e8fe6b2f81729d4",

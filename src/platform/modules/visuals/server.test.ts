@@ -98,6 +98,17 @@ test('a visual in a prototype is its owner’s to make and pick, and the build r
   assert.equal(built.covers![0]!.prototype, LAUNCH);
 });
 
+test('every version that moves has a picture, so a list of them plays none', () => {
+  const { write, build } = studio();
+  write('film/v01.tsx', 'a1'.repeat(8), "format: 'slide', still: 4, status: 'selected'");
+  write('film/v02.tsx', 'b2'.repeat(8), "format: 'slide', still: 7");
+  write('card/v01.tsx', 'c3'.repeat(8), "format: 'card'");
+  write('card/v02.tsx', 'd4'.repeat(8), "format: 'card'");
+  const built = build();
+  const pictures = built.covers!.map(({ artifact, still }) => `${(artifact as { path: string }).path} ${still ?? '-'}`);
+  assert.deepEqual(pictures.sort(), ['card/v02.tsx -', 'film/v01.tsx 4', 'film/v02.tsx 7']);
+});
+
 test('a visual’s type is optional, and one the studio doesn’t have is refused', async () => {
   const { read, call } = studio();
   await call(SAM, 'create-visual', { name: 'Hero', type: 'project-card', format: 'card' });

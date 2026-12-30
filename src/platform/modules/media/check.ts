@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import type { ModuleCheck } from '#studio/module';
 import { readConfig } from './node/config.ts';
+import { draftsOf } from './node/drafts.ts';
 import { hostedFolderOf, hostedFolders, status } from './node/media.ts';
 
 // The settings must be whole, and a hosted file the manifest doesn't match would be missing from every other clone and
@@ -16,11 +17,18 @@ const check: ModuleCheck = async ({ root }) => {
   const problems: string[] = [];
   if (!config?.gateway && hostedFolders(root).length)
     problems.push('There are hosted-media/ folders, and Media isn’t set up yet: run pnpm media setup.');
-  for (const row of await status(root))
+  const drafts = draftsOf(root);
+  for (const row of await status(root)) {
+    // Picking an earlier version makes it current, so everyone needs its film again.
+    if ((row.state === 'only here' || row.state === 'elsewhere') && !drafts.has(path.join(root, row.file)))
+      problems.push(
+        `${row.file} is in use again, and only on ${row.state === 'only here' ? 'this computer: run pnpm media push' : 'the computer that made it: run pnpm media push there, or use another version'}.`,
+      );
     if (row.state === 'not uploaded' || row.state === 'changed here')
       problems.push(
         `${row.file} is ${row.state === 'not uploaded' ? 'not uploaded yet' : 'changed since it was uploaded'}: run pnpm media push.`,
       );
+  }
   for (const file of committed(root))
     problems.push(`${file} is also in Git, from before Media kept it: run git rm --cached "${file}".`);
   return problems;

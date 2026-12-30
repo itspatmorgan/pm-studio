@@ -8,9 +8,6 @@
   "systemId": "mjtm3petbytyk4py",
   "order": [
     "street.tsx",
-    "visuals",
-    "visuals/featured-image",
-    "visuals/share-card",
     "making-of",
     "making-of/how-it-was-made.md",
     "making-of/visual-breakdown.excalidraw",
@@ -22,7 +19,24 @@
     "early-versions/evolution.excalidraw",
     "early-versions/restoration.tsx",
     "early-versions/tile-atlas.tsx",
-    "early-versions/tile-wall.tsx"
+    "early-versions/tile-wall.tsx",
+    "visuals",
+    "visuals/featured-image",
+    "visuals/share-card",
+    "films",
+    "films/thread.tsx",
+    "films/hook",
+    "films/one-shot",
+    "films/blocky",
+    "films/happy-surprise",
+    "films/day-to-night",
+    "films/one-street",
+    "films/light-and-rain",
+    "films/sound",
+    "films/design-a-house",
+    "films/nano-banana-builds-it",
+    "films/try-it",
+    "films/look-around"
   ],
   "share": "g7yt8g8paema62dm"
 }

@@ -25,6 +25,8 @@ const GITIGNORE = `# Kept in the studio's media bucket, not in Git (src/platform
 export type Entry = {
   sha256: string;
   size: number;
+  /** Only earlier work uses it (drafts.ts), so it's on the computer that made it, and not in the bucket. */
+  local?: true;
 };
 export type Manifest = { about?: string; files: Record<string, Entry> };
 export type State =
@@ -36,7 +38,11 @@ export type State =
   /** An older version than the manifest's, which the next pull replaces. */
   | 'out of date'
   /** From another branch, or deleted by someone else: in the bucket, and not part of this version of the studio. */
-  | 'left over';
+  | 'left over'
+  /** Earlier work, which stays on this computer. */
+  | 'only here'
+  /** Earlier work, on the computer that made it. */
+  | 'elsewhere';
 export type Row = { file: string; state: State; size: number };
 
 /** Every hosted-media/ folder under src/ and public/. */
@@ -134,10 +140,10 @@ type Kept = ReturnType<typeof wasKept>;
 
 // Whether the bucket and this copy agree about one hosted file. `entry` is what its manifest says, if it's in it.
 async function stateOf(full: string, entry: Entry | undefined, kept: Kept): Promise<State> {
-  if (!fs.existsSync(full)) return 'missing here';
+  if (!fs.existsSync(full)) return entry?.local ? 'elsewhere' : 'missing here';
   const sha256 = await hashFile(full);
   if (!entry) return kept(full, sha256) ? 'left over' : 'not uploaded';
-  if (sha256 === entry.sha256) return 'uploaded';
+  if (sha256 === entry.sha256) return entry.local ? 'only here' : 'uploaded';
   return kept(full, sha256) ? 'out of date' : 'changed here';
 }
 
@@ -166,7 +172,7 @@ export async function status(root: string): Promise<Row[]> {
       const full = path.join(folder, name);
       const entry = files[name];
       const state = await stateOf(full, entry, kept);
-      const size = state === 'missing here' ? entry!.size : fs.statSync(full).size;
+      const size = fs.existsSync(full) ? fs.statSync(full).size : entry!.size;
       rows.push({ file: path.relative(root, full), state, size });
     }
   }
@@ -176,11 +182,17 @@ export async function status(root: string): Promise<Row[]> {
 type Options = { gateway: string; log?: (message: string) => void };
 type PushOptions = Options & {
   /** Ask the gateway about every file, as when it's a new one, instead of trusting the manifests. */ all?: boolean;
+  /** What only earlier work uses (drafts.ts): recorded, and not uploaded. */
+  drafts?: ReadonlySet<string>;
 };
 
 /** Uploads hosted files the manifests don't match yet, and records them: new work, not what another branch left here. Only
  * `only` when given (absolute paths), whatever left it here. */
-export async function push(root: string, { gateway, log = console.log, all = false }: PushOptions, only?: string[]) {
+export async function push(
+  root: string,
+  { gateway, log = console.log, all = false, drafts }: PushOptions,
+  only?: string[],
+) {
   let sent = 0;
   const tooBig: string[] = [];
   const kept = wasKept(root);
@@ -192,9 +204,19 @@ export async function push(root: string, { gateway, log = console.log, all = fal
       const { size, mtimeMs } = fs.statSync(full);
       const sha256 = await hashFile(full);
       const known = readManifest(folder).files[name];
-      const listed = known?.sha256 === sha256 && known.size === size;
-      if (!listed && !only && kept(full, sha256)) continue;
-      if (listed && !all) continue;
+      const draft = drafts?.has(full) ?? false;
+      // One that stayed here goes up once it's current again.
+      const listed = known?.sha256 === sha256 && known.size === size && (draft || !known.local);
+      if (!listed && !only && !known?.local && kept(full, sha256)) continue;
+      if (listed && (!all || known.local)) continue;
+      if (draft && !listed) {
+        updateManifest(folder, files => {
+          files[name] = { sha256, size, local: true };
+          return true;
+        });
+        log(`media: ${path.relative(root, full)} stays on this computer, since only an earlier version uses it`);
+        continue;
+      }
       const url = `${gateway}/files/${sha256}`;
       const head = await send(url, { method: 'HEAD', headers: await authorization(gateway) });
       if (head.status === 404) {
@@ -279,6 +301,7 @@ export async function pull(root: string, { gateway, log = console.log }: Options
   const kept = wasKept(root);
   for (const folder of hostedFolders(root)) {
     for (const [name, entry] of Object.entries(readManifest(folder).files)) {
+      if (entry.local) continue;
       const full = path.join(folder, name);
       if (fs.existsSync(full)) {
         const sha256 = await hashFile(full);
@@ -305,7 +328,8 @@ export async function pull(root: string, { gateway, log = console.log }: Options
       throw new Error(`Downloading ${path.relative(root, full)} failed: ${res.status}. ${accessHint(res.status)}`);
     }
     fs.mkdirSync(path.dirname(full), { recursive: true });
-    const partial = path.join(path.dirname(full), `.media-${entry.sha256}`);
+    // Named for the file, not only its contents: two files alike in one folder arrive at the same time.
+    const partial = path.join(path.dirname(full), `.media-${entry.sha256.slice(0, 16)}-${path.basename(full)}`);
     await pipeline(Readable.fromWeb(res.body as never), fs.createWriteStream(partial));
     if ((await hashFile(partial)) !== entry.sha256) {
       fs.rmSync(partial);
@@ -321,13 +345,51 @@ export async function pull(root: string, { gateway, log = console.log }: Options
   return missing.length;
 }
 
-/** Drops a file's manifest entry once it's deleted here. Its stored copy goes once nothing reaches it (cleanup.ts). */
-export function forget(file: string) {
+export type Leaving = { file: string; size: number };
+/** Takes files out of the cloud that only earlier work uses, and keeps them here: their stored copies go once nothing
+ * reaches them (cleanup.ts). One that isn't whole on this computer stays in the cloud, since that's its only copy. Without
+ * `apply`, only says which. */
+export async function keepHere(root: string, drafts: Iterable<string>, apply = false) {
+  const leaving: Leaving[] = [];
+  const notHere: Leaving[] = [];
+  for (const full of drafts) {
+    const folder = hostedFolderOf(full);
+    if (!folder) continue;
+    const name = path.relative(folder, full).split(path.sep).join('/');
+    const entry = readManifest(folder).files[name];
+    if (!entry || entry.local) continue;
+    const row = { file: path.relative(root, full), size: entry.size };
+    if (!fs.existsSync(full) || (await hashFile(full)) !== entry.sha256) {
+      notHere.push(row);
+      continue;
+    }
+    leaving.push(row);
+    if (apply)
+      updateManifest(folder, files => {
+        if (files[name]?.sha256 !== entry.sha256) return false;
+        files[name] = { ...files[name], local: true };
+        return true;
+      });
+  }
+  return { leaving, notHere };
+}
+
+/** The hosted file at a path when it's one another computer kept, so there's nothing here to show. */
+export function isElsewhere(file: string): boolean {
+  const folder = hostedFolderOf(file);
+  if (!folder || fs.existsSync(file)) return false;
+  return Boolean(readManifest(folder).files[path.relative(folder, file).split(path.sep).join('/')]?.local);
+}
+
+/** Drops a file's manifest entry once it's deleted here, unless an earlier version still shows its still in its place. Its
+ * stored copy goes once nothing reaches it (cleanup.ts). */
+export function forget(file: string, drafts?: () => ReadonlySet<string>) {
   const folder = hostedFolderOf(file);
   if (!folder || fs.existsSync(file)) return false;
   const name = path.relative(folder, file).split(path.sep).join('/');
   // Asked before locking: the dev server calls this for every deletion in the folder, the lock's own included.
-  if (!readManifest(folder).files[name]) return false;
+  const entry = readManifest(folder).files[name];
+  if (!entry || (entry.local && drafts?.().has(file))) return false;
   return updateManifest(folder, files => !fs.existsSync(file) && delete files[name]);
 }
 
