@@ -76,8 +76,6 @@ function relevant(file, kind) {
   if (inside(SYSTEM_CONTENT, file)) return kind !== 'change' || file.endsWith('.md');
   if (file.endsWith('.md') && /src[\\/]platform[\\/]core[\\/]/.test(file)) return true;
   if (![PROTOS, ...PROTOTYPE_DIRS].some(dir => inside(dir, file))) return false;
-  // What's in a folder or file that starts with an underscore isn't in the manifest, so an edit to it changes nothing there.
-  if (kind === 'change' && relativePath(file).split('/').some(isHelper)) return false;
   return (
     kind !== 'change' ||
     path.basename(file) === 'meta.json' ||
@@ -96,8 +94,10 @@ const hasFidelity = file => {
 // Whether an edit to this file is to a view's code alone, not to its place in the prototype.
 const onlyDrawing = file => hasFidelity(file) && !OWNED.has(file) && !isPrototypeData(file) && !lacksIdentity(file);
 
-// A file saved over without its identity (an agent rewriting a new view whole) needs one again.
+// A file saved over without its identity (an agent rewriting a new view whole) needs one again. One in a helper folder
+// (`_notes/plan.md`) never has one, so an edit to it isn't a reason to rebuild.
 const lacksIdentity = file => {
+  if (relativePath(file).split('/').some(isHelper)) return false;
   const identity = FILE_TYPES[fileTypeOf(file)]?.identity;
   try {
     return Boolean(identity) && identity.read(fs.readFileSync(file, 'utf8')) === null;
