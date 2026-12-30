@@ -30,3 +30,7 @@ export type VisualMeta = {
 };
 
 export const defineVisual = (meta: VisualMeta): VisualMeta => meta;
+
+// React keeps a file in place through an edit only when its exports are all components. Nothing reads `visual` from a
+// loaded version (the server reads the file), so an edit to one needn't load the version again.
+if (import.meta.hot) Object.assign(window, { __getReactRefreshIgnoredExports: () => ['visual'] });

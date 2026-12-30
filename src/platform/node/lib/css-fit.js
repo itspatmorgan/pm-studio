@@ -233,6 +233,28 @@ export function fitPackageCss(code, { file, themeClasses }) {
  */
 export function systemTheme({ root, spec, packageProblem }) {
   const systemDir = path.join(root, spec.dir);
+  const key = JSON.stringify([systemDir, spec.themeClass, spec.cssFitting]);
+  const last = themes.get(key);
+  if (last && last.stamp === stampOf(last.files)) return last.theme;
+  const theme = readTheme({ systemDir, spec, packageProblem });
+  const files = [...theme.inputs, theme.file, path.join(systemDir, 'package.json')];
+  // A problem can be fixed in a file that isn't one of these, such as by adding the one that's missing.
+  if (theme.problems.length) themes.delete(key);
+  else themes.set(key, { files, stamp: stampOf(files), theme });
+  return theme;
+}
+// Each system's theme as last read, returned as the same object until one of its files changes. The dev server asks for
+// every theme on each rebuild of the styles and of the manifest.
+const themes = new Map();
+const stampOf = files =>
+  files
+    .map(file => {
+      const stat = fs.statSync(file, { throwIfNoEntry: false });
+      return stat ? `${stat.mtimeMs}:${stat.size}` : 'none';
+    })
+    .join('|');
+
+function readTheme({ systemDir, spec, packageProblem }) {
   const original = path.join(systemDir, 'styles', 'theme.css');
   if (spec.cssFitting !== 'fit')
     return { file: original, tokens: fs.readFileSync(original, 'utf8'), inputs: [original], problems: [] };

@@ -68,21 +68,44 @@ export function themeAdapter(systems) {
 }
 // Tailwind implements rounded-full as a built-in literal. Make that named visual
 // choice obey the inventory contract just like other radius utilities.
+const ROUNDED_FULL = /(?:^|:)rounded(?:-[a-z]{1,2})?-full$/;
+const obeyFull = d => {
+  if (/^border-.*radius$/.test(d.prop)) d.value = 'var(--radius-full)';
+};
 export function inventoryLiterals(rule) {
-  let full = false;
-  selectorParser(tree =>
-    tree.walkClasses(c => {
-      if (/(?:^|:)rounded(?:-[a-z]{1,2})?-full$/.test(c.value)) full = true;
-    }),
-  ).processSync(rule.selector);
-  if (full)
-    rule.walkDecls(d => {
-      if (/^border-.*radius$/.test(d.prop)) d.value = 'var(--radius-full)';
-    });
+  if (selectorFacts(rule.selector).full) rule.walkDecls(obeyFull);
 }
 // CSS scopes stop utility selectors at other system boundaries, including nested embeds.
 // Token resets separately stop custom-property inheritance; scopes alone do not do that.
 export function scopeThemeUtilities(code, systems) {
+  const tree = postcss.parse(code);
+  scopeUtilities(tree, systems);
+  return tree.toString();
+}
+// What a utility's selector says, which is the same for every system. The styles are rebuilt as someone works, with
+// nearly the same selectors each time, so each is read once.
+const read = new Map();
+function selectorFacts(selector) {
+  let facts = read.get(selector);
+  if (!facts) {
+    const tree = selectorParser().astSync(selector);
+    const variants = new Set();
+    let full = false;
+    tree.walkClasses(c => {
+      if (ROUNDED_FULL.test(c.value)) full = true;
+      for (const part of c.value.split(':').slice(0, -1)) variants.add(`--breakpoint-${part}`);
+    });
+    // An implicit @scope selector starts below the root. Include :scope explicitly so frame utilities also apply on the
+    // theme boundary itself.
+    const selectors = tree.nodes.map(n => n.toString());
+    const withRoot = [...selectors, ...selectors.map(s => `:scope:is(${s})`)].join(', ');
+    facts = { variants: [...variants], full, withRoot };
+    read.set(selector, facts);
+  }
+  return facts;
+}
+/** scopeThemeUtilities on a parsed stylesheet, in place. */
+export function scopeUtilities(tree, systems) {
   // Custom-styled prototypes are a boundary without a registered system inventory.
   systems = [
     ...systems,
@@ -93,17 +116,18 @@ export function scopeThemeUtilities(code, systems) {
       inventory: { base: new Map(), modes: new Map() },
     },
   ];
-  const tree = postcss.parse(code);
+  // Vite asks each rule which file it came from.
+  const { source } = tree;
   const known = new Set([
     '--radius-full',
     '--default-font-family',
     '--default-mono-font-family',
     ...systems.flatMap(s => [...s.inventory.base.keys()]),
   ]);
-  const reset = postcss.atRule({ name: 'layer', params: 'theme' });
+  const reset = postcss.atRule({ name: 'layer', params: 'theme', source });
   for (const s of systems) {
-    const r = postcss.rule({ selector: `.${s.themeClass}` });
-    for (const name of known) r.append(postcss.decl({ prop: name, value: 'initial' }));
+    const r = postcss.rule({ selector: `.${s.themeClass}`, source });
+    for (const name of known) r.append(postcss.decl({ prop: name, value: 'initial', source }));
     for (const name of [
       'font-family',
       'font-size',
@@ -113,64 +137,56 @@ export function scopeThemeUtilities(code, systems) {
       'letter-spacing',
       'color',
     ])
-      r.append(postcss.decl({ prop: name, value: 'initial' }));
+      r.append(postcss.decl({ prop: name, value: 'initial', source }));
     reset.append(r);
   }
   tree.append(reset);
   tree.walkAtRules('layer', layer => {
     if (layer.params !== 'utilities' || !layer.nodes) return;
-    const original = layer.nodes.map(n => n.clone());
+    const original = [...layer.nodes];
     layer.removeAll();
+    // The tokens each rule needs from a system's inventory, read once for all of them.
+    const needs = new Map();
+    const prepare = node => {
+      if (node.type === 'rule') {
+        const { variants, full, withRoot } = selectorFacts(node.selector);
+        const names = new Set(variants.filter(name => known.has(name)));
+        node.walkDecls(d => {
+          if (full) obeyFull(d);
+          if (d.value.includes('var('))
+            for (const m of d.value.matchAll(/var\(\s*(--[\w-]+)/g)) if (known.has(m[1])) names.add(m[1]);
+        });
+        node.selector = withRoot;
+        needs.set(node, [...names]);
+      } else if (node.nodes) node.nodes.forEach(prepare);
+    };
+    original.forEach(prepare);
     for (const s of systems) {
       const others = systems
         .filter(o => o.themeClass !== s.themeClass)
         .map(o => `.${o.themeClass}`)
         .join(', ');
       const roots = s.role === 'platform' ? `:root, .${s.themeClass}` : `.${s.themeClass}`;
-      const scope = postcss.atRule({ name: 'scope', params: `(${roots})${others ? ` to (${others})` : ''}` });
-      const filter = node => {
-        if (node.type === 'rule') {
-          inventoryLiterals(node);
-          const refs = new Set();
-          node.walkDecls(d => {
-            for (const m of d.value.matchAll(/var\(\s*(--[\w-]+)/g)) if (known.has(m[1])) refs.add(m[1]);
-          });
-          const variants = new Set();
-          selectorParser(sel =>
-            sel.walkClasses(c => {
-              for (const part of c.value.split(':').slice(0, -1))
-                if (known.has(`--breakpoint-${part}`)) variants.add(`--breakpoint-${part}`);
-            }),
-          ).processSync(node.selector);
-          return (
-            (s.styling === 'tailwind' || (refs.size === 0 && variants.size === 0)) &&
-            [...refs, ...variants].every(n => s.inventory.base.has(n))
-          );
-        }
-        if (node.nodes) {
-          for (const child of [...node.nodes]) if (!filter(child)) child.remove();
-          return node.nodes.length > 0;
-        }
-        return true;
+      const scope = postcss.atRule({ name: 'scope', params: `(${roots})${others ? ` to (${others})` : ''}`, source });
+      // A copy of the node with only what this system can use, or null when that's nothing.
+      const usable = node => {
+        const names = needs.get(node);
+        if (names)
+          return (s.styling === 'tailwind' || !names.length) && names.every(n => s.inventory.base.has(n))
+            ? node.clone()
+            : null;
+        if (!node.nodes) return node.clone();
+        const nodes = node.nodes.map(usable).filter(Boolean);
+        if (!nodes.length) return null;
+        const copy = node.clone({ nodes: [] });
+        copy.append(nodes);
+        return copy;
       };
-      for (const originalNode of original) {
-        const node = originalNode.clone();
-        if (!filter(node)) continue;
-        // An implicit @scope selector starts below the root. Include :scope
-        // explicitly so frame utilities also apply on the theme boundary itself.
-        const includeRoot = rule => {
-          if (rule.parent?.type === 'rule') return;
-          const selectors = selectorParser()
-            .astSync(rule.selector)
-            .nodes.map(n => n.toString());
-          rule.selector = [...selectors, ...selectors.map(selector => `:scope:is(${selector})`)].join(', ');
-        };
-        if (node.type === 'rule') includeRoot(node);
-        else if (node.walkRules) node.walkRules(includeRoot);
-        scope.append(node);
+      for (const node of original) {
+        const copy = usable(node);
+        if (copy) scope.append(copy);
       }
       if (scope.nodes?.length) layer.append(scope);
     }
   });
-  return tree.toString();
 }
