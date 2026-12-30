@@ -7,6 +7,7 @@ const HELP = `Usage: pnpm studio <command> [options]
             [--admins key,key] [--maintainers system=key,key] [--recovery] [--yes]
                                       change only the settings you pass; the rest are kept
   here                                what the person has open and selected in the running studio, as JSON
+    [--click]                         have them click what they mean first, and wait for it (a minute at most)
   status                              studio name, usage, default system, and contributor
   list                                what is installed, and what is on
   check                               validate the local studio

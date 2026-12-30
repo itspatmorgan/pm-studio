@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { AnyRouter } from '@tanstack/react-router';
 import { describeElement, frameDocuments, type Pointed } from './element';
+import { startPointing } from './start';
 
 type Reader = () => object | null | undefined;
 const readers = new Set<Reader>();
@@ -19,10 +20,14 @@ export function usePointing(read: Reader) {
   }, []);
 }
 
-// The element pointed at with ⌘. (Pointer.tsx).
+// The element pointed at (Pointer.tsx), and who's waiting for one.
 let pointed: Element | null = null;
-export const setPointed = (element: Element | null) => {
+let chosen: (() => void) | null = null;
+export const setPointed = (element: Element | null, choosing: boolean) => {
   pointed = element;
+  if (choosing) return;
+  chosen?.();
+  chosen = null;
 };
 
 const MOST_TEXT = 4000;
@@ -72,16 +77,26 @@ export function answerPointing(router: AnyRouter) {
     used = Date.now();
   };
   for (const event of USES) window.addEventListener(event, use, true);
+  const page = `${used}-${Math.random()}`;
   const answer = ({ ask }: { ask: string }) =>
     import.meta.hot?.send('studio:pointed', {
       ask,
+      page,
       used,
       visible: document.visibilityState === 'visible',
       here: here(router),
     });
+  // The agent asks the person to click what they mean, and hears once they have, or have called it off.
+  const choose = ({ ask, on, start }: { ask: string; on: string; start: boolean }) => {
+    if (on !== page) return;
+    chosen = start ? () => answer({ ask }) : null;
+    startPointing(start);
+  };
   import.meta.hot?.on('studio:pointing', answer);
+  import.meta.hot?.on('studio:point', choose);
   return () => {
     import.meta.hot?.off('studio:pointing', answer);
+    import.meta.hot?.off('studio:point', choose);
     for (const event of USES) window.removeEventListener(event, use, true);
   };
 }

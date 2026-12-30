@@ -10,6 +10,8 @@ import { sameOrigin, send } from './files/http.js';
 // How long a first page has to answer, and any others after it.
 const WAIT = 1000;
 const REST = 80;
+// How long someone has to click what they mean.
+const CLICK = 60_000;
 const LOOPBACK = /^(127\.|::1$|::ffff:127\.)/;
 
 export default function pointing(root) {
@@ -37,6 +39,24 @@ export default function pointing(root) {
           server.ws.send({ type: 'custom', event: 'studio:pointing', data: { ask: id } });
         });
 
+      // Has them click what they mean on that page, and answers once they have. Called off if the agent stops waiting.
+      const click = ({ page }, gone) =>
+        new Promise(resolve => {
+          const id = crypto.randomUUID();
+          const point = start =>
+            server.ws.send({ type: 'custom', event: 'studio:point', data: { ask: id, on: page, start } });
+          const done = answer => {
+            clearTimeout(timer);
+            waiting.delete(id);
+            if (!answer) point(false);
+            resolve(answer ?? null);
+          };
+          const timer = setTimeout(done, CLICK);
+          gone(() => waiting.has(id) && done());
+          waiting.set(id, done);
+          point(true);
+        });
+
       // The line in the file, from the line in the code Vite served for it.
       const inFile = async ({ name, at, line, column }) => {
         const module = await server.environments.client.moduleGraph.getModuleByUrl(at.slice('src'.length));
@@ -50,7 +70,9 @@ export default function pointing(root) {
         const command = !req.headers['sec-fetch-site'] && LOOPBACK.test(req.socket.remoteAddress ?? '');
         if (!command && !sameOrigin(req))
           return send(res, 403, { error: 'Only the studio or a command on this computer can ask.' });
-        const answer = await ask();
+        let answer = await ask();
+        if (answer && new URL(req.url, 'http://studio').searchParams.has('click'))
+          answer = (await click(answer, stop => res.once('close', stop))) ?? { ...answer, here: {} };
         const pointedAt = answer?.here?.pointedAt;
         if (pointedAt) pointedAt.written = await Promise.all(pointedAt.written.map(inFile));
         send(res, 200, answer && { used: answer.used, visible: answer.visible, here: answer.here });

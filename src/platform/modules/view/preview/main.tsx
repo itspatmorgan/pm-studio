@@ -37,7 +37,7 @@ import {
 } from '@/platform/app/data/manifest';
 import type { Manifest } from '@/platform/app/data/types';
 import { addressOf } from '@/platform/core/roots';
-import { previewShortcut, type PreviewShortcut } from '@/platform/app/shell/artifactShortcuts';
+import { previewShortcut } from '@/platform/app/shell/artifactShortcuts';
 import { appPage, messageOrigin, postTarget } from '@/platform/app/data/downloaded';
 
 let lifecycleSequence = 0; // Monotonic for this child document, including renderer remounts.
@@ -257,7 +257,7 @@ function start() {
       | { kind: 'hello' }
       | { kind: 'overflow'; more: number; height: number }
       | { kind: 'navigate'; href: string; replace: boolean }
-      | { kind: 'shortcut'; action: PreviewShortcut },
+      | { kind: 'shortcut'; action: 'source' | 'grid' | 'palette' | 'navigation' },
   ) => {
     if (hosted) window.parent.postMessage({ ...envelope(), ...event }, postTarget());
   };

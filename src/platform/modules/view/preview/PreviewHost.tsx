@@ -7,7 +7,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useRouterState } from '@tanstack/react-router';
 import { appPage, messageOrigin, postTarget } from '@/platform/app/data/downloaded';
-import { startPointing } from '@/platform/app/pointing/shortcut';
 import { useFrame } from '@/platform/app/shell/frame';
 import {
   CHANNEL,
@@ -211,8 +210,7 @@ export default function PreviewHost({
           to: routerHref(message.href, import.meta.env.BASE_URL) as never,
           replace: message.replace,
         });
-      if (message.kind === 'shortcut' && message.action === 'point') startPointing();
-      else if (message.kind === 'shortcut') {
+      if (message.kind === 'shortcut') {
         // Reuse the host's shortcut guards and behavior (source and canvas grid).
         const key = message.action === 'palette' ? 'k' : message.action === 'navigation' ? ';' : "'";
         window.dispatchEvent(

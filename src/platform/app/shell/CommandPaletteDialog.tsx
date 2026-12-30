@@ -2,8 +2,7 @@
 // starts (CommandPalette.tsx), so cmdk isn't in the main bundle.
 import { copyHere } from '@/platform/app/pointing/copy';
 import { toast } from '@/platform/systems/studio/components/toast';
-import { startPointing } from '@/platform/app/pointing/shortcut';
-import { shortcutLabel } from '@/platform/app/shell/artifactShortcuts';
+import { startPointing } from '@/platform/app/pointing/start';
 import { Fragment, useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -101,7 +100,6 @@ function PaletteGroups({ close, ...context }: PaletteContext & { close: () => vo
               id='agent:point'
               label='Point at something'
               keywords={['select element inspect this agent']}
-              detail={shortcutLabel('point')}
               onSelect={() => {
                 close();
                 startPointing();

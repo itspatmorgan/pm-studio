@@ -1,5 +1,5 @@
-// Pointing at one thing on the page, so an agent knows what "this" is: ⌘. outlines what's under the pointer, a click keeps
-// it, ⌘C copies it for an agent elsewhere, and Esc lets it go. It works through the views on the page, whether they take the pointer or not.
+// Pointing at one thing on the page, so an agent knows what "this" is. The agent or someone's own search starts it, what's under
+// the pointer is outlined, a click keeps it, and Esc lets it go. It works through the views on the page, whether they take the pointer or not.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -7,12 +7,11 @@ import { Cancel01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons
 import { useRouter, useRouterState } from '@tanstack/react-router';
 import { Kbd } from '@/platform/systems/studio/components/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/systems/studio/components/tooltip';
-import { shortcutLabel } from '@/platform/app/shell/artifactShortcuts';
 import { contentPalette } from '@/platform/systems/studio/styles/contentPalette';
 import { boxOf, elementAt, elementName, meantBy, placeOf } from './element';
 import { copyHere } from './copy';
 import { answerPointing, setPointed } from './pointing';
-import { onPointing, pointShortcut, startPointing } from './shortcut';
+import { onPointing } from './start';
 
 export default function Pointer() {
   const [choosing, setChoosing] = useState(false);
@@ -25,17 +24,17 @@ export default function Pointer() {
   useEffect(() => answerPointing(router), [router]);
   useEffect(
     () =>
-      onPointing(() => {
-        setKept(null);
+      onPointing(start => {
+        if (start) setKept(null);
         setOver(null);
-        setChoosing(was => !was);
+        setChoosing(start);
       }),
     [],
   );
   useEffect(() => {
-    setPointed(kept);
-    return () => setPointed(null);
-  }, [kept]);
+    setPointed(kept, choosing);
+    return () => setPointed(null, true);
+  }, [kept, choosing]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another page has nothing of this one's to point at.
   useEffect(() => {
     setKept(null);
@@ -43,10 +42,7 @@ export default function Pointer() {
   }, [pathname]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (pointShortcut(event)) {
-        event.preventDefault();
-        startPointing();
-      } else if (event.key === 'Escape' && (choosing || kept)) {
+      if (event.key === 'Escape' && (choosing || kept)) {
         if (choosing) {
           event.preventDefault();
           event.stopPropagation();
@@ -86,7 +82,14 @@ export default function Pointer() {
         />
       )}
       {choosing ? (
-        over && <Outline key='over' element={over} />
+        <>
+          {over && <Outline key='over' element={over} />}
+          <div className='pointer-events-none fixed inset-x-0 bottom-6 z-[9999] flex justify-center'>
+            <span className='flex h-8 items-center gap-2 rounded-lg surface-floating pr-1.5 pl-3 text-xs shadow-md'>
+              Click what you mean <Kbd>Esc</Kbd>
+            </span>
+          </div>
+        </>
       ) : (
         <Outline key='kept' element={kept!} onGone={setKept} onClear={() => setKept(null)} />
       )}
@@ -162,8 +165,6 @@ function Outline({
   );
 }
 
-const typing = () => document.activeElement?.closest('input, textarea, [contenteditable="true"]');
-
 function Actions({ onClear }: { onClear: () => void }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -171,17 +172,6 @@ function Actions({ onClear }: { onClear: () => void }) {
     const over = setTimeout(() => setCopied(false), 1500);
     return () => clearTimeout(over);
   }, [copied]);
-  useEffect(() => {
-    // Words that are selected are what someone means to copy.
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'c' || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
-      if (typing() || !getSelection()?.isCollapsed) return;
-      event.preventDefault();
-      void copyHere().then(setCopied);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
   const button =
     'pointer-events-auto flex size-5 shrink-0 items-center justify-center rounded-sm text-background/70 outline-none hover:bg-background/20 hover:text-background focus-visible:bg-background/20 focus-visible:text-background';
   return (
@@ -194,10 +184,7 @@ function Actions({ onClear }: { onClear: () => void }) {
         >
           <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={12} />
         </TooltipTrigger>
-        <TooltipContent>
-          {copied ? 'Copied' : 'Copy for a cloud agent'}
-          {!copied && <Kbd>{shortcutLabel('copy')}</Kbd>}
-        </TooltipContent>
+        <TooltipContent>{copied ? 'Copied' : 'Copy for a cloud agent'}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger aria-label='Stop pointing at this' className={button} onClick={onClear}>
