@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { cn } from '#studio/runtime';
 
-type Heading = { id: string; text: string; level: 2 | 3 };
+export type Heading = { id: string; text: string; level: 2 | 3 };
 
 // "On this page": the document's h2 and h3 headings, highlighting the one you've
 // scrolled to. Headings get their ids from rehype-slug.
@@ -28,6 +28,27 @@ export function DocToc({ contentRef, watch }: { contentRef: RefObject<HTMLElemen
     return () => scroller.removeEventListener('scroll', onScroll);
   }, [contentRef, watch]);
 
+  return (
+    <TocList
+      headings={headings}
+      active={active}
+      onOpen={id => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(history.state, '', `#${id}`);
+      }}
+    />
+  );
+}
+
+export function TocList({
+  headings,
+  active,
+  onOpen,
+}: {
+  headings: Heading[];
+  active: string | null;
+  onOpen: (id: string) => void;
+}) {
   if (headings.length < 2) return null;
   return (
     <nav aria-label='On this page' className='sticky top-12 hidden w-48 shrink-0 xl:block'>
@@ -39,8 +60,7 @@ export function DocToc({ contentRef, watch }: { contentRef: RefObject<HTMLElemen
               href={`#${h.id}`}
               onClick={e => {
                 e.preventDefault();
-                document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                history.replaceState(history.state, '', `#${h.id}`);
+                onOpen(h.id);
               }}
               className={cn(
                 '-ml-px block truncate border-l py-1 pr-2 text-[13px] transition-colors',

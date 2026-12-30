@@ -161,8 +161,7 @@ const layout = EditorView.theme({
 const quiet = 'var(--muted-foreground)';
 
 // Later rules win over earlier ones where they overlap, so the broad ones come first.
-const highlight = HighlightStyle.define([
-  { tag: t.quote, color: quiet, fontStyle: 'italic' },
+const code = [
   { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.definitionKeyword], color: 'var(--fx-green)' },
   { tag: t.moduleKeyword, color: 'var(--fx-red)' },
   { tag: [t.string, t.special(t.string)], color: 'var(--fx-cyan)' },
@@ -189,7 +188,9 @@ const highlight = HighlightStyle.define([
     color: quiet,
   },
   { tag: [t.comment, t.meta], color: 'var(--fx-comment)', fontStyle: 'italic' },
-  // Markdown
+];
+const markdown = [
+  { tag: t.quote, color: quiet, fontStyle: 'italic' },
   { tag: t.heading, fontWeight: '600', color: 'var(--fx-orange)' },
   { tag: t.strong, fontWeight: '600' },
   { tag: t.emphasis, fontStyle: 'italic' },
@@ -198,6 +199,14 @@ const highlight = HighlightStyle.define([
   { tag: t.contentSeparator, color: quiet },
   { tag: t.strikethrough, color: quiet, textDecoration: 'line-through' },
   { tag: t.labelName, color: 'var(--fx-yellow)' },
-]);
+];
 
-export const sourceTheme = [layout, syntaxHighlighting(highlight)];
+export const sourceTheme = [
+  layout,
+  syntaxHighlighting(HighlightStyle.define([markdown[0]!, ...code, ...markdown.slice(1)])),
+];
+/** The same surface for a document edited as its page: its panels and selection, and colors in its code alone. */
+export const documentSurface = [
+  layout,
+  syntaxHighlighting(HighlightStyle.define([...code, { tag: t.escape, color: 'inherit' }])),
+];

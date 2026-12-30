@@ -20,6 +20,8 @@ This skill applies to prototype Markdown when Documents is enabled. Format and r
 
 Write the file directly for the person. The local app discovers it and reflects edits.
 
+The person can be writing on the same page. Their words save to the file within a second or so, so read it again just before you change it, and change only the part you mean to: an edit in place merges with what they're typing, where rewriting the whole file can undo it. Treat what they changed as a decision, and keep it.
+
 ## Verify
 
 Inspect the rendered artifact, its links, and any embeds. Repair reported rendering errors and follow platform working context for required checks. Report the artifact link and unresolved content.

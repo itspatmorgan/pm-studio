@@ -74,6 +74,15 @@ The "+" beside Artifacts lists what it makes by name (Canvas, Document), without
 - `src/platform/core/fileTypes.ts` and its test, `src/platform/app/modules.ts`, the `type.ts` of View, Canvas and Diagrams, and `src/platform/context/file-types.md`.
 - `src/platform/app/files/FileTree.tsx`, `src/platform/modules/prototypes/viewer/fileTreePolicy.ts`, `src/platform/modules/systems/content/pages/newKinds.ts`, `src/platform/modules/visuals/artifact.tsx`, and the `create` label in `src/platform/context/modules.md`.
 
+## 8. Writing on a document's page
+
+A document is written on its own page in a local studio: it looks as the reader does, saves by itself, and merges with an agent's changes to the file. Documented in `src/platform/modules/document/README.md` (Writing on the page).
+
+- **The editor**: `src/platform/app/docs/editor/` and its tests, `DocumentPage.tsx` and `documentEditor.ts` beside it, and `markdownFileModule.tsx`, which opens them. `@codemirror/merge` and `github-slugger` in `package.json`.
+- **What it shares with the reader and the source editor**: `DocToc.tsx`, `Prose.tsx` and `markdownComponents.tsx` in `src/platform/app/docs/`, `src/platform/app/source/access.ts` and `ArtifactSource.tsx`, and `src/platform/core/source/sourceTheme.ts`.
+- **Guidance**: the `write-document` skill, `src/platform/context/maintainers/source.md`, and the Manual's `prototypes.md` and `questions.md`.
+- To settle first: a system's own documents open in it too, and the Manual's chapters don't.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

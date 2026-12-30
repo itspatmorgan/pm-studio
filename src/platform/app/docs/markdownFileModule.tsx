@@ -3,6 +3,8 @@ import { lazy } from 'react';
 import { lazyRouteComponent } from '@tanstack/react-router';
 import { File01Icon } from '@hugeicons/core-free-icons';
 import type { EmbedProps, FileTypeModule } from '@/platform/app/data/fileTypeModule';
+import { readSource } from '@/platform/app/data/files';
+import { preloadEditor } from './documentEditor';
 import { artifactFolder, artifactSlug } from '@/platform/app/data/manifest';
 import { addressOf, SYSTEM_CONTENT_KEY, rootOf } from '@/platform/core/roots';
 import type { createLoader } from '@/platform/app/data/createLoader';
@@ -13,8 +15,7 @@ export type MarkdownModule = { default: MDXContent; frontmatter?: DocFrontmatter
 
 // Loaded with the first document, so the reader (Markdown provider, table of contents) isn't in
 // the main bundle.
-const preload = () => import('./MarkdownPage');
-const MarkdownPage = lazyRouteComponent(preload);
+const DocumentPage = lazyRouteComponent(() => import('./DocumentPage'));
 const MarkdownEmbed = lazy(() => import('./MarkdownEmbed').then(m => ({ default: m.MarkdownEmbed })));
 
 export function markdownFileModule(documents: ReturnType<typeof createLoader<MarkdownModule>>): FileTypeModule {
@@ -29,6 +30,9 @@ export function markdownFileModule(documents: ReturnType<typeof createLoader<Mar
         return error instanceof Error ? error : new Error(String(error));
       });
       if (!mod) return undefined;
+      // The words themselves, for writing on the page (DocumentPage.tsx).
+      const source = import.meta.env.DEV ? await readSource(proto, item.path).catch(() => undefined) : undefined;
+      await preloadEditor();
       const app =
         file.contributor === SYSTEM_CONTENT_KEY
           ? '/' + rootOf(file.contributor, file.prototype)
@@ -36,6 +40,7 @@ export function markdownFileModule(documents: ReturnType<typeof createLoader<Mar
       return {
         file,
         artifact: { proto, item },
+        source,
         Component:
           mod instanceof Error
             ? () => {
@@ -49,7 +54,7 @@ export function markdownFileModule(documents: ReturnType<typeof createLoader<Mar
       };
     },
 
-    Page: MarkdownPage,
+    Page: DocumentPage,
     Embed: (props: EmbedProps) => <MarkdownEmbed {...props} documents={documents} />,
   };
 }
