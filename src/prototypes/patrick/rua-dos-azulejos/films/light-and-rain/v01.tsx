@@ -1,4 +1,5 @@
 /** @studio-id nazbwm3w79najq2g */
+// Made with: pnpm film patrick/rua-dos-azulejos/films/thread --cut 07-light-and-rain --add. Its next version is made the same way, from its script, not by copying this file.
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/light-and-rain-v01.mp4';

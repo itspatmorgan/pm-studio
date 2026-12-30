@@ -6,17 +6,28 @@ const FORMAT: Record<string, string> = { wide: 'slide', screen: 'video-screen', 
 
 const quoted = (text: string) => `'${text.replace(/[\\']/g, '\\$&').replace(/\s+/g, ' ').trim()}'`;
 
-/** A version's file with what was said about it as its direction, which Visuals shows beside it. */
-export function noted(source: string, note: string) {
-  const declared = /defineVisual\(\{([\s\S]*?),?\s*\}\)/.exec(source);
-  if (!declared) throw new Error('The round before has no defineVisual to keep a note in.');
-  if (/\bdirection:/.test(declared[1])) throw new Error('The round before already has a direction. Add to it in its file, and leave out --note.');
-  return source.replace(declared[0], () => `defineVisual({${declared[1]}, direction: ${quoted(note)} })`);
+const declaredIn = (source: string) => /defineVisual\(\{([\s\S]*?),?\s*\}\)/.exec(source);
+
+/** What a version's file declares under a name, such as its direction or status. */
+export function declared(source: string, key: string) {
+  const [, single, double] = new RegExp(String.raw`\b${key}:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")`).exec(declaredIn(source)?.[1] ?? '') ?? [];
+  return (single ?? double)?.replace(/\\(.)/g, (_, c: string) => (c === 'n' ? '\n' : c));
 }
 
-export function versionSource({ name, stage, shape, about, still, type, up }: { name: string; stage: Stage; shape: string; about: string; still: number; type?: string; up: string }) {
+/** A version's file with what was said about it as its direction, which Visuals shows beside it. What they wrote there themselves stays, ahead of it. */
+export function noted(source: string, note: string) {
+  const found = declaredIn(source);
+  if (!found) throw new Error('The round before has no defineVisual to keep a note in.');
+  const before = declared(source, 'direction');
+  if (before?.includes(note.trim())) return source;
+  const rest = found[1].replace(/,?\s*\bdirection:\s*(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/, '');
+  return source.replace(found[0], () => `defineVisual({${rest}, direction: ${quoted([before, note].filter(Boolean).join(' '))} })`);
+}
+
+export function versionSource({ name, stage, shape, about, still, type, up, made }: { name: string; stage: Stage; shape: string; about: string; still: number; type?: string; up: string; made: string }) {
   const board = stage === 'storyboard';
-  return `import { ${board ? 'Storyboard' : 'Film'} } from '@module/film';
+  return `// Made with: pnpm film ${made} --add. Its next version is made the same way, from its script, not by copying this file.
+import { ${board ? 'Storyboard' : 'Film'} } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '${up}/hosted-media/films/${name}.${board ? 'json?url' : 'mp4'}';
 

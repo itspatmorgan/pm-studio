@@ -1,4 +1,5 @@
 /** @studio-id ve467wx93thr2a1e */
+// Made with: pnpm film patrick/rua-dos-azulejos/films/thread --cut 01-hook --add. Its next version is made the same way, from its script, not by copying this file.
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/hook-v04.mp4';

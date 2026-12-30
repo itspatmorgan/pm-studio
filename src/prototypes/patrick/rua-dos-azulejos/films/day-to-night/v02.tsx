@@ -1,4 +1,5 @@
 /** @studio-id stfezh0kpetyk66n */
+// Made with: pnpm film patrick/rua-dos-azulejos/films/thread --cut 05-day-to-night --add. Its next version is made the same way, from its script, not by copying this file.
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/day-to-night-v02.mp4';

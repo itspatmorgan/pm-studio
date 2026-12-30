@@ -8,9 +8,10 @@ import { dueAt, filmOf, inDark, inStep, onCanvas, stillsFrom, takesOf, unreached
 import { along, frameMs, travel } from './motion.ts';
 import { captionsOf, laidOut, loudnessOf, shotsOf, soundsOf, summaryOf, worries } from './timeline.ts';
 import type { Step, Track } from './lib/take.ts';
-import { editsIn, editsOf, visualOf } from './node/edits.ts';
+import { editsIn, editsOf, notesFor, visualOf } from './node/edits.ts';
 import { sizesOf } from './node/sizes.ts';
-import { noted, versionSource } from './node/version.ts';
+import { filmsIn } from './lib/versions.ts';
+import { declared, noted, versionSource } from './node/version.ts';
 import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
 
 const viewport = { width: 1920, height: 1080 };
@@ -119,7 +120,7 @@ test('a film goes out full, and smaller for a page', () => {
 });
 
 test('a round’s version shows its file, in the type its visual has', () => {
-  const round = { name: 'hero-v02', shape: 'screen', about: 'It’s a hero', still: 22.5, type: 'reel', up: '../..' };
+  const round = { name: 'hero-v02', shape: 'screen', about: 'It’s a hero', still: 22.5, type: 'reel', up: '../..', made: 'ada/launch/films/hero' };
   const cut = versionSource({ ...round, stage: 'rough cut' });
   assert.match(cut, /from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.mp4'/);
   assert.match(cut, /defineVisual\(\{ format: 'video-screen', type: 'reel', still: 22\.5 \}\)/);
@@ -170,11 +171,16 @@ test('captions start with their shots, and the film says what it is', () => {
   assert.deepEqual(summaryOf(html), { about: 'A street', type: 'reel', length: 6, still: 5 });
 });
 
-test('a note on a round is kept as its direction, once', () => {
-  const source = versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, up: '../..' });
+test('a note on a round is kept as its direction, after what they wrote there', () => {
+  const source = versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, up: '../..', made: 'ada/launch/films/hero' });
   const kept = noted(source, "It's too\n slow");
   assert.match(kept, /still: 2, direction: 'It\\'s too slow' \}\)/);
-  assert.throws(() => noted(kept, 'Again'), /already has a direction/);
+  assert.equal(declared(kept, 'direction'), "It's too slow");
+  assert.equal(noted(kept, "It's too slow"), kept);
+  const more = noted(kept, 'And too loud');
+  assert.equal(declared(more, 'direction'), "It's too slow And too loud");
+  assert.equal(more.match(/direction:/g)?.length, 1);
+  assert.equal(declared(noted(kept.replace(/, direction.*\}\)/, ", direction: 'Quicker', status: 'selected' })"), 'Louder'), 'status'), 'selected');
 });
 
 const heardIn = (inside: string, root = '') => soundsOf(laidOut(edit(inside, root)), { street });
@@ -216,6 +222,11 @@ test('films in a set each have a folder, and are named by it', () => {
   assert.deepEqual(names(editsIn(dir)), ['01-hook', '02-wall-wide', '02-wall-tall']);
   assert.deepEqual(names(editsOf(dir, { cuts: ['02'], shapes: ['tall'] })), ['02-wall-tall']);
   assert.throws(() => editsOf(dir, { cuts: ['09'] }), /no film called 09/);
+  const some = editsOf(dir, { shapes: ['wide'] });
+  assert.deepEqual([...notesFor(some, ['02: Quieter', '01: Quicker', '02: At 1:30 too'])], [['02-wall-wide', 'Quieter At 1:30 too'], ['01-hook', 'Quicker']]);
+  assert.deepEqual([...notesFor(some.slice(0, 1), ['Quicker'])], [['01-hook', 'Quicker']]);
+  assert.throws(() => notesFor(some, ['Quicker']), /Say which film/);
+  assert.throws(() => notesFor(some, ['09: Quicker']), /No film being made/);
   fs.rmSync(dir, { recursive: true });
 });
 
@@ -223,4 +234,14 @@ test('each film of a set is a visual beside the others', () => {
   const dir = '/launch/films/_film/thread';
   assert.equal(visualOf(dir, { cut: '03-wall' }), '/launch/films/wall');
   assert.equal(visualOf('/launch/films/_film/hero', {}), '/launch/films/hero');
+});
+
+test('a page plays each film’s pick, or its newest that isn’t rejected', () => {
+  const files = Object.fromEntries(['01', '02', '03'].map(v => [`../hosted-media/films/hook-v${v}.mp4`, `/hook-${v}`]));
+  const played = (...status: (string | undefined)[]) => filmsIn('films', Object.fromEntries(status.map((s, i) => [`./hook/v0${i + 1}.tsx`, { status: s }])), files)('hook');
+  assert.deepEqual(played(undefined, undefined), { src: '/hook-02', path: 'films/hook/v02', name: 'Hook', number: 2, status: undefined });
+  assert.equal(played(undefined, undefined, 'rejected')?.src, '/hook-02');
+  assert.equal(played('selected', undefined, undefined)?.src, '/hook-01');
+  assert.equal(played(undefined, undefined, undefined, undefined)?.src, '/hook-03', 'a storyboard has nothing to play');
+  assert.equal(filmsIn('films', {}, files)('hook'), undefined);
 });

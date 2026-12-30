@@ -1,4 +1,5 @@
 /** @studio-id zpf7dvsvkq6h9syx */
+// Made with: pnpm film patrick/rua-dos-azulejos/films/thread --cut 10-nano-banana-builds-it --add. Its next version is made the same way, from its script, not by copying this file.
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/nano-banana-builds-it-v01.mp4';

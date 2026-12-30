@@ -54,3 +54,16 @@ export function editsOf(dir: string, { shapes, cuts }: { shapes?: string[]; cuts
       if (!fs.existsSync(path.join(dir, `${take}.take.ts`))) throw new Error(`${path.relative(process.cwd(), file)} uses ${take}, which has no ${take}.take.ts.`);
   return edits;
 }
+
+/** What was said about each film, by its edit's name. Several films take a note each, named by how the film starts: `03: Only the tile's sounds`. */
+export function notesFor(edits: Edit[], said: string[]) {
+  const notes = new Map<string, string>();
+  for (const each of said) {
+    const [, start, text] = /^(\d[\w-]*):\s*([\s\S]+)$/.exec(each) ?? [];
+    const its = start ? edits.filter(edit => edit.cut?.startsWith(start)) : edits;
+    if (!its.length) throw new Error(`No film being made starts with ${start}, so there’s nowhere to keep “${each}”.`);
+    if (!start && its.length > 1) throw new Error(`Say which film “${each}” is about, such as --note "${its[0]!.cut?.split('-')[0] ?? its[0]!.name}: …".`);
+    for (const { name } of its) notes.set(name, [notes.get(name), text ?? each].filter(Boolean).join(' '));
+  }
+  return notes;
+}

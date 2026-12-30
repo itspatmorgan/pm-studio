@@ -1,42 +1,45 @@
 // One post of the thread as X draws it: its words, changed where they are, over its film.
 import { Link } from '@module/prototypes';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
-import { Icon } from '@/systems/material/components/icon';
-import avatar from './avatar.jpg';
-import { posts, type Status } from './posts';
+import { Bookmark02Icon, BubbleChatIcon, FavouriteIcon, RepeatIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import type { FilmVersion } from '../versions';
+import type { Status } from './posts';
 import styles from './Thread.module.css';
 import { LIMIT, postLength, postParts } from './words';
 
-const ACTIONS = ['chat_bubble', 'repeat', 'favorite', 'bookmark'];
+const ACTIONS = [BubbleChatIcon, RepeatIcon, FavouriteIcon, Bookmark02Icon];
 const SAID: Record<Status, string> = { saving: 'Saving', saved: 'Saved', unsaved: 'Not saved. Trying again.' };
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-export type PostFilm = { src: string; path: string; name: string };
+/** Whose thread it is, as X shows them. */
+export type Author = { name: string; handle: string; picture: string };
 
-export function Post({ id, words, status, film, sound, onSound, onPress }: {
+export function Post({ id, by, words, status, film, sound, onSound, onPress, onWrite }: {
   id: string;
+  by: Author;
   words: string;
   status?: Status;
-  /** Its film's newest version. */
-  film?: PostFilm;
+  film?: FilmVersion;
   sound: boolean;
   onSound(on: boolean): void;
   onPress(film: HTMLVideoElement): void;
+  onWrite(words: string): void;
 }) {
   const length = postLength(words.trim());
   return (
     <article className={styles.post} aria-label={film?.name ?? id} data-post={id}>
-      <img className={styles.who} src={avatar} alt="" />
+      <img className={styles.who} src={by.picture} alt="" />
       <div>
         <div className={styles.by}>
-          <b>Patrick Morgan</b>
-          <span>@itspatmorgan</span>
+          <b>{by.name}</b>
+          <span>@{by.handle}</span>
         </div>
-        <Words words={words} label={film?.name ?? id} editable={import.meta.env.DEV} onChange={next => posts.write(id, next)} />
+        <Words words={words} label={film?.name ?? id} editable={import.meta.env.DEV} onChange={onWrite} />
         {film ? <Clip film={film} sound={sound} onSound={onSound} onPress={onPress} /> : <p className={styles.none}>Not filmed yet</p>}
         <div className={styles.does}>
-          {ACTIONS.map(name => (
-            <Icon key={name} name={name} size={18} />
+          {ACTIONS.map((icon, i) => (
+            <HugeiconsIcon key={i} icon={icon} size={18} />
           ))}
         </div>
       </div>
@@ -123,7 +126,7 @@ function Words({ words, label, editable, onChange }: { words: string; label: str
   );
 }
 
-function Clip({ film, sound, onSound, onPress }: { film: PostFilm; sound: boolean; onSound(on: boolean): void; onPress(film: HTMLVideoElement): void }) {
+function Clip({ film, sound, onSound, onPress }: { film: FilmVersion; sound: boolean; onSound(on: boolean): void; onPress(film: HTMLVideoElement): void }) {
   const [left, setLeft] = useState(0);
   const say = (film: HTMLVideoElement) => setLeft(Math.max(0, film.duration - film.currentTime || 0));
   return (
@@ -141,7 +144,7 @@ function Clip({ film, sound, onSound, onPress }: { film: PostFilm; sound: boolea
       />
       <span className={styles.left}>{clock(left)}</span>
       <button type="button" className={styles.sound} aria-label={sound ? 'Mute' : 'Unmute'} onClick={() => onSound(!sound)}>
-        <Icon name={sound ? 'volume_up' : 'volume_off'} size={18} />
+        <HugeiconsIcon icon={sound ? VolumeHighIcon : VolumeOffIcon} size={18} />
       </button>
     </div>
   );

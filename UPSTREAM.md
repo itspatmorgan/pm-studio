@@ -19,6 +19,7 @@ Small and independent: one pull request each.
 - **A busy build reaches Media.** A build no longer fails with `ETIMEDOUT` when it holds Node's thread for longer than the 250 ms Node gives a connection: `node/network.ts` and its test, and the README's line on it, in `src/platform/modules/media/`.
 - **An edit the manifest ignores doesn't rebuild it.** Saving a document in a prototype's `_` folder rebuilt the whole manifest, holding up the studio for a second, since it has no permanent ID and never will: `vite-manifest-watch-plugin.js`.
 - **A cloud machine says who it works for.** `STUDIO_CONTRIBUTOR` names the contributor when an agent commits under its own name: `resolve-contributor.js` and its test and `setup-contributor.js` in `src/platform/node/cli/`, `src/platform/node/check/test.js`, `src/platform/context/contributor-scope.md`, and the Manual's `environment.md`.
+- **A rejected version doesn't stand for its visual.** With no pick, a visual's card, link and export show its newest version that isn't rejected, where they showed the newest even when it was: `leadOf` in `exportPlan.ts`, its test in `node/export.test.ts`, the README, and a line in the `use-visuals` skill on versions something else makes, in `src/platform/modules/visuals/`.
 
 ## 2. CSS fitting
 

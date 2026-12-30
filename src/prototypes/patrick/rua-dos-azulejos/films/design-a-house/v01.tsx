@@ -1,4 +1,5 @@
 /** @studio-id k8a92z6jj90ydmk5 */
+// Made with: pnpm film patrick/rua-dos-azulejos/films/thread --cut 09-design-a-house --add. Its next version is made the same way, from its script, not by copying this file.
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/design-a-house-v01.mp4';

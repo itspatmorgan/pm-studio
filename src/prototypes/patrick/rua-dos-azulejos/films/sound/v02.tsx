@@ -1,4 +1,5 @@
 /** @studio-id 28dx4hrdqphqkez0 */
+// Made with: pnpm film patrick/rua-dos-azulejos/films/thread --cut 08-sound --add. Its next version is made the same way, from its script, not by copying this file.
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/sound-v02.mp4';

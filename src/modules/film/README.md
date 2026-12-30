@@ -90,7 +90,7 @@ pnpm film ada/launch/films/hero --board
 `--new` starts one: a take and an edit to fill in, in the look of the design system that has one. Takes are filmed a few at a time, and each film is put together as soon as its own are done, so make several films with one command rather than several at once.
 
 - **A version is a round to review**: the storyboard, the rough cut, the final cut, then revisions of it. `--add` makes a stage the film's next version, with its file, its view and its line in `rounds.json`. It holds only what a review needs.
-  `--note "…"` keeps what they said about the round before with that round, as its direction.
+  `--note "…"` keeps the gist of what they said about the round before with that round, as its direction, so anyone looking back sees why the next one is different. It prints the new version's link.
 - **The finished film is its export.** A final cut's version is at the web's size; the full one stays in the cutting room, and [Export](#exporting-a-film) works from that.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
@@ -106,7 +106,7 @@ pnpm film ada/launch/films/hero --board
 - **A shot names its moment.** `data-from="tiles+0.5"` starts a shot half a second after the take's `tiles` mark, and
   the start is worked out from it each time, so filming again doesn't move the cuts. A shot whose moment is gone, or that runs
   past its footage, stops the film.
-- **Look before anyone watches.** `<cut>-sheet.jpg` has a still of every second, and `<cut>-cuts.jpg` has every change from one shot to
+- **Look before anyone watches.** `<cut>-sheet.jpg` has a still of every second, `<cut>-opening.jpg` has the first three seconds, which is all someone scrolling past gives it, and `<cut>-cuts.jpg` has every change from one shot to
   the next, up close: just before it, through it and just after. What it prints as `Look at this` is a mistake a film has had before.
 
 ### A set of films
@@ -124,12 +124,38 @@ films/
 
 ```sh
 pnpm film ada/launch/films/thread --rough --add
-pnpm film ada/launch/films/thread --rough --add --cut 03,04
+pnpm film ada/launch/films/thread --rough --add --cut 03,04 --note "03: Only the tile's sounds" --note "04: End on the house by itself"
+pnpm film ada/launch/films/thread --status
 ```
 
-`--add` makes each film's next version. What the set is for, such as the thread or the page the films go on, is an ordinary view beside them that imports the same files, so
-they're judged where they'll be seen. Its words can be edited there: keep them in a file of the prototype's, saved by a [function](../functions/README.md), and read that file again
-before changing it, since someone may have edited it since.
+`--add` makes each film's next version, and gives a new film its place after the one before it. `--status` says where each stands: its newest version, whether it's picked, anything asked for next, whether its script has changed since, and its link.
+
+What the set is for, such as the thread or the page the films go on, is an ordinary view beside them, so they're judged where they'll be seen. It plays each film's pick, or its newest that isn't rejected (`filmsIn`).
+For a thread, the library draws the whole page as X does, with each post's length counted and its words edited in place (`Thread`, `Posts`):
+
+```tsx
+// films/thread.tsx
+import { filmsIn, Posts, Thread } from '@module/film';
+
+const posts = new Posts(file, address, next => callFunction<typeof savePosts>(meta, 'save-posts', next));
+if (import.meta.hot) import.meta.hot.accept(['../_thread/posts.json', '../_thread/posts.json?url'], posts.sync);
+const films = filmsIn('films', import.meta.glob('./*/v*.tsx', { eager: true, import: 'visual' }), import.meta.glob('../hosted-media/films/*.mp4', { eager: true, import: 'default', query: '?url' }));
+
+export default () => <Thread by={{ name: 'Ada', handle: 'ada', picture }} posts={posts} films={films} />;
+```
+
+`file` is `_thread/posts.json`: each post's words by its film's name, in order. `address` is the same file's `?url`. A [function](../functions/README.md) of the prototype's saves it; Rua dos Azulejos has one to start from
+(`src/prototypes/patrick/rua-dos-azulejos/films/thread.tsx` and `_functions/save-posts.ts`). Read `posts.json` again before changing it, since someone may have edited it in the view.
+
+### A round of notes
+
+Feedback usually comes in chat, about several films at once, while someone watches. Each round goes the same way:
+
+1. **Split it** into a note for each film, and start from `--status`.
+2. **Change the scripts.** Draw a new or changed take with `--board` first: a picture takes seconds, and filming it to find the wrong zoom takes minutes.
+3. **Make them together**, in one command with a `--note` for each: `--rough` if the pace changed, then `--final --add`. Run a final in the background, since it takes minutes.
+4. **Look** at the sheets, the opening's first, and listen to any sound that changed.
+5. **Answer with links**, film by film, saying what changed since the round they saw. A film that shows another one, such as a look around the studio, is out of date when that one changes: make it last.
 
 ### Given the whole job
 
@@ -243,7 +269,7 @@ pnpm film patrick/design-studio/films/visuals --rough --shape screen --add
 ```
 
 It puts the cut at `hosted-media/films/visuals-v02.mp4`, or the storyboard at `visuals-v02.json` with its pictures inside, and writes
-`films/visuals/v02.tsx` to show it. `--as v02 --to visuals-v02` does the same without the view, for one you've written. With
+`films/visuals/v02.tsx` to show it. The view's first line says which command made it, so its next version is filmed rather than copied. `--as v02 --to visuals-v02` does the same without the view, for one you've written. With
 [Media](../../platform/modules/media/README.md) on, the dev server uploads it, so everyone has it and the published studio plays it.
 The library, `@module/film`, has what draws them: `Film` (silent, looping, still for anyone who asked for less motion, with the
 player's controls on hover) and `Storyboard` (every shot on one sheet, each opening large). Both take the file's address and the size to

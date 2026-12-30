@@ -1,23 +1,28 @@
-// The thread's posts, in the file _thread/posts.json. What's typed in the view is saved as it's typed, and a change made to the
+// A thread's posts, kept in a file of its prototype's. What's typed in the view is saved as it's typed, and a change made to the
 // file shows in the view. A post you're in the middle of stays yours.
-import { callFunction } from '@module/functions';
-import { useSyncExternalStore } from 'react';
-import type savePosts from '../_functions/save-posts';
-import meta from '../meta.json';
-import file from './posts.json';
-import address from './posts.json?url';
-
 type Words = Readonly<Record<string, string>>;
 export type Status = 'saved' | 'saving' | 'unsaved';
 type State = { posts: Words; status: Readonly<Record<string, Status>> };
 
-class Posts {
+export class Posts {
   /** The file, as it was last read or written. */
-  private inFile: Words = file;
-  private state: State = { posts: file, status: {} };
+  private inFile: Words;
+  private address: string;
+  private save: (posts: Words) => Promise<unknown>;
+  private state: State;
   private listeners = new Set<() => void>();
   private timer = 0;
   private work: Promise<void> = Promise.resolve();
+
+  constructor(file: Words, address: string, save: (posts: Words) => Promise<unknown>) {
+    this.inFile = file;
+    this.address = address;
+    this.save = save;
+    this.state = { posts: file, status: {} };
+    addEventListener('beforeunload', event => {
+      if (this.changed().length) event.preventDefault();
+    });
+  }
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -48,7 +53,7 @@ class Posts {
   sync = () => {
     this.work = this.work.then(async () => {
       try {
-        const found = await fetch(address, { cache: 'no-store' });
+        const found = await fetch(this.address, { cache: 'no-store' });
         if (!found.ok) throw new Error('The posts can’t be read.');
         const theirs = (await found.json()) as Words;
         const mine = this.changed();
@@ -56,7 +61,7 @@ class Posts {
         const news = Object.keys(theirs).filter(film => !mine.includes(film) && theirs[film] !== this.state.posts[film]?.trim());
         if (news.length) this.show({ posts: { ...this.state.posts, ...Object.fromEntries(news.map(film => [film, theirs[film]!])) } });
         const next = { ...theirs, ...Object.fromEntries(mine.map(film => [film, this.state.posts[film]!.trim()])) };
-        if (mine.length) await callFunction<typeof savePosts>(meta, 'save-posts', next);
+        if (mine.length) await this.save(next);
         this.inFile = next;
         const typedSince = this.changed();
         this.mark(mine.filter(film => !typedSince.includes(film)), 'saved');
@@ -66,15 +71,4 @@ class Posts {
       }
     });
   };
-
-  unsaved = () => this.changed().length > 0;
 }
-
-export const posts = new Posts();
-export const usePosts = () => useSyncExternalStore(posts.subscribe, posts.now);
-
-// Both imports are taken here, so a change to the file doesn't reload the view under whoever is typing.
-if (import.meta.hot) import.meta.hot.accept(['./posts.json', './posts.json?url'], posts.sync);
-addEventListener('beforeunload', event => {
-  if (posts.unsaved()) event.preventDefault();
-});

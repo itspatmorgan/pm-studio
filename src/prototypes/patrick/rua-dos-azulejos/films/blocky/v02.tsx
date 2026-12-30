@@ -1,4 +1,5 @@
 /** @studio-id amgfx6fq567kegqw */
+// Made with: pnpm film patrick/rua-dos-azulejos/films/thread --cut 03-blocky --add. Its next version is made the same way, from its script, not by copying this file.
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/blocky-v02.mp4';
