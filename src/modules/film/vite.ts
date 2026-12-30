@@ -33,7 +33,8 @@ export default function video(): Plugin[] {
           const from = request.headers['sec-fetch-site'];
           if (from && from !== 'same-origin' && from !== 'none') return void response.writeHead(403).end();
           const edit = liveEdit(decodeURIComponent((request.url ?? '').split('?')[0]!));
-          if (!edit) return next();
+          // One that hasn't been made yet.
+          if (!edit) return /\/_film\//.test(request.url ?? '') ? void response.writeHead(404).end() : next();
           if (edit.rest !== 'changes') return void answerLive(edit, request, response).catch(next);
           // What's above the shape too: pictures an edit shows are kept there.
           const own = path.dirname(edit.folder) + path.sep;

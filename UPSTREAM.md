@@ -66,6 +66,13 @@ With Media on, a moving visual keeps only its current version's video in the clo
 - **Visuals** (`src/platform/modules/visuals/`): `node/drafts.ts` and its test, `online` in `lib/visual.ts`, `declaration.ts` and `node/drawing.ts`, `leadOf` in `exportPlan.ts`, `build.ts`, and the README. `VisualPage.tsx` shows a version's direction where it can't be edited.
 - A video's picture is its own still (`atRest` in `src/platform/core/cover.ts`, `covers.ts` and `cover-pictures.ts`; `videosIn` in `visuals/node/drafts.ts`), so an earlier version doesn't change when it's pointed at or opened.
 
+## 7. The add menu names things once
+
+The "+" beside Artifacts lists what it makes by name (Canvas, Document), without "New" on each and in groups: what prototypes are mostly made of, a studio's own extras, then Folder. Each kind declares its place (`menu`), which a type that can be made now has to. A folder's right-click menu still says "New canvas".
+
+- `src/platform/core/fileTypes.ts` and its test, `src/platform/app/modules.ts`, the `type.ts` of View, Canvas and Diagrams, and `src/platform/context/file-types.md`.
+- `src/platform/app/files/FileTree.tsx`, `src/platform/modules/prototypes/viewer/fileTreePolicy.ts`, `src/platform/modules/systems/content/pages/newKinds.ts`, `src/platform/modules/visuals/artifact.tsx`, and the `create` label in `src/platform/context/modules.md`.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

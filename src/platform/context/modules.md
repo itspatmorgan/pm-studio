@@ -205,7 +205,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | --- | --- | --- | --- |
 | `icon` | app | experimental | Its icon in the navigation. |
 | `Page` | app | experimental | Opens one, in place of the viewer, at the address of any of its files. |
-| `create` | app | experimental | Its entry under a prototype's "+", and the dialog that makes one. |
+| `create` | app | experimental | Its entry under a prototype's "+", and the dialog that makes one. `label` is what it is, such as "Visual": the menu says it's new where that isn't plain. `menu` is its [place there](file-types.md#artifact-capabilities). |
 | `Cover` | app | experimental | Its picture on Overview. |
 | `Menu` | app | experimental | Its card's "…" menu. |
 | `Mark` | app | experimental | A small mark at the end of its card's last line. |

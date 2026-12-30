@@ -90,7 +90,7 @@ function ExportSelected({ proto, folders }: { proto: Prototype; folders: readonl
 export const visualArtifact: NonNullable<ModuleApp['folderArtifact']> = {
   icon: Image02Icon,
   Page: VisualPage,
-  create: { label: 'New visual', Dialog: NewVisualDialog },
+  create: { label: 'Visual', menu: { group: 'main', order: 50 }, Dialog: NewVisualDialog },
   Cover: VisualCover,
   Menu: VisualCardMenu,
   Mark: VisualMark,

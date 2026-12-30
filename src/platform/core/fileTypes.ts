@@ -113,6 +113,10 @@ export function artifactAvailability(spec: FileTypeSpec | undefined, context: Ar
   };
 }
 
+/** Where a kind of artifact is in the "+" menu: with what prototypes are mostly made of (`main`), or after a line, with a studio's
+ *  own extras (`more`), and its place there, low first. The modules this repository ships leave gaps of ten. */
+export type MenuPlace = { group: 'main' | 'more'; order: number };
+
 export type FileTypeSpec = {
   label: string; // "View", "Document"
   systemUsage: 'assigned' | 'independent';
@@ -156,6 +160,8 @@ export type FileTypeSpec = {
   // The contents of a new file called `name` ("user-settings.tsx"). Without it, the "+" menu
   // doesn't offer to make this type.
   template?: (name: string) => string;
+  // Its place in that menu. Required for a prototype's type that can be made.
+  menu?: MenuPlace;
   // Problems in a file, each a sentence that says what to fix. `frontmatter` is the leading
   // --- block as simple key: value pairs, or null when there isn't one. `prototype` is where the file is,
   // for a rule that depends on it (a canvas can't link to another prototype), and is left out in the system content.
@@ -212,6 +218,11 @@ export const defineFileType = (spec: FileTypeSpec) => {
     throw new Error(`File type ${spec.label}: source capability requires a supported language.`);
   if (caps.create !== (typeof spec.template === 'function'))
     throw new Error(`File type ${spec.label}: create capability must match its template implementation.`);
+  const placed = ['main', 'more'].includes(spec.menu?.group ?? '') && Number.isFinite(spec.menu?.order);
+  if (spec.menu ? !placed : caps.create && spec.inPrototype)
+    throw new Error(
+      `File type ${spec.label}: declare menu as { group: 'main' | 'more', order: <number> }, its place in the "+" menu.`,
+    );
   if (
     caps.fidelity !== (spec.fidelity !== undefined) ||
     (caps.fidelity && (typeof spec.fidelity?.isLofi !== 'function' || typeof spec.fidelity?.setLofi !== 'function'))
@@ -298,6 +309,7 @@ const titleOf = (name: string) =>
 
 export const markdownFileType: FileTypeSpec = {
   label: 'Document',
+  menu: { group: 'main', order: 30 },
   systemUsage: 'independent',
   identity: markdownIdentity,
   capabilities: { source: true, create: true, fidelity: false, embeds: ['prototypes/card'], actions: [] },

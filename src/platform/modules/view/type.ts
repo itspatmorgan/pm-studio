@@ -34,6 +34,7 @@ export default defineFileType({
   inSystemContent: false,
   fallback: false,
   label: 'View',
+  menu: { group: 'main', order: 10 },
   identity: viewIdentity,
   extensions: ['.tsx', '.jsx'],
   language: 'tsx',

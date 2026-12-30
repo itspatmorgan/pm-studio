@@ -2,7 +2,7 @@
 // so a new video begins with today's way of making one rather than another video's copy.
 import fs from 'node:fs';
 import path from 'node:path';
-import { newVideo } from '../video.ts';
+import { folderFor, newVideo, parseVideo, writeVideo } from '../video.ts';
 import { videoFolder, ROOT } from './workspace.ts';
 import { SHAPES } from './sizes.ts';
 
@@ -56,7 +56,11 @@ function systemWithLook() {
 
 export function startVideo(said: string, shapes: string[]) {
   for (const shape of shapes) if (!SHAPES[shape]) throw new Error(`No shape “${shape}”. There are ${Object.keys(SHAPES).join(', ')}.`);
-  const dir = videoFolder(said);
+  // One started in the studio has its file already, under any name.
+  const own = path.basename(said, '.otio');
+  const beside = path.resolve(ROOT, 'src/prototypes', path.dirname(said).replace(/^(src\/prototypes\/|(?=[^/]))/, ''));
+  const waiting = fs.existsSync(path.join(beside, `${own}.otio`));
+  const dir = videoFolder(path.join(path.dirname(said), waiting ? folderFor(own) : own));
   if (fs.existsSync(dir)) throw new Error(`${path.relative(ROOT, dir)}/ is a video already.`);
   const system = systemWithLook();
   for (const shape of shapes) {
@@ -66,7 +70,13 @@ export function startVideo(said: string, shapes: string[]) {
   fs.writeFileSync(path.join(dir, 'opens.take.ts'), TAKE);
   // The video itself, beside _film/: what it opens as in the studio.
   const name = path.basename(dir);
-  const files = shapes.map((shape, i) => ({ shape, file: path.join(path.dirname(path.dirname(dir)), `${name}${i ? `-${shape}` : ''}.otio`) }));
-  for (const { shape, file } of files) fs.writeFileSync(file, newVideo(path.basename(file, '.otio'), `_film/${name}/${shape}`), { flag: 'wx' });
+  const files = shapes.map((shape, i) => ({ shape, file: path.join(path.dirname(path.dirname(dir)), `${waiting ? own : name}${i ? `-${shape}` : ''}.otio`) }));
+  for (const { shape, file } of files) {
+    const edit = `_film/${name}/${shape}`;
+    const source = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : newVideo(path.basename(file, '.otio'), edit);
+    const video = parseVideo(source);
+    if (!video) throw new Error(`${path.relative(ROOT, file)} isn’t a video that can be read.`);
+    fs.writeFileSync(file, writeVideo(source, { ...video, edit }));
+  }
   console.log(`${path.relative(process.cwd(), dir)}/ has a take and ${shapes.length === 1 ? 'an edit' : `${shapes.length} edits`}, in ${system}’s look. It opens as ${files.map(({ file }) => path.relative(process.cwd(), file)).join(' and ')}, and plays once it's filmed. Write its story first.`);
 }

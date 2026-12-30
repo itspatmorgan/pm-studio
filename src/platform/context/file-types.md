@@ -68,7 +68,7 @@ Every file type declares a required `capabilities` object in `type.ts`. Node com
 | Field | Meaning |
 | --- | --- |
 | `source` | Local source viewing and editing are supported. A supported `language` is required. |
-| `create` | The type offers new-file creation. It must match the presence of a `template` function. |
+| `create` | The type offers new-file creation. It must match the presence of a `template` function, and a prototype's type then declares `menu`, its place under "+": `{ group, order }`. `main` is what prototypes are mostly made of, `more` is a studio's own extras, and a folder comes last. |
 | `fidelity` | Prototype fidelity switching is supported. It must match the `fidelity` implementation. |
 | `embeds` | Allowed live-preview host IDs, or `[]`. Built-in hosts are `document` and `canvas`; modules declare namespaced hosts. |
 | `actions` | Namespaced module-owned action IDs, or `[]`. Implementations live in `open.tsx`. |

@@ -1,7 +1,7 @@
 import type { FileTreePolicy } from '#studio/ui';
 import { FolderAddIcon } from '@hugeicons/core-free-icons';
 import { canChangePrototype } from '@/platform/app/data/files';
-import { artifactAvailability } from '@/platform/core/fileTypes';
+import { artifactAvailability, type MenuPlace } from '@/platform/core/fileTypes';
 import { creatableTypes, FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import type { Prototype } from '@/platform/app/data/types';
 import { extensions, folderArtifactApp } from '@/platform/app/extensions';
@@ -12,6 +12,8 @@ function folderAt(proto: Prototype, path: string) {
   const app = folder && folderArtifactApp(folder);
   return folder && app && { folder, app };
 }
+
+const GROUPS: readonly MenuPlace['group'][] = ['main', 'more'];
 
 export const prototypeFileTreePolicy: FileTreePolicy = {
   scope: 'prototype',
@@ -30,24 +32,31 @@ export const prototypeFileTreePolicy: FileTreePolicy = {
   // It holds only its own files: another would show nowhere, hidden under that one row.
   canMoveTo: (_, folder, { proto }) => !folderAt(proto, folder),
   newOptions: (folder, { editable }) => [
-    ...creatableTypes
-      .filter(
-        type =>
-          artifactAvailability(FILE_TYPES[type.id], {
-            local: import.meta.env.DEV,
-            editable,
-            present: false,
-            renderer: Boolean(fileTypeModules[type.id]),
-            scope: 'prototype',
-          }).create.available,
-      )
-      .map(type => ({ target: type.id, label: `New ${type.label.toLowerCase()}`, icon: type.icon })),
-    // The modules' folder artifacts, made at the top of the prototype with their own dialogs.
-    ...(folder === ''
-      ? extensions('folderArtifact').flatMap(({ spec, value: { icon, create } }) =>
-          create ? [{ target: `${spec.id}.folder`, label: create.label, icon, Dialog: create.Dialog }] : [],
+    // Each where it declares, whichever module it's from.
+    ...[
+      ...creatableTypes
+        .filter(
+          type =>
+            artifactAvailability(FILE_TYPES[type.id], {
+              local: import.meta.env.DEV,
+              editable,
+              present: false,
+              renderer: Boolean(fileTypeModules[type.id]),
+              scope: 'prototype',
+            }).create.available,
         )
-      : []),
-    { target: 'folder', label: 'New folder', icon: FolderAddIcon },
+        .map(type => ({ target: type.id, label: type.label, icon: type.icon, menu: FILE_TYPES[type.id].menu! })),
+      // The modules' folder artifacts, made at the top of the prototype with their own dialogs.
+      ...(folder === ''
+        ? extensions('folderArtifact').flatMap(({ spec, value: { icon, create } }) =>
+            create
+              ? [{ target: `${spec.id}.folder`, label: create.label, icon, menu: create.menu, Dialog: create.Dialog }]
+              : [],
+          )
+        : []),
+    ]
+      .sort((a, b) => GROUPS.indexOf(a.menu.group) - GROUPS.indexOf(b.menu.group) || a.menu.order - b.menu.order)
+      .map(({ menu, ...option }) => ({ ...option, group: menu.group })),
+    { target: 'folder', label: 'Folder', icon: FolderAddIcon, group: 'folder' },
   ],
 };

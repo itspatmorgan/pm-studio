@@ -12,6 +12,7 @@ import { stageChoice, StageHeader, StagePanelButton, StagePanelRoom, stagePill, 
 import { sameSetting, settingOf } from './dials.ts';
 import { Directing } from './directing.ts';
 import { editAt, parseVideo } from './video.ts';
+import { NotMade } from './NotMade';
 import { VideoDials } from './VideoDials';
 import { VideoStage, type Live, useLive } from './VideoStage';
 import type { Finished, LoadedVideo } from './load';
@@ -27,7 +28,7 @@ const PILL = 28;
 const BESIDE = 860;
 const DIALS = { side: 'right' as const, initial: 288, min: 220, max: 480, share: 0.8 };
 
-export default function VideoPage({ proto, item, video, finished }: LoadedVideo) {
+export default function VideoPage({ proto, item, video, made, finished }: LoadedVideo) {
   const me = useMe();
   const [live, setLive] = useState<Live | null>(null);
   const [directing, setDirecting] = useState<Directing | null>(null);
@@ -72,10 +73,10 @@ export default function VideoPage({ proto, item, video, finished }: LoadedVideo)
         <div className='flex min-w-0 flex-1 flex-col'>
           <StageHeader title={title} about={<About size={size} desk={desk} />} beside={desk && <Versions {...desk} />}>
             {desk && <Steps {...desk} />}
-            {import.meta.env.DEV && edit && <Download file={`${import.meta.env.BASE_URL}__film/${folder}/finished.mp4`} name={`${title}.mp4`} />}
+            {import.meta.env.DEV && edit && made && <Download file={`${import.meta.env.BASE_URL}__film/${folder}/finished.mp4`} name={`${title}.mp4`} />}
             {desk && <StagePanelRoom needed={!beside || !panel.open} />}
           </StageHeader>
-          {missing ? <Said>{missing}</Said> : <Stage size={size} folder={folder} title={title} finished={finished} stopped={stopped} onLive={setLive} desk={desk} />}
+          {missing ? <Said>{missing}</Said> : !made ? <NotMade path={`src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`} /> : <Stage size={size} folder={folder} title={title} finished={finished} stopped={stopped} onLive={setLive} desk={desk} />}
         </div>
         {desk && <VideoDials {...desk} panel={dials} over={!beside} />}
         {desk && <StagePanelButton panel={dials} label='Dials' icon={SlidersHorizontalIcon} />}
@@ -223,21 +224,22 @@ function Download({ file, name }: { file: string; name: string }) {
 /** The video as large as the room left for it, in its own shape. It plays from its script, or where it can't, as it was last finished. */
 function Stage({ size, folder, title, finished, stopped, onLive, desk }: { size: { width: number; height: number }; folder: string; title: string; finished: Finished; stopped?: string; onLive(live: Live | null): void; desk?: Desk }) {
   const [stage, room] = useSize<HTMLDivElement>();
+  const [gone, setGone] = useState(false);
   const scale = Math.max(0, Math.min((room.width - PAD_X * 2) / size.width, (room.height - PAD_Y * 2 - PILL) / size.height));
   return (
     <div ref={stage} className='relative flex min-h-[200px] flex-1 items-center justify-center' style={{ paddingBottom: PILL }}>
       <div className='relative shrink-0 overflow-hidden rounded-lg bg-muted/50 ring-1 ring-foreground/[0.07]' style={{ width: size.width * scale, height: size.height * scale }}>
         {import.meta.env.DEV && room.width > 0 && <VideoStage key={folder} folder={folder} label={title} onLive={onLive} />}
         {desk && <Opening {...desk} />}
-        {(stopped || !import.meta.env.DEV) && <LastFinished {...finished} title={title} why={stopped} />}
+        {(stopped || !import.meta.env.DEV) && <LastFinished {...finished} title={title} why={stopped} onGone={() => setGone(true)} />}
       </div>
-      {stopped && <p className='absolute inset-x-6 bottom-4 truncate text-center text-xs text-muted-foreground'>The finished video. {stopped}</p>}
+      {stopped && !gone && <p className='absolute inset-x-6 bottom-4 truncate text-center text-xs text-muted-foreground'>The finished video. {stopped}</p>}
       {desk && <NotePill {...desk} />}
     </div>
   );
 }
 
-function LastFinished({ src, still, title, why }: Finished & { title: string; why?: string }) {
+function LastFinished({ src, still, title, why, onGone }: Finished & { title: string; why?: string; onGone?(): void }) {
   const [gone, setGone] = useState(!src);
   if (gone)
     return (
@@ -245,7 +247,7 @@ function LastFinished({ src, still, title, why }: Finished & { title: string; wh
         <Said>{why ?? 'This video isn’t finished yet.'}</Said>
       </div>
     );
-  return <video className='absolute inset-0 size-full bg-background object-cover' src={src} poster={still} aria-label={title} controls playsInline preload='metadata' onError={() => setGone(true)} />;
+  return <video className='absolute inset-0 size-full bg-background object-cover' src={src} poster={still} aria-label={title} controls playsInline preload='metadata' onError={() => (setGone(true), onGone?.())} />;
 }
 
 /** Until there's a picture, that it's on its way, and once there is, what's wrong with how it's set. */

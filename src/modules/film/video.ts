@@ -83,6 +83,9 @@ export function parseVideo(source: string): VideoFile | null {
   return { edit: edit!, kept, notes };
 }
 
+/** What a video's edit is kept under in `_film/`, from what its file is called: small letters, numbers and dashes, as folders are named there. */
+export const folderFor = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'video';
+
 /** A new video's file, before anything has been filmed. */
 export const newVideo = (name: string, edit: string) =>
   `${JSON.stringify({ OTIO_SCHEMA: 'Timeline.1', name, metadata: { studio: { edit } }, tracks: { OTIO_SCHEMA: 'Stack.1', name: 'tracks', children: [], markers: [] } }, null, 2)}\n`;

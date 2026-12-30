@@ -89,7 +89,7 @@ pnpm film ada/launch/videos/hero --board
 
 `--new` starts one: its file, and a take and an edit to fill in, in the look of the design system that has one. Takes are filmed a few at a time, and each video is put together as soon as its own are done, so make several videos with one command rather than several at once.
 
-- **A video is one artifact**, `videos/hero.otio`, which `--new` starts. It plays live from its script ([Directing a video as it plays](#directing-a-video-as-it-plays)), so its pace is settled there, with nothing rendered.
+- **A video is one artifact**, `videos/hero.otio`, which `--new` starts. **Video**, under the “+” beside Artifacts, makes only that file, and its page offers a prompt for your agent; `--new` with its name then fills it in. It plays live from its script ([Directing a video as it plays](#directing-a-video-as-it-plays)), so its pace is settled there, with nothing rendered.
 - **`--final --add` finishes it.** The finished video goes in `hosted-media/videos/hero.mp4`, with its still beside it. The video's card, its page where the footage isn't, the thread it's in and the published studio all play that one.
   How the dials were set is kept as the video's next version, such as v04, and `rounds.json` has what each round was made from.
   `--note "…"` keeps the gist of what they said about the round before, so anyone looking back sees why the next one is different.

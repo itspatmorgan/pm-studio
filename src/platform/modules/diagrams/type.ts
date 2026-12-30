@@ -14,6 +14,7 @@ export default defineFileType({
   inSystemContent: false,
   fallback: false,
   label: 'Diagram',
+  menu: { group: 'main', order: 40 },
   identity: diagramIdentity,
   extensions: ['.mermaid', '.mmd'],
   language: 'mermaid',

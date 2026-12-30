@@ -17,6 +17,7 @@ export default defineFileType({
   inSystemContent: false,
   fallback: false,
   label: 'Canvas',
+  menu: { group: 'main', order: 20 },
   identity: canvasIdentity,
   extensions: ['.excalidraw'],
   language: 'json',

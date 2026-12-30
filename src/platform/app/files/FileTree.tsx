@@ -71,6 +71,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/platform/systems/studio/components/dropdown-menu';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/platform/systems/studio/components/collapsible';
@@ -279,8 +280,14 @@ export type CreationDialog = ComponentType<{
   onOpenChange(open: boolean): void;
   onCreated(receipt: { manifest: Manifest; path?: string }): void;
 }>;
-/** One thing the "+" makes: a file or folder named in place, or with `Dialog`, whatever its dialog asks for. */
-export type NewFileOption = { target: string; label: string; icon: typeof File01Icon; Dialog?: CreationDialog };
+/** One thing the "+" makes, called what it is (“Folder”), since the “+” says it's new: a file or folder named in place, or with `Dialog`, whatever its dialog asks for. */
+export type NewFileOption = {
+  target: string;
+  label: string;
+  icon: typeof File01Icon /** Options that share one sit together, with a line between groups. */;
+  group?: string;
+  Dialog?: CreationDialog;
+};
 // What a policy's render slots see: the open prototype and the manifest, which holds what modules contribute.
 export type FileTreeContext = { proto: Prototype; manifest: Manifest };
 export type FileTreePolicy = {
@@ -744,7 +751,7 @@ export default function FileTree({
             node.dir && editable && !bundled
               ? newOptions(node.path).map(o => (
                   <ContextMenuItem key={o.target} onClick={() => setTimeout(() => startCreate(node.path, o.target))}>
-                    <HugeiconsIcon icon={o.icon} /> {o.label}
+                    <HugeiconsIcon icon={o.icon} /> New {o.label.toLowerCase()}
                   </ContextMenuItem>
                 ))
               : [],
@@ -1178,10 +1185,13 @@ export default function FileTree({
                   <TooltipContent side='bottom'>New</TooltipContent>
                 </Tooltip>
                 <DropdownMenuContent align='end' className='min-w-40'>
-                  {options.map(o => (
-                    <DropdownMenuItem key={o.target} onClick={() => setTimeout(() => startCreate('', o.target))}>
-                      <HugeiconsIcon icon={o.icon} /> {o.label}
-                    </DropdownMenuItem>
+                  {options.map((o, i) => (
+                    <Fragment key={o.target}>
+                      {i > 0 && o.group !== options[i - 1]!.group && <DropdownMenuSeparator />}
+                      <DropdownMenuItem onClick={() => setTimeout(() => startCreate('', o.target))}>
+                        <HugeiconsIcon icon={o.icon} /> {o.label}
+                      </DropdownMenuItem>
+                    </Fragment>
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>

@@ -45,12 +45,26 @@ test('a folder a module calls one artifact is one row by its own name, while tha
   assert.equal(bundleItem({ path: 'launch/hero' }, items, context), undefined);
   const spec = { id: 'animations' };
   installModuleApps([
-    { spec, app: { folderArtifact: { icon: 'mark', create: { label: 'New animation', Dialog: () => null } } } },
+    {
+      spec,
+      app: {
+        folderArtifact: {
+          icon: 'mark',
+          create: { label: 'Animation', menu: { group: 'main', order: 15 }, Dialog: () => null },
+        },
+      },
+    },
   ]);
   assert.equal(bundleItem({ path: 'launch/hero' }, items, context)?.studioId, 'two');
   assert.deepEqual(bundleRow({ path: 'launch/hero' }, context), { label: 'Animation · Hero', icon: 'mark' });
   assert.equal(bundleItem({ path: 'launch' }, items, context), undefined);
   assert.ok(targets('').includes('animations.folder'));
+  // Each kind has the place it declares, whichever module it's from, and a folder is last.
+  assert.deepEqual(
+    targets('').filter((target: string) => ['view', 'animations.folder', 'canvas', 'document'].includes(target)),
+    ['view', 'animations.folder', 'canvas', 'document'],
+  );
+  assert.equal(targets('').at(-1), 'folder');
   assert.ok(!targets('launch').includes('animations.folder'));
   // Nothing else goes into it, where it would show nowhere.
   assert.equal(prototypeFileTreePolicy.canMoveTo({ path: 'notes.md', dir: false }, 'launch/hero', context), false);

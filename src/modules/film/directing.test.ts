@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { type Dials, moved, sameSetting, setTo, parseDials, settingOf, withDials } from './dials.ts';
-import { type Clip, type Shown, editAt, idIn, newVideo, parseVideo, problemsOf, tracksOf, withId, writeVideo } from './video.ts';
+import type from './type.ts';
+import { type Clip, type Shown, editAt, folderFor, idIn, newVideo, parseVideo, problemsOf, tracksOf, withId, writeVideo } from './video.ts';
 import { clock, groupsOf, labelled, lanesOf, nameOf, ticksOf } from './lanes.ts';
 import { keepVersion } from './node/videos.ts';
 import { roundsOf, versionAfter } from './node/rounds.ts';
@@ -108,6 +109,13 @@ test('a video finds its edit from where it is, and never outside its prototype',
   assert.equal(editAt('launch/hook.otio', '../videos/_film/launch/hero/wide'), 'videos/_film/launch/hero/wide');
   assert.equal(editAt('videos/hero.otio', '_film/launch/hero/wide'), 'videos/_film/launch/hero/wide');
   assert.equal(editAt('videos/hero.otio', '../../other/_film/launch/hero/wide'), undefined);
+});
+
+test('a new video is one that can be read, and says where its edit goes under any name', () => {
+  const made = type.template!('Launch clip.otio');
+  assert.deepEqual(problemsOf(made), []);
+  assert.equal(parseVideo(made)!.edit, '_film/launch-clip/screen');
+  assert.equal(folderFor('…'), 'video');
 });
 
 test('finishing a video keeps how it was set as its version', () => {
