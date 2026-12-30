@@ -1,8 +1,9 @@
 // The fonts stay in a stylesheet of their own, so replacing the styles never makes the browser load them again.
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import postcss from 'postcss';
-import { keepSystem, splitFonts } from './vite-css-plugin.js';
+import plugin, { keepSystem, splitFonts } from './vite-css-plugin.js';
 
 const css = `@layer base { .a { color: red } @font-face { font-family: 'B'; src: url(b.woff2) } }
 @font-face { font-family: 'A'; src: url(a.woff2) }
@@ -64,4 +65,18 @@ test('every page’s styles keep what belongs to no one system', () => {
 test('no rule is lost or in two stylesheets', () => {
   const rules = css => [...css.matchAll(/\{([^{}]*)\}/g)].map(match => match[1].trim()).sort();
   assert.deepEqual([null, ...classes].flatMap(keep => rules(part(keep))).sort(), rules(whole.replace(/\s+/g, ' ')));
+});
+
+test('Tailwind skips canvases, meta.json and saved data, which are saved as someone works, and still reads the code', () => {
+  const stylesheet = fileURLToPath(new URL('../../app/styles.css', import.meta.url));
+  const { code } = plugin().transform.call(
+    { addWatchFile() {}, error: assert.fail },
+    '/* @studio:data-files */',
+    stylesheet,
+  );
+  const skipped = [...code.matchAll(/@source not "[^"]*\/prototypes\/\*\*\/([^"]+)"/g)].map(match => match[1]);
+  // A studio's own modules can keep artifacts as JSON too, so there may be more than these.
+  for (const data of ['*.excalidraw', '_*/**/*.html', '_*/**/*.json', 'meta.json'])
+    assert.ok(skipped.includes(data), data);
+  assert.ok(!skipped.some(data => /\.(tsx?|css)$/.test(data)));
 });
