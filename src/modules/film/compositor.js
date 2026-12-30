@@ -78,7 +78,7 @@ window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
     const { drawing, image } = source.still
       ? { drawing: source.drawing, image: await picture(source.still) }
       : await (async () => {
-          const take = await once(source.take, () => footage(source.take));
+          const take = await once(`${source.take} ${e.dataset.shot % 2}`, () => footage(source.take));
           const n = Math.min(take.drawings.length - 1, Math.max(0, Math.floor((source.from + t - at) * take.fps + 0.001)));
           return { drawing: take.drawings[n], image: await take.frame(n) };
         })();
@@ -156,8 +156,8 @@ window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
   };
   const picture1 = async url => createImageBitmap(await (await fetch(url)).blob());
 
-  /** Footage, decoded in order. A shot that starts elsewhere goes on from the whole frame before it. */
-  async function footage(name) {
+  /** What was filmed, as the pieces a decoder takes. */
+  async function read(name) {
     const about = await (await fetch(`take/${name}.json`)).json();
     const bytes = new Uint8Array(await (await fetch(`take/${name}.h264`)).arrayBuffer());
     const chunks = [];
@@ -181,8 +181,16 @@ window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
     }
     close(bytes.length);
     if (chunks.length !== about.drawings.length) throw new Error(`${name}'s footage has ${chunks.length} frames, and its track ${about.drawings.length}. Film it again.`);
+    return { about, chunks, codec };
+  }
+
+  /** Footage, decoded in order. A shot that starts elsewhere goes on from the whole frame before it. Two shots of one take can be on screen
+   *  at once, as one becomes the next, so neighbors each have their own. */
+  async function footage(name) {
+    const { about, chunks, codec } = await once(name, () => read(name));
     const ready = new Map();
     let fed = 0;
+    let last = 0;
     let ended = false;
     let failed;
     let wake = () => {};
@@ -205,10 +213,13 @@ window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
     return {
       ...about,
       async frame(n) {
-        if (!ready.has(n) && (n < fed || n > fed + 40)) {
+        // One that's been handed over but isn't back yet is on its way: only one before the last asked for is gone.
+        const gone = n < last && !ready.has(n);
+        last = n;
+        if (gone || n > fed + 40) {
           let from = n;
           while (!chunks[from].key) from--;
-          if (n < fed || from > fed) {
+          if (gone || from > fed) {
             decoder.reset();
             configure();
             drop(() => false);
