@@ -1,7 +1,7 @@
 // The video from end to end, in the panel along the bottom. The column on the left says what kind of thing a row holds (Shots, Moves, Sounds), and each thing carries its own name. Rows scroll under the ruler, and zooming in spreads time out, so it holds one shot or
 // fifty. Drag anywhere to look around; drag a move, or either end of it, to change when it happens. Folded, it's one line that still
 // plays the video.
-import { type KeyboardEvent, memo, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type KeyboardEvent, memo, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { MinusSignIcon, PauseIcon, PlayIcon, PlusSignIcon, PreviousIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
 import { cn } from '#studio/runtime';
@@ -89,7 +89,7 @@ function Transport({ live }: { live: Live }) {
 }
 
 /** The whole video on one line, to look around it with the panel folded. */
-function Scrub({ live, directing }: Desk) {
+function Scrub({ live }: Desk) {
   const at = useLive(live, state => state.at);
   const length = useLive(live, state => state.length) || 1;
   const line = useRef<HTMLDivElement>(null);
