@@ -9,10 +9,23 @@ import { prototypeIds, prototypePath } from './prototypes.ts';
 
 const VERSION = /^v\d{2,}\.tsx$/;
 const PLAYED = /\.(?:mp4|m4v|mov|webm)$/i;
+const PICTURE = /\.(?:jpe?g|png|webp)$/i;
 const IMPORTED = /from\s+['"]([^'"?]+)/g;
 const TEXT = /\.(?:[cm]?[jt]sx?|json|md|mdx|css|html|canvas)$/;
 
 type Version = { file: string; source: string; status: Status; stays: boolean };
+
+/** The films a version plays that have their still beside them, by the same name, which it shows in a film's place. */
+export function filmsIn(file: string, source: string): string[] {
+  const imports = [...source.matchAll(IMPORTED)].map(([, to]) => path.resolve(path.dirname(file), to!));
+  const pictures = new Set(imports.filter(each => PICTURE.test(each)).map(each => each.replace(PICTURE, '')));
+  return imports.filter(
+    each =>
+      PLAYED.test(each) &&
+      each.includes(`${path.sep}hosted-media${path.sep}`) &&
+      pictures.has(each.replace(PLAYED, '')),
+  );
+}
 
 /** A version is online while it stands for its visual, is in use somewhere (`live`) or says so (`online`). A film of any
  * other is a draft once its still is beside it, by the same name, to show in its place, and nothing else in `src/` names it. */
@@ -24,14 +37,7 @@ export function draftsIn(root: string): string[] {
       const lead = leadOf({ selected: versions.find(v => v.status === 'selected') ?? null, versions });
       for (const version of versions) {
         if (version === lead || version.stays) continue;
-        const imports = [...version.source.matchAll(IMPORTED)].map(([, to]) =>
-          path.resolve(path.dirname(version.file), to!),
-        );
-        for (const film of imports) {
-          const name = film.replace(PLAYED, '');
-          if (name === film || !film.includes(`${path.sep}hosted-media${path.sep}`)) continue;
-          if (!imports.some(each => /\.(?:jpe?g|png|webp)$/i.test(each) && each.replace(/\.\w+$/, '') === name))
-            continue;
+        for (const film of filmsIn(version.file, version.source)) {
           candidates.add(film);
           earlier.add(version.file);
         }

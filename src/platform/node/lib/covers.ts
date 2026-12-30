@@ -145,12 +145,15 @@ function asShare(entry: PrototypeEntry, file: PicturedFile, drawing: Drawing): C
 }
 
 type PicturedFile = { path: string; studioId: string };
-type Drawing = Pick<ModuleCoverRequest, 'width' | 'height' | 'still' | 'parts' | 'inputs' | 'importsOf' | 'search'>;
+type Drawing = Pick<
+  ModuleCoverRequest,
+  'width' | 'height' | 'still' | 'atRest' | 'parts' | 'inputs' | 'importsOf' | 'search'
+>;
 
 function itemCoverRequest(
   entry: PrototypeEntry,
   file: PicturedFile,
-  { width, height, still, parts = [], inputs, importsOf, search }: Drawing,
+  { width, height, still, atRest, parts = [], inputs, importsOf, search }: Drawing,
 ): CoverRequest | undefined {
   if (!entry.studioId) return undefined;
   const target = {
@@ -167,7 +170,7 @@ function itemCoverRequest(
   // Of its system, only the theme is on every page: the parts a page uses come with its imports.
   const theme = path.join(ROOT, system.dir, 'styles', 'theme.css');
   const key = coverKey(
-    [target, href, width, height, system.themeClass, ...parts],
+    [target, href, width, height, system.themeClass, ...(atRest ? ['at rest'] : []), ...parts],
     [...inputs, theme, STYLES],
     importsOf,
   );
@@ -178,6 +181,6 @@ function itemCoverRequest(
     href,
     width,
     height,
-    ...(still && { still }),
+    ...(atRest ? { atRest } : still && { still }),
   };
 }

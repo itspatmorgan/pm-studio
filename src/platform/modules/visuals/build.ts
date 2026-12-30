@@ -6,7 +6,7 @@ import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
-import { draftsIn } from './node/drafts.ts';
+import { draftsIn, filmsIn } from './node/drafts.ts';
 import { drawingHash } from './node/drawing.ts';
 import { makerOf } from './node/made.ts';
 import { leadOf } from './exportPlan.ts';
@@ -237,15 +237,19 @@ export default {
       const lead = leadOf(visual);
       return [lead, ...visual.versions.filter(version => version !== lead && version.still)].map(version => {
         const format = FORMATS[version.format];
+        const file = pathOf(visual, version.path);
+        const source = fs.readFileSync(file, 'utf8');
         return {
           prototype: visual.prototypeStudioId,
           artifact: { path: version.path, studioId: version.studioId },
           width: format.width,
           height: format.height,
           ...(version.still && { still: version.still }),
-          parts: [drawingHash(fs.readFileSync(pathOf(visual, version.path), 'utf8'))],
+          // One with its still beside it is pictured by that, so its picture and what it shows until it plays are the same frame.
+          ...(filmsIn(file, source).length > 0 && { atRest: true as const }),
+          parts: [drawingHash(source)],
           inputs: [],
-          importsOf: [pathOf(visual, version.path)],
+          importsOf: [file],
         };
       });
     });
@@ -267,6 +271,7 @@ export default {
         width: FORMATS[format].width,
         height: FORMATS[format].height,
         ...(lead.still && { still: lead.still }),
+        ...(filmsIn(pathOf(visual, lead.path), source).length > 0 && { atRest: true as const }),
         ...(format !== lead.format && { search: `format=${format}` }),
         parts: [drawingHash(source)],
         inputs: [],

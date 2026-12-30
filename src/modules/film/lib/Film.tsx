@@ -34,7 +34,8 @@ export function Film({ src, poster, size: { width, height }, still: moment = 0, 
   return (
     <video
       poster={poster}
-      src={`${src}${still ? `#t=${moment}` : ''}`}
+      src={`${src}${still && !poster ? `#t=${moment}` : ''}`}
+      preload={still && poster ? 'none' : undefined}
       onError={() => setMissing(true)}
       aria-label={label}
       autoPlay={!still}

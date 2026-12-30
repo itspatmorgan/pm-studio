@@ -109,6 +109,20 @@ test('every version that moves has a picture, so a list of them plays none', () 
   assert.deepEqual(pictures.sort(), ['card/v02.tsx -', 'film/v01.tsx 4', 'film/v02.tsx 7']);
 });
 
+test('a film with its still beside it is pictured by that still', () => {
+  const { dir, write, build } = studio();
+  write('film/v01.tsx', 'a1'.repeat(8), "format: 'slide', still: 4");
+  write('film/v02.tsx', 'b2'.repeat(8), "format: 'slide', still: 7");
+  const file = path.join(dir, 'film/v01.tsx');
+  const imports = `import film from '../hosted-media/one.mp4';\nimport poster from '../hosted-media/one.jpg';\n`;
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('\n', `\n${imports}`));
+  const covers = build().covers!.map(({ artifact, atRest }) => [(artifact as { path: string }).path, atRest]);
+  assert.deepEqual(covers.sort(), [
+    ['film/v01.tsx', true],
+    ['film/v02.tsx', undefined],
+  ]);
+});
+
 test('a visual’s type is optional, and one the studio doesn’t have is refused', async () => {
   const { read, call } = studio();
   await call(SAM, 'create-visual', { name: 'Hero', type: 'project-card', format: 'card' });
