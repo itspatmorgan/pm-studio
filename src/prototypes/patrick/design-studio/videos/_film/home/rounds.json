@@ -1,9 +1,16 @@
 {
+  "home-v02": {
+    "stage": "rough cut",
+    "shape": "screen",
+    "script": "",
+    "note": "Ask for the last prototype, not ‘the street’. The scroll down to the rest of the work is random: land back on Home with the prototype right there, scroll back up, and rest."
+  },
   "home-v03": {
     "stage": "final cut",
     "shape": "screen",
     "script": "dada730f3acfd34ce32529ee5696ef22f0b1aa0ee65f1ff237e475394a111bea",
-    "cut": "screen.mp4"
+    "cut": "screen.mp4",
+    "note": "Film it again in today’s studio: Visuals is part of each prototype now, and Home has changed."
   },
   "home-v05": {
     "stage": "storyboard",
@@ -13,7 +20,8 @@
   "home-v06": {
     "stage": "rough cut",
     "shape": "screen",
-    "script": "bc76f9f38fd176102aebd24a7b0724691e7c9f16984d7aabc28a1e078b39f885"
+    "script": "bc76f9f38fd176102aebd24a7b0724691e7c9f16984d7aabc28a1e078b39f885",
+    "note": "We can shorten the clip a little bit. You can just click back to home and have that be the end. You don’t need that extra scroll at the end."
   },
   "home-v07": {
     "stage": "rough cut",
@@ -23,7 +31,7 @@
   "home-v08": {
     "stage": "final cut",
     "shape": "screen",
-    "script": "74d4e087d25a0aa1fc15671e7effb2e9a8c2f7ac57631869817348c79ebd6e6f",
+    "script": "6790ba20e86631797a7e6e9bcd8dc8fc3f62565a7ddffcf8e7b1f5925db214d5",
     "cut": "screen-v08.mp4"
   }
 }

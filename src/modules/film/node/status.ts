@@ -6,9 +6,8 @@ import { type Edit, visualOf } from './edits.ts';
 import { videoFileOf } from './videos.ts';
 import { readRounds, roundsOf, scriptHash } from './rounds.ts';
 import { declared } from './version.ts';
-import { videoOfFolder, ROOT } from './workspace.ts';
+import { ROOT } from './workspace.ts';
 
-const prototypeOf = (dir: string) => path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype);
 function idIn(file: string) {
   const source = fs.readFileSync(file, 'utf8');
   return file.endsWith('.otio') ? videoIdIn(source) : /@studio-id ([a-z0-9]+)/.exec(source.slice(0, 200))?.[1];
@@ -67,20 +66,4 @@ export function statusOf(dir: string, edits: Edit[], url: string) {
       ].join('\n');
     })
     .join('\n');
-}
-
-/** A video's place among its prototype's files (meta.json `order`): after the video before it in its set, where the others are placed. */
-export function placeInOrder(dir: string, visual: string) {
-  const prototype = prototypeOf(dir);
-  const file = path.join(prototype, 'meta.json');
-  const meta = JSON.parse(fs.readFileSync(file, 'utf8')) as { order?: string[] };
-  const order = meta.order;
-  const place = (at: string) => path.relative(prototype, at).split(path.sep).join('/');
-  const own = place(visual);
-  if (!order || order.includes(own)) return;
-  const set = [...new Set(fs.readdirSync(dir).filter(name => /^\d+-/.test(name)).sort().map(cut => place(visualOf(dir, { cut }))))];
-  const before = set.slice(0, Math.max(0, set.indexOf(own))).reverse().find(each => order.includes(each));
-  if (!before) return;
-  order.splice(order.indexOf(before) + 1, 0, own);
-  fs.writeFileSync(file, `${JSON.stringify(meta, null, 2)}\n`);
 }

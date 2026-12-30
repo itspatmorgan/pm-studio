@@ -15,7 +15,7 @@ const order = (page: Page) =>
       groupIds?: string[];
       version: number;
     };
-    type Api = { getSceneElements(): Element[]; updateScene(scene: { elements: Element[] }): void };
+    type Api = { getSceneElements(): Element[]; updateScene(scene: { elements?: Element[]; appState?: { zoom: { value: number }; scrollX: number; scrollY: number } }): void };
     // The editor hands its controls only to the page that holds it, so they're found from what it drew.
     const root = document.querySelector('.excalidraw')!;
     const key = Object.keys(root).find(k => k.startsWith('__reactFiber'))!;
@@ -75,6 +75,9 @@ const order = (page: Page) =>
       });
     };
     draw(0, 0, () => 0);
+    // Where the first layer's name goes from the canvas's corner, whatever else is on the canvas: it opens showing everything, however much that is.
+    const ZOOM = 0.3436;
+    api.updateScene({ appState: { zoom: { value: ZOOM }, scrollX: 269.5 / ZOOM - at('Sky').x, scrollY: 598.5 / ZOOM - at('Sky').y } });
     const ease = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
     (window as unknown as { buildOut(): void }).buildOut = () => {
       const began = performance.now();
@@ -105,22 +108,6 @@ export default {
   density: 2,
   preroll: 6000,
   async play({ page, mark, hold, click, look, skip }) {
-    // It opens showing everything. Come in on the opening's layers off camera.
-    const zoom = async () =>
-      Number.parseInt(
-        await page
-          .getByText(/^\d+%$/)
-          .first()
-          .innerText(),
-        10,
-      );
-    await page.mouse.move(567, 311);
-    await page.keyboard.down('Control');
-    for (let i = 0; i < 60 && (await zoom()) < 33; i++) {
-      await page.mouse.wheel(0, -4);
-      await skip(50);
-    }
-    await page.keyboard.up('Control');
     await order(page);
     await skip(4000);
     mark('layers');

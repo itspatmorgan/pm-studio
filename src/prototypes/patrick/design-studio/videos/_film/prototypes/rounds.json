@@ -1,4 +1,10 @@
 {
+  "prototypes-v02": {
+    "stage": "rough cut",
+    "shape": "screen",
+    "script": "",
+    "note": "The mouse is hard to notice. The brief and the drag onto the canvas don’t help the story. Make it about composing the opening frame, with the canvas as the place it’s worked out."
+  },
   "prototypes-v04": {
     "stage": "storyboard",
     "shape": "screen",
@@ -7,7 +13,8 @@
   "prototypes-v05": {
     "stage": "rough cut",
     "shape": "screen",
-    "script": "4ebb10aa2d911119ef33cd5e248a39b67fa26053f516e46f156204e19a4ba8e8"
+    "script": "4ebb10aa2d911119ef33cd5e248a39b67fa26053f516e46f156204e19a4ba8e8",
+    "note": "Make it about adding to the environment: break it down into layers, choose their order, and see the changes in the scene. Then just zoom back out, rather than merging the same scene again."
   },
   "prototypes-v06": {
     "stage": "rough cut",
@@ -17,7 +24,7 @@
   "prototypes-v07": {
     "stage": "final cut",
     "shape": "screen",
-    "script": "7ae97876d644416a83a9c1c01be67c28de4d89e97e6457b2e13a845510222811",
+    "script": "5f4da5d27a7ae2feb19351a495ef9597cc01af6d540b28eae4840160dff1e251",
     "cut": "screen-v07.mp4"
   }
 }

@@ -41,7 +41,7 @@ For agent inspection, run `pnpm studio context src/prototypes/<contributor>/<pro
 | `cover` | The file its gallery card shows: `"auto"` (the first view in navigation order; creation writes it), a view's permanent ID (picked with **Use as cover** on the file's menu), or `null` for no cover. Without the field there is no cover. See [Covers](#covers). |
 | `share` | The picture a link to it shows on a chat app or social site: `"auto"` (its cover, or its first view without one; omission means the same), a view's permanent ID, the path of a PNG or JPEG in its folder (best at 1200 × 630), or `null` for the studio's card. See [Share images](#share-images). |
 
-Remaining artifacts sort alphabetically, files before folders. Use `order` to reorder, rather than renaming files.
+Remaining artifacts sort alphabetically, files before folders. The studio finds every file, whatever its type, so a new one needs no entry anywhere. Use `order` only for a sequence someone chose, rather than renaming files.
 
 Moving, renaming, or deleting an artifact must update its `order` entries. The app performs these updates for its own operations.
 

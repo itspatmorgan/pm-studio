@@ -1,0 +1,7 @@
+{
+  "first": {"label":"The link as it was","group":"Shots","value":2.6,"min":1.5,"max":8,"step":0.1,"unit":"s"},
+  "opens": {"label":"Picture opens","about":"How long the link’s picture takes to open into the visual.","group":"Moves","value":0.8,"min":0.2,"max":1,"step":0.05,"unit":"s"},
+  "fade": {"label":"Fade to a new version","about":"How long each new version takes to fade in.","group":"Moves","value":0.6,"min":0.2,"max":1,"step":0.05,"unit":"s"},
+  "rest": {"label":"The link now","group":"Shots","value":3.7,"min":1.5,"max":8,"step":0.1,"unit":"s"},
+  "back": {"label":"Closes into the link","about":"How long the visual takes to shrink back into the link.","group":"Moves","value":0.9,"min":0.2,"max":1.35,"step":0.05,"unit":"s"}
+}

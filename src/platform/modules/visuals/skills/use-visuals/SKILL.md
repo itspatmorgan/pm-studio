@@ -20,7 +20,8 @@ rather than creating one unasked.
    versions are the alternatives for that place. Name the folder for the place, in a few lowercase words with dashes.
    Prefer New visual, under the "+" beside Artifacts, which writes the folder with an empty v01. By hand, create
    `<visual>/v01.tsx`; the dev server gives it its `@studio-id`. The folder holds only versions: shared pieces go in the
-   prototype's `_components`. Group visuals in plain folders when there are many, in `meta.json` `order`.
+   prototype's `_components`. Group visuals in plain folders when there are many.
+   The studio finds them: list nothing in `meta.json`, whose `order` is only for a sequence someone chose.
 3. **Declare it.** Export `visual = defineVisual({ format, type })` beside the default export. Give it a type only when
    it's one of the kinds this studio makes; leave it out for a one-off, never picking the nearest to fill it in. A
    visual's versions all say the same type.

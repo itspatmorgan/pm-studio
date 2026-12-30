@@ -15,7 +15,7 @@ import { videoFileOf, keepVersion } from './videos.ts';
 import { readRounds, recordRound, roundsOf, scriptHash, type Stage, versionAfter } from './rounds.ts';
 import { readEdit, takeHash } from './scripts.ts';
 import { startVideo } from './start.ts';
-import { linkOf, placeInOrder, statusOf } from './status.ts';
+import { linkOf, statusOf } from './status.ts';
 import { noted, versionSource } from './version.ts';
 import { SHAPES, toWeb, webSize } from './sizes.ts';
 import { videoNamed, videoOfFolder, ROOT, workOf } from './workspace.ts';
@@ -215,7 +215,6 @@ async function addVersion(dir: string, { shape, file: edit, cut }: Edit, visual:
   const file = path.join(visual, `${version}.tsx`);
   const { about, still, type } = summaryOf(readEdit(edit));
   fs.mkdirSync(visual, { recursive: true });
-  if (version === 'v01') placeInOrder(dir, visual);
   if (note) keepNote(visual, version, note);
   fs.writeFileSync(file, versionSource({ name, stage, shape, about: about ?? path.basename(visual).replaceAll('-', ' '), still, type: typeIn(visual) ?? type, made: `${videoOfFolder(dir).prototype}/${path.relative(path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype), dir).replace('_film/', '')}${cut ? ` --cut ${cut}` : ''}`, up: path.relative(visual, path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype)) }), { flag: 'wx' });
   console.log(`Watch it: ${(await linkOf(file, url)) ?? `${here(file)}, once a studio is running to give it its address`}`);
