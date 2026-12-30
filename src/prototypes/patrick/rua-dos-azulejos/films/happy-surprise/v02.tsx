@@ -5,7 +5,7 @@ import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/happy-surprise-v02.mp4';
 import poster from '../../hosted-media/films/happy-surprise-v02.jpg';
 
-export const visual = defineVisual({ format: 'slide', still: 7.4 });
+export const visual = defineVisual({ format: 'slide', still: 7.4, status: 'selected' });
 
 export default function Round() {
   const format = useFormat(visual);
