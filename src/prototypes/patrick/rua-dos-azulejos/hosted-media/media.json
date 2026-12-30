@@ -7,7 +7,8 @@
     },
     "films/blocky-v01.mp4": {
       "sha256": "1ad16139bd98fd8375e36c77605ee340eb9e83bd1cc596b3ba30c81b1c59ac7b",
-      "size": 2112176
+      "size": 2112176,
+      "local": true
     },
     "films/blocky-v02.jpg": {
       "sha256": "e2ee185b8e4b5741b4461c214382501f413c6d5d43e0ed88025c247b2d82430f",
@@ -23,7 +24,8 @@
     },
     "films/day-to-night-v01.mp4": {
       "sha256": "cefca3a1ceeeddad3d16352ee13727633fa8d838330529f144d5e3f45229e3a0",
-      "size": 2843332
+      "size": 2843332,
+      "local": true
     },
     "films/day-to-night-v02.jpg": {
       "sha256": "ea379d12872005c2849469bd6904eb12e88bd4e1b9b791e189f65e9ace16ec93",
@@ -47,7 +49,8 @@
     },
     "films/happy-surprise-v01.mp4": {
       "sha256": "3b6278ad47befd4821ad47d44b0771281d666ceaa87f8030a8e2b78bce1ec9f5",
-      "size": 1988910
+      "size": 1988910,
+      "local": true
     },
     "films/happy-surprise-v02.jpg": {
       "sha256": "219f290d6618e23cbf399920a081cfbcb6282c740193b657e77cdf188241a695",
@@ -63,7 +66,8 @@
     },
     "films/hook-v01.mp4": {
       "sha256": "8eefeb20d45ef7da5ca6fd307e8e03bf5ff9cf4f82d60f5799c8967f9cefe363",
-      "size": 4129828
+      "size": 4129828,
+      "local": true
     },
     "films/hook-v02.jpg": {
       "sha256": "aa16f1c4d14dca53b7fa07d8b43a612b3c848d760a3dc1d56546cc7b8ad726d7",
@@ -71,7 +75,8 @@
     },
     "films/hook-v02.mp4": {
       "sha256": "82a223d874430ecd16f1b981b58aaf37d11e414880cf1e582cc1b4a9926885c8",
-      "size": 5810645
+      "size": 5810645,
+      "local": true
     },
     "films/hook-v03.jpg": {
       "sha256": "196a6aa9dc6f9ce62be67b01c964fc1bf1f2e4eb3d5704169abc415b293b5f7c",
@@ -79,7 +84,8 @@
     },
     "films/hook-v03.mp4": {
       "sha256": "20e6723c34e174d6a1e6decea6347aa69f6a10394d11ec159a09e6ec6f68c939",
-      "size": 8283590
+      "size": 8283590,
+      "local": true
     },
     "films/hook-v04.jpg": {
       "sha256": "2a229ce3928565992b675053d62fb0ef83ce84756c8cbea2ffb6a0be2daa2819",
@@ -135,7 +141,8 @@
     },
     "films/sound-v01.mp4": {
       "sha256": "3eb281b80db60425d687e3eaa6c06ba275fcb0cba745367ee8fa4617c510b670",
-      "size": 2478214
+      "size": 2478214,
+      "local": true
     },
     "films/sound-v02.jpg": {
       "sha256": "af62e7316e005831962936ce86a2a53ceaa5a1f779dc9d6ea63ddfeb762b7a7e",

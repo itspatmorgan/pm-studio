@@ -99,7 +99,15 @@ export default function media(): Plugin[] {
         // A new version, a pick or a rejection can change which files are current. One that no longer is leaves the cloud, and
         // one that is again goes back. What was already a draft when the server started stays as it is (`pnpm media drafts`).
         let drafts = draftsOf(root);
-        const uses = (file: string) => file.endsWith('.tsx') && fs.readFileSync(file, 'utf8').includes(`${FOLDER}/`);
+        const uses = (file: string) => {
+          if (!file.endsWith('.tsx')) return false;
+          try {
+            return fs.readFileSync(file, 'utf8').includes(`${FOLDER}/`);
+          } catch {
+            // Gone again since it changed, as a temporary file is.
+            return false;
+          }
+        };
         const settle = async () => {
           const gateway = readConfig(root)?.gateway;
           if (!gateway) return;
@@ -148,9 +156,13 @@ export default function media(): Plugin[] {
         server.watcher.on('add', changed);
         server.watcher.on('change', changed);
         server.watcher.on('unlink', file => {
-          if (!hostedFolderOf(file) || !forget(file, () => draftsOf(root))) return;
-          log(`media: ${path.relative(root, file)} removed from its manifest`);
-          tell();
+          try {
+            if (!hostedFolderOf(file) || !forget(file, () => draftsOf(root))) return;
+            log(`media: ${path.relative(root, file)} removed from its manifest`);
+            tell();
+          } catch (e) {
+            warn(`media: ${(e as Error).message}`);
+          }
         });
       },
     },

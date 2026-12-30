@@ -1524,15 +1524,21 @@ function VisualDetail({
           >
             {playback && <PlaybackBar playback={playback} wrap={narrow} className='flex-1' />}
             {!editable && current.direction && (
-              // Where it can't be written, such as a published studio, it's read here: what this version led to.
-              <p
-                className={cn(
-                  'line-clamp-2 min-w-0 text-xs text-muted-foreground',
-                  playback ? 'max-w-[45%] shrink-0' : 'text-center',
-                )}
-              >
-                <span className='font-medium text-foreground'>Direction</span> {current.direction}
-              </p>
+              // Where it can't be written, such as a published studio, the same pill is read: on hover, or in place on a tap.
+              <Tip label={current.direction}>
+                <div
+                  tabIndex={0}
+                  className={cn(
+                    'group flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none focus:rounded-xl focus:py-1.5 focus-visible:ring-2 focus-visible:ring-ring',
+                    playback ? 'max-w-[45%] shrink-0' : 'max-w-[min(100%,32rem,calc(100vw-4rem))]',
+                  )}
+                >
+                  <HugeiconsIcon icon={Note01Icon} size={13} className='shrink-0 text-muted-foreground' />
+                  <span className='min-w-0 truncate text-muted-foreground group-focus:whitespace-normal'>
+                    {current.direction}
+                  </span>
+                </div>
+              </Tip>
             )}
             {editable && (
               // Feedback on the version on stage: its direction, what the next version should change from it. The pill opens

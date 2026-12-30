@@ -29,12 +29,7 @@ export function Film({ src, poster, size: { width, height }, still: moment = 0, 
   const show = () => setControls(true);
   const hide = (event: SyntheticEvent) => event.currentTarget !== document.activeElement && setControls(false);
   if (poster && (missing || !src))
-    return (
-      <div style={{ position: 'relative', width, height }}>
-        <img src={poster} alt={label} style={{ display: 'block', width, height, objectFit: 'cover' }} />
-        <p style={{ position: 'absolute', left: 24 * scale, bottom: 24 * scale, margin: 0, padding: `${8 * scale}px ${14 * scale}px`, borderRadius: 999, background: 'rgb(0 0 0 / 0.6)', color: '#fff', fontSize: 15 * scale, lineHeight: 1.3 }}>Earlier version, kept as a still</p>
-      </div>
-    );
+    return <img src={poster} alt={label} title='Earlier version, shown as a still' style={{ display: 'block', width, height, objectFit: 'cover' }} />;
   if (missing || !src) return <NotHere>This film can’t be played here yet.</NotHere>;
   return (
     <video
