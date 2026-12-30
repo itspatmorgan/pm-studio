@@ -12,6 +12,7 @@ import ArtifactEmbed from '@/platform/app/artifacts/ArtifactEmbed';
 import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
 import { useManifest } from '@/platform/app/data/useManifest';
 import { MermaidDiagram } from '@/platform/app/diagrams/MermaidDiagram';
+import { usePointing } from '@/platform/app/pointing/pointing';
 import { PageScroll } from '@/platform/app/shell/PageScroll';
 import type { SourceAccess } from '@/platform/core/source/access';
 import { markdownSource } from '@/platform/core/source/markdownSource';
@@ -236,6 +237,20 @@ export default function DocumentEditor({
     scroller.addEventListener('scroll', follow, { passive: true });
     return () => scroller.removeEventListener('scroll', follow);
   }, [sections, view]);
+
+  // What's selected, or where the cursor is, by its lines in the file.
+  usePointing(() => {
+    const state = view.current?.state;
+    const at = state?.selection.main;
+    if (!state || !at || (at.empty && !at.from)) return null;
+    const line = (position: number) => state.doc.lineAt(position).number;
+    const words = state.sliceDoc(at.from, at.to);
+    return {
+      lines: at.empty ? `${line(at.from)}` : `${line(at.from)}-${line(at.to)}`,
+      section: sections.findLast(section => section.at <= at.from)?.text,
+      ...(at.empty ? { cursorIn: state.doc.lineAt(at.from).text } : { selectedText: words }),
+    };
+  });
 
   const write = (key: 'title' | 'description', value: string) => {
     const editor = view.current;

@@ -128,3 +128,5 @@ export { useFileStatus } from '../app/extensions.ts';
 export type { FileStatus } from '../app/modules.ts';
 /** Puts an artifact into another file of the same prototype whose type can take it, such as a version onto a canvas. */
 export { placeArtifact } from '../app/data/placeArtifact.ts';
+/** Says what's selected on a page, for an agent that asks what the person means (src/platform/context/pointing.md). */
+export { usePointing } from '../app/pointing/pointing.ts';

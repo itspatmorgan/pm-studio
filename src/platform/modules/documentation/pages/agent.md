@@ -48,6 +48,14 @@ Studio's controls depend on your permissions and enabled modules. Canvas annotat
 
 For local source controls, see [editing source](/documentation/manual/questions#how-do-i-edit-source).
 
+## How do I show my agent what I mean?
+
+Select it, then say "this". In a local studio your agent can read what you have open and selected: words in a document, elements on a canvas, the version of a visual, or the moment a video is paused at.
+
+For one thing on a page or in a view, press **⌘. / Ctrl+.** and click it. An outline shows what you're pointing at until you press **Esc**. Your agent gets its words and the code that makes it.
+
+This works when your agent runs on the same computer as your studio. For one somewhere else, such as in the cloud, press **⌘C / Ctrl+C** while the outline shows, or search for **Copy what I have open and selected**, and paste it into your message.
+
 ## How do I review and refine work?
 
 Try the relevant interaction and states, then explain what needs changing and what should stay. Point to an artifact or annotate a specific element.

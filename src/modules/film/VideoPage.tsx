@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Download01Icon, Undo03Icon, Redo03Icon, SlidersHorizontalIcon } from '@hugeicons/core-free-icons';
 import { Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger, Kbd, Textarea } from '#studio/components';
-import { artifactLabel, canChangePrototype, readSource, useMe } from '#studio/data';
+import { artifactLabel, canChangePrototype, readSource, useMe, usePointing } from '#studio/data';
 import { cn } from '#studio/runtime';
 import { stageChoice, StageHeader, StagePanelButton, StagePanelRoom, stagePill, stageSheet, stageSheetField, StageTip, useSize, useStagePanel } from '#studio/ui';
 import { sameSetting, settingOf } from './dials.ts';
@@ -61,6 +61,18 @@ export default function VideoPage({ proto, item, video, made, finished }: Loaded
   const dials = beside ? panel : { ...panel, open: over, setOpen: setOver };
   const [note, setNote] = useState<OpenNote>();
   const stopped = useStopped(live);
+
+  usePointing(() => {
+    const now = live?.state();
+    if (!now?.ready) return null;
+    const set = now.dials && settingOf(now.dials);
+    return {
+      second: Number(now.at.toFixed(2)),
+      playing: now.playing,
+      version: set && video?.kept.find(kept => sameSetting(set, kept.set))?.name,
+      ...(note && { noteAt: note.at }),
+    };
+  });
 
   const missing = !video || !edit ? 'This video needs the folder of its edit. Open its source to fix it.' : undefined;
   const folder = `prototypes/${proto.contributorKey}/${proto.id}/${edit}`;

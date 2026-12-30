@@ -83,6 +83,15 @@ A document is written on its own page in a local studio: it looks as the reader 
 - **Guidance**: the `write-document` skill, `src/platform/context/maintainers/source.md`, and the Manual's `prototypes.md` and `questions.md`.
 - To settle first: a system's own documents open in it too, and the Manual's chapters don't.
 
+## 9. Pointing
+
+An agent reads what the person has open and selected with `pnpm studio here`, and ⌘. points at one thing on a page or in a view. Documented in `src/platform/context/pointing.md`.
+
+- **The app**: `src/platform/app/pointing/`, shown by `App.tsx`; its entry in `CommandPaletteDialog.tsx`; the shortcut in `artifactShortcuts.ts` and, from inside a view, `protocol.ts` and its test, `main.tsx` and `PreviewHost.tsx` in `src/platform/modules/view/preview/`; `usePointing` in `src/platform/api/data.ts`.
+- **The command**: `studio-here.js` and `studio.js` in `src/platform/node/cli/`, `src/platform/node/lib/running.js` and its test, `src/platform/node/build/vite-pointing-plugin.js`, and `vite.config.ts`.
+- **What each page adds**: `DocumentEditor.tsx` (package 8), `Canvas.tsx` and `agent.ts` in Canvas, and `VisualPage.tsx` in Visuals.
+- **Guidance**: `src/platform/AGENTS.md`, the `use-canvas` skill, and the Manual's `agent.md` and `questions.md`.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

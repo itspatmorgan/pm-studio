@@ -1,3 +1,4 @@
+import pointing from './src/platform/node/build/vite-pointing-plugin.js';
 import artifactRevisions from './src/platform/node/build/vite-artifact-revisions-plugin.js';
 import moduleEntries from './src/platform/node/build/vite-module-entries-plugin.js';
 import resourceDirectoryPlugin from './src/platform/node/build/vite-resource-directory-plugin.js';
@@ -173,6 +174,7 @@ export default defineConfig({
     manifestWatch(),
     covers(),
     settings(),
+    pointing(import.meta.dirname),
     files(),
     buildAssets(),
     spa404(),

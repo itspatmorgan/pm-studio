@@ -1,4 +1,5 @@
 import { validLifecycle, type ArtifactLifecycle } from '../../../core/artifact-lifecycle/index.ts';
+import type { PreviewShortcut } from '../../../app/shell/artifactShortcuts.ts';
 import type { Config, Surface, Target } from './address.ts';
 export { previewUrl, type Config, type Surface, type Target } from './address.ts';
 // Transport validation, not a security sandbox. Same-origin repository code is trusted.
@@ -20,7 +21,7 @@ export type PreviewMessage = Envelope &
     // How much taller the frame would show the whole page (overflow.ts), and how tall the frame was then.
     | { kind: 'overflow'; more: number; height: number }
     | { kind: 'navigate'; href: string; replace: boolean }
-    | { kind: 'shortcut'; action: 'source' | 'grid' | 'palette' | 'navigation' }
+    | { kind: 'shortcut'; action: PreviewShortcut }
   );
 const record = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value));
@@ -86,7 +87,9 @@ export function isPreviewMessage(value: unknown): value is PreviewMessage {
     return [value.more, value.height].every(n => Number.isSafeInteger(n) && Number(n) >= 0);
   if (value.kind === 'navigate') return validHref(value.href) && typeof value.replace === 'boolean';
   if (value.kind === 'shortcut')
-    return typeof value.action === 'string' && ['source', 'grid', 'palette', 'navigation'].includes(value.action);
+    return (
+      typeof value.action === 'string' && ['source', 'grid', 'palette', 'navigation', 'point'].includes(value.action)
+    );
   return (
     value.kind === 'status' &&
     typeof value.state === 'string' &&

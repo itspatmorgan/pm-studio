@@ -19,6 +19,7 @@ Platform knowledge and requirements live in `context/`:
 | Modules and extensions | [Modules and extensions](context/modules.md) |
 | File formats and lifecycle | [File types](context/file-types.md) |
 | Stored format versions | [Format versions](context/formats.md) |
+| What the person has open and selected | [Pointing](context/pointing.md) |
 | Assets and fonts | [Assets and fonts](context/assets.md) |
 | Deployment | [Publishing](context/publishing.md) |
 | Shared diagram rendering | [Diagrams and code formatting](context/diagrams.md) |

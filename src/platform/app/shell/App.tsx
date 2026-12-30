@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { HeadContent, Outlet } from '@tanstack/react-router';
 import MainNav from '@/platform/app/shell/MainNav';
 import { cn } from '#studio/runtime';
@@ -17,6 +17,9 @@ import {
 import NavigationProgress from './NavigationProgress';
 import { FrameContext, useFrameState } from './frame';
 import { useWhere } from './places';
+
+// Pointing something out to an agent is local, so a published studio never loads it.
+const Pointer = import.meta.env.DEV ? lazy(() => import('@/platform/app/pointing/Pointer')) : null;
 
 // The root route's layout: the rail (a top bar on a phone) or the immersive bar, the current page, and the ⌘K palette.
 export default function App() {
@@ -76,6 +79,11 @@ export default function App() {
         </SectionNavContext.Provider>
       </ColorModeContext.Provider>
       <NavigationProgress />
+      {Pointer && (
+        <Suspense fallback={null}>
+          <Pointer />
+        </Suspense>
+      )}
       <Toaster />
     </TooltipProvider>
   );

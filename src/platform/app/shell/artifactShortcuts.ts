@@ -7,14 +7,16 @@ export function artifactShortcut(
   return event.shiftKey ? 'grid' : 'source';
 }
 
-export const shortcutLabel = (action: 'source' | 'grid' | 'save') => {
+export const shortcutLabel = (action: 'source' | 'grid' | 'save' | 'point' | 'copy') => {
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   if (action === 'save') return mac ? '⌘S' : 'Ctrl+S';
   if (action === 'grid') return mac ? "⌘⇧'" : "Ctrl+Shift+'";
+  if (action === 'copy') return mac ? '⌘C' : 'Ctrl+C';
+  if (action === 'point') return mac ? '⌘.' : 'Ctrl+.';
   return mac ? "⌘'" : "Ctrl+'";
 };
 
-export type PreviewShortcut = 'source' | 'grid' | 'palette' | 'navigation';
+export type PreviewShortcut = 'source' | 'grid' | 'palette' | 'navigation' | 'point';
 // Only these existing Studio commands cross the preview document boundary.
 export function previewShortcut(event: Parameters<typeof artifactShortcut>[0]): PreviewShortcut | null {
   const artifact = artifactShortcut(event);
@@ -23,5 +25,6 @@ export function previewShortcut(event: Parameters<typeof artifactShortcut>[0]): 
     return null;
   if (event.key.toLowerCase() === 'k') return 'palette';
   if (event.key === ';') return 'navigation';
+  if (event.key === '.') return 'point';
   return null;
 }

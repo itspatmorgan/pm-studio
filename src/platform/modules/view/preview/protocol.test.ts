@@ -93,7 +93,7 @@ test('protocol accepts only declared operations and bounded payloads', () => {
     assert.equal(validHref(href), false);
     assert.equal(isPreviewMessage({ ...envelope, kind: 'navigate', href, replace: false }), false);
   }
-  for (const action of ['source', 'grid', 'palette', 'navigation'])
+  for (const action of ['source', 'grid', 'palette', 'navigation', 'point'])
     assert.equal(isPreviewMessage({ ...envelope, kind: 'shortcut', action }), true);
   assert.equal(isPreviewMessage({ ...envelope, kind: 'shortcut', action: 'save' }), false);
   assert.equal(isPreviewMessage({ ...envelope, kind: 'shortcut', action: new String('source') }), false);

@@ -37,7 +37,15 @@ import {
   ViewIcon,
 } from '@hugeicons/core-free-icons';
 import type { Artifact, Prototype } from '#studio/data';
-import { artifactLabel, callModule, canChangePrototype, contribution, useManifest, useMe } from '#studio/data';
+import {
+  artifactLabel,
+  callModule,
+  canChangePrototype,
+  contribution,
+  useManifest,
+  useMe,
+  usePointing,
+} from '#studio/data';
 import { cn } from '#studio/runtime';
 import {
   STAGE_TOOLBAR,
@@ -1182,6 +1190,15 @@ function VisualDetail({
   // DialKit's build lists the views that use it; Tune shows only for a version that has dials.
   const dials = contribution<{ views: string[] }>(manifest, 'dialkit');
   const tunable = Boolean(editable && dials?.views.includes(`${prototypeDir(prototype.id)}/${current.path}`));
+  usePointing(() => ({
+    file: `${prototypeDir(prototype.id)}/${current.path}`,
+    type: 'visual',
+    version: versionName(current),
+    format: atFor(current),
+    ...(comparing && {
+      comparedWith: { version: versionName(pinned!), file: `${prototypeDir(prototype.id)}/${pinned!.path}` },
+    }),
+  }));
   const comparing = Boolean(pinned && pinned.studioId !== current.studioId);
   const shown = comparing ? [pinned!, current] : [current];
   // Room for the ← → buttons beside the visual.
