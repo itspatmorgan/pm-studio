@@ -78,6 +78,8 @@ async function open({ dir, folder, html, size, scale, footage, tracks, stills }:
       return [i, still ? { still: `/still/${i}.jpg`, drawing: still.drawing } : { take, from }];
     }),
   );
+  // What the edit itself loads from the network, which is all that's fetched for it.
+  const scripts = html.split(CDN).slice(1).map(after => /^[\w@./-]*/.exec(after)![0]);
   const failed: Error[] = [];
   // They arrive a few at once, so each waits for the one before it.
   const taken: Promise<void>[] = [];
@@ -101,7 +103,8 @@ async function open({ dir, folder, html, size, scale, footage, tracks, stills }:
         return send('', 'text/plain');
       }
       if (at === '/') return send(onCanvas(html).replaceAll(CDN, '/cdn/'), 'text/html');
-      if (at.startsWith('/cdn/')) return send(await fromCdn(at.slice(5)), 'text/javascript');
+      const script = scripts.find(each => at === `/cdn/${each}`);
+      if (script) return send(await fromCdn(script), 'text/javascript');
       const [, take, kind] = /^\/take\/([\w-]+)\.(json|h264)$/.exec(at) ?? [];
       if (kind === 'json') return send(JSON.stringify({ fps: tracks[take].fps, drawings: drawings(tracks[take], size) }), TYPES['.json']);
       if (kind) {
