@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { answerLive, liveEdit } from './node/live.ts';
@@ -6,6 +7,23 @@ import { answerLive, liveEdit } from './node/live.ts';
 // footage, so there's nothing for it there.
 export default function film(): Plugin[] {
   return [
+    {
+      // A film for the published site (loader.ts): its file, with its finished version and still. Asked for by the film's own file, so an
+      // archived film's stay out with it.
+      name: 'studio-film-finished',
+      apply: 'build',
+      load(id) {
+        const [file, query] = id.split('?') as [string, string?];
+        if (query !== 'film') return null;
+        const prototype = /^.*\/prototypes\/[^/]+\/[^/]+/.exec(file.split(path.sep).join('/'))?.[0];
+        const finished = (kind: string) => path.posix.join(prototype ?? '', 'hosted-media/films', `${path.basename(file, '.otio')}.${kind}`);
+        const imports = Object.entries({ src: finished('mp4'), still: finished('jpg') }).filter(([, at]) => prototype && fs.existsSync(at));
+        return [
+          ...imports.map(([name, at]) => `import ${name} from ${JSON.stringify(`${at}?url`)};`),
+          `export default { source: ${JSON.stringify(fs.readFileSync(file, 'utf8'))}, ${imports.map(([name]) => name).join(', ')} };`,
+        ].join('\n');
+      },
+    },
     {
       name: 'studio-film-live',
       apply: 'serve',

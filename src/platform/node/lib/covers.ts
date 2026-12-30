@@ -63,6 +63,7 @@ const imagesIn = (text: string, source: string, dir: string) =>
  * among them (ItemCover), each at its first screen's width, cropped to the card's shape.
  * - A view is drawn as the app embeds it. A file that is a page of its own (a document, a canvas) is pictured as that page,
  *   alone, and follows the file and the artifacts and images it names.
+ * - One that draws itself on its card (FileTypeSpec.card) needs none.
  * - A plain file has only its type's icon, and a view whose design system is gone can't be drawn until it's rebuilt.
  * - The files of a folder that is one artifact (ModuleSpec.folderArtifact) are pictured by its module, besides a cover. */
 export function pictureRequests(entry: PrototypeEntry, dir: string, aspect = 16 / 10): CoverRequest[] {
@@ -76,7 +77,7 @@ export function pictureRequests(entry: PrototypeEntry, dir: string, aspect = 16 
         (!entry.systemMissing && itemCoverRequest(entry, { path: file, studioId }, { ...size, inputs: [source] })) || []
       );
     const spec = (FILE_TYPES as Record<string, FileTypeSpec>)[fileType];
-    if (!spec || spec.fallback) return [];
+    if (!spec || spec.fallback || spec.card === 'embed') return [];
     const text = fs.readFileSync(source, 'utf8');
     // A canvas names an artifact by its permanent ID, and a document may name one by its file.
     const named = entry.artifacts.filter(

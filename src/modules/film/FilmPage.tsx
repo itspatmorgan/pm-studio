@@ -4,7 +4,7 @@
 // It's built like a visual's page (#studio/ui, Stage), so the two read as a family.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Add01Icon, Undo03Icon, Redo03Icon, SlidersHorizontalIcon } from '@hugeicons/core-free-icons';
+import { Add01Icon, Download01Icon, Undo03Icon, Redo03Icon, SlidersHorizontalIcon } from '@hugeicons/core-free-icons';
 import { Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger, Kbd, Textarea } from '#studio/components';
 import { artifactLabel, canChangePrototype, readSource, useMe } from '#studio/data';
 import { cn } from '#studio/runtime';
@@ -14,7 +14,7 @@ import { Directing } from './directing.ts';
 import { editAt, parseFilm } from './film.ts';
 import { FilmDials } from './FilmDials';
 import { FilmStage, type Live, useLive } from './FilmStage';
-import type { LoadedFilm } from './load';
+import type { Finished, LoadedFilm } from './load';
 import { FilmTimeline } from './FilmTimeline';
 
 const FRAME = 1 / 30;
@@ -27,7 +27,7 @@ const PILL = 28;
 const BESIDE = 860;
 const DIALS = { side: 'right' as const, initial: 288, min: 220, max: 480, share: 0.8 };
 
-export default function FilmPage({ proto, item, film }: LoadedFilm) {
+export default function FilmPage({ proto, item, film, finished }: LoadedFilm) {
   const me = useMe();
   const [live, setLive] = useState<Live | null>(null);
   const [directing, setDirecting] = useState<Directing | null>(null);
@@ -59,20 +59,23 @@ export default function FilmPage({ proto, item, film }: LoadedFilm) {
   const [over, setOver] = useState(false);
   const dials = beside ? panel : { ...panel, open: over, setOpen: setOver };
   const [note, setNote] = useState<OpenNote>();
+  const stopped = useStopped(live);
 
-  const missing = !film || !edit ? 'This film needs the folder of its edit. Open its source to fix it.' : !import.meta.env.DEV ? 'This film plays from its footage, in the studio on the computer that has it.' : undefined;
+  const missing = !film || !edit ? 'This film needs the folder of its edit. Open its source to fix it.' : undefined;
+  const folder = `prototypes/${proto.contributorKey}/${proto.id}/${edit}`;
   const size = SIZES[edit?.split('/').at(-1) ?? 'wide']!;
   const editable = canChangePrototype(proto, me);
-  const desk = live && directing ? { live, directing, editable, note, onNote: setNote } : undefined;
+  const desk = live && directing && !stopped ? { live, directing, editable, note, onNote: setNote } : undefined;
   return (
     <main ref={page} data-full-bleed='' className='flex min-h-0 min-w-0 flex-1 flex-col'>
       <div className='relative flex min-h-0 flex-1'>
         <div className='flex min-w-0 flex-1 flex-col'>
           <StageHeader title={title} about={<About size={size} desk={desk} />} beside={desk && <Versions {...desk} />}>
             {desk && <Steps {...desk} />}
+            {import.meta.env.DEV && edit && <Download file={`${import.meta.env.BASE_URL}__film/${folder}/finished.mp4`} name={`${title}.mp4`} />}
             {desk && <StagePanelRoom needed={!beside || !panel.open} />}
           </StageHeader>
-          {missing ? <Said>{missing}</Said> : <Stage size={size} folder={`prototypes/${proto.contributorKey}/${proto.id}/${edit}`} title={title} onLive={setLive} desk={desk} />}
+          {missing ? <Said>{missing}</Said> : <Stage size={size} folder={folder} title={title} finished={finished} stopped={stopped} onLive={setLive} desk={desk} />}
         </div>
         {desk && <FilmDials {...desk} panel={dials} over={!beside} />}
         {desk && <StagePanelButton panel={dials} label='Dials' icon={SlidersHorizontalIcon} />}
@@ -198,22 +201,54 @@ function Keys({ live, directing, editable }: Desk) {
   return null;
 }
 
-/** The film as large as the room left for it, in its own shape. */
-function Stage({ size, folder, title, onLive, desk }: { size: { width: number; height: number }; folder: string; title: string; onLive(live: Live | null): void; desk?: Desk }) {
+/** Why the film can't be played from its script, such as footage that isn't on this computer. */
+const useStopped = (live: Live | null) =>
+  useSyncExternalStore(live?.subscribe ?? NOTHING, () => {
+    const now = live?.state();
+    return now && !now.ready ? now.problem : undefined;
+  });
+const NOTHING = () => () => {};
+
+/** The finished film at full size, or the copy everyone has where it wasn't made. */
+function Download({ file, name }: { file: string; name: string }) {
+  return (
+    <StageTip label='Download the finished film'>
+      <Button variant='ghost' size='icon-sm' aria-label='Download the finished film' nativeButton={false} render={<a href={file} download={name} />}>
+        <HugeiconsIcon icon={Download01Icon} />
+      </Button>
+    </StageTip>
+  );
+}
+
+/** The film as large as the room left for it, in its own shape. It plays from its script, or where it can't, as it was last finished. */
+function Stage({ size, folder, title, finished, stopped, onLive, desk }: { size: { width: number; height: number }; folder: string; title: string; finished: Finished; stopped?: string; onLive(live: Live | null): void; desk?: Desk }) {
   const [stage, room] = useSize<HTMLDivElement>();
   const scale = Math.max(0, Math.min((room.width - PAD_X * 2) / size.width, (room.height - PAD_Y * 2 - PILL) / size.height));
   return (
     <div ref={stage} className='relative flex min-h-[200px] flex-1 items-center justify-center' style={{ paddingBottom: PILL }}>
       <div className='relative shrink-0 overflow-hidden rounded-lg bg-muted/50 ring-1 ring-foreground/[0.07]' style={{ width: size.width * scale, height: size.height * scale }}>
-        {room.width > 0 && <FilmStage key={folder} folder={folder} label={title} onLive={onLive} />}
+        {import.meta.env.DEV && room.width > 0 && <FilmStage key={folder} folder={folder} label={title} onLive={onLive} />}
         {desk && <Opening {...desk} />}
+        {(stopped || !import.meta.env.DEV) && <LastFinished {...finished} title={title} why={stopped} />}
       </div>
+      {stopped && <p className='absolute inset-x-6 bottom-4 truncate text-center text-xs text-muted-foreground'>The finished film. {stopped}</p>}
       {desk && <NotePill {...desk} />}
     </div>
   );
 }
 
-/** Until there's a picture, why there isn't. */
+function LastFinished({ src, still, title, why }: Finished & { title: string; why?: string }) {
+  const [gone, setGone] = useState(!src);
+  if (gone)
+    return (
+      <div className='absolute inset-0 grid bg-background'>
+        <Said>{why ?? 'This film isn’t finished yet.'}</Said>
+      </div>
+    );
+  return <video className='absolute inset-0 size-full bg-background object-cover' src={src} poster={still} aria-label={title} controls playsInline preload='metadata' onError={() => setGone(true)} />;
+}
+
+/** Until there's a picture, that it's on its way, and once there is, what's wrong with how it's set. */
 function Opening({ live }: Desk) {
   const ready = useLive(live, state => state.ready);
   const problem = useLive(live, state => state.problem);
@@ -221,7 +256,7 @@ function Opening({ live }: Desk) {
   if (ready) return <p role='alert' className='absolute inset-x-3 bottom-3 w-fit rounded-md bg-background px-2.5 py-1.5 text-xs text-destructive shadow-sm'>{problem}</p>;
   return (
     <div className='absolute inset-0 grid bg-background'>
-      <Said>{problem ?? 'Opening the film…'}</Said>
+      <Said>Opening the film…</Said>
     </div>
   );
 }

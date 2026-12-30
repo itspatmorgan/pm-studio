@@ -1,17 +1,25 @@
 {
   "OTIO_SCHEMA": "Timeline.1",
-  "name": "Happy surprise",
+  "name": "Hook",
   "metadata": {
     "studio": {
-      "id": "pzxgdr51b7e4q98v",
-      "edit": "../films/_film/thread/04-happy-surprise/wide",
+      "id": "tc1nwnzbbmxnk2ec",
+      "edit": "_film/thread/01-hook/wide",
       "kept": [
         {
-          "name": "v02",
+          "name": "v04",
           "set": {
-            "code": 2,
-            "painted": 2,
-            "house": 4.2
+            "pull": {
+              "at": 0.4,
+              "for": 3.4
+            },
+            "fade": {
+              "at": 1.45,
+              "for": 0.7
+            },
+            "settle": 0.72,
+            "sooner": 0,
+            "length": 10
           }
         }
       ]
@@ -28,31 +36,7 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "tile",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 209
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 120
-              }
-            },
-            "media_references": {
-              "DEFAULT_MEDIA": {
-                "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "tile/clean.mp4"
-              }
-            },
-            "active_media_reference_key": "DEFAULT_MEDIA"
-          },
-          {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "tile-1755",
+            "name": "pull",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
@@ -63,37 +47,44 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 120
+                "value": 600
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "prototype/hosted-media/pictures/tile-1755.jpg"
+                "target_url": "pull/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
-          },
+          }
+        ]
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Audio 2",
+        "kind": "Audio",
+        "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "street-1755",
+            "name": "desk",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 0
+                "value": 1026
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 252
+                "value": 600
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "prototype/hosted-media/pictures/street-1755.jpg"
+                "target_url": "desk/sound.wav"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"

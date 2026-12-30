@@ -3,17 +3,16 @@
 Films prototypes and Studio pages from a script, for reels, posts and page recordings. Nobody presses record: a take says
 what to do, and the page's clock is moved on a frame at a time, so every frame is drawn however slow the machine is.
 
-A film belongs to a prototype, so its script lives there, in a `_film/` folder beside the visual people watch:
+A film belongs to a prototype, so its script lives there, in a `_film/` folder beside the film people open:
 
 ```
 src/prototypes/<person>/<prototype>/
-  films/hero/
-    v01.tsx, v02.tsx            its versions, as Visuals shows them
+  films/hero.otio               the film, as the studio lists and opens it
   films/_film/hero/             how it's made
     street.take.ts              what to film
     wide/index.html             the edit, one folder for each shape
-    rounds.json                 what each version was made from, written by pnpm film
-  hosted-media/films/hero-v02.mp4
+    rounds.json                 what each finished version was made from, written by pnpm film
+  hosted-media/films/hero.mp4   the finished film, with hero.jpg, its still
 ```
 
 A folder that starts with an underscore isn't listed in the studio, and goes wherever its prototype goes when it's renamed, moved or duplicated.
@@ -88,11 +87,14 @@ pnpm film ada/launch/films/hero --new --shape screen
 pnpm film ada/launch/films/hero --board
 ```
 
-`--new` starts one: a take and an edit to fill in, in the look of the design system that has one. Takes are filmed a few at a time, and each film is put together as soon as its own are done, so make several films with one command rather than several at once.
+`--new` starts one: its file, and a take and an edit to fill in, in the look of the design system that has one. Takes are filmed a few at a time, and each film is put together as soon as its own are done, so make several films with one command rather than several at once.
 
-- **A version is a round to review**: the storyboard, the rough cut, the final cut, then revisions of it. `--add` makes a stage the film's next version, with its file, its view and its line in `rounds.json`. It holds only what a review needs.
-  `--note "…"` keeps the gist of what they said about the round before with that round, as its direction, so anyone looking back sees why the next one is different. It prints the new version's link.
-- **The finished film is its export.** A final cut's version is at the web's size; the full one stays in the cutting room, and [Export](#exporting-a-film) works from that.
+- **A film is one artifact**, `films/hero.otio`, which `--new` starts. It plays live from its script ([Directing a film as it plays](#directing-a-film-as-it-plays)), so its pace is settled there, with nothing rendered.
+- **`--final --add` finishes it.** The finished film goes in `hosted-media/films/hero.mp4`, with its still beside it. The film's card, its page where the footage isn't, the thread it's in and the published studio all play that one.
+  How the dials were set is kept as the film's next version, such as v04, and `rounds.json` has what each round was made from.
+  `--note "…"` keeps the gist of what they said about the round before, so anyone looking back sees why the next one is different.
+- **Only the current finished film is online,** at the web's size. Every finished version's full-size cut stays in the cutting room, and Download on the film's page hands over the current one.
+- **A film made before films were artifacts** has no `.otio` file. Its versions are a visual's, one for each stage it was added at, and `--add` makes the next one. Give it a film file when it's next worked on.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
 - **Only what changed is done again**: a take whose script, or a script it imports (from its own film or another), isn't what
@@ -113,25 +115,25 @@ pnpm film ada/launch/films/hero --board
 ### A set of films
 
 Films cut from the same takes, such as a thread's clips, share one script, with a folder for each: `films/_film/thread/03-wall/wide/index.html`. A take several of them use is filmed once.
-Each is still a film of its own, so each is a visual, named without its number, with its rounds as versions:
+Each is still a film of its own, named without its number:
 
 ```
 films/
-  wall/v01.tsx, v02.tsx         one film's versions
-  tile/v01.tsx
   thread.tsx                    where they're going, as a view
+  wall.otio                     one film
+  tile.otio
   _film/thread/                 the takes, and a folder for each film: 03-wall, 04-tile
 ```
 
 ```sh
-pnpm film ada/launch/films/thread --rough --add
-pnpm film ada/launch/films/thread --rough --add --cut 03,04 --note "03: Only the tile's sounds" --note "04: End on the house by itself"
+pnpm film ada/launch/films/thread --rough --cut 03
+pnpm film ada/launch/films/thread --final --add --cut 03,04 --note "03: Only the tile's sounds" --note "04: End on the house by itself"
 pnpm film ada/launch/films/thread --status
 ```
 
-`--add` makes each film's next version, and gives a new film its place after the one before it. `--status` says where each stands: its newest version, whether it's picked, anything asked for next, whether its script has changed since, and its link.
+`--status` says where each stands: its finished version, what's been said about it, whether its script has changed since, and its link.
 
-What the set is for, such as the thread or the page the films go on, is an ordinary view beside them, built in the prototype, so they're judged where they'll be seen. It plays each film's pick, or its newest that isn't rejected,
+What the set is for, such as the thread or the page the films go on, is an ordinary view beside them, built in the prototype, so they're judged where they'll be seen. It plays each film's finished version from `hosted-media/films/`,
 and gives a film its `src` only once it's scrolled near, since a page of films otherwise downloads them all. `src/prototypes/patrick/rua-dos-azulejos/films/thread.tsx` is one to copy.
 
 ### A round of notes
@@ -140,14 +142,14 @@ Feedback usually comes in chat, about several films at once, while someone watch
 
 1. **Split it** into a note for each film, and start from `--status`.
 2. **Change the scripts.** Draw a new or changed take with `--board` first: a picture takes seconds, and filming it to find the wrong zoom takes minutes.
-3. **Make them together**, in one command with a `--note` for each: `--rough` if the pace changed, then `--final --add`. Run a final in the background, since it takes minutes.
+3. **Settle the pace live**, then finish them together, in one command with a `--note` for each: `--final --add`. Run a final in the background, since it takes minutes.
 4. **Look** at the sheets, the opening's first, and listen to any sound that changed.
 5. **Answer with links**, film by film, saying what changed since the round they saw. A film that shows another one, such as a look around the studio, is out of date when that one changes: make it last.
 
 ### Directing a film as it plays
 
 A film can be an artifact of its prototype, `<name>.otio`. Opened in a local studio, it plays from its edit and its footage, with nothing rendered (`live.js`): a change to the edit, by hand on
-the page or in its files, shows in a moment. So settle the pace here, and make the finished film with `--final` once it's right.
+the page or in its files, shows in a moment. So settle the pace here, and finish it with `--final --add` once it's right. Anywhere else, such as on another computer or online, its page plays the finished film.
 
 - **The file is [OpenTimelineIO](https://opentimelineio.readthedocs.io)**, the open format editors exchange cuts in (`film.ts`). Its clips are the cut, written from the edit each time it's set, and its markers are the
   notes. What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, and `kept`, the ways of setting it kept to compare. Another editor opens the cut, sound and notes, but not
@@ -164,7 +166,7 @@ the page or in its files, shows in a moment. So settle the pace here, and make t
 - **A film cut from one recording** has `start` and `end`, where in it the film begins and ends: `data-from="empty+{start}" data-duration="{end-start}"`. Then no way of setting it runs past what was filmed.
 - **A move inside a shot** is a stretch with `in`, the shot's id, and its times are from that shot's start: `data-view-over="{roof}"`. It goes where the shot goes. A sound does the same with `data-in`, or `data-through` and `data-past`.
 - **Give a dial only the room it has.** `max` is what the footage allows, and `min` leaves time for the fades either side. Its first value is what the film is now, so turning a finished film into a live one changes nothing.
-- **The file can be anywhere in the prototype**, such as a folder of its own beside the finished visuals: `edit` may start with `../`.
+- **The file can be anywhere in the prototype**: `edit` may start with `../`. Two films can't share a name, since that's what the finished one is called.
 - **A note** is written under the film, about the moment that's showing, and then lives on the timeline: open it there to read, change or remove it. `--status` lists them. Once one is answered, take its marker out of the file.
 - It plays small copies of the footage (`small.mp4`, beside each take's `clean.mp4`), made the first time. The finished film never uses them.
 
@@ -255,8 +257,8 @@ both: it can't be told from what was rendered, at under half the size.
 
 ### Exporting a film
 
-A final cut is exported from its version, as any visual is: Download, or Save to cloud. `exports.ts` offers a video or a still, at full size or for the web
-(1600 pixels on its longer side, about a quarter of the weight), in light and dark.
+Download on a film's page hands over the finished film at full size. A film whose versions are a visual is exported from its version, as any visual is: Download, or Save to cloud. There, `exports.ts` offers a video or a still, at full size or for the web
+(1600 pixels on its longer side, about a quarter of the weight), in light and dark. The Exports page lists what's been saved of either, and says when a film has been finished again since.
 
 - It works from the full-size cut that was approved, named in `rounds.json`. Nothing is filmed again to export it.
 - Dark is filmed the first time it's asked for, in about five minutes, and can be watched in the dialog before it's saved. `--final --as v03 --dark` does the same.
@@ -267,34 +269,24 @@ A final cut is exported from its version, as any visual is: Download, or Save to
 | What | Where | Kept |
 | --- | --- | --- |
 | Takes and edits | `_film/`, in the prototype | In Git, as they're text |
-| How an edit is set, and a film to direct | `dials.json` beside the edit, and `<name>.otio` in the prototype | In Git |
+| The film, and how its edit is set | `<name>.otio` in the prototype, and `dials.json` beside the edit | In Git |
 | Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<film>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second film in two shapes) |
 | Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved film can't be made again exactly, so export the one that's picked |
-| The current version, 1600 pixels wide | `hosted-media/films/`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
-| Earlier versions | There too | On the computer that made them, where they still play. Everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
-| The finished film, full size | The version's [export](#exporting-a-film) | What gets posted or put on a page. Only the picked version needs one |
+| The finished film, 1600 pixels wide | `hosted-media/films/<name>.mp4`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
+| Earlier versions | Their full-size cuts, in `renders/` | On the computer that made them. A visual's are in `hosted-media/films/` there, and everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
 
 With Cutting room off, the middle two go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
 
-`--add` puts a stage's result in its prototype as the next version, with its still beside it:
-
-```sh
-pnpm film patrick/design-studio/films/visuals --rough --shape screen --add
-```
-
-It puts the cut at `hosted-media/films/visuals-v02.mp4`, or the storyboard at `visuals-v02.json` with its pictures inside, and writes
-`films/visuals/v02.tsx` to show it. The view's first line says which command made it, so its next version is filmed rather than copied. `--as v02 --to visuals-v02` does the same without the view, for one you've written. With
-[Media](../../platform/modules/media/README.md) on, the dev server uploads it, so everyone has it and the published studio plays it.
+`--as v02 --to visuals-v02` puts a round in `hosted-media/films/` under a name of your own, for a view you've written: a cut, or a storyboard with its pictures inside. With
+[Media](../../platform/modules/media/README.md) on, the dev server uploads what's there, so everyone has it and the published studio plays it.
 The library, `@module/film`, has what draws them: `Film` (silent, looping, still for anyone who asked for less motion, with the
 player's controls on hover) and `Storyboard` (every shot on one sheet, each opening large). Both take the file's address and the size to
-lay it out at. Each stage is a version of one visual of the type Reel or Demo clip, which are skills in UADS (`src/systems/uads/skills/`).
+lay it out at.
 
 When a round of films is done, close it the same way each time:
 
 1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from its exports.
-2. **Keep the current version online, and earlier ones here.** The dev server does this as versions are added, picked and rejected. `pnpm media drafts`
-   lists what an older round left in the cloud; ask before `--apply`. To show how a film got there, put `online: true` on the versions worth playing.
-   Never delete an earlier version's file here: it's the only copy.
+2. **Keep every cut in the cutting room.** Never delete an earlier version's file: it's the only copy.
 3. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
 4. **Learn from it.** Read back every note on its rounds, and everything done by hand or twice. What a script can catch becomes a check in `timeline.ts`,
    with a test; what a command can do becomes part of it; what takes judgment goes under [What we've learned](#what-weve-learned), or in the Reel type if it's about composing. Change what's there before adding to it.

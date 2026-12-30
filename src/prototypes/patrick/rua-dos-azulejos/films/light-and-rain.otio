@@ -1,16 +1,16 @@
 {
   "OTIO_SCHEMA": "Timeline.1",
-  "name": "Look around",
+  "name": "Light and rain",
   "metadata": {
     "studio": {
-      "id": "abfrnx8zxg9545xd",
-      "edit": "../films/_film/thread/12-look-around/wide",
+      "id": "1rfjz9k7z1r3nm5r",
+      "edit": "_film/thread/07-light-and-rain/wide",
       "kept": [
         {
-          "name": "v01",
+          "name": "v02",
           "set": {
             "start": 0,
-            "end": 21
+            "end": 14.2
           }
         }
       ]
@@ -27,24 +27,24 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "browse",
+            "name": "canvas",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 2
+                "value": 0
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 1260
+                "value": 852
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "browse/clean.mp4"
+                "target_url": "canvas/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"

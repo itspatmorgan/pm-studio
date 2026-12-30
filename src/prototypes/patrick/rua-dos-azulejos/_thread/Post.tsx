@@ -2,7 +2,7 @@
 import { Link } from '@module/prototypes';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { Icon } from '@/systems/material/components/icon';
-import type { FilmVersion } from './films';
+import type { FinishedFilm } from './films';
 import type { Status } from './posts';
 import styles from './Thread.module.css';
 import { LIMIT, postLength, postParts } from './words';
@@ -19,7 +19,7 @@ export function Post({ id, by, words, status, film, sound, onSound, onPress, onW
   by: Author;
   words: string;
   status?: Status;
-  film?: FilmVersion;
+  film?: FinishedFilm;
   sound: boolean;
   onSound(on: boolean): void;
   onPress(film: HTMLVideoElement): void;
@@ -125,7 +125,7 @@ function Words({ words, label, editable, onChange }: { words: string; label: str
   );
 }
 
-function Clip({ film, sound, onSound, onPress }: { film: FilmVersion; sound: boolean; onSound(on: boolean): void; onPress(film: HTMLVideoElement): void }) {
+function Clip({ film, sound, onSound, onPress }: { film: FinishedFilm; sound: boolean; onSound(on: boolean): void; onPress(film: HTMLVideoElement): void }) {
   const [left, setLeft] = useState(0);
   const say = (film: HTMLVideoElement) => setLeft(Math.max(0, film.duration - film.currentTime || 0));
   return (

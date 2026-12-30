@@ -1,20 +1,16 @@
 {
   "OTIO_SCHEMA": "Timeline.1",
-  "name": "One shot",
+  "name": "Try it",
   "metadata": {
     "studio": {
-      "id": "acbxmsfgx046pt1h",
-      "edit": "../films/_film/thread/02-one-shot/wide",
+      "id": "vhft0aycntmgzzbh",
+      "edit": "_film/thread/11-try-it/wide",
       "kept": [
         {
           "name": "v01",
           "set": {
             "start": 0,
-            "end": 10.4,
-            "back": {
-              "at": 0,
-              "for": 10.4
-            }
+            "end": 10.4
           }
         }
       ]
@@ -31,7 +27,38 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "brush",
+            "name": "try",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 1
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 624
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "try/clean.mp4"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          }
+        ]
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Audio 2",
+        "kind": "Audio",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "sound-day",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
@@ -48,7 +75,7 @@
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "brush/clean.mp4"
+                "target_url": "sound-day/sound.wav"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"

@@ -11,7 +11,8 @@ import { assemble, type Board, storyboard, undrawn } from './board.ts';
 import { compose, ran } from './compose.ts';
 import { cutsSheet } from './cut.ts';
 import { type AsOf, type Edit, editsIn, editsOf, notesFor, visualOf } from './edits.ts';
-import { recordRound, scriptHash, type Stage } from './rounds.ts';
+import { filmFileOf, keepVersion } from './films.ts';
+import { readRounds, recordRound, roundsOf, scriptHash, type Stage, versionAfter } from './rounds.ts';
 import { readEdit, takeHash } from './scripts.ts';
 import { startFilm } from './start.ts';
 import { linkOf, placeInOrder, statusOf } from './status.ts';
@@ -30,11 +31,12 @@ const HELP = `pnpm film <film> <stage>
   --clear                deletes its footage and the sheets to look over, once the film is done. Making it again films every take
   --status               where each film stands: its newest version, whether it's picked, what they've asked for, and its link
   --captions             prints what a page says beside the film, and when, from the edit's data-caption
-  --new                  starts a film: a take and an edit to fill in, for the shapes named
+  --new                  starts a film: its file, a take and an edit to fill in, for the shapes named
 
   --dark                 with any stage: the same film in dark, beside the light one, to look at. It isn't a version: a final one is what Export uses
-  --add                  makes it the film's next version, for review: its file, its record and its view (one shape at a time). In a set, each film is a visual of its own
-  --note "…"             with --add: the gist of what they said about the round before, kept with it as its direction. For several films
+  --add                  with --final: makes it the film's finished version, which its page, the thread it's in and the published studio play (one shape at a time).
+                         A film with no .otio file gets each stage as a version of a visual instead
+  --note "…"             with --add: the gist of what they said about the round before, kept with it. For several films
                          at once, one each, by how its name starts: --note "03: Only the tile's sounds" --note "08: Hear the guitar too"
   --as v02               keeps this round under its own name, so the ones before it stay: <shape>-board-v02.json
   --to hero-v02          also puts what it made in its prototype's hosted-media/films/, under that name: a final cut at the web's size. One shape at a time
@@ -169,7 +171,7 @@ const tracksProblems = (tracks: Record<string, Track>) => Object.entries(tracks)
 
 /** Puts a round in its prototype's hosted-media/films/, where a view imports it, and records what it was made from. A storyboard takes
  *  its pictures in with it. A final cut goes at the web's size, since that's all a review needs: Export works from the full one. */
-async function place(dir: string, made: string, stage: Stage, { shape, at, cut, name: of, file: edit }: Edit, name: string) {
+async function place(dir: string, made: string, stage: Stage, { shape, at, cut, name: of, file: edit }: Edit, name: string, round = name) {
   const { prototype } = filmOfFolder(dir);
   const folder = path.join(ROOT, 'src', 'prototypes', prototype, 'hosted-media', 'films');
   const file = path.join(folder, `${name}${path.extname(made)}`);
@@ -182,14 +184,30 @@ async function place(dir: string, made: string, stage: Stage, { shape, at, cut, 
   } else if (stage === 'final cut') await ran('ffmpeg', ['-v', 'error', '-y', '-i', made, ...toWeb(webSize(SHAPES[shape])), file]);
   else fs.copyFileSync(made, file);
   if (file.endsWith('.mp4')) await stillOf(file, summaryOf(readEdit(edit)).still);
-  recordRound(dir, name, { stage, shape, ...(cut && { of }), script: scriptHash(dir, at), ...(stage === 'final cut' && { cut: path.basename(made) }) });
+  recordRound(dir, round, { stage, shape, ...(cut && { of }), script: scriptHash(dir, at), ...(stage === 'final cut' && { cut: path.basename(made) }) });
   console.log(`${here(file)}, ${size(file)}.`);
 }
 
-/** The version after a film's newest, such as v04. */
-function nextVersion(visual: string) {
-  const taken = fs.existsSync(visual) ? fs.readdirSync(visual).map(name => Number(/^v(\d+)\.tsx$/.exec(name)?.[1] ?? 0)) : [];
-  return `v${String(Math.max(0, ...taken) + 1).padStart(2, '0')}`;
+/** What an edit's next version is called. */
+function nextVersion(dir: string, edit: Edit) {
+  const film = filmFileOf(dir, edit);
+  if (film) return versionAfter(roundsOf(readRounds(dir), film.name)[0]?.version);
+  const visual = visualOf(dir, edit);
+  const taken = fs.existsSync(visual) ? fs.readdirSync(visual).filter(name => /^v\d+\.tsx$/.test(name)).sort() : [];
+  return versionAfter(taken.at(-1)?.slice(0, -4));
+}
+
+/** Makes this the film's finished version, which its page and the views beside it play. The one before stays in the cutting room. */
+async function finish(dir: string, edit: Edit, film: NonNullable<ReturnType<typeof filmFileOf>>, version: string, made: string, { note, url }: { note?: string; url: string }) {
+  const rounds = readRounds(dir);
+  const [before] = roundsOf(rounds, film.name);
+  if (note && before) {
+    const { version: was, ...round } = before;
+    recordRound(dir, `${film.name}-${was}`, { ...round, note: [round.note, note].filter(Boolean).join(' ') });
+  }
+  await place(dir, made, 'final cut', edit, film.name, `${film.name}-${version}`);
+  keepVersion(film.file, edit, version);
+  console.log(`Watch it: ${(await linkOf(film.file, url)) ?? `${here(film.file)}, once a studio is running to give it its address`}`);
 }
 
 /** Adds the version people review a round on. It's left in the running: picking it is theirs. */
@@ -251,13 +269,14 @@ export async function makeFilm(args: string[]) {
     if (values.note && !values.add) throw new Error('--note goes with --add: it’s kept with the round before the one being added.');
     if (values.add) {
       if (values.as || values.to || values.clear || new Set(edits.map(edit => visualOf(dir, edit))).size !== edits.length) throw new Error('--add names the round itself, one shape at a time: leave out --as and --to, and name the shape with --shape.');
+      if (!values.final && edits.some(edit => filmFileOf(dir, edit))) throw new Error('This film plays live, so a storyboard or a rough cut isn’t a version of it: leave out --add, or finish it with --final --add.');
     }
     if (values.to) {
       if (!/^[a-z0-9][\w-]*$/.test(values.to)) throw new Error('--to is a name for the file, such as hero-v02. It goes in the film’s own prototype.');
       if (values.clear || edits.length !== 1) throw new Error('--to puts one shape in a prototype: name it with --shape.');
     }
     const refilm = values.refilm?.split(',') ?? [];
-    const versions = new Map(values.add ? edits.map(edit => [edit.name, nextVersion(visualOf(dir, edit))]) : []);
+    const versions = new Map(values.add ? edits.map(edit => [edit.name, nextVersion(dir, edit)]) : []);
     // Said now, not once it's been filmed.
     const notes = notesFor(edits, values.note ?? []);
     for (const name of notes.keys()) if (versions.get(name) === 'v01') throw new Error(`--note is about the round before, and ${name} doesn’t have one yet.`);
@@ -287,9 +306,11 @@ export async function makeFilm(args: string[]) {
 
 /** Puts a round that's been made in its prototype: under the name given, or as its film's version `as`, with its view. */
 export async function keep(dir: string, edit: Edit, stage: Stage, { as, to, note, url }: { as?: string; to?: string; note?: string; url: string }) {
+  const made = stage === 'storyboard' ? `-board${as ? `-${as}` : ''}.json` : `${roundName({ rough: stage === 'rough cut', dark: false, as })}.mp4`;
+  const film = to ? undefined : filmFileOf(dir, edit);
+  if (film) return finish(dir, edit, film, as!, path.join(workOf(dir).renders, `${edit.name}${made}`), { note, url });
   const visual = visualOf(dir, edit);
   const name = to ?? `${path.basename(visual)}-${as}`;
-  const made = stage === 'storyboard' ? `-board${as ? `-${as}` : ''}.json` : `${roundName({ rough: stage === 'rough cut', dark: false, as })}.mp4`;
   await place(dir, path.join(workOf(dir).renders, `${edit.name}${made}`), stage, edit, name);
   if (!to) await addVersion(dir, edit, visual, as!, name, stage, { note, url });
 }

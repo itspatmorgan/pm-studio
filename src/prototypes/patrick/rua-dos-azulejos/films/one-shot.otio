@@ -1,16 +1,20 @@
 {
   "OTIO_SCHEMA": "Timeline.1",
-  "name": "Light and rain",
+  "name": "One shot",
   "metadata": {
     "studio": {
-      "id": "1rfjz9k7z1r3nm5r",
-      "edit": "../films/_film/thread/07-light-and-rain/wide",
+      "id": "acbxmsfgx046pt1h",
+      "edit": "_film/thread/02-one-shot/wide",
       "kept": [
         {
-          "name": "v02",
+          "name": "v01",
           "set": {
             "start": 0,
-            "end": 14.2
+            "end": 10.4,
+            "back": {
+              "at": 0,
+              "for": 10.4
+            }
           }
         }
       ]
@@ -27,7 +31,7 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "canvas",
+            "name": "brush",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
@@ -38,13 +42,13 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 852
+                "value": 624
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "canvas/clean.mp4"
+                "target_url": "brush/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"

@@ -80,7 +80,7 @@ function Transport({ live }: { live: Live }) {
   return (
     <div role='group' aria-label='Playback' className='flex shrink-0 items-center gap-0.5'>
       <span aria-hidden className='mr-1.5 ml-1 h-4 w-px shrink-0 bg-border' />
-      <Control label='From the start' icon={PreviousIcon} onPress={() => (live.seek(0), live.play())} />
+      <Control label='From the start' icon={PreviousIcon} onPress={() => live.seek(0)} />
       <Control label={playing ? 'Pause' : 'Play'} keys='Space' icon={playing ? PauseIcon : PlayIcon} onPress={() => (playing ? live.pause() : live.play())} />
       <Control label={hearing ? 'Turn sound off' : 'Turn sound on'} icon={hearing ? VolumeHighIcon : VolumeOffIcon} onPress={() => live.hear(!hearing)} />
       <p className='ml-1.5 text-xs text-muted-foreground tabular-nums'>

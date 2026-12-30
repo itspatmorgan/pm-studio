@@ -23,6 +23,7 @@ Small and independent: one pull request each.
 - **A list of moving versions costs only pictures.** Every version that moves has a picture, where only a visual's lead had one, and a thumbnail is that picture until it's pointed at. Before, each thumbnail downloaded and played its version up to its still moment: `build.ts`, `shared.tsx`, `VisualPage.tsx` and the README, in `src/platform/modules/visuals/`.
 - **A rejected version doesn't stand for its visual.** With no pick, a visual's card, link and export show its newest version that isn't rejected, where they showed the newest even when it was: `leadOf` in `exportPlan.ts`, its test in `node/export.test.ts`, the README, and a line in the `use-visuals` skill on versions something else makes, in `src/platform/modules/visuals/`.
 - **One stage for pages that show one piece of work.** The visual page's header, its panel that folds and resizes (along the bottom, or on the right side the same way), and its small controls are shared parts, `src/platform/app/artifacts/Stage.tsx`, exported from `#studio/ui`; `VisualPage.tsx` uses them and looks the same. Another artifact's page can then match it.
+- **A file can be its own card.** A file type whose files keep a still says `card: 'embed'`, so the studio takes no picture of them: `FileTypeSpec` in `src/platform/core/fileTypes.ts`, and `src/platform/node/lib/covers.ts`.
 - **Saving data doesn't rebuild every style.** Tailwind read a prototype's canvases, and the JSON and HTML in its `_` folders, for class names, so saving one held up the studio for about two seconds and could reload the page: `vite-css-plugin.js` in `src/platform/node/build/`.
 
 ## 2. CSS fitting
@@ -53,7 +54,7 @@ A visual can be drawn at `video-screen` (1920 by 1200), for a film of a screen s
 
 A module can say which files it makes of a version, such as a recording's video, and Export offers those in place of a picture. Documented in `src/platform/context/modules.md` (Exports of its own).
 
-- `ModuleExports` and its types in `src/platform/core/modules/index.ts` and `src/platform/api/module.ts`; `src/platform/node/lib/module-exports.js`; and in `src/platform/modules/visuals/`: `node/made.ts`, `node/export.ts`, `exportPlan.ts`, `exporting.ts`, `ExportDialog.tsx`, `saved.ts`, `SavedExports.tsx`, `server.ts`, `build.ts`, `visuals.ts` and the README.
+- `ModuleExports` and its types in `src/platform/core/modules/index.ts` and `src/platform/api/module.ts`; `src/platform/node/lib/module-exports.js`; and in `src/platform/modules/visuals/`: `node/made.ts`, `node/export.ts`, `exportPlan.ts`, `exporting.ts`, `ExportDialog.tsx`, `saved.ts`, `SavedExports.tsx`, `server.ts`, `build.ts`, `visuals.ts` and the README. The Exports page also lists what was saved of a file that isn't a visual, with a link to it (`madeFiles` in `node/made.ts`).
 - To settle first: Film is its only user so far. Propose it with a second one, or with Film.
 
 ## 6. Earlier work stays on its own computer

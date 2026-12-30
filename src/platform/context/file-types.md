@@ -117,7 +117,7 @@ The app record is `Artifact`, and a loaded `Prototype` holds an `artifacts` coll
 
 An `Embed` in `open.tsx` supplies a read-only preview for documents and canvases. Core resolves references and uses this contract without importing individual modules. The required `capabilities.embeds` array in `type.ts` explicitly permits declared host IDs, or neither (`[]`). Omission never enables a surface. Types without a preview on that surface appear as cards. Canvas restricts its preview to documents and cards, keeping canvas nesting bounded.
 
-List `prototypes/card` to have a file drawn live on its card on a prototype's Overview until it has a picture; a type with `cover` is drawn there already. A card holds many files at once and passes the screen's width as `viewport`, so keep that preview light: a canvas gives a drawing rather than its editor.
+List `prototypes/card` to have a file drawn live on its card on a prototype's Overview until it has a picture; a type with `cover` is drawn there already. A type whose files keep a still says `card: 'embed'` too: its Embed shows that, and no picture is taken. A card holds many files at once and passes the screen's width as `viewport`, so keep that preview light: a canvas gives a drawing rather than its editor.
 
 A module can provide a lightweight `EmbedPending` in `open.tsx` for document loading. The shared reader uses it during reference resolution and lazy renderer loading. It passes the same `loadingStartedAt` timestamp to the pending surface and `Embed`, so delayed feedback can continue across the handoff. Modules without this surface retain generic loading feedback. The pending component must not import its heavy renderer.
 

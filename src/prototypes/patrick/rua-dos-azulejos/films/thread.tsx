@@ -14,11 +14,7 @@ const posts = new Posts(file, address, next => callFunction<typeof savePosts>(me
 // Taken here, so a change to the file doesn't reload the view under whoever is typing.
 if (import.meta.hot) import.meta.hot.accept(['../_thread/posts.json', '../_thread/posts.json?url'], posts.sync);
 
-const films = filmsIn(
-  'films',
-  import.meta.glob<{ status?: string }>('./*/v*.tsx', { eager: true, import: 'visual' }),
-  import.meta.glob<string>('../hosted-media/films/*.mp4', { eager: true, import: 'default', query: '?url' }),
-);
+const films = filmsIn('films', import.meta.glob<string>('../hosted-media/films/*.mp4', { eager: true, import: 'default', query: '?url' }));
 
 export default function RuaThread() {
   return <Thread by={{ name: 'Patrick Morgan', handle: 'itspatmorgan', picture: avatar }} posts={posts} films={films} />;

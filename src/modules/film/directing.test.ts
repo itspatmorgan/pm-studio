@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import { type Dials, moved, sameSetting, setTo, parseDials, settingOf, withDials } from './dials.ts';
-import { type Clip, type Shown, editAt, idIn, parseFilm, problemsOf, tracksOf, withId, writeFilm } from './film.ts';
+import { type Clip, type Shown, editAt, idIn, newFilm, parseFilm, problemsOf, tracksOf, withId, writeFilm } from './film.ts';
 import { clock, groupsOf, labelled, lanesOf, nameOf, ticksOf } from './lanes.ts';
+import { keepVersion } from './node/films.ts';
+import { roundsOf, versionAfter } from './node/rounds.ts';
 import { trimsOf } from './timeline.ts';
 
 const dials: Dials = {
@@ -100,7 +105,31 @@ test('an edit can ask for a sum of dials, or for a move as the seconds it runs b
 });
 
 test('a film finds its edit from where it is, and never outside its prototype', () => {
-  assert.equal(editAt('live-films/hook.otio', '../films/_film/launch/hero/wide'), 'films/_film/launch/hero/wide');
+  assert.equal(editAt('launch/hook.otio', '../films/_film/launch/hero/wide'), 'films/_film/launch/hero/wide');
   assert.equal(editAt('films/hero.otio', '_film/launch/hero/wide'), 'films/_film/launch/hero/wide');
   assert.equal(editAt('films/hero.otio', '../../other/_film/launch/hero/wide'), undefined);
+});
+
+test('finishing a film keeps how it was set as its version', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-'));
+  const file = path.join(dir, 'hero.otio');
+  const edit = { file: path.join(dir, 'index.html') };
+  fs.writeFileSync(file, newFilm('hero', '_film/hero/wide'));
+  assert.deepEqual(problemsOf(fs.readFileSync(file, 'utf8')), []);
+  fs.writeFileSync(path.join(dir, 'dials.json'), JSON.stringify(dials));
+  const kept = () => parseFilm(fs.readFileSync(file, 'utf8'))!.kept.map(({ name }) => name);
+  keepVersion(file, edit, 'v01');
+  keepVersion(file, edit, 'v02');
+  assert.deepEqual(kept(), ['v02']);
+  fs.writeFileSync(path.join(dir, 'dials.json'), JSON.stringify(setTo(dials, { length: 7 })));
+  keepVersion(file, edit, 'v03');
+  assert.deepEqual(kept(), ['v02', 'v03']);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test('a film’s rounds are its own, the newest first', () => {
+  const round = { stage: 'final cut' as const, shape: 'wide', script: '' };
+  const rounds = roundsOf({ 'hero-v02': round, 'hero-v10': round, 'hero-tall-v01': round, 'one-hero-v11': round }, 'hero');
+  assert.deepEqual(rounds.map(({ version }) => version), ['v10', 'v02']);
+  assert.deepEqual([versionAfter(rounds[0]?.version), versionAfter()], ['v11', 'v01']);
 });

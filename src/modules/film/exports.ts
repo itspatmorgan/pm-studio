@@ -6,15 +6,24 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ExportChoice, ExportedFile, ModuleExports } from '#studio/module';
+import { parseFilm } from './film.ts';
 import { editsIn } from './node/edits.ts';
-import { readRounds, scriptHash, type Round } from './node/rounds.ts';
+import { readRounds, roundsOf, scriptHash, type Round } from './node/rounds.ts';
 import { SHAPES, sizesOf, toWeb } from './node/sizes.ts';
 import { workOf } from './node/workspace.ts';
 
 type Made = { dir: string; name: string; round: Round };
 
-/** The round a version shows: the file it imports from hosted-media/films/, as its film's rounds.json has it. */
+/** The round that's exported: a film's finished version, or the one a visual's version imports from hosted-media/films/. */
 function roundOf({ root, file, source }: ExportedFile): Made | null {
+  if (file.endsWith('.otio')) {
+    const film = parseFilm(source);
+    if (!film) return null;
+    const name = path.basename(file, '.otio');
+    const dir = path.join(root, path.dirname(file), /^.*?_film\/[\w-]+/.exec(film.edit)![0]);
+    const [round] = roundsOf(readRounds(dir), name);
+    return round?.cut ? { dir, name, round } : null;
+  }
   const name = /hosted-media\/films\/([\w-]+)\.mp4['"?]/.exec(source)?.[1];
   if (!name) return null;
   // Beside the visual's own folder: films/hero's script is films/_film/hero, or in a set there, such as films/_film/thread.

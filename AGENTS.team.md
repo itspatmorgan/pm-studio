@@ -13,14 +13,14 @@ Anything Patrick will look at, read or edit is one of Studio's own elements, in 
 
 | What it is | The element |
 | --- | --- |
-| Something with rounds to compare, pick or export: a finished film, a cover, a graphic | A **visual**, each round a version |
-| A film while its pace is being worked out, or one to leave notes on | A **film** (`.otio`), which plays from its script ([Film](src/modules/film/README.md)). Its finished versions are a visual |
+| Something with rounds to compare, pick or export: a cover, a graphic | A **visual**, each round a version |
+| A video of any kind | A **film** (`.otio`), which plays from its script while it's worked on and as its finished version everywhere else ([Film](src/modules/film/README.md)) |
 | Something to use, read or edit in place, such as a thread made of films | A **view** (`.tsx`), which saves through a [function](src/modules/functions/README.md) |
 | Words | A **document** |
 | Things side by side, or a flow | A **canvas** |
 | Several that belong together | A **folder** in the prototype, which shows as a group |
 
-- **When one nearly fits, extend it.** Add the format, type or option it's missing, in the module that owns it. Don't write an exception that says it doesn't apply here: that's how the films ended up outside Visuals.
+- **When one nearly fits, extend it.** Add the format, type or option it's missing, in the module that owns it. Don't write an exception that says it doesn't apply here: that's how the films once ended up on a page of their own.
 - **A page, server or HTML file of its own is a sign to stop**, even to show something quickly, and so is improving one that's already there. A request to change a workaround is the moment to replace it.
 - **If nothing fits**, say which elements you tried and what's missing, and ask Patrick before making a new kind of thing, such as a page a module adds to prototypes.
 

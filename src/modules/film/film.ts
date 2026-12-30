@@ -7,7 +7,7 @@ import type { Setting } from './dials.ts';
 
 export type Note = { id: string; at: number; says: string; set?: Setting };
 export type FilmFile = {
-  /** The folder of the edit it plays, from this file: `_film/launch/hero/wide`, or `../films/_film/launch/hero/wide`. */
+  /** The folder of the edit it plays, from this file: `_film/launch/hero/wide`, or `../_film/launch/hero/wide`. */
   edit: string;
   kept: { name: string; set: Setting }[];
   notes: Note[];
@@ -82,6 +82,10 @@ export function parseFilm(source: string): FilmFile | null {
   });
   return { edit: edit!, kept, notes };
 }
+
+/** A new film's file, before anything has been filmed. */
+export const newFilm = (name: string, edit: string) =>
+  `${JSON.stringify({ OTIO_SCHEMA: 'Timeline.1', name, metadata: { studio: { edit } }, tracks: { OTIO_SCHEMA: 'Stack.1', name: 'tracks', children: [], markers: [] } }, null, 2)}\n`;
 
 /** The file with what's in `film`, and the cut as `clips` have it. Whatever else is in the file stays. */
 export function writeFilm(source: string, film: FilmFile, clips?: Clip[]): string {

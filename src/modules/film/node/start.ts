@@ -2,6 +2,7 @@
 // so a new film begins with today's way of making one rather than another film's copy.
 import fs from 'node:fs';
 import path from 'node:path';
+import { newFilm } from '../film.ts';
 import { filmFolder, ROOT } from './workspace.ts';
 import { SHAPES } from './sizes.ts';
 
@@ -63,5 +64,9 @@ export function startFilm(said: string, shapes: string[]) {
     fs.writeFileSync(path.join(dir, shape, 'index.html'), edit(system, SHAPES[shape]));
   }
   fs.writeFileSync(path.join(dir, 'opens.take.ts'), TAKE);
-  console.log(`${path.relative(process.cwd(), dir)}/ has a take and ${shapes.length === 1 ? 'an edit' : `${shapes.length} edits`}, in ${system}’s look. Write its story first.`);
+  // The film itself, beside _film/: what it opens as in the studio.
+  const name = path.basename(dir);
+  const files = shapes.map((shape, i) => ({ shape, file: path.join(path.dirname(path.dirname(dir)), `${name}${i ? `-${shape}` : ''}.otio`) }));
+  for (const { shape, file } of files) fs.writeFileSync(file, newFilm(path.basename(file, '.otio'), `_film/${name}/${shape}`), { flag: 'wx' });
+  console.log(`${path.relative(process.cwd(), dir)}/ has a take and ${shapes.length === 1 ? 'an edit' : `${shapes.length} edits`}, in ${system}’s look. It opens as ${files.map(({ file }) => path.relative(process.cwd(), file)).join(' and ')}, and plays once it's filmed. Write its story first.`);
 }

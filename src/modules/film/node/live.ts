@@ -11,9 +11,11 @@ import type { Track } from '../lib/take.ts';
 import { type Heard, loudnessOf, shotsOf, soundsOf, trimsOf } from '../timeline.ts';
 import { answering, fileAt, fromHere, placesOf } from './assets.ts';
 import { mix, ran } from './compose.ts';
+import { filmFileOf } from './films.ts';
+import { readRounds, roundsOf } from './rounds.ts';
 import { dialsOf, readEdit } from './scripts.ts';
 import { SHAPES } from './sizes.ts';
-import { ROOT, workOf } from './workspace.ts';
+import { filmOfFolder, ROOT, workOf } from './workspace.ts';
 
 const FILM = path.join(import.meta.dirname, '..');
 const PAGE = `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}</style><script src="compositor.js"></script><script src="live.js"></script>`;
@@ -51,7 +53,7 @@ function cutOf(dir: string, file: string, asked?: Dials) {
   const tracks: Record<string, Track> = {};
   for (const take of takesOf(raw)) {
     const track = path.join(footage, take, 'track.json');
-    if (!fs.existsSync(track)) throw new Said(`${take} hasn’t been filmed on this computer.`);
+    if (!fs.existsSync(track)) throw new Said(`“${take}” hasn’t been filmed on this computer.`);
     tracks[take] = JSON.parse(fs.readFileSync(track, 'utf8')) as Track;
   }
   const shots = shotsOf(raw).map(({ id }) => id);
@@ -191,6 +193,15 @@ export function liveEdit(address: string) {
   return { folder, dir, shape: shape!, rest: rest! };
 }
 
+/** An edit's finished film: the full-size cut where it was made, or the copy that everyone has. */
+function finishedOf(dir: string, folder: string) {
+  const film = filmFileOf(dir, { at: path.relative(dir, folder) });
+  if (!film) return;
+  const cut = roundsOf(readRounds(dir), film.name)[0]?.cut;
+  const copy = path.join(ROOT, 'src/prototypes', filmOfFolder(dir).prototype, 'hosted-media/films', `${film.name}.mp4`);
+  return [...(cut ? [path.join(workOf(dir).renders, cut)] : []), copy].find(file => fs.existsSync(file));
+}
+
 /** Answers for one edit. `changes` keeps the connection, and is told when the edit's files change. */
 export async function answerLive({ folder, dir, shape, rest }: NonNullable<ReturnType<typeof liveEdit>>, request: IncomingMessage, response: ServerResponse) {
   const send = (body: string | Buffer, type: string, status = 200) => void response.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }).end(body);
@@ -207,6 +218,12 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
     fs.writeFileSync(`${to}.part`, `{\n${Object.entries(set).map(([name, dial]) => `  ${JSON.stringify(name)}: ${JSON.stringify(dial)}`).join(',\n')}\n}\n`);
     fs.renameSync(`${to}.part`, to);
     return send('{}', 'application/json');
+  }
+  if (rest === 'finished.mp4') {
+    const finished = finishedOf(dir, folder);
+    if (!finished) return send('', 'text/plain', 404);
+    response.writeHead(200, { 'content-type': 'video/mp4', 'content-length': fs.statSync(finished).size, 'cache-control': 'no-store' });
+    return void fs.createReadStream(finished).on('error', () => response.destroy()).pipe(response);
   }
   if (rest === 'compositor.js' || rest === 'live.js') return send(fs.readFileSync(path.join(FILM, rest)), 'text/javascript');
   try {

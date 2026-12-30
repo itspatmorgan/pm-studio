@@ -1,19 +1,19 @@
 {
   "OTIO_SCHEMA": "Timeline.1",
-  "name": "Blocky",
+  "name": "Sound",
   "metadata": {
     "studio": {
-      "id": "1t935g14930t1msv",
-      "edit": "../films/_film/thread/03-blocky/wide",
+      "id": "nt8hk4amtcbd3gew",
+      "edit": "_film/thread/08-sound/wide",
       "kept": [
         {
           "name": "v02",
           "set": {
-            "start": 0.9,
-            "end": 13.4,
-            "scrape": -3,
-            "lift": -2,
-            "set": 0
+            "fade": 0.6,
+            "street": 6,
+            "tram": 4.6,
+            "guitar": 4.4,
+            "last": 5.5
           }
         }
       ]
@@ -30,24 +30,72 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "wall",
+            "name": "desk",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 54
+                "value": 12
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 750
+                "value": 360
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "wall/clean.mp4"
+                "target_url": "desk/clean.mp4"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "desk",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 588
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 276
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "desk/clean.mp4"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "desk",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 1008
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 264
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "desk/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
@@ -56,8 +104,8 @@
       },
       {
         "OTIO_SCHEMA": "Track.1",
-        "name": "Audio 2",
-        "kind": "Audio",
+        "name": "Video 2",
+        "kind": "Video",
         "children": [
           {
             "OTIO_SCHEMA": "Gap.1",
@@ -71,13 +119,13 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 95
+                "value": 864
               }
             }
           },
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "tile-scrape",
+            "name": "passing",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
@@ -88,53 +136,13 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 24
+                "value": 330
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "prototype/hosted-media/sounds/tile-scrape.wav"
-              }
-            },
-            "active_media_reference_key": "DEFAULT_MEDIA"
-          },
-          {
-            "OTIO_SCHEMA": "Gap.1",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 0
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 335
-              }
-            }
-          },
-          {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "tile-set-1",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 0
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 33
-              }
-            },
-            "media_references": {
-              "DEFAULT_MEDIA": {
-                "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "prototype/hosted-media/sounds/tile-set-1.wav"
+                "target_url": "passing/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
@@ -147,6 +155,85 @@
         "kind": "Audio",
         "children": [
           {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "desk",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 12
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 360
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "desk/sound.wav"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "desk",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 588
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 276
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "desk/sound.wav"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "desk",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 1008
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 264
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "desk/sound.wav"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          }
+        ]
+      },
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Audio 4",
+        "kind": "Audio",
+        "children": [
+          {
             "OTIO_SCHEMA": "Gap.1",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
@@ -158,30 +245,30 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 110
+                "value": 864
               }
             }
           },
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "tile-lift",
+            "name": "desk",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 0
+                "value": 1272
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 23
+                "value": 330
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "prototype/hosted-media/sounds/tile-lift.wav"
+                "target_url": "desk/sound.wav"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"

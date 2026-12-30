@@ -1,16 +1,16 @@
 {
   "OTIO_SCHEMA": "Timeline.1",
-  "name": "Try it",
+  "name": "Design a house",
   "metadata": {
     "studio": {
-      "id": "vhft0aycntmgzzbh",
-      "edit": "../films/_film/thread/11-try-it/wide",
+      "id": "w3wcrk280bmd0h3y",
+      "edit": "_film/thread/09-design-a-house/wide",
       "kept": [
         {
           "name": "v01",
           "set": {
             "start": 0,
-            "end": 10.4
+            "end": 14.7
           }
         }
       ]
@@ -27,7 +27,7 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "try",
+            "name": "design",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
@@ -38,13 +38,13 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 624
+                "value": 882
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "try/clean.mp4"
+                "target_url": "design/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
@@ -58,24 +58,24 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "sound-day",
+            "name": "design",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 0
+                "value": 1
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 624
+                "value": 882
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "sound-day/sound.wav"
+                "target_url": "design/sound.wav"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"

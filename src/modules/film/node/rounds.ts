@@ -1,5 +1,5 @@
-// What each round of a film was made from: rounds.json, beside its script and in Git with it. A version shows a small copy
-// to review; this says which stage it is, which script made it and what its full-size cut is called in the cutting room.
+// What each round of a film was made from: rounds.json, beside its script and in Git with it. The studio shows a small copy; this
+// says which stage it is, which script made it, what its full-size cut is called in the cutting room and what was said about it.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,8 +16,10 @@ export type Round = {
   script: string;
   /** The full-size cut's file in the film's renders/, for a final cut. */
   cut?: string;
+  /** The gist of what they said about it, which the round after answers. */
+  note?: string;
 };
-/** By the name of its file in hosted-media/films/, such as hero-v03. */
+/** By its film's name and version, such as hero-v03. */
 export type Rounds = Record<string, Round>;
 
 const FILE = 'rounds.json';
@@ -32,6 +34,18 @@ export function recordRound(dir: string, name: string, round: Round) {
   const inOrder = Object.fromEntries(Object.entries(rounds).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(path.join(dir, FILE), `${JSON.stringify(inOrder, null, 2)}\n`);
 }
+
+/** A film's rounds, the newest first. */
+export const roundsOf = (rounds: Rounds, film: string) =>
+  Object.entries(rounds)
+    .flatMap(([name, round]) => {
+      const version = name.startsWith(`${film}-`) && /^v\d+$/.exec(name.slice(film.length + 1))?.[0];
+      return version ? [{ version, ...round }] : [];
+    })
+    .sort((a, b) => Number(b.version.slice(1)) - Number(a.version.slice(1)));
+
+/** The version after a film's newest, such as v04. */
+export const versionAfter = (newest?: string) => `v${String(Number(newest?.slice(1) ?? 0) + 1).padStart(2, '0')}`;
 
 /** A fingerprint of everything one edit is made from, by its folder in the film's (`wide`, or `03-wall/wide`): the edit, its takes and what they import. */
 export function scriptHash(dir: string, at: string) {

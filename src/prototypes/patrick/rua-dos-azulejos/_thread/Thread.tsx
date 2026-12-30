@@ -1,6 +1,6 @@
 // Films as the thread they're for on X, each under its post. In a local studio, click a post's words to change them.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { FilmVersion } from './films';
+import type { FinishedFilm } from './films';
 import { type Author, Post } from './Post';
 import type { Posts } from './posts';
 import styles from './Thread.module.css';
@@ -9,7 +9,7 @@ export function Thread({ by, posts: store, films }: {
   by: Author;
   /** Its posts, in order, by their films' names. */
   posts: Posts;
-  films(name: string): FilmVersion | undefined;
+  films(name: string): FinishedFilm | undefined;
 }) {
   const { posts, status } = useSyncExternalStore(store.subscribe, store.now);
   const [sound, setSound] = useState(false);

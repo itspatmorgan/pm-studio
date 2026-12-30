@@ -8,7 +8,7 @@ import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
 import { draftsIn, filmsIn } from './node/drafts.ts';
 import { drawingHash } from './node/drawing.ts';
-import { makerOf } from './node/made.ts';
+import { madeFiles, makerOf } from './node/made.ts';
 import { leadOf } from './exportPlan.ts';
 import { prototypeDir } from './places.ts';
 import { prototypeIds, prototypePath } from './node/prototypes.ts';
@@ -194,14 +194,22 @@ export default {
         for (const problem of problems) fail(`${where}/${EXPORTS_FILE}`, problem);
         if (!problems.length) record = parsed as SavedFile;
       }
+      // One of a file that isn't a visual, which another module exports.
+      const others = madeFiles(
+        root,
+        where,
+        [...new Set(record.exports.map(entry => entry.version))].filter(id => !drawings.has(id)),
+      );
       const saved = record.exports
         .map(entry => {
+          const other = others.get(entry.version);
           const visual = prototypeVisuals.find(v => v.versions.some(version => version.studioId === entry.version));
-          const drawing = drawings.get(entry.version);
+          const drawing = other?.offer.drawing ?? drawings.get(entry.version);
           return {
             ...entry,
             path: `${where}/${SAVED_DIR}/${entry.file}`,
             visual: visual?.id ?? null,
+            ...(other && { artifact: other.path }),
             changed: drawing !== undefined && drawing !== entry.drawing,
           };
         })

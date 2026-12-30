@@ -1,19 +1,37 @@
 {
   "OTIO_SCHEMA": "Timeline.1",
-  "name": "Sound",
+  "name": "One street",
   "metadata": {
     "studio": {
-      "id": "nt8hk4amtcbd3gew",
-      "edit": "../films/_film/thread/08-sound/wide",
+      "id": "kk0bs23r4ybgd0kq",
+      "edit": "_film/thread/06-one-street/wide",
       "kept": [
         {
           "name": "v02",
           "set": {
-            "fade": 0.6,
-            "street": 6,
-            "tram": 4.6,
-            "guitar": 4.4,
-            "last": 5.5
+            "roof": {
+              "at": 0.7,
+              "for": 1.4
+            },
+            "cut": {
+              "at": 1.3,
+              "for": 1.3
+            },
+            "seam": {
+              "at": 0.9,
+              "for": 1.3
+            },
+            "join": {
+              "at": 1.3,
+              "for": 1.6
+            },
+            "skies": 2.2,
+            "one": 1.5,
+            "template": 2.4,
+            "house": 2.4,
+            "sky": 3,
+            "hard": 3,
+            "pipe": 5
           }
         }
       ]
@@ -30,72 +48,144 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "desk",
+            "name": "skies",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 12
+                "value": 0
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 360
+                "value": 132
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "desk/clean.mp4"
+                "target_url": "prototype/films/_film/thread/06-one-street/skies.jpg"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
           },
           {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "desk",
+            "OTIO_SCHEMA": "Gap.1",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 588
+                "value": 0
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 276
+                "value": 6
+              }
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "template",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 144
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "desk/clean.mp4"
+                "target_url": "prototype/films/_film/thread/06-one-street/template.jpg"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
           },
           {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "desk",
+            "OTIO_SCHEMA": "Gap.1",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 1008
+                "value": 0
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 264
+                "value": 78
+              }
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "sky-cut",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 180
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "desk/clean.mp4"
+                "target_url": "prototype/films/_film/thread/06-one-street/sky-cut.jpg"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          },
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 108
+              }
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "seam",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 210
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 300
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "seam/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
@@ -119,13 +209,13 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 864
+                "value": 90
               }
             }
           },
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "passing",
+            "name": "house",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
@@ -136,103 +226,17 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 330
+                "value": 90
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "passing/clean.mp4"
-              }
-            },
-            "active_media_reference_key": "DEFAULT_MEDIA"
-          }
-        ]
-      },
-      {
-        "OTIO_SCHEMA": "Track.1",
-        "name": "Audio 3",
-        "kind": "Audio",
-        "children": [
-          {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "desk",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 12
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 360
-              }
-            },
-            "media_references": {
-              "DEFAULT_MEDIA": {
-                "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "desk/sound.wav"
+                "target_url": "prototype/films/_film/thread/06-one-street/house.jpg"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
           },
-          {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "desk",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 588
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 276
-              }
-            },
-            "media_references": {
-              "DEFAULT_MEDIA": {
-                "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "desk/sound.wav"
-              }
-            },
-            "active_media_reference_key": "DEFAULT_MEDIA"
-          },
-          {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "desk",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 1008
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 264
-              }
-            },
-            "media_references": {
-              "DEFAULT_MEDIA": {
-                "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "desk/sound.wav"
-              }
-            },
-            "active_media_reference_key": "DEFAULT_MEDIA"
-          }
-        ]
-      },
-      {
-        "OTIO_SCHEMA": "Track.1",
-        "name": "Audio 4",
-        "kind": "Audio",
-        "children": [
           {
             "OTIO_SCHEMA": "Gap.1",
             "source_range": {
@@ -245,30 +249,70 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 864
+                "value": 66
               }
             }
           },
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "desk",
+            "name": "house",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 1272
+                "value": 0
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 330
+                "value": 144
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "desk/sound.wav"
+                "target_url": "prototype/films/_film/thread/06-one-street/house.jpg"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          },
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 108
+              }
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "seam",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 24
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 180
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "seam/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"

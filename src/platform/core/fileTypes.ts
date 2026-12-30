@@ -144,6 +144,9 @@ export type FileTypeSpec = {
   // 'preview' if a file of this type can be a prototype's cover or a shared link's picture (core/cover.ts): it's drawn on
   // the platform's preview page, as a view is.
   cover?: 'preview';
+  // 'embed' if a file of this type draws itself on its card for what a picture costs, such as from a still it keeps, so
+  // the studio takes no picture of it. Its Embed must be for 'prototypes/card'.
+  card?: 'embed';
   // The views a file of this type shows, each with the size of the page it lays the view out at, read from the file's text.
   // `whole` is a view shown as tall as its page is: `height` is then the window it opens in, and the manifest's `pages` says
   // how tall the page turned out.
@@ -218,6 +221,10 @@ export const defineFileType = (spec: FileTypeSpec) => {
     throw new Error(`File type ${spec.label}: shows must be a function, or left out.`);
   if (spec.cover !== undefined && spec.cover !== 'preview')
     throw new Error(`File type ${spec.label}: cover must be 'preview', or left out.`);
+  if (spec.card !== undefined && (spec.card !== 'embed' || !caps.embeds.includes('prototypes/card')))
+    throw new Error(
+      `File type ${spec.label}: card must be 'embed', with 'prototypes/card' in its embeds, or left out.`,
+    );
   return spec;
 };
 

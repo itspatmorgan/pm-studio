@@ -1,20 +1,19 @@
 {
   "OTIO_SCHEMA": "Timeline.1",
-  "name": "Nano Banana builds it",
+  "name": "Blocky",
   "metadata": {
     "studio": {
-      "id": "jrg8d1rvznzsdc1j",
-      "edit": "../films/_film/thread/10-nano-banana-builds-it/wide",
+      "id": "1t935g14930t1msv",
+      "edit": "_film/thread/03-blocky/wide",
       "kept": [
         {
-          "name": "v01",
+          "name": "v02",
           "set": {
-            "fade": 0.5,
-            "gain": -9,
-            "build": 17.8,
-            "tile": 1.5,
-            "house": 1.5,
-            "lit": 2
+            "start": 0.9,
+            "end": 13.4,
+            "scrape": -3,
+            "lift": -2,
+            "set": 0
           }
         }
       ]
@@ -31,72 +30,24 @@
         "children": [
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "build",
+            "name": "wall",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 13
+                "value": 54
               },
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 1068
+                "value": 750
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "build/clean.mp4"
-              }
-            },
-            "active_media_reference_key": "DEFAULT_MEDIA"
-          },
-          {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "house-1798577150763-tile",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 0
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 90
-              }
-            },
-            "media_references": {
-              "DEFAULT_MEDIA": {
-                "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "prototype/hosted-media/houses/house-1798577150763-tile.jpg"
-              }
-            },
-            "active_media_reference_key": "DEFAULT_MEDIA"
-          },
-          {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "house-1798577150763",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 0
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 90
-              }
-            },
-            "media_references": {
-              "DEFAULT_MEDIA": {
-                "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "prototype/hosted-media/houses/house-1798577150763.jpg"
+                "target_url": "wall/clean.mp4"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
@@ -105,8 +56,8 @@
       },
       {
         "OTIO_SCHEMA": "Track.1",
-        "name": "Video 2",
-        "kind": "Video",
+        "name": "Audio 2",
+        "kind": "Audio",
         "children": [
           {
             "OTIO_SCHEMA": "Gap.1",
@@ -120,13 +71,13 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 1218
+                "value": 95
               }
             }
           },
           {
             "OTIO_SCHEMA": "Clip.2",
-            "name": "swallow-night",
+            "name": "tile-scrape",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
@@ -137,13 +88,53 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 120
+                "value": 24
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "work/swallow-night.jpg"
+                "target_url": "prototype/hosted-media/sounds/tile-scrape.wav"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          },
+          {
+            "OTIO_SCHEMA": "Gap.1",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 335
+              }
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "tile-set-1",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 33
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "prototype/hosted-media/sounds/tile-set-1.wav"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"
@@ -156,32 +147,7 @@
         "kind": "Audio",
         "children": [
           {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "build",
-            "source_range": {
-              "OTIO_SCHEMA": "TimeRange.1",
-              "start_time": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 13
-              },
-              "duration": {
-                "OTIO_SCHEMA": "RationalTime.1",
-                "rate": 60,
-                "value": 1068
-              }
-            },
-            "media_references": {
-              "DEFAULT_MEDIA": {
-                "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "build/sound.wav"
-              }
-            },
-            "active_media_reference_key": "DEFAULT_MEDIA"
-          },
-          {
-            "OTIO_SCHEMA": "Clip.2",
-            "name": "sound-day",
+            "OTIO_SCHEMA": "Gap.1",
             "source_range": {
               "OTIO_SCHEMA": "TimeRange.1",
               "start_time": {
@@ -192,13 +158,30 @@
               "duration": {
                 "OTIO_SCHEMA": "RationalTime.1",
                 "rate": 60,
-                "value": 270
+                "value": 110
+              }
+            }
+          },
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "tile-lift",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 23
               }
             },
             "media_references": {
               "DEFAULT_MEDIA": {
                 "OTIO_SCHEMA": "ExternalReference.1",
-                "target_url": "sound-day/sound.wav"
+                "target_url": "prototype/hosted-media/sounds/tile-lift.wav"
               }
             },
             "active_media_reference_key": "DEFAULT_MEDIA"

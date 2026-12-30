@@ -71,6 +71,8 @@ export type SavedExport = SavedEntry & {
   path: string;
   /** The visual its version belongs to (<prototype>/<folder>), or null once that version is gone. */
   visual: string | null;
+  /** The file it's of when that isn't a visual's version but one another module exports, by its path in the prototype. */
+  artifact?: string;
   /** Whether the version's drawing differs from the one this file was made from. */
   changed: boolean;
 };
