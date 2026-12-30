@@ -1,4 +1,4 @@
-// What a page that shows one piece of work at a time is built from, such as a visual's or a film's: a header beside the
+// What a page that shows one piece of work at a time is built from, such as a visual's or a video's: a header beside the
 // studio's floating bar, the work on a stage, and panels along the bottom or the right side that fold. Sharing
 // them is what keeps those pages, and the panels on one page, in line with each other.
 import { useState, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react';

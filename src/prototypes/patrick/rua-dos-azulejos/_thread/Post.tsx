@@ -1,8 +1,8 @@
-// One post of the thread as X draws it: its words, changed where they are, over its film.
+// One post of the thread as X draws it: its words, changed where they are, over its video.
 import { Link } from '@module/prototypes';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { Icon } from '@/systems/material/components/icon';
-import type { FinishedFilm } from './films';
+import type { FinishedVideo } from './videos';
 import type { Status } from './posts';
 import styles from './Thread.module.css';
 import { LIMIT, postLength, postParts } from './words';
@@ -14,28 +14,28 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 /** Whose thread it is, as X shows them. */
 export type Author = { name: string; handle: string; picture: string };
 
-export function Post({ id, by, words, status, film, sound, onSound, onPress, onWrite }: {
+export function Post({ id, by, words, status, video, sound, onSound, onPress, onWrite }: {
   id: string;
   by: Author;
   words: string;
   status?: Status;
-  film?: FinishedFilm;
+  video?: FinishedVideo;
   sound: boolean;
   onSound(on: boolean): void;
-  onPress(film: HTMLVideoElement): void;
+  onPress(video: HTMLVideoElement): void;
   onWrite(words: string): void;
 }) {
   const length = postLength(words.trim());
   return (
-    <article className={styles.post} aria-label={film?.name ?? id} data-post={id}>
+    <article className={styles.post} aria-label={video?.name ?? id} data-post={id}>
       <img className={styles.who} src={by.picture} alt="" />
       <div>
         <div className={styles.by}>
           <b>{by.name}</b>
           <span>@{by.handle}</span>
         </div>
-        <Words words={words} label={film?.name ?? id} editable={import.meta.env.DEV} onChange={onWrite} />
-        {film ? <Clip film={film} sound={sound} onSound={onSound} onPress={onPress} /> : <p className={styles.none}>Not filmed yet</p>}
+        <Words words={words} label={video?.name ?? id} editable={import.meta.env.DEV} onChange={onWrite} />
+        {video ? <Clip video={video} sound={sound} onSound={onSound} onPress={onPress} /> : <p className={styles.none}>Not filmed yet</p>}
         <div className={styles.does}>
           {ACTIONS.map(name => (
             <Icon key={name} name={name} size={18} />
@@ -43,7 +43,7 @@ export function Post({ id, by, words, status, film, sound, onSound, onPress, onW
         </div>
       </div>
       <div className={styles.which}>
-        {film && <Link to={film.path}>{film.name}</Link>}
+        {video && <Link to={video.path}>{video.name}</Link>}
         <span className={length > LIMIT ? styles.wrong : undefined}>
           {length} of {LIMIT}
         </span>
@@ -125,16 +125,16 @@ function Words({ words, label, editable, onChange }: { words: string; label: str
   );
 }
 
-function Clip({ film, sound, onSound, onPress }: { film: FinishedFilm; sound: boolean; onSound(on: boolean): void; onPress(film: HTMLVideoElement): void }) {
+function Clip({ video, sound, onSound, onPress }: { video: FinishedVideo; sound: boolean; onSound(on: boolean): void; onPress(video: HTMLVideoElement): void }) {
   const [left, setLeft] = useState(0);
-  const say = (film: HTMLVideoElement) => setLeft(Math.max(0, film.duration - film.currentTime || 0));
+  const say = (video: HTMLVideoElement) => setLeft(Math.max(0, video.duration - video.currentTime || 0));
   return (
-    <div className={styles.film}>
+    <div className={styles.video}>
       <video
-        key={film.src}
+        key={video.src}
         // Loaded by the thread as it's scrolled near (Thread.tsx).
-        data-src={film.src}
-        aria-label={film.name}
+        data-src={video.src}
+        aria-label={video.name}
         muted={!sound}
         loop
         playsInline

@@ -1,5 +1,5 @@
 // Plays an edit as it's set, in its own page (node/live.ts serves it). Each change is laid out again and the same moment drawn, with
-// the footage it has already opened, so it shows as fast as it's made. `window.live` is what FilmStage hands to the film's page.
+// the footage it has already opened, so it shows as fast as it's made. `window.live` is what VideoStage hands to the video's page.
 (() => {
   const loaded = new Map();
   const ran = new Set();
@@ -55,7 +55,7 @@
       return tell({ problem: `The edit’s script stopped: ${error.message}` });
     }
     const root = stage.querySelector('[data-composition-id]');
-    // As many pixels as it's shown at, and never more than the film has.
+    // As many pixels as it's shown at, and never more than the video has.
     const scale = Math.min(1, (innerWidth * devicePixelRatio) / Number(root.dataset.width));
     film = compositor({ scale, shots: cut.shots, loaded });
     const at = Math.min(state.at, cut.length - 0.001);

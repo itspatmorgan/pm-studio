@@ -22,7 +22,7 @@ const reading = (words: string) => thousandths(0.25 + words.replace(/<[^>]*>/g, 
 const withAll = (tag: string, all: Record<string, string | number>) =>
   Object.entries(all).reduce((t, [name, value]) => (attribute(t, name) === undefined ? t.replace(/\s*\/?>$/, ` ${name}="${value}">`) : t), tag);
 
-/** The edit with every time it left out written in: where each shot and note starts, how long a note shows, and the film's length. */
+/** The edit with every time it left out written in: where each shot and note starts, how long a note shows, and the video's length. */
 export function laidOut(html: string): string {
   let end = 0;
   let n = 0;
@@ -71,7 +71,7 @@ export function trimsOf(written: string): Record<string, { dial: string; whole: 
   }));
 }
 
-/** What to look at in an edit before anyone watches it. Each was once found by the person the film was for. With `tracks`, where the
+/** What to look at in an edit before anyone watches it. Each was once found by the person the video was for. With `tracks`, where the
  *  footage of each shot starts is known too. */
 export function worries(html: string, tracks: Record<string, Track> = {}): string[] {
   const shots = shotsOf(html);
@@ -100,28 +100,28 @@ export function worries(html: string, tracks: Record<string, Track> = {}): strin
   return said;
 }
 
-/** What a page says beside the film, and when: `data-caption` on the shot each begins with. */
+/** What a page says beside the video, and when: `data-caption` on the shot each begins with. */
 export const captionsOf = (html: string) => shotsOf(html).flatMap(({ tag, start }) => (attribute(tag, 'data-caption') ? [{ at: start, says: attribute(tag, 'data-caption')! }] : []));
 
-/** What the film is as a whole, from the edit's root: what it shows in a sentence, the second that stands for it, and the visual type it's reviewed as. */
+/** What the video is as a whole, from the edit's root: what it shows in a sentence, the second that stands for it, and the visual type it's reviewed as. */
 export function summaryOf(html: string) {
   const root = ROOT.exec(html)?.[0] ?? '';
   const length = Number(attribute(root, 'data-duration'));
   const still = attribute(root, 'data-still');
-  // Close to the end, where a film rests.
+  // Close to the end, where a video rests.
   return { about: attribute(root, 'data-about'), type: attribute(root, 'data-type'), length, still: Math.round((still ? stillOf(length, still) : length * 0.9) * 10) / 10 };
 }
 
-/** A sound in the finished film. Times are in seconds, and `gain` in decibels. */
+/** A sound in the finished video. Times are in seconds, and `gain` in decibels. */
 export type Heard = { /** What it's called (`data-name`), and the shot whose own sound it is. */ name?: string; shot?: string; src: string; at: number; from: number; seconds: number; gain: number; fadeIn: number; fadeOut: number };
 
-/** How loud the whole film should be, in LUFS, if its edit says. */
+/** How loud the whole video should be, in LUFS, if its edit says. */
 export function loudnessOf(html: string) {
   const said = attribute(ROOT.exec(html)?.[0] ?? '', 'data-loudness');
   return said === undefined ? undefined : Number(said);
 }
 
-/** Everything a film plays, from an edit whose shots are in step with their takes: a shot's own sound (`data-sound`), and each `<audio>`,
+/** Everything a video plays, from an edit whose shots are in step with their takes: a shot's own sound (`data-sound`), and each `<audio>`,
  *  at a time, in a shot, or on every moment its take marked with a name (`data-on`). */
 export function soundsOf(html: string, tracks: Record<string, Track>): Heard[] {
   const shots = shotsOf(html);

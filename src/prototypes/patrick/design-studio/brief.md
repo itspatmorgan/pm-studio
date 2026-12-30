@@ -7,7 +7,7 @@ title: Brief
 
 The page where someone meets Design Studio and decides whether to try it.
 
-The page itself is on the [storyboard](./storyboard.excalidraw), and reads top to bottom in the [story](./story.md). The films in `films/` show the Studio in use. They play on the home page of itspatmorgan.com.
+The page itself is on the [storyboard](./storyboard.excalidraw), and reads top to bottom in the [story](./story.md). The videos in `videos/` show the Studio in use. They play on the home page of itspatmorgan.com.
 
 ## The project
 

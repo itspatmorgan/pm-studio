@@ -6,7 +6,7 @@ import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
-import { draftsIn, filmsIn } from './node/drafts.ts';
+import { draftsIn, videosIn } from './node/drafts.ts';
 import { drawingHash } from './node/drawing.ts';
 import { madeFiles, makerOf } from './node/made.ts';
 import { leadOf } from './exportPlan.ts';
@@ -254,7 +254,7 @@ export default {
           height: format.height,
           ...(version.still && { still: version.still }),
           // One with its still beside it is pictured by that, so its picture and what it shows until it plays are the same frame.
-          ...(filmsIn(file, source).length > 0 && { atRest: true as const }),
+          ...(videosIn(file, source).length > 0 && { atRest: true as const }),
           parts: [drawingHash(source)],
           inputs: [],
           importsOf: [file],
@@ -279,7 +279,7 @@ export default {
         width: FORMATS[format].width,
         height: FORMATS[format].height,
         ...(lead.still && { still: lead.still }),
-        ...(filmsIn(pathOf(visual, lead.path), source).length > 0 && { atRest: true as const }),
+        ...(videosIn(pathOf(visual, lead.path), source).length > 0 && { atRest: true as const }),
         ...(format !== lead.format && { search: `format=${format}` }),
         parts: [drawingHash(source)],
         inputs: [],

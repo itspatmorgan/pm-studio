@@ -48,23 +48,23 @@ An address can open a declared state of the studio (`?studio-scene=`), a color m
 
 ## 4. More formats
 
-A visual can be drawn at `video-screen` (1920 by 1200), for a film of a screen set in a page, and at `linkedin-banner` (1584 by 396) and `x-header` (1500 by 500), for a profile's banner: `src/platform/modules/visuals/lib/formats.ts`. To settle first: whether a studio should add formats in a file of its own, as its design systems add visual types.
+A visual can be drawn at `video-screen` (1920 by 1200), for a video of a screen set in a page, and at `linkedin-banner` (1584 by 396) and `x-header` (1500 by 500), for a profile's banner: `src/platform/modules/visuals/lib/formats.ts`. To settle first: whether a studio should add formats in a file of its own, as its design systems add visual types.
 
 ## 5. Exports a module makes itself
 
 A module can say which files it makes of a version, such as a recording's video, and Export offers those in place of a picture. Documented in `src/platform/context/modules.md` (Exports of its own).
 
 - `ModuleExports` and its types in `src/platform/core/modules/index.ts` and `src/platform/api/module.ts`; `src/platform/node/lib/module-exports.js`; and in `src/platform/modules/visuals/`: `node/made.ts`, `node/export.ts`, `exportPlan.ts`, `exporting.ts`, `ExportDialog.tsx`, `saved.ts`, `SavedExports.tsx`, `server.ts`, `build.ts`, `visuals.ts` and the README. The Exports page also lists what was saved of a file that isn't a visual, with a link to it (`madeFiles` in `node/made.ts`).
-- To settle first: Film is its only user so far. Propose it with a second one, or with Film.
+- To settle first: Videos is its only user so far. Propose it with a second one, or with Videos.
 
 ## 6. Earlier work stays on its own computer
 
-With Media on, a moving visual keeps only its current version's film in the cloud. An earlier one stays on the computer that made it and shows its still elsewhere.
+With Media on, a moving visual keeps only its current version's video in the cloud. An earlier one stays on the computer that made it and shows its still elsewhere.
 
 - **The declaration**: `drafts` in `src/platform/core/modules/index.ts` and `src/platform/context/modules.md`.
 - **Media** (`src/platform/modules/media/`): `node/drafts.ts`, `node/media.ts`, `node/cleanup.ts`, `node/cli.ts` (`pnpm media drafts`), `vite.ts`, `check.ts`, `app.tsx`, their tests, the README and the `use-media` skill, and the Manual's `media.md`.
 - **Visuals** (`src/platform/modules/visuals/`): `node/drafts.ts` and its test, `online` in `lib/visual.ts`, `declaration.ts` and `node/drawing.ts`, `leadOf` in `exportPlan.ts`, `build.ts`, and the README. `VisualPage.tsx` shows a version's direction where it can't be edited.
-- A film's picture is its own still (`atRest` in `src/platform/core/cover.ts`, `covers.ts` and `cover-pictures.ts`; `filmsIn` in `visuals/node/drafts.ts`), so an earlier version doesn't change when it's pointed at or opened.
+- A video's picture is its own still (`atRest` in `src/platform/core/cover.ts`, `covers.ts` and `cover-pictures.ts`; `videosIn` in `visuals/node/drafts.ts`), so an earlier version doesn't change when it's pointed at or opened.
 
 ## Stays here
 
@@ -72,4 +72,4 @@ With Media on, a moving visual keeps only its current version's film in the clou
 - **Deploying**: `wrangler.jsonc`, `site-worker.js`, `public/_headers`, `.github/workflows/deploy.yml` and `shelf.yml`. `site-worker.js` runs for published functions (`src/modules/functions/`), for any video the site carries itself, because Safari plays a video only from a server that answers for part of one, and for requests that match no file, so a missing asset is a 404 and never the app's page.
 - **Team content in platform tests**: `agent-skills.test.js`, `contributor-preferences.test.js` and `src/platform/modules/systems/content/content.test.ts` name this studio's own system, since the samples they named were deleted.
 - **Tooling**: `.claude/launch.json`, `sharp` and `packageManager` in `package.json`.
-- **Experiments that are modules of this studio** (`src/modules/`): Screens, Film (with its `film` command), Functions, Story (a case study's document written from its storyboard), Public shelf (hosted files released for itspatmorgan.com, with its `shelf` command) and Cutting room (a folder beside the studio for heavy experiments, with its `cutting-room` command in `package.json`). They use the public API only.
+- **Experiments that are modules of this studio** (`src/modules/`): Screens, Videos (in `src/modules/film/`, with its `film` command), Functions, Story (a case study's document written from its storyboard), Public shelf (hosted files released for itspatmorgan.com, with its `shelf` command) and Cutting room (a folder beside the studio for heavy experiments, with its `cutting-room` command in `package.json`). They use the public API only.

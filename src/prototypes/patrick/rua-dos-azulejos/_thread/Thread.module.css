@@ -105,7 +105,7 @@
   overflow: hidden;
   field-sizing: content;
 }
-.film {
+.video {
   position: relative;
   display: grid;
   margin-top: 12px;
@@ -114,15 +114,15 @@
   border-radius: 16px;
   background: #000;
 }
-.film video,
-.film img {
+.video video,
+.video img {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   max-height: 510px;
   object-fit: contain;
 }
-.film video {
+.video video {
   cursor: pointer;
 }
 .left,

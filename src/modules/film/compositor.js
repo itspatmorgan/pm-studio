@@ -1,8 +1,8 @@
-// Draws a film's edit, a frame at a time, in the edit's own page (node/compose.ts runs it). Every shot is a canvas: footage is decoded
-// straight from what was filmed, and drawn once with its camera, its pointer and the shot's own view of it. Most frames of a film are
+// Draws a video's edit, a frame at a time, in the edit's own page (node/compose.ts runs it). Every shot is a canvas: footage is decoded
+// straight from what was filmed, and drawn once with its camera, its pointer and the shot's own view of it. Most frames of a video are
 // one shot and nothing else, and those are read back as they are. Only a frame with something over it, or on its way to the
 // next shot, needs a picture of the page.
-// `loaded` holds the footage and pictures it has opened, for the next compositor of the same film (live.js).
+// `loaded` holds the footage and pictures it has opened, for the next compositor of the same video (live.js).
 window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
   const root = document.querySelector('[data-composition-id]');
   const W = Number(root.dataset.width);
@@ -38,7 +38,7 @@ window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
   // Anything an edit draws outside its shots is in every frame, so none can be read back from a shot alone.
   const extras = [...root.querySelectorAll('*')].some(e => !e.closest('.clip, script, style, audio') && !e.querySelector('.clip') && e.getClientRects().length);
 
-  /** What a shot shows of its picture: `data-view` is a part of the film, "x y width", and `data-view-to` is where it ends up. It moves the
+  /** What a shot shows of its picture: `data-view` is a part of the video, "x y width", and `data-view-to` is where it ends up. It moves the
    *  whole time, or only between the two seconds of `data-view-over`. */
   const viewOf = (e, since, length) => {
     const read = text => text.trim().split(/\s+/).map(Number);

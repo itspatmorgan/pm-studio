@@ -1,17 +1,17 @@
-// What an edit's page asks for while it's drawn, for making a film (compose.ts) and for playing one live (live.ts).
+// What an edit's page asks for while it's drawn, for making a video (compose.ts) and for playing one live (live.ts).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import type { ServerResponse } from 'node:http';
 import path from 'node:path';
 import type { Size, Track } from '../lib/take.ts';
 import { drawings } from './cut.ts';
-import { filmOfFolder, ROOT, workOf } from './workspace.ts';
+import { videoOfFolder, ROOT, workOf } from './workspace.ts';
 
 const CDN = 'https://cdn.jsdelivr.net/';
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
-/** What an edit loads from the network, kept so a film can be made again without it. */
+/** What an edit loads from the network, kept so a video can be made again without it. */
 async function fromCdn(what: string) {
   const kept = path.join(ROOT, 'node_modules/.cache/studio-film/cdn', what.replaceAll('/', '_'));
   if (!fs.existsSync(kept)) {
@@ -23,9 +23,9 @@ async function fromCdn(what: string) {
   return fs.readFileSync(kept);
 }
 
-/** Where a film's own files are for its edits: `prototype/` is its prototype's folder, and `work/` its folder in the cutting room. */
+/** Where a video's own files are for its edits: `prototype/` is its prototype's folder, and `work/` its folder in the cutting room. */
 export function placesOf(dir: string) {
-  return { prototype: path.join(ROOT, 'src', 'prototypes', filmOfFolder(dir).prototype), work: path.dirname(workOf(dir).renders) };
+  return { prototype: path.join(ROOT, 'src', 'prototypes', videoOfFolder(dir).prototype), work: path.dirname(workOf(dir).renders) };
 }
 export function fileAt(places: { prototype: string; work: string }, folder: string, src: string) {
   const [, name, rest] = /^(prototype|work)\/(.+)$/.exec(src) ?? [];
@@ -43,12 +43,12 @@ type Asked = {
   html: string;
   size: Size;
   tracks: Record<string, Track>;
-  /** The footage of a take, as a film to read. */
-  film(take: string): Promise<string>;
+  /** The footage of a take, as a video to read. */
+  video(take: string): Promise<string>;
 };
 
 /** Answers for one of an edit's files, by its address from the edit's page. Says whether there was one. */
-export function answering({ dir, folder, html, size, tracks, film }: Asked) {
+export function answering({ dir, folder, html, size, tracks, video }: Asked) {
   const places = placesOf(dir);
   // What the edit itself loads from the network, which is all that's fetched for it.
   const scripts = html.split(CDN).slice(1).map(after => /^[\w@./-]*/.exec(after)![0]);
@@ -60,7 +60,7 @@ export function answering({ dir, folder, html, size, tracks, film }: Asked) {
     if (take && !tracks[take]) return false;
     if (kind === 'json') return send(JSON.stringify({ fps: tracks[take!]!.fps, drawings: drawings(tracks[take!]!, size) }), TYPES['.json']!);
     if (kind) {
-      const from = await film(take!);
+      const from = await video(take!);
       response.writeHead(200);
       spawn('ffmpeg', ['-v', 'error', '-i', from, '-c:v', 'copy', '-bsf:v', 'h264_mp4toannexb,h264_metadata=aud=insert', '-f', 'h264', '-'], { stdio: ['ignore', 'pipe', 'inherit'] }).stdout.pipe(response);
       return true;

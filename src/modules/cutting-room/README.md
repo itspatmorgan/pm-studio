@@ -1,7 +1,7 @@
 # Cutting room
 
 A folder beside the studio, on this computer and out of Git, where heavy work is made: generated sound and images, raw
-recordings, test renders, a film's cuts, and the versions nobody chose. Only the pieces chosen come into the studio.
+recordings, test renders, a video's cuts, and the versions nobody chose. Only the pieces chosen come into the studio.
 
 The studio holds what people see. The cutting room holds how it was arrived at.
 
@@ -20,7 +20,7 @@ An experiment copies the originals it needs, and never holds the only one.
 
 1. **Start.** `pnpm cutting-room listening-room "generated instruments"` makes a dated folder with a README, and prints its path.
 2. **Make.** Work there, however roughly. The README says what was tried, how, and what was learned.
-3. **Compare.** `pnpm cutting-room view generated-instruments --open` shows every sound, film and picture on one page. With "Keep my
+3. **Compare.** `pnpm cutting-room view generated-instruments --open` shows every sound, video and picture on one page. With "Keep my
    place" ticked, one version takes over from another at the same moment.
 4. **Promote.** `pnpm cutting-room promote <file> --to listening-room --as cello.mp3` copies the chosen piece into the prototype's
    `hosted-media/`, uploads it, and writes in the experiment's README where it went.
@@ -33,7 +33,7 @@ A page needs a smaller copy than an experiment makes, so make that copy in the c
 | | Keep in the experiment | Promote |
 | --- | --- | --- |
 | Sound | WAV, as it came | MP3 or M4A |
-| Film | The full cut | H.264 MP4, no larger than it's shown |
+| Video | The full cut | H.264 MP4, no larger than it's shown |
 | Picture | PNG, as it came | WebP, at twice the size it's shown at most |
 
 Hosted media takes files up to 100 MB. Promoting refuses a larger one, warns about a kind browsers don't all play, and never replaces a different
@@ -46,14 +46,14 @@ file unless told to (`--replace`).
   <prototype>/
     2026-01-31-generated-instruments/     one experiment
       README.md
-    films/hero/                           a film's footage and cuts, written by Film while it's on
+    films/hero/                           a video's footage and cuts, written by Videos while it's on
 ```
 
 - **It's beside the main checkout,** so every worktree shares one, and removing a worktree loses nothing. `STUDIO_CUTTING_ROOM` puts it elsewhere, such as an external drive.
 - **A project is a prototype's name,** or enough of it to be the only match. `--new` allows another. When a prototype is renamed, its folder is
   renamed the next time the command runs (`.prototype` holds its permanent ID).
 - **Work made in the wrong place** moves in with `--from <path>`, which refuses anything Git holds. `--date` is for work made on another day.
-- **Another tool can write here:** `pnpm cutting-room where <place>` makes a folder and prints it. Film's footage, cuts and storyboards come this way.
+- **Another tool can write here:** `pnpm cutting-room where <place>` makes a folder and prints it. Videos' footage, cuts and storyboards come this way.
 
 It has no copy but this computer's own backup.
 

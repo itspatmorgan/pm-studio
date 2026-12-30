@@ -1,14 +1,14 @@
 // The parts of an edit someone sets by hand: `dials.json`, beside its index.html. The edit's script reads them from `dials`, and an
 // attribute takes one by name, as in data-duration="{length}". Plain text in, plain text out.
 
-/** What a film is made of, in the words its page uses for them: what you see, how that changes, and what you hear. */
+/** What a video is made of, in the words its page uses for them: what you see, how that changes, and what you hear. */
 export const KINDS = ['Shots', 'Moves', 'Sounds'] as const;
 export type Kind = (typeof KINDS)[number];
 /** What a dial is called, and what turning it does in a sentence. */
 type Named = { label: string; about?: string };
 /** A move: when something happens and how long it takes, in seconds, somewhere between `from` and `until`. With `in`, its times are from the start of that shot, so it goes where the shot goes. */
 export type Stretch = Named & { in?: string; at: number; for: number; from: number; until: number };
-/** A number between two others, and which of a film's kinds of thing it sets. */
+/** A number between two others, and which of a video's kinds of thing it sets. */
 export type Amount = Named & { group: Kind; value: number; min: number; max: number; step: number; unit?: string };
 export type Dials = Record<string, Stretch | Amount>;
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { clamp, follow, plan, whole } from './camera.ts';
-import { dueAt, filmOf, inDark, inStep, onCanvas, stillsFrom, takesOf, unreached } from './edit.ts';
+import { dueAt, videoOf, inDark, inStep, onCanvas, stillsFrom, takesOf, unreached } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
 import { captionsOf, laidOut, loudnessOf, shotsOf, soundsOf, summaryOf, worries } from './timeline.ts';
 import type { Step, Track } from './lib/take.ts';
@@ -13,7 +13,7 @@ import { FRAMES, STEP } from './node/clock.ts';
 import { editsIn, editsOf, notesFor, visualOf } from './node/edits.ts';
 import { sizesOf } from './node/sizes.ts';
 import { declared, noted, versionSource } from './node/version.ts';
-import { filmNamed, filmOfFolder, ROOT } from './node/workspace.ts';
+import { videoNamed, videoOfFolder, ROOT } from './node/workspace.ts';
 
 const viewport = { width: 1920, height: 1080 };
 const wide = { width: 1920, height: 1080 };
@@ -80,10 +80,10 @@ test('a shot with no moment, or no footage left, is refused', () => {
   assert.throws(() => inStep(shot('tiles', 7), { street }), /runs to 11.2s of street, which is 10.0s long/);
 });
 
-test('a film runs at 30 frames a second unless its edit says otherwise', () => {
-  assert.deepEqual(filmOf('<div id="root" data-composition-id="main" data-duration="27.05">'), { length: 27.05, fps: 30 });
-  assert.equal(filmOf('<div data-composition-id="main" data-fps="60" data-duration="9">').fps, 60);
-  assert.throws(() => filmOf('<div>'), /data-duration/);
+test('a video runs at 30 frames a second unless its edit says otherwise', () => {
+  assert.deepEqual(videoOf('<div id="root" data-composition-id="main" data-duration="27.05">'), { length: 27.05, fps: 30 });
+  assert.equal(videoOf('<div data-composition-id="main" data-fps="60" data-duration="9">').fps, 60);
+  assert.throws(() => videoOf('<div>'), /data-duration/);
 });
 
 test("a storyboard's picture is taken when its moment comes, not before", () => {
@@ -105,26 +105,26 @@ test('each shot becomes a canvas, and its sounds are left out', () => {
   assert.doesNotMatch(html, /<audio/);
 });
 
-test('a film is named by its place in its prototype', () => {
-  const at = (inside: string) => filmOfFolder(`${ROOT}/src/prototypes/ada/launch/${inside}`);
-  assert.deepEqual(at('films/_film/hero'), { prototype: 'ada/launch', place: 'launch/films/hero' });
-  assert.equal(at('films/_film/hero-dark').place, 'launch/films/hero-dark');
+test('a video is named by its place in its prototype', () => {
+  const at = (inside: string) => videoOfFolder(`${ROOT}/src/prototypes/ada/launch/${inside}`);
+  assert.deepEqual(at('videos/_film/hero'), { prototype: 'ada/launch', place: 'launch/films/hero' });
+  assert.equal(at('videos/_film/hero-dark').place, 'launch/films/hero-dark');
   assert.equal(at('early-versions/_film/street').place, 'launch/films/early-versions-street');
-  assert.throws(() => at('films/hero'), /isn't one/);
-  assert.throws(() => filmOfFolder(`${ROOT}/films/_film/hero`), /isn't one/);
-  assert.throws(() => filmNamed('ada/no-such-film'), /no film/);
+  assert.throws(() => at('videos/hero'), /isn't one/);
+  assert.throws(() => videoOfFolder(`${ROOT}/videos/_film/hero`), /isn't one/);
+  assert.throws(() => videoNamed('ada/no-such-video'), /no video/);
 });
 
-test('a film goes out full, and smaller for a page', () => {
+test('a video goes out full, and smaller for a page', () => {
   assert.deepEqual(sizesOf({ width: 1920, height: 1200 }).map(s => [s.label, s.width, s.height]), [['Web', 1600, 1000], ['Full', 1920, 1200]]);
   assert.deepEqual(sizesOf({ width: 1080, height: 1080 }).map(s => s.label), ['Full']);
 });
 
 test('a round’s version shows its file, in the type its visual has', () => {
-  const round = { name: 'hero-v02', shape: 'screen', about: 'It’s a hero', still: 22.5, type: 'reel', up: '../..', made: 'ada/launch/films/hero' };
+  const round = { name: 'hero-v02', shape: 'screen', about: 'It’s a hero', still: 22.5, type: 'reel', up: '../..', made: 'ada/launch/videos/hero' };
   const cut = versionSource({ ...round, stage: 'rough cut' });
-  assert.match(cut, /from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.mp4'/);
-  assert.match(cut, /import poster from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.jpg'/);
+  assert.match(cut, /from '\.\.\/\.\.\/hosted-media\/videos\/hero-v02\.mp4'/);
+  assert.match(cut, /import poster from '\.\.\/\.\.\/hosted-media\/videos\/hero-v02\.jpg'/);
   assert.match(cut, /defineVisual\(\{ format: 'video-screen', type: 'reel', still: 22\.5 \}\)/);
   assert.match(versionSource({ ...round, stage: 'storyboard' }), /<Storyboard .*hero|hero-v02\.json\?url/);
 });
@@ -140,7 +140,7 @@ const starts = (html: string) => Object.fromEntries(shotsOf(html).map(s => [s.id
 test('shots follow each other, and share time where one becomes the next', () => {
   const html = laidOut(edit(video('a', 'data-duration="2"') + video('b', 'data-duration="3" data-enter="grow" data-over="0.5"') + video('c', 'data-duration="1"')));
   assert.deepEqual(starts(html), { a: 0, b: 1.5, c: 4.5 });
-  assert.equal(filmOf(html).length, 5.5);
+  assert.equal(videoOf(html).length, 5.5);
   assert.throws(() => laidOut(edit(video('a', ''))), /a needs a data-duration/);
 });
 
@@ -156,7 +156,7 @@ test('a note shows in its shot, for as long as it takes to read', () => {
   assert.throws(() => note(''), /name one with data-in/);
 });
 
-test('an edit is checked for what went wrong in films before', () => {
+test('an edit is checked for what went wrong in videos before', () => {
   const two = (more: string) => laidOut(edit(video('a', 'data-duration="2" data-from="tiles"') + video('b', `data-duration="2" ${more}`)));
   assert.deepEqual(worries(two('data-from="tiles+2"'), { street }), []);
   assert.match(worries(two('data-from="tiles+1.5"'), { street })[0], /b shows the last 0.50s of a again. End a at 1.5s/);
@@ -167,14 +167,14 @@ test('an edit is checked for what went wrong in films before', () => {
   assert.deepEqual(worries(two('data-enter="into" data-box="1430 736 226 181" data-focus="496 620 804 496"')), []);
 });
 
-test('captions start with their shots, and the film says what it is', () => {
+test('captions start with their shots, and the video says what it is', () => {
   const html = laidOut(edit(video('a', 'data-duration="2" data-caption="Say it"') + video('b', 'data-duration="2"') + video('c', 'data-duration="2" data-caption="See it"'), ' data-type="reel" data-about="A street" data-still="5"'));
   assert.deepEqual(captionsOf(html), [{ at: 0, says: 'Say it' }, { at: 4, says: 'See it' }]);
   assert.deepEqual(summaryOf(html), { about: 'A street', type: 'reel', length: 6, still: 5 });
 });
 
 test('a note on a round is kept as its direction, after what they wrote there', () => {
-  const source = versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, up: '../..', made: 'ada/launch/films/hero' });
+  const source = versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, up: '../..', made: 'ada/launch/videos/hero' });
   const kept = noted(source, "It's too\n slow");
   assert.match(kept, /still: 2, direction: 'It\\'s too slow' \}\)/);
   assert.equal(declared(kept, 'direction'), "It's too slow");
@@ -188,7 +188,7 @@ test('a note on a round is kept as its direction, after what they wrote there', 
 const heardIn = (inside: string, root = '') => soundsOf(laidOut(edit(inside, root)), { street });
 const audio = (more: string, src = 'tap-{1-2}.wav') => `<audio src="${src}" ${more}></audio>`;
 
-test('a sound plays at a time in a shot, and stops with the film', () => {
+test('a sound plays at a time in a shot, and stops with the video', () => {
   const shots = video('a', 'data-duration="2"') + video('b', 'data-duration="3"');
   assert.deepEqual(heardIn(shots + audio('data-in="b" data-at="0.5" data-gain="-6" data-fade-out="1"', 'bell.wav')), [{ src: 'bell.wav', at: 2.5, from: 0, seconds: 2.5, gain: -6, fadeIn: 0.03, fadeOut: 1 }]);
   assert.equal(heardIn(shots + audio('data-through="a"', 'bell.wav'))[0].seconds, 2);
@@ -208,13 +208,13 @@ test('what a page played goes with its shot, and fades where the shots do', () =
   assert.deepEqual([b.at, b.from, b.gain, b.fadeIn], [1.5, 4, -3, 0.5]);
 });
 
-test('an edit says how loud its film is', () => {
+test('an edit says how loud its video is', () => {
   assert.equal(loudnessOf(edit('', ' data-loudness="-20"')), -20);
   assert.equal(loudnessOf(edit('')), undefined);
 });
 
-test('films in a set each have a folder, and are named by it', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-'));
+test('videos in a set each have a folder, and are named by it', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'video-'));
   for (const at of ['01-hook/wide', '02-wall/wide', '02-wall/tall']) {
     fs.mkdirSync(path.join(dir, at), { recursive: true });
     fs.writeFileSync(path.join(dir, at, 'index.html'), '');
@@ -223,22 +223,22 @@ test('films in a set each have a folder, and are named by it', () => {
   const names = (edits: { name: string }[]) => edits.map(e => e.name);
   assert.deepEqual(names(editsIn(dir)), ['01-hook', '02-wall-wide', '02-wall-tall']);
   assert.deepEqual(names(editsOf(dir, { cuts: ['02'], shapes: ['tall'] })), ['02-wall-tall']);
-  assert.throws(() => editsOf(dir, { cuts: ['09'] }), /no film called 09/);
+  assert.throws(() => editsOf(dir, { cuts: ['09'] }), /no video called 09/);
   const some = editsOf(dir, { shapes: ['wide'] });
   assert.deepEqual([...notesFor(some, ['02: Quieter', '01: Quicker', '02: At 1:30 too'])], [['02-wall-wide', 'Quieter At 1:30 too'], ['01-hook', 'Quicker']]);
   assert.deepEqual([...notesFor(some.slice(0, 1), ['Quicker'])], [['01-hook', 'Quicker']]);
-  assert.throws(() => notesFor(some, ['Quicker']), /Say which film/);
-  assert.throws(() => notesFor(some, ['09: Quicker']), /No film being made/);
+  assert.throws(() => notesFor(some, ['Quicker']), /Say which video/);
+  assert.throws(() => notesFor(some, ['09: Quicker']), /No video being made/);
   fs.rmSync(dir, { recursive: true });
 });
 
-test('each film of a set is a visual beside the others', () => {
-  const dir = '/launch/films/_film/thread';
-  assert.equal(visualOf(dir, { cut: '03-wall' }), '/launch/films/wall');
-  assert.equal(visualOf('/launch/films/_film/hero', {}), '/launch/films/hero');
+test('each video of a set is a visual beside the others', () => {
+  const dir = '/launch/videos/_film/thread';
+  assert.equal(visualOf(dir, { cut: '03-wall' }), '/launch/videos/wall');
+  assert.equal(visualOf('/launch/videos/_film/hero', {}), '/launch/videos/hero');
 });
 
-test('the page draws once for each frame of film, so nothing a script moves jumps', async () => {
+test('the page draws once for each frame of video, so nothing a script moves jumps', async () => {
   const failed: unknown[] = [];
   const page: Record<string, unknown> = {
     document: { getAnimations: () => [], querySelectorAll: () => [] },

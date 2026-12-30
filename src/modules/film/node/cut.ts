@@ -20,7 +20,7 @@ function encoder(file: string, fps: number, { crf, preset }: { crf: number; pres
     { stdio: ['pipe', 'inherit', 'inherit'] },
   );
   const done = new Promise<void>((resolve, reject) => {
-    child.on('error', () => reject(new Error('Film needs ffmpeg on the PATH (brew install ffmpeg).')));
+    child.on('error', () => reject(new Error('Filming needs ffmpeg on the PATH (brew install ffmpeg).')));
     child.on('close', code => (code ? reject(new Error(`ffmpeg stopped with ${code}.`)) : resolve()));
   });
   // Waited for at the end. A failure before then is reported there or by a full pipe, not as one nobody caught.
@@ -41,13 +41,13 @@ export const cleanFilm = (dir: string, fps: number) => encoder(path.join(dir, 'c
 /** How every PNG ends: its empty last chunk, with that chunk's checksum. */
 const END = Buffer.from('0000000049454e44ae426082', 'hex');
 
-/** The frames of a film, such as clean.mp4, one after another, or only those numbered in `only` (in order, each once). PNGs: a second round of
+/** The frames of a video, such as clean.mp4, one after another, or only those numbered in `only` (in order, each once). PNGs: a second round of
  *  JPEG tints white. */
-export async function* frames(film: string, only?: number[]): AsyncGenerator<string> {
+export async function* frames(video: string, only?: number[]): AsyncGenerator<string> {
   const pick = only ? `select='${only.map(n => `eq(n,${n})`).join('+')}',` : '';
   const child = spawn(
     'ffmpeg',
-    ['-v', 'error', '-i', film, '-vf', `${pick}scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=rgb24`, '-fps_mode', 'passthrough', '-f', 'image2pipe', '-c:v', 'png', '-compression_level', '1', '-'],
+    ['-v', 'error', '-i', video, '-vf', `${pick}scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=rgb24`, '-fps_mode', 'passthrough', '-f', 'image2pipe', '-c:v', 'png', '-compression_level', '1', '-'],
     { stdio: ['ignore', 'pipe', 'inherit'] },
   );
   let rest = Buffer.alloc(0);
@@ -60,7 +60,7 @@ export async function* frames(film: string, only?: number[]): AsyncGenerator<str
   }
 }
 
-/** What's drawn in one frame, in the film's pixels: where the page is and how big, where the pointer is, and the ring a press leaves. */
+/** What's drawn in one frame, in the video's pixels: where the page is and how big, where the pointer is, and the ring a press leaves. */
 export type Drawing = [left: number, top: number, scale: number, width: number, height: number, x: number, y: number, size: number, seen: number, ring: [x: number, y: number, size: number, seen: number], touch: boolean];
 
 /** How long a press rings for, in ms. Long enough to catch an eye that was elsewhere. */
@@ -129,8 +129,8 @@ export async function sheet(dir: string, track: Track) {
 }
 
 /** Every change from one shot to the next, a row each: just before it, three moments through it, and just after. A still a second misses
- *  what happens at a cut, which is where a film goes wrong. */
-export async function cutsSheet(film: string, to: string, fps: number, cuts: { label: string; from: number; until: number }[]) {
+ *  what happens at a cut, which is where a video goes wrong. */
+export async function cutsSheet(video: string, to: string, fps: number, cuts: { label: string; from: number; until: number }[]) {
   if (!cuts.length) return;
   const last = Math.floor(cuts.at(-1)!.until * fps) + fps;
   const rows = cuts.map(({ label, from, until }) => ({
@@ -140,7 +140,7 @@ export async function cutsSheet(film: string, to: string, fps: number, cuts: { l
   }));
   const numbers = [...new Set(rows.flatMap(r => r.at))].sort((a, b) => a - b);
   const pictures = new Map<number, string>();
-  for await (const src of frames(film, numbers)) pictures.set(numbers[pictures.size], src);
+  for await (const src of frames(video, numbers)) pictures.set(numbers[pictures.size], src);
   const html = `${to}.html`;
   fs.writeFileSync(
     html,

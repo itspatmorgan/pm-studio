@@ -76,7 +76,7 @@ export { useStudioSettings } from '../app/settings/useStudioSettings.ts';
 /** Lazy Mermaid rendering shared by document content and standalone diagrams. */
 export { MermaidDiagram } from '../app/diagrams/MermaidDiagram.tsx';
 
-/** A page that shows one piece of work at a time, such as a visual or a film: its header, the panel along the bottom that
+/** A page that shows one piece of work at a time, such as a visual or a video: its header, the panel along the bottom that
  * folds, and the look of the small controls on them. */
 export {
   STAGE_TOOLBAR,

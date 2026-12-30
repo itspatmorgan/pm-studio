@@ -1,4 +1,4 @@
-// What a film's page calls each kind of thing in it, and its icon, the same on the timeline and in the panel of dials.
+// What a video's page calls each kind of thing in it, and its icon, the same on the timeline and in the panel of dials.
 import { EaseInOutIcon, Film01Icon, Note01Icon, VolumeHighIcon } from '@hugeicons/core-free-icons';
 import type { IconSvgElement } from '@hugeicons/react';
 import type { Kind } from './dials.ts';

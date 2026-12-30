@@ -1,5 +1,5 @@
 // What the timeline draws from what plays when: its rows, and the times marked along the top. Plain data in, plain data out.
-import type { Shown } from './film.ts';
+import type { Shown } from './video.ts';
 
 /** `-` and a number at the end are which of several recordings of the same thing it is. */
 export const nameOf = (clip: Shown) => {
@@ -29,7 +29,7 @@ export function lanesOf(all: { from: number; to: number }[]): number[] {
 }
 
 const LETTER = 6.2;
-/** Where a bar's name goes, in pixels: in it when it fits, or else after it, or before it when the film ends there. `from` and `to` are
+/** Where a bar's name goes, in pixels: in it when it fits, or else after it, or before it when the video ends there. `from` and `to` are
  *  the room the two take together. `first` is how wide the part that would hold it is. */
 export function labelled(name: string, { left, width, first = width }: { left: number; width: number; first?: number }, edge: number) {
   const room = Math.ceil(name.length * LETTER) + 18;

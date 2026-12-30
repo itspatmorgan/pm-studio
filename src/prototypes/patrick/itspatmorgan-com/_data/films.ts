@@ -16,9 +16,9 @@ import visualsDark from '../hosted-media/ds-visuals-dark.mp4';
 import visualsStillDark from '../hosted-media/ds-visuals-dark.jpg';
 import type { Place } from '@/systems/uads/components/film';
 
-// Design Studio in use: a film for each of its four places, all on one prototype, Rua dos Azulejos. They're the exports of the
-// films in the Design Studio prototype (films/, saved in its hosted-media/exports/), copied here under the names the site uses. A
-// caption's time is its shot's start in the film's edit, and light and dark share them.
+// Design Studio in use: a video for each of its four places, all on one prototype, Rua dos Azulejos. They're the exports of the
+// videos in the Design Studio prototype (videos/, saved in its hosted-media/exports/), copied here under the names the site uses. A
+// caption's time is its shot's start in the video's edit, and light and dark share them.
 
 export const places: Place[] = [
   {

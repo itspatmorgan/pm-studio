@@ -15,8 +15,8 @@ const TEXT = /\.(?:[cm]?[jt]sx?|json|md|mdx|css|html|canvas)$/;
 
 type Version = { file: string; source: string; status: Status; stays: boolean };
 
-/** The films a version plays that have their still beside them, by the same name, which it shows in a film's place. */
-export function filmsIn(file: string, source: string): string[] {
+/** The videos a version plays that have their still beside them, by the same name, which it shows in a video's place. */
+export function videosIn(file: string, source: string): string[] {
   const imports = [...source.matchAll(IMPORTED)].map(([, to]) => path.resolve(path.dirname(file), to!));
   const pictures = new Set(imports.filter(each => PICTURE.test(each)).map(each => each.replace(PICTURE, '')));
   return imports.filter(
@@ -27,7 +27,7 @@ export function filmsIn(file: string, source: string): string[] {
   );
 }
 
-/** A version is online while it stands for its visual, is in use somewhere (`live`) or says so (`online`). A film of any
+/** A version is online while it stands for its visual, is in use somewhere (`live`) or says so (`online`). A video of any
  * other is a draft once its still is beside it, by the same name, to show in its place, and nothing else in `src/` names it. */
 export function draftsIn(root: string): string[] {
   const candidates = new Set<string>();
@@ -37,30 +37,30 @@ export function draftsIn(root: string): string[] {
       const lead = leadOf({ selected: versions.find(v => v.status === 'selected') ?? null, versions });
       for (const version of versions) {
         if (version === lead || version.stays) continue;
-        for (const film of filmsIn(version.file, version.source)) {
-          candidates.add(film);
+        for (const video of videosIn(version.file, version.source)) {
+          candidates.add(video);
           earlier.add(version.file);
         }
       }
     }
   if (!candidates.size) return [];
-  // Beside the film, its path from hosted-media/ names it. Elsewhere that could be another prototype's, or an example in a
+  // Beside the video, its path from hosted-media/ names it. Elsewhere that could be another prototype's, or an example in a
   // document, so there the name has its prototype's folder too.
-  const named = [...candidates].map(film => {
-    const at = film.lastIndexOf(`${path.sep}hosted-media${path.sep}`);
-    const home = film.slice(0, at);
-    const name = film
+  const named = [...candidates].map(video => {
+    const at = video.lastIndexOf(`${path.sep}hosted-media${path.sep}`);
+    const home = video.slice(0, at);
+    const name = video
       .slice(at + 1)
       .split(path.sep)
       .join('/');
-    return { film, home: home + path.sep, near: name, far: `${path.basename(home)}/${name}` };
+    return { video, home: home + path.sep, near: name, far: `${path.basename(home)}/${name}` };
   });
   for (const file of textIn(path.join(root, 'src'))) {
     if (earlier.has(file)) continue;
     const text = fs.readFileSync(file, 'utf8');
     if (!text.includes('hosted-media/')) continue;
-    for (const { film, home, near, far } of named)
-      if (text.includes(file.startsWith(home) ? near : far)) candidates.delete(film);
+    for (const { video, home, near, far } of named)
+      if (text.includes(file.startsWith(home) ? near : far)) candidates.delete(video);
   }
   return [...candidates].sort();
 }

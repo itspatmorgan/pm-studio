@@ -4,7 +4,7 @@ import path from 'node:path';
 import { type Dials, parseDials, withDials } from '../dials.ts';
 import { laidOut } from '../timeline.ts';
 
-/** A take's script and those of its own files it's built from, here or in another film, so a change to any of them counts. */
+/** A take's script and those of its own files it's built from, here or in another video, so a change to any of them counts. */
 export function scriptsOf(file: string, seen = new Set<string>()): string[] {
   if (seen.has(file) || !fs.existsSync(file)) return [...seen];
   seen.add(file);

@@ -3,20 +3,20 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { answerLive, liveEdit } from './node/live.ts';
 
-// Plays an edit live in a local studio (FilmPage.tsx), at <base>__film/ and then the edit's own folder. The published site has no
+// Plays an edit live in a local studio (VideoPage.tsx), at <base>__film/ and then the edit's own folder. The published site has no
 // footage, so there's nothing for it there.
-export default function film(): Plugin[] {
+export default function video(): Plugin[] {
   return [
     {
-      // A film for the published site (loader.ts): its file, with its finished version and still. Asked for by the film's own file, so an
-      // archived film's stay out with it.
+      // A video for the published site (loader.ts): its file, with its finished version and still. Asked for by the video's own file, so an
+      // archived video's stay out with it.
       name: 'studio-film-finished',
       apply: 'build',
       load(id) {
         const [file, query] = id.split('?') as [string, string?];
         if (query !== 'film') return null;
         const prototype = /^.*\/prototypes\/[^/]+\/[^/]+/.exec(file.split(path.sep).join('/'))?.[0];
-        const finished = (kind: string) => path.posix.join(prototype ?? '', 'hosted-media/films', `${path.basename(file, '.otio')}.${kind}`);
+        const finished = (kind: string) => path.posix.join(prototype ?? '', 'hosted-media/videos', `${path.basename(file, '.otio')}.${kind}`);
         const imports = Object.entries({ src: finished('mp4'), still: finished('jpg') }).filter(([, at]) => prototype && fs.existsSync(at));
         return [
           ...imports.map(([name, at]) => `import ${name} from ${JSON.stringify(`${at}?url`)};`),

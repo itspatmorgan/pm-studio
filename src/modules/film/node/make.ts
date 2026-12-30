@@ -1,58 +1,58 @@
-// Makes a film in three stages, each cheap enough to change before the next: a storyboard, a rough cut, then the film.
+// Makes a video in three stages, each cheap enough to change before the next: a storyboard, a rough cut, then the video.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { filmOf, inDark, inStep, takesOf } from '../edit.ts';
+import { videoOf, inDark, inStep, takesOf } from '../edit.ts';
 import type { Track } from '../lib/take.ts';
 import { captionsOf, shotsOf, summaryOf, worries } from '../timeline.ts';
 import { assemble, type Board, storyboard, undrawn } from './board.ts';
 import { compose, ran } from './compose.ts';
 import { cutsSheet } from './cut.ts';
 import { type AsOf, type Edit, editsIn, editsOf, notesFor, visualOf } from './edits.ts';
-import { filmFileOf, keepVersion } from './films.ts';
+import { videoFileOf, keepVersion } from './videos.ts';
 import { readRounds, recordRound, roundsOf, scriptHash, type Stage, versionAfter } from './rounds.ts';
 import { readEdit, takeHash } from './scripts.ts';
-import { startFilm } from './start.ts';
+import { startVideo } from './start.ts';
 import { linkOf, placeInOrder, statusOf } from './status.ts';
 import { noted, versionSource } from './version.ts';
 import { SHAPES, toWeb, webSize } from './sizes.ts';
-import { filmNamed, filmOfFolder, ROOT, workOf } from './workspace.ts';
+import { videoNamed, videoOfFolder, ROOT, workOf } from './workspace.ts';
 
 const CLI = path.join(import.meta.dirname, 'cli.ts');
 const ROUGH_FPS = 15;
 
-const HELP = `pnpm film <film> <stage>
+const HELP = `pnpm film <video> <stage>
 
   --board                a picture of each shot, with its words and length. Films nothing.
   --rough                a small, choppy cut, for its pace: ${ROUGH_FPS} frames a second, a megabyte or two
-  --final                the film, at its edit's own frame rate (30 unless its root has data-fps)
-  --clear                deletes its footage and the sheets to look over, once the film is done. Making it again films every take
-  --status               where each film stands: its newest version, whether it's picked, what they've asked for, and its link
-  --captions             prints what a page says beside the film, and when, from the edit's data-caption
-  --new                  starts a film: its file, a take and an edit to fill in, for the shapes named
+  --final                the video, at its edit's own frame rate (30 unless its root has data-fps)
+  --clear                deletes its footage and the sheets to look over, once the video is done. Making it again films every take
+  --status               where each video stands: its newest version, whether it's picked, what they've asked for, and its link
+  --captions             prints what a page says beside the video, and when, from the edit's data-caption
+  --new                  starts a video: its file, a take and an edit to fill in, for the shapes named
 
-  --dark                 with any stage: the same film in dark, beside the light one, to look at. It isn't a version: a final one is what Export uses
-  --add                  with --final: makes it the film's finished version, which its page, the thread it's in and the published studio play (one shape at a time).
-                         A film with no .otio file gets each stage as a version of a visual instead
-  --note "…"             with --add: the gist of what they said about the round before, kept with it. For several films
+  --dark                 with any stage: the same video in dark, beside the light one, to look at. It isn't a version: a final one is what Export uses
+  --add                  with --final: makes it the video's finished version, which its page, the thread it's in and the published studio play (one shape at a time).
+                         A video with no .otio file gets each stage as a version of a visual instead
+  --note "…"             with --add: the gist of what they said about the round before, kept with it. For several videos
                          at once, one each, by how its name starts: --note "03: Only the tile's sounds" --note "08: Hear the guitar too"
   --as v02               keeps this round under its own name, so the ones before it stay: <shape>-board-v02.json
-  --to hero-v02          also puts what it made in its prototype's hosted-media/films/, under that name: a final cut at the web's size. One shape at a time
+  --to hero-v02          also puts what it made in its prototype's hosted-media/videos/, under that name: a final cut at the web's size. One shape at a time
   --shape wide,tall      only these edits (all of them unless set)
-  --cut 03,04            only these films of a set, by how their names start
+  --cut 03,04            only these videos of a set, by how their names start
   --refilm rua,studio    film these again though their scripts haven't changed ("all" for every take)
   --url <studio>         the running studio (http://localhost:5173)
 
-<film> is a prototype's film, such as ada/launch/films/hero, whose folder is src/prototypes/ada/launch/films/_film/hero/. It has the takes (<name>.take.ts) and an edit for each shape (${Object.keys(SHAPES).join(', ')}).
-Writes to <prototype>/films/<film>/renders/ in the cutting room: <shape>-board.json and its pictures, <shape>-rough.mp4, then <shape>.mp4, each with a <name>-sheet.jpg that has a still of every second, a <name>-opening.jpg of its first three seconds, and a <name>-cuts.jpg that has every cut, up close.
+<video> is a prototype's video, such as ada/launch/videos/hero, whose folder is src/prototypes/ada/launch/videos/_film/hero/. It has the takes (<name>.take.ts) and an edit for each shape (${Object.keys(SHAPES).join(', ')}).
+Writes to <prototype>/films/<video>/renders/ in the cutting room: <shape>-board.json and its pictures, <shape>-rough.mp4, then <shape>.mp4, each with a <name>-sheet.jpg that has a still of every second, a <name>-opening.jpg of its first three seconds, and a <name>-cuts.jpg that has every cut, up close.
 
 pnpm film <name>.take.ts films one take by itself; add --help for how.`;
 
 /** Can't be told from what was rendered, at under half its size, so one file does for a site and for a post. */
 const CRF = 18;
-/** How wide a film is on a phone, in its own pixels' worth of detail for someone looking at a sheet. */
+/** How wide a video is on a phone, in its own pixels' worth of detail for someone looking at a sheet. */
 const PHONE = 390;
 
 const here = (file: string) => path.relative(process.cwd(), file);
@@ -109,7 +109,7 @@ async function every(work: Promise<unknown>[]) {
 const roundName = ({ rough, dark, as }: { rough: boolean; dark: boolean; as?: string }) => `${rough ? '-rough' : ''}${as ? `-${as}` : ''}${dark ? '-dark' : ''}`;
 
 async function make(dir: string, wanted: Edit[], { rough, dark, asOf, refilm, url }: { rough: boolean; dark: boolean; asOf: AsOf; refilm: string[]; url: string }) {
-  const edits = wanted.map(edit => ({ ...edit, html: readEdit(edit.file) })).map(edit => ({ ...edit, fps: rough ? ROUGH_FPS : filmOf(edit.html).fps }));
+  const edits = wanted.map(edit => ({ ...edit, html: readEdit(edit.file) })).map(edit => ({ ...edit, fps: rough ? ROUGH_FPS : videoOf(edit.html).fps }));
   const uses = new Map<string, typeof edits>();
   for (const edit of edits) for (const take of takesOf(edit.html)) uses.set(take, [...(uses.get(take) ?? []), edit]);
   for (const take of refilm) if (take !== 'all' && !uses.has(take)) throw new Error(`These edits use no take called “${take}”. They use ${[...uses.keys()].join(', ')}.`);
@@ -144,10 +144,10 @@ async function render(dir: string, { html, fps, ...edit }: Edit & { html: string
 
   const at = (name: string) => path.join(renders, `${edit.name}${name}`);
   const round = roundName({ rough, dark, as });
-  const film = at(`${round}.mp4`);
+  const video = at(`${round}.mp4`);
   const { pages, frames, loudness } = await compose(
     { dir, folder: path.dirname(page), html: next, size: SHAPES[edit.shape], scale: rough ? 0.5 : 1, footage, tracks, shape: edit.shape },
-    film,
+    video,
     rough ? { fps, crf: 26, preset: 'veryfast' } : { fps, crf: CRF, preset: 'slow' },
   );
   const made = Date.now();
@@ -157,23 +157,23 @@ async function render(dir: string, { html, fps, ...edit }: Edit & { html: string
   const shots = shotsOf(html);
   await Promise.all([
     // As wide as a phone shows it, so what can't be read there can't be read here.
-    ran('ffmpeg', ['-v', 'error', '-y', '-i', film, '-vf', `fps=1,scale=${PHONE}:-2,tile=5x${Math.ceil(filmOf(html).length / 5)}:padding=6:color=white`, '-frames:v', '1', sheet]),
+    ran('ffmpeg', ['-v', 'error', '-y', '-i', video, '-vf', `fps=1,scale=${PHONE}:-2,tile=5x${Math.ceil(videoOf(html).length / 5)}:padding=6:color=white`, '-frames:v', '1', sheet]),
     // What someone scrolling past sees before they decide.
-    ran('ffmpeg', ['-v', 'error', '-y', '-t', '3', '-i', film, '-vf', `fps=5,scale=${PHONE}:-2,tile=5x3:padding=6:color=white`, '-frames:v', '1', opening]),
-    cutsSheet(film, cuts, fps, shots.slice(1).map((shot, i) => ({ label: `${shots[i].id} to ${shot.id}, ${shot.enter ?? 'a plain cut'}, ${shot.start.toFixed(1)}s`, from: shot.start, until: Math.max(shot.start, shots[i].start + shots[i].length) }))),
+    ran('ffmpeg', ['-v', 'error', '-y', '-t', '3', '-i', video, '-vf', `fps=5,scale=${PHONE}:-2,tile=5x3:padding=6:color=white`, '-frames:v', '1', opening]),
+    cutsSheet(video, cuts, fps, shots.slice(1).map((shot, i) => ({ label: `${shots[i].id} to ${shot.id}, ${shot.enter ?? 'a plain cut'}, ${shot.start.toFixed(1)}s`, from: shot.start, until: Math.max(shot.start, shots[i].start + shots[i].length) }))),
   ]);
   const heard = loudness === undefined ? 'silent' : `${loudness.toFixed(0)} LUFS`;
-  console.log([`${here(film)}: ${filmOf(html).length}s, ${size(film)}, ${heard}. Made in ${((made - began) / 1000).toFixed(0)}s (${pages} of ${frames} frames drawn as a page).`, ...worried.map(w => `  Look at this: ${w}`), ...tracksProblems(tracks), `  Look at ${path.basename(sheet)}, and its first three seconds in ${path.basename(opening)}${shots.length > 1 ? `, then every cut in ${path.basename(cuts)}` : ''}.`].join('\n'));
+  console.log([`${here(video)}: ${videoOf(html).length}s, ${size(video)}, ${heard}. Made in ${((made - began) / 1000).toFixed(0)}s (${pages} of ${frames} frames drawn as a page).`, ...worried.map(w => `  Look at this: ${w}`), ...tracksProblems(tracks), `  Look at ${path.basename(sheet)}, and its first three seconds in ${path.basename(opening)}${shots.length > 1 ? `, then every cut in ${path.basename(cuts)}` : ''}.`].join('\n'));
 }
 
 /** What went wrong on a page while it was filmed. Said each time its footage is used, since it's easy to miss once. */
 const tracksProblems = (tracks: Record<string, Track>) => Object.entries(tracks).flatMap(([take, { problems }]) => problems.map(p => `  Look at this, in ${take}: ${p}`));
 
-/** Puts a round in its prototype's hosted-media/films/, where a view imports it, and records what it was made from. A storyboard takes
+/** Puts a round in its prototype's hosted-media/videos/, where a view imports it, and records what it was made from. A storyboard takes
  *  its pictures in with it. A final cut goes at the web's size, since that's all a review needs: Export works from the full one. */
 async function place(dir: string, made: string, stage: Stage, { shape, at, cut, name: of, file: edit }: Edit, name: string, round = name) {
-  const { prototype } = filmOfFolder(dir);
-  const folder = path.join(ROOT, 'src', 'prototypes', prototype, 'hosted-media', 'films');
+  const { prototype } = videoOfFolder(dir);
+  const folder = path.join(ROOT, 'src', 'prototypes', prototype, 'hosted-media', 'videos');
   const file = path.join(folder, `${name}${path.extname(made)}`);
   fs.mkdirSync(folder, { recursive: true });
   if (made.endsWith('.json')) {
@@ -190,24 +190,24 @@ async function place(dir: string, made: string, stage: Stage, { shape, at, cut, 
 
 /** What an edit's next version is called. */
 function nextVersion(dir: string, edit: Edit) {
-  const film = filmFileOf(dir, edit);
-  if (film) return versionAfter(roundsOf(readRounds(dir), film.name)[0]?.version);
+  const video = videoFileOf(dir, edit);
+  if (video) return versionAfter(roundsOf(readRounds(dir), video.name)[0]?.version);
   const visual = visualOf(dir, edit);
   const taken = fs.existsSync(visual) ? fs.readdirSync(visual).filter(name => /^v\d+\.tsx$/.test(name)).sort() : [];
   return versionAfter(taken.at(-1)?.slice(0, -4));
 }
 
-/** Makes this the film's finished version, which its page and the views beside it play. The one before stays in the cutting room. */
-async function finish(dir: string, edit: Edit, film: NonNullable<ReturnType<typeof filmFileOf>>, version: string, made: string, { note, url }: { note?: string; url: string }) {
+/** Makes this the video's finished version, which its page and the views beside it play. The one before stays in the cutting room. */
+async function finish(dir: string, edit: Edit, video: NonNullable<ReturnType<typeof videoFileOf>>, version: string, made: string, { note, url }: { note?: string; url: string }) {
   const rounds = readRounds(dir);
-  const [before] = roundsOf(rounds, film.name);
+  const [before] = roundsOf(rounds, video.name);
   if (note && before) {
     const { version: was, ...round } = before;
-    recordRound(dir, `${film.name}-${was}`, { ...round, note: [round.note, note].filter(Boolean).join(' ') });
+    recordRound(dir, `${video.name}-${was}`, { ...round, note: [round.note, note].filter(Boolean).join(' ') });
   }
-  await place(dir, made, 'final cut', edit, film.name, `${film.name}-${version}`);
-  keepVersion(film.file, edit, version);
-  console.log(`Watch it: ${(await linkOf(film.file, url)) ?? `${here(film.file)}, once a studio is running to give it its address`}`);
+  await place(dir, made, 'final cut', edit, video.name, `${video.name}-${version}`);
+  keepVersion(video.file, edit, version);
+  console.log(`Watch it: ${(await linkOf(video.file, url)) ?? `${here(video.file)}, once a studio is running to give it its address`}`);
 }
 
 /** Adds the version people review a round on. It's left in the running: picking it is theirs. */
@@ -217,7 +217,7 @@ async function addVersion(dir: string, { shape, file: edit, cut }: Edit, visual:
   fs.mkdirSync(visual, { recursive: true });
   if (version === 'v01') placeInOrder(dir, visual);
   if (note) keepNote(visual, version, note);
-  fs.writeFileSync(file, versionSource({ name, stage, shape, about: about ?? path.basename(visual).replaceAll('-', ' '), still, type: typeIn(visual) ?? type, made: `${filmOfFolder(dir).prototype}/${path.relative(path.join(ROOT, 'src/prototypes', filmOfFolder(dir).prototype), dir).replace('_film/', '')}${cut ? ` --cut ${cut}` : ''}`, up: path.relative(visual, path.join(ROOT, 'src/prototypes', filmOfFolder(dir).prototype)) }), { flag: 'wx' });
+  fs.writeFileSync(file, versionSource({ name, stage, shape, about: about ?? path.basename(visual).replaceAll('-', ' '), still, type: typeIn(visual) ?? type, made: `${videoOfFolder(dir).prototype}/${path.relative(path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype), dir).replace('_film/', '')}${cut ? ` --cut ${cut}` : ''}`, up: path.relative(visual, path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype)) }), { flag: 'wx' });
   console.log(`Watch it: ${(await linkOf(file, url)) ?? `${here(file)}, once a studio is running to give it its address`}`);
 }
 
@@ -246,9 +246,9 @@ function clear(dir: string) {
   console.log('Cleared the footage and the sheets. The cuts and each round’s storyboard are kept.');
 }
 
-/** A film's still, beside it by the same name: what shows before it plays, and where the film itself isn't. */
-export const stillOf = (film: string, at: number) =>
-  ran('ffmpeg', ['-v', 'error', '-y', '-ss', String(at), '-i', film, '-frames:v', '1', '-q:v', '5', film.replace(/\.mp4$/, '.jpg')]);
+/** A video's still, beside it by the same name: what shows before it plays, and where the video itself isn't. */
+export const stillOf = (video: string, at: number) =>
+  ran('ffmpeg', ['-v', 'error', '-y', '-ss', String(at), '-i', video, '-frames:v', '1', '-q:v', '5', video.replace(/\.mp4$/, '.jpg')]);
 
 export async function makeFilm(args: string[]) {
   const { values, positionals } = parseArgs({
@@ -256,23 +256,23 @@ export async function makeFilm(args: string[]) {
     allowPositionals: true,
     options: { as: { type: 'string' }, to: { type: 'string' }, shape: { type: 'string' }, cut: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, dark: { type: 'boolean', default: false }, add: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, captions: { type: 'boolean', default: false }, status: { type: 'boolean', default: false }, new: { type: 'boolean', default: false }, note: { type: 'string', multiple: true }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
   });
-  const [film] = positionals;
-  if (values.help || !film) console.log(HELP);
-  else if (values.new) startFilm(film, values.shape?.split(',') ?? ['screen']);
+  const [video] = positionals;
+  if (values.help || !video) console.log(HELP);
+  else if (values.new) startVideo(video, values.shape?.split(',') ?? ['screen']);
   else {
-    const dir = filmNamed(film);
+    const dir = videoNamed(video);
     const edits = editsOf(dir, { shapes: values.shape?.split(','), cuts: values.cut?.split(',') });
     const stages = (['board', 'rough', 'final', 'clear', 'captions', 'status'] as const).filter(stage => values[stage]);
     if (stages.length !== 1) throw new Error('Name one stage: --board, --rough or --final, or --status, --clear, --captions or --new.');
     if (values.as && (values.clear || !/^[a-z][\w-]*$/.test(values.as))) throw new Error('--as names a round, such as --board --as v02.');
-    if (values.dark && (values.to || values.add)) throw new Error('A dark film isn’t a version of its own: it’s exported from the light one’s.');
+    if (values.dark && (values.to || values.add)) throw new Error('A dark video isn’t a version of its own: it’s exported from the light one’s.');
     if (values.note && !values.add) throw new Error('--note goes with --add: it’s kept with the round before the one being added.');
     if (values.add) {
       if (values.as || values.to || values.clear || new Set(edits.map(edit => visualOf(dir, edit))).size !== edits.length) throw new Error('--add names the round itself, one shape at a time: leave out --as and --to, and name the shape with --shape.');
-      if (!values.final && edits.some(edit => filmFileOf(dir, edit))) throw new Error('This film plays live, so a storyboard or a rough cut isn’t a version of it: leave out --add, or finish it with --final --add.');
+      if (!values.final && edits.some(edit => videoFileOf(dir, edit))) throw new Error('This video plays live, so a storyboard or a rough cut isn’t a version of it: leave out --add, or finish it with --final --add.');
     }
     if (values.to) {
-      if (!/^[a-z0-9][\w-]*$/.test(values.to)) throw new Error('--to is a name for the file, such as hero-v02. It goes in the film’s own prototype.');
+      if (!/^[a-z0-9][\w-]*$/.test(values.to)) throw new Error('--to is a name for the file, such as hero-v02. It goes in the video’s own prototype.');
       if (values.clear || edits.length !== 1) throw new Error('--to puts one shape in a prototype: name it with --shape.');
     }
     const refilm = values.refilm?.split(',') ?? [];
@@ -304,11 +304,11 @@ export async function makeFilm(args: string[]) {
   }
 }
 
-/** Puts a round that's been made in its prototype: under the name given, or as its film's version `as`, with its view. */
+/** Puts a round that's been made in its prototype: under the name given, or as its video's version `as`, with its view. */
 export async function keep(dir: string, edit: Edit, stage: Stage, { as, to, note, url }: { as?: string; to?: string; note?: string; url: string }) {
   const made = stage === 'storyboard' ? `-board${as ? `-${as}` : ''}.json` : `${roundName({ rough: stage === 'rough cut', dark: false, as })}.mp4`;
-  const film = to ? undefined : filmFileOf(dir, edit);
-  if (film) return finish(dir, edit, film, as!, path.join(workOf(dir).renders, `${edit.name}${made}`), { note, url });
+  const video = to ? undefined : videoFileOf(dir, edit);
+  if (video) return finish(dir, edit, video, as!, path.join(workOf(dir).renders, `${edit.name}${made}`), { note, url });
   const visual = visualOf(dir, edit);
   const name = to ?? `${path.basename(visual)}-${as}`;
   await place(dir, path.join(workOf(dir).renders, `${edit.name}${made}`), stage, edit, name);

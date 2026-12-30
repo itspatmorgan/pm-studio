@@ -87,7 +87,7 @@ export const megabytes = (bytes: number) =>
 
 const ABOUT = `# Cutting room
 
-Heavy experiments for the studio beside this folder: sound, film, images, and the versions nobody chose. Each project has a folder,
+Heavy experiments for the studio beside this folder: sound, video, images, and the versions nobody chose. Each project has a folder,
 and each experiment in it says in its README what it tried. The studio's \`src/modules/cutting-room/README.md\` has the rules.
 
 Only this computer has these files. Originals that can't be made again belong somewhere with a copy.
@@ -100,7 +100,7 @@ function ready(room: string) {
   if (!fs.existsSync(about)) fs.writeFileSync(about, ABOUT);
 }
 
-/** A folder other tools of the studio write to, such as a film's cuts, made if it isn't there. */
+/** A folder other tools of the studio write to, such as a video's cuts, made if it isn't there. */
 export function where(room: string, place: string) {
   if (!/^[a-z0-9][\w-]*(\/[a-z0-9][\w-]*)*$/i.test(place)) throw new Error(`"${place}" isn't a place in the cutting room, such as launch/films/hero.`);
   ready(room);

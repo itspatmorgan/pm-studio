@@ -6,7 +6,7 @@ For whoever works on Rua dos Azulejos, person or agent. The underscore keeps thi
 
 The street comes first. `visuals/` holds what's in use outside it: its tile on the studio's Home and the picture its link shows. `making-of/` holds what supports it: how it was made, layer by layer, its sound, the brief and the history. `early-versions/` keeps what came before, starting with Evolution. The order is in `meta.json`.
 
-`films/` holds the thread that shows the street on X: a visual for each film, and **Thread**, a view of the posts with their films, where the words are edited in place (`_thread/words.ts`). The films' scripts are in `films/_film/thread/`, and the [Film module](../../../modules/film/README.md) says how to make another round. The full-size files to post are the prototype's exports. Earlier rounds and full-size cuts are only on the computer that made them, so on another one a film that needs changing is filmed again from its script. Changing `street.ts` there films every take again.
+`videos/` holds the thread that shows the street on X: a video for each post, and **Thread**, a view of the posts with their videos, where the words are edited in place (`_thread/posts.json`). The videos' scripts are in `videos/_film/thread/`, and the [Videos module](../../../modules/film/README.md) says how to make another round. The full-size files to post are the prototype's exports. Earlier rounds and full-size cuts are only on the computer that made them, so on another one a video that needs changing is filmed again from its script. Changing `street.ts` there films every take again.
 
 ## How the street behaves
 

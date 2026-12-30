@@ -23,7 +23,7 @@ const PREPARE = `(() => {
 })()`;
 
 /** Runs before the page's own code, once its clock is held: the page draws once for each step, at the step's own time. Playwright's
- *  clock draws every 16 ms instead, and a film frame is 16.7, so every 24th frame held two of the page's and whatever a script moved
+ *  clock draws every 16 ms instead, and a video frame is 16.7, so every 24th frame held two of the page's and whatever a script moved
  *  jumped. A page inside this one that can't be reached keeps Playwright's. */
 export const FRAMES = `(() => {
   try { void window.top.document; } catch { return; }
@@ -98,7 +98,7 @@ export type Clock = {
   shoot(): Promise<Buffer>;
 };
 
-/** Waits, with the page's clock held, for what it has asked for: a slow load takes no time in the film. Recordings stream for as
+/** Waits, with the page's clock held, for what it has asked for: a slow load takes no time in the video. Recordings stream for as
  *  long as they play, so they aren't waited for, and neither is anything that takes longer than `most` ms. */
 export function arrivals(page: Page, most = 5000) {
   const coming = new Map<Request, number>();

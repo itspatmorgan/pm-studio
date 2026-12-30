@@ -170,7 +170,7 @@ test('a zip of files lists each one, stored as it is', () => {
 });
 
 test('a version another module exports is planned in that module’s types and sizes', () => {
-  const film: VisualVersion = {
+  const video: VisualVersion = {
     ...picked,
     exports: {
       types: ['mp4', 'jpeg'],
@@ -180,23 +180,23 @@ test('a version another module exports is planned in that module’s types and s
       ],
     },
   };
-  const visual: Visual = { ...card, id: 'sam/launch/film', folder: 'film', versions: [film], selected: film };
+  const visual: Visual = { ...card, id: 'sam/launch/video', folder: 'video', versions: [video], selected: video };
   const both = { ...index, visuals: [visual, scene] };
   const settings: ExportSettings = { type: 'webp', scales: [2], themes: ['light', 'dark'] };
-  const names = (made?: ExportSettings['made'], what = ['sam/launch/film']) =>
+  const names = (made?: ExportSettings['made'], what = ['sam/launch/video']) =>
     planExport(both, what, { ...settings, made }).map(file => file.name);
-  assert.deepEqual(names({ types: ['mp4'], sizes: ['Full'] }), ['film-v02-800x450.mp4', 'film-v02-800x450-dark.mp4']);
+  assert.deepEqual(names({ types: ['mp4'], sizes: ['Full'] }), ['video-v02-800x450.mp4', 'video-v02-800x450-dark.mp4']);
   assert.deepEqual(
     names(),
-    ['film-v02-400x226.mp4', 'film-v02-400x226-dark.mp4'],
+    ['video-v02-400x226.mp4', 'video-v02-400x226-dark.mp4'],
     'the first of each, when none is chosen',
   );
-  assert.ok(names(undefined, ['sam/launch/film', 'sam/launch/scenes/hero']).every(name => name.endsWith('.webp')));
+  assert.ok(names(undefined, ['sam/launch/video', 'sam/launch/scenes/hero']).every(name => name.endsWith('.webp')));
 });
 
 test('a saved video records the size its module made it at', () => {
   const entry: SavedEntry = {
-    file: 'film-v02-400x226.mp4',
+    file: 'video-v02-400x226.mp4',
     version: picked.studioId,
     format: 'card',
     type: 'mp4',

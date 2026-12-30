@@ -25,7 +25,7 @@ const HELP = `pnpm film <name>.take.ts
   --stills                   only the pictures a storyboard needs of it, for the edits named (make.ts --board)
   --again                    cut what was filmed last time again, without filming
 
-Writes to footage/<name>/ in its film's folder in the cutting room: the cuts, clean.mp4 (no pointer or camera), sound.wav (for a take that records it), sheet.jpg and track.json.`;
+Writes to footage/<name>/ in its video's folder in the cutting room: the cuts, clean.mp4 (no pointer or camera), sound.wav (for a take that records it), sheet.jpg and track.json.`;
 
 /** Keeps what the page played. */
 const wav = (samples: Buffer, file: string) =>
@@ -36,7 +36,7 @@ const wav = (samples: Buffer, file: string) =>
     child.stdin.end(samples);
   });
 
-/** One take by itself as a film: a single shot of all of it. */
+/** One take by itself as a video: a single shot of all of it. */
 async function cut(file: string, dir: string, track: Track, shape: string) {
   const name = path.basename(file, '.take.ts');
   const size = SHAPES[shape];
@@ -76,7 +76,7 @@ export async function filmTake(args: string[]) {
   const began = Date.now();
   let track: Track;
   if (values.again) {
-    if (!fs.existsSync(kept) || !fs.existsSync(path.join(dir, 'clean.mp4'))) throw new Error("There's no footage to cut again: it hasn't been filmed, or it was cleared when its film was approved. Film it without --again.");
+    if (!fs.existsSync(kept) || !fs.existsSync(path.join(dir, 'clean.mp4'))) throw new Error("There's no footage to cut again: it hasn't been filmed, or it was cleared when its video was approved. Film it without --again.");
     track = JSON.parse(fs.readFileSync(kept, 'utf8')) as Track;
   } else {
     await answers();
@@ -86,13 +86,13 @@ export async function filmTake(args: string[]) {
     // As it is when filming starts: an edit made meanwhile is a new script.
     const script = takeHash(file);
     const silent = typeof take.sound === 'object' && take.sound.only;
-    const film = silent ? null : cleanFilm(dir, fps);
+    const video = silent ? null : cleanFilm(dir, fps);
     track = await record(take, {
       base: values.url,
       fps,
       density: take.density ?? densityFor(viewportOf(take), shapes),
       half: values.half,
-      frame: async shoot => film?.add(await shoot()),
+      frame: async shoot => video?.add(await shoot()),
       failed: picture => {
         const kept = path.join(dir, 'failed.png');
         fs.writeFileSync(kept, picture);
@@ -100,17 +100,17 @@ export async function filmTake(args: string[]) {
       },
       heard: samples => wav(samples, path.join(dir, 'sound.wav')),
     }).catch(error => {
-      film?.stop();
+      video?.stop();
       throw error;
     });
-    await film?.end();
+    await video?.end();
     track.script = script;
     track.shapes = shapes;
     // Last, so footage with a track is footage that was finished.
     fs.writeFileSync(kept, `${JSON.stringify(track)}\n`);
-    if (film) await sheet(dir, track);
+    if (video) await sheet(dir, track);
   }
   if (!values.footage) for (const s of shapes) await cut(file, dir, track, s);
-  console.log(`${(track.pointer.length / track.fps).toFixed(1)}s of film in ${Math.round((Date.now() - began) / 1000)}s: ${dir}/`);
+  console.log(`${(track.pointer.length / track.fps).toFixed(1)}s of video in ${Math.round((Date.now() - began) / 1000)}s: ${dir}/`);
   for (const p of track.problems) console.warn(`  ${p}`);
 }

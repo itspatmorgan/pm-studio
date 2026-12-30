@@ -232,7 +232,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
   try {
     if (types && !types.every(isSavedType))
-      throw new Error(`--type is one of ${Object.keys(FILE_TYPES).join(', ')}, or mp4 for a film.`);
+      throw new Error(`--type is one of ${Object.keys(FILE_TYPES).join(', ')}, or mp4 for a video.`);
     if (!scales) throw new Error('--scale is 1, 2 or both.');
     if (!themes) throw new Error('--theme is light, dark or both.');
     if (Boolean(out) === save)

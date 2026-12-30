@@ -6,7 +6,7 @@ import type { Box, Kit, Point, Size, Step, Take, Target, Track } from '../lib/ta
 import { type Hearing, hearPage } from './sound.ts';
 import { arrivals, holdFrames, holdTime, takeClock } from './clock.ts';
 
-// Chrome draws as soon as it's asked. By default it waits for the screen's next refresh, and a frame of film asks several times.
+// Chrome draws as soon as it's asked. By default it waits for the screen's next refresh, and a frame of video asks several times.
 const ARGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-frame-rate-limit', '--disable-gpu-vsync'];
 
 export const launch = () =>
@@ -97,7 +97,7 @@ export async function record(take: Take, { base, fps, density, half, frame, hear
     await run(take.preroll ?? 3000);
 
     let ms = 0;
-    // Filming a page while its files are edited: the dev server loads it again, and the film shows it happen.
+    // Filming a page while its files are edited: the dev server loads it again, and the video shows it happen.
     const loaded = new Set(page.frames().map(f => f.url()));
     page.on('request', r => {
       if (r.isNavigationRequest() && loaded.has(r.url())) problem(`The page loaded again ${(ms / 1000).toFixed(1)}s in. Was the studio edited while it was filmed? Film it again with --refilm.`);
@@ -108,7 +108,7 @@ export async function record(take: Take, { base, fps, density, half, frame, hear
     let shown = true;
     let mark: string | undefined;
     let count = 0;
-    const film = async () => {
+    const video = async () => {
       await arrived();
       await frame(clock.shoot, ms, track);
       track.pointer.push([Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10, shown ? down : -1]);
@@ -122,7 +122,7 @@ export async function record(take: Take, { base, fps, density, half, frame, hear
       const n = Math.max(1, Math.round((length * fps) / 1000));
       for (let i = 1; i <= n; i++) {
         await each?.(i / n);
-        await film();
+        await video();
       }
     };
     const boxOf = async (t: Target): Promise<Box> => {
@@ -226,7 +226,7 @@ export async function record(take: Take, { base, fps, density, half, frame, hear
       async until(shows) {
         for (let i = 0; i < fps * 12; i++) {
           if (await shows.first().isVisible()) return;
-          await film();
+          await video();
           await page.waitForTimeout(15);
         }
         throw new Error(`Never showed: ${shows}`);

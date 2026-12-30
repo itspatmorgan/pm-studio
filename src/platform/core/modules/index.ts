@@ -253,7 +253,7 @@ export type ModuleBuild<Data = unknown> = {
    *  its bucket is set up: the platform then saves an image given to the app there, and commits it otherwise. */
   keeps?: { folder: string; manifest: string; takesFiles(): boolean };
   /** The files kept outside Git (`keeps`, of whichever module does) that only earlier work of this module's uses, such as
-   *  the films of a visual's older versions, by absolute path: worked out from what Git holds, whether or not they're here.
+   *  the videos of a visual's older versions, by absolute path: worked out from what Git holds, whether or not they're here.
    *  The module that keeps files leaves these on the computer that made them, so what uses one shows something in its place. */
   drafts?(context: { root: string }): string[];
   /** Keeps cards' pictures for everyone, somewhere besides Git (src/platform/node/lib/cover-pictures.ts), such as a bucket. */

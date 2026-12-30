@@ -1,4 +1,4 @@
-// What Film adds to a version's Export (ModuleExports): a final cut as a video, or a still of it, at full size or for the
+// What Videos adds to a version's Export (ModuleExports): a final cut as a video, or a still of it, at full size or for the
 // web, in light and dark. It's made from the full-size cut in the cutting room that was approved, never filmed again to export it.
 // Dark is the same script in the other theme, filmed the first time it's asked for.
 import { spawn } from 'node:child_process';
@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ExportChoice, ExportedFile, ModuleExports } from '#studio/module';
-import { parseFilm } from './film.ts';
+import { parseVideo } from './video.ts';
 import { editsIn } from './node/edits.ts';
 import { readRounds, roundsOf, scriptHash, type Round } from './node/rounds.ts';
 import { SHAPES, sizesOf, toWeb } from './node/sizes.ts';
@@ -14,19 +14,19 @@ import { workOf } from './node/workspace.ts';
 
 type Made = { dir: string; name: string; round: Round };
 
-/** The round that's exported: a film's finished version, or the one a visual's version imports from hosted-media/films/. */
+/** The round that's exported: a video's finished version, or the one a visual's version imports from hosted-media/videos/. */
 function roundOf({ root, file, source }: ExportedFile): Made | null {
   if (file.endsWith('.otio')) {
-    const film = parseFilm(source);
-    if (!film) return null;
+    const video = parseVideo(source);
+    if (!video) return null;
     const name = path.basename(file, '.otio');
-    const dir = path.join(root, path.dirname(file), /^.*?_film\/[\w-]+/.exec(film.edit)![0]);
+    const dir = path.join(root, path.dirname(file), /^.*?_film\/[\w-]+/.exec(video.edit)![0]);
     const [round] = roundsOf(readRounds(dir), name);
     return round?.cut ? { dir, name, round } : null;
   }
-  const name = /hosted-media\/films\/([\w-]+)\.mp4['"?]/.exec(source)?.[1];
+  const name = /hosted-media\/videos\/([\w-]+)\.mp4['"?]/.exec(source)?.[1];
   if (!name) return null;
-  // Beside the visual's own folder: films/hero's script is films/_film/hero, or in a set there, such as films/_film/thread.
+  // Beside the visual's own folder: videos/hero's script is videos/_film/hero, or in a set there, such as videos/_film/thread.
   const scripts = path.join(path.dirname(path.dirname(path.join(root, file))), '_film');
   if (!fs.existsSync(scripts)) return null;
   for (const folder of fs.readdirSync(scripts, { withFileTypes: true })) {
@@ -41,7 +41,7 @@ function roundOf({ root, file, source }: ExportedFile): Made | null {
 const cutOf = ({ dir, round }: Made, theme: ExportChoice['theme']) =>
   path.join(workOf(dir).renders, theme === 'dark' ? round.cut!.replace(/\.mp4$/, '-dark.mp4') : round.cut!);
 
-/** Its edit's folder in the film's. */
+/** Its edit's folder in the video's. */
 const atOf = ({ dir, round }: Made) => (round.of ? (editsIn(dir).find(edit => edit.name === round.of)?.at ?? round.shape) : round.shape);
 
 /** Runs a program without holding up the studio, which has the pages being filmed to serve. */
@@ -70,7 +70,7 @@ export default {
     const made = roundOf(file);
     if (!made) return { ready: false, why: 'This version isn’t a final cut.' };
     if (fs.existsSync(cutOf(made, theme))) return { ready: true };
-    // Filming a script that has moved on would make another film than the one that was approved.
+    // Filming a script that has moved on would make another video than the one that was approved.
     if (scriptHash(made.dir, atOf(made)) !== made.round.script)
       return { ready: false, why: `${theme === 'dark' ? 'The dark version hasn’t been filmed' : 'The full-size cut isn’t on this computer'}, and the script has changed since this version. Make a new final cut first.` };
     return theme === 'dark'

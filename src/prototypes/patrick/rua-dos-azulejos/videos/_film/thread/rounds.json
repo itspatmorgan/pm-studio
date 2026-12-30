@@ -1,0 +1,158 @@
+{
+  "blocky-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "03-blocky",
+    "script": "2bafbb39097f69b0a17ec28842bdce54da2552c75be683a4bdf9956c8b088663",
+    "cut": "03-blocky-v01.mp4",
+    "note": "I'm hearing more background ambience than I think should be there. It should just be silent with the tile pick up and put down sounds."
+  },
+  "blocky-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "03-blocky",
+    "script": "184be2a89eb97a3369b7f7e373862c33a0a0a759315473b26c2dbaa1afa7d045",
+    "cut": "03-blocky-v02.mp4"
+  },
+  "day-to-night-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "05-day-to-night",
+    "script": "a76f6659a8f93fa20a2cda09039356dd8b50f807cd058a4f0f6fc0b17ee79ffd",
+    "cut": "05-day-to-night-v01.mp4",
+    "note": "Would be nice if this transitioned smoothly like it does in the app instead of the instant cuts."
+  },
+  "day-to-night-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "05-day-to-night",
+    "script": "15a8031178c4fdeae7fc96901e630833cceae116f3ea51a6914ef1ac780791bc",
+    "cut": "05-day-to-night-v02.mp4"
+  },
+  "design-a-house-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "09-design-a-house",
+    "script": "e885bf1e535b8d6399f6ece30afedcfa1a12bda2d36445e651bea5bfb209f38e",
+    "cut": "09-design-a-house-v01.mp4"
+  },
+  "happy-surprise-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "04-happy-surprise",
+    "script": "6de16910662e33284aa1ba32c56c36a716032ef050efe4b2bfd4a1933e5c5d96",
+    "cut": "04-happy-surprise-v01.mp4",
+    "note": "Feels like it should cut to the individual house image, not the street."
+  },
+  "happy-surprise-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "04-happy-surprise",
+    "script": "90d0dacf85ba42e65437971acfb63356da4819bf300f94e2fd15a31457d25d0b",
+    "cut": "04-happy-surprise-v02.mp4"
+  },
+  "hook-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "01-hook",
+    "script": "0d88ff9654f2821f6d6d4898658be0ee02307298846a086abc56460d114aaf7b",
+    "cut": "01-hook-v01.mp4",
+    "note": "It opens kind of randomly in the middle of the street. What else might be super high impact and pique curiosity? This one opens on the street’s name being painted."
+  },
+  "hook-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "01-hook",
+    "script": "56ca36ceac9cf1895c745f07ea799eca19ad41416edf23aba3c67059dcd377c7",
+    "cut": "01-hook-v02.mp4",
+    "note": "I both like it and also I think it's moving too fast for my eyes to focus and actually see, which is essential for it to work as the opening hook."
+  },
+  "hook-v03": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "01-hook",
+    "script": "0bf5ee695a422485734d06c4cf48be0dc4ff1fcaf6d5e21647c941797fcff86b",
+    "cut": "01-hook-v03.mp4",
+    "note": "I like this a lot more, but it takes too long to go from the zoomed in tile to the street. I like the bold tile visual up front but it needs to quickly move to the reveal."
+  },
+  "hook-v04": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "01-hook",
+    "script": "08691dbf5e1427ee72a621667a7317926feb1dc67317d33c19b3dcfd1d45d21f",
+    "cut": "01-hook-v04.mp4"
+  },
+  "light-and-rain-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "07-light-and-rain",
+    "script": "3d0816cd17d4aa89c6efff992e6a7a8e09d1c096a8e23b0b8f346118f62d2943",
+    "cut": "07-light-and-rain-v01.mp4",
+    "note": "The movement has a small jerk that repeats."
+  },
+  "light-and-rain-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "07-light-and-rain",
+    "script": "17fa1f6881e312888f0c676d57456bc0c449e7855aa3ceac0194888db4bcf617",
+    "cut": "07-light-and-rain-v02.mp4"
+  },
+  "look-around-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "12-look-around",
+    "script": "d8f0b500873df15bc09c22f1715616e537740850a459a4873f0ba5d29c1a958b",
+    "cut": "12-look-around-v01.mp4"
+  },
+  "nano-banana-builds-it-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "10-nano-banana-builds-it",
+    "script": "9c3736d33d2976ab6ef2c0a7b2b03d737d07b202e487f5524162846a6ec34f41",
+    "cut": "10-nano-banana-builds-it-v01.mp4"
+  },
+  "one-shot-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "02-one-shot",
+    "script": "4737e7be918a4d8f6f7ccc2c74c09c3f084f2795199f273e0cbf7cdcfe93027f",
+    "cut": "02-one-shot-v01.mp4"
+  },
+  "one-street-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "06-one-street",
+    "script": "6c2546153f9a8a5c6b23c9fbe77f892cbac9aafe18f0ea146f5fea8439f1c318",
+    "cut": "06-one-street-v01.mp4",
+    "note": "The movement has a small jerk that repeats."
+  },
+  "one-street-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "06-one-street",
+    "script": "6c2546153f9a8a5c6b23c9fbe77f892cbac9aafe18f0ea146f5fea8439f1c318",
+    "cut": "06-one-street-v02.mp4"
+  },
+  "sound-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "08-sound",
+    "script": "9303678e707fcbf03684731b2a1e1e3aaa6cf5bbae8c520a5295b2b52f2bfbb4",
+    "cut": "08-sound-v01.mp4",
+    "note": "I want to hear the guitar too. It helps capture the dreamy ambience."
+  },
+  "sound-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "08-sound",
+    "script": "7ff6201abf19abdf0f5b66e9d9e49bea367777c6bb5de32b5a39fecf84bae954",
+    "cut": "08-sound-v02.mp4"
+  },
+  "try-it-v01": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "11-try-it",
+    "script": "cca24870dfb93ad88d331b4636d8a9e81269b3378db09722529cd5b9c9767d95",
+    "cut": "11-try-it-v01.mp4"
+  }
+}

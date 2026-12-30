@@ -1,25 +1,25 @@
 // Plays an edit live for a local studio, straight from its script: nothing is rendered. The page is live.js, which asks here for the
-// edit as it's set now and draws it with the compositor that makes the film, from small copies of the footage.
+// edit as it's set now and draws it with the compositor that makes the video, from small copies of the footage.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { type Dials, isStretch, settingOf, setTo } from '../dials.ts';
-import { filmOf, inStep, onCanvas, sourcesOf, tagOf, takesOf } from '../edit.ts';
-import type { Peaks, Shown } from '../film.ts';
+import { videoOf, inStep, onCanvas, sourcesOf, tagOf, takesOf } from '../edit.ts';
+import type { Peaks, Shown } from '../video.ts';
 import type { Track } from '../lib/take.ts';
 import { type Heard, loudnessOf, shotsOf, soundsOf, trimsOf } from '../timeline.ts';
 import { answering, fileAt, fromHere, placesOf } from './assets.ts';
 import { mix, ran } from './compose.ts';
-import { filmFileOf } from './films.ts';
+import { videoFileOf } from './videos.ts';
 import { readRounds, roundsOf } from './rounds.ts';
 import { dialsOf, readEdit } from './scripts.ts';
 import { SHAPES } from './sizes.ts';
-import { filmOfFolder, ROOT, workOf } from './workspace.ts';
+import { videoOfFolder, ROOT, workOf } from './workspace.ts';
 
 const FILM = path.join(import.meta.dirname, '..');
 const PAGE = `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}</style><script src="compositor.js"></script><script src="live.js"></script>`;
-/** As wide as a film is watched while it's worked on. Full-size footage can't be read as fast as it plays. */
+/** As wide as a video is watched while it's worked on. Full-size footage can't be read as fast as it plays. */
 const WIDE = 1280;
 
 /** Something to tell whoever's watching: a cut that can't be played as it's set, or footage that isn't here. */
@@ -148,7 +148,7 @@ const peaks = (key: string) =>
 type Mixing = { dir: string; folder: string; footage: string; html: string; sounds: Heard[]; length: number };
 const sounds = new Map<string, Mixing>();
 const mixing = new Map<string, Promise<string>>();
-/** A film's sound as it's set, mixed once for each way it can sound. */
+/** A video's sound as it's set, mixed once for each way it can sound. */
 function soundFor(key: string) {
   const { sounds: heard, length, ...scene } = sounds.get(key)!;
   const file = path.join(KEPT, `${key}.wav`);
@@ -182,8 +182,8 @@ const read = async (request: IncomingMessage) => {
   return body;
 };
 
-/** An edit's folder, the film it's in, its shape and the file wanted, from an address in the studio such as
- *  /prototypes/ada/launch/films/_film/hero/wide/cut.json. */
+/** An edit's folder, the video it's in, its shape and the file wanted, from an address in the studio such as
+ *  /prototypes/ada/launch/videos/_film/hero/wide/cut.json. */
 export function liveEdit(address: string) {
   const [, inside, shape, rest] = /^\/(prototypes\/(?:[\w.-]+\/)+?_film\/(?:[\w-]+\/)+?)(wide|screen|square|tall)\/(.*)$/.exec(address) ?? [];
   if (!inside || inside.includes('..')) return;
@@ -193,12 +193,12 @@ export function liveEdit(address: string) {
   return { folder, dir, shape: shape!, rest: rest! };
 }
 
-/** An edit's finished film: the full-size cut where it was made, or the copy that everyone has. */
+/** An edit's finished video: the full-size cut where it was made, or the copy that everyone has. */
 function finishedOf(dir: string, folder: string) {
-  const film = filmFileOf(dir, { at: path.relative(dir, folder) });
-  if (!film) return;
-  const cut = roundsOf(readRounds(dir), film.name)[0]?.cut;
-  const copy = path.join(ROOT, 'src/prototypes', filmOfFolder(dir).prototype, 'hosted-media/films', `${film.name}.mp4`);
+  const video = videoFileOf(dir, { at: path.relative(dir, folder) });
+  if (!video) return;
+  const cut = roundsOf(readRounds(dir), video.name)[0]?.cut;
+  const copy = path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype, 'hosted-media/videos', `${video.name}.mp4`);
   return [...(cut ? [path.join(workOf(dir).renders, cut)] : []), copy].find(file => fs.existsSync(file));
 }
 
@@ -214,7 +214,7 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
     if (!own) return send('', 'text/plain', 404);
     const set = setTo(own, settingOf(JSON.parse(await read(request)) as Dials));
     const to = path.join(folder, 'dials.json');
-    // One dial to a line, as it's written by hand. Whole or not at all, since the film is read from it as it's saved.
+    // One dial to a line, as it's written by hand. Whole or not at all, since the video is read from it as it's saved.
     fs.writeFileSync(`${to}.part`, `{\n${Object.entries(set).map(([name, dial]) => `  ${JSON.stringify(name)}: ${JSON.stringify(dial)}`).join(',\n')}\n}\n`);
     fs.renameSync(`${to}.part`, to);
     return send('{}', 'application/json');
@@ -230,7 +230,7 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
     if (rest === 'cut.json') {
       const asked = request.method === 'POST' ? (JSON.parse(await read(request)) as Dials) : undefined;
       const { html, dials, tracks, footage } = cutOf(dir, file, asked);
-      const { length } = filmOf(html);
+      const { length } = videoOf(html);
       const heard = soundsOf(html, tracks);
       const loud = loudnessOf(html);
       const key = heard.length ? createHash('sha256').update(JSON.stringify([dir, heard, length, loud])).digest('hex').slice(0, 20) : undefined;
@@ -251,7 +251,7 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
     const name = /^assets\/shared-copy\/(.+)$/.exec(rest)?.[1];
     const copied = name && shared(html, path.normalize(name));
     if (copied) return send(fs.readFileSync(copied), copied.endsWith('.js') ? 'text/javascript' : copied.endsWith('.css') ? 'text/css' : 'font/woff2');
-    const answer = answering({ dir, folder, html, size: SHAPES[shape]!, tracks, film: take => smallCopy(path.join(footage, take)) });
+    const answer = answering({ dir, folder, html, size: SHAPES[shape]!, tracks, video: take => smallCopy(path.join(footage, take)) });
     if (!(await answer(rest, response))) send('', 'text/plain', 404);
   } catch (error) {
     if (response.headersSent) return void response.end();

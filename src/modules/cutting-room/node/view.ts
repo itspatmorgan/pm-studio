@@ -5,7 +5,7 @@ import { megabytes } from './room.ts';
 
 const KINDS: [string, RegExp][] = [
   ['sound', /\.(mp3|m4a|wav|aac|ogg|flac|aiff?)$/i],
-  ['film', /\.(mp4|m4v|mov|webm)$/i],
+  ['video', /\.(mp4|m4v|mov|webm)$/i],
   ['picture', /\.(png|jpe?g|webp|avif|gif|svg)$/i],
 ];
 export const VIEW = 'view.html';
@@ -45,7 +45,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 /** Writes the page in the experiment's folder and returns its path. */
 export function view(folder: string) {
   const all = pieces(folder).sort((a, b) => b.made - a.made);
-  if (!all.length) throw new Error(`There is no sound, film or picture in ${folder}`);
+  if (!all.length) throw new Error(`There is no sound, video or picture in ${folder}`);
   const groups = new Map<string, typeof all>();
   for (const piece of all) groups.set(piece.in, [...(groups.get(piece.in) ?? []), piece]);
   const show = (piece: (typeof all)[number]) => {
@@ -53,7 +53,7 @@ export function view(folder: string) {
     const media =
       piece.kind === 'sound'
         ? `<audio controls preload="metadata" src="${piece.src}" aria-label="${name}"></audio>`
-        : piece.kind === 'film'
+        : piece.kind === 'video'
           ? `<video controls preload="metadata" src="${piece.src}" aria-label="${name}"></video>`
           : `<a href="${piece.src}"><img loading="lazy" src="${piece.src}" alt="${name}"></a>`;
     return `<figure>${media}<figcaption>${name}<br><small>${megabytes(piece.size)}, ${new Date(piece.made).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })}</small> <button data-path="${text(piece.full)}">Copy path</button></figcaption></figure>`;

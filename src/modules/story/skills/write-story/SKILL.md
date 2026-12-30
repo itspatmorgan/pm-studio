@@ -41,4 +41,4 @@ these differences:
 - **`brief.md`**: The project says what the page asks for, and The message says what the reader would get.
 - **`product-page/`**: a visual for each section that has one, in the page's order. The first is **`hero`**, the picture under
   the page's headline, which stands for the page on the index. There's no opening card.
-- **`films/`**, if it has them: a visual for each film of the product, after the page's own visuals.
+- **`videos/`**, if it has them: a visual for each video of the product, after the page's own visuals.

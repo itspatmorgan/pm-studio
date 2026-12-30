@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { type Dials, moved, sameSetting, setTo, parseDials, settingOf, withDials } from './dials.ts';
-import { type Clip, type Shown, editAt, idIn, newFilm, parseFilm, problemsOf, tracksOf, withId, writeFilm } from './film.ts';
+import { type Clip, type Shown, editAt, idIn, newVideo, parseVideo, problemsOf, tracksOf, withId, writeVideo } from './video.ts';
 import { clock, groupsOf, labelled, lanesOf, nameOf, ticksOf } from './lanes.ts';
-import { keepVersion } from './node/films.ts';
+import { keepVersion } from './node/videos.ts';
 import { roundsOf, versionAfter } from './node/rounds.ts';
 import { trimsOf } from './timeline.ts';
 
@@ -42,18 +42,18 @@ test('a setting changes only how the dials are set', () => {
 
 const empty = JSON.stringify({ OTIO_SCHEMA: 'Timeline.1', name: 'Hero', metadata: { resolve: { kept: true }, studio: { id: 'abcdefghjkmnpqrs' } }, tracks: { OTIO_SCHEMA: 'Stack.1', markers: [{ OTIO_SCHEMA: 'Marker.2', name: 'Too slow', color: 'GREEN', marked_range: { OTIO_SCHEMA: 'TimeRange.1', start_time: { OTIO_SCHEMA: 'RationalTime.1', value: 48, rate: 24 } } }], children: [] } });
 
-test('a film is an OpenTimelineIO timeline: notes are markers, and what another editor wrote stays', () => {
-  const film = { edit: '_film/launch/hero/wide', kept: [{ name: 'A', set: { length: 7 } }], notes: [] };
-  const read = parseFilm(writeFilm(empty, { ...film, notes: [{ id: 'marker-0', at: 2, says: 'Too slow' }, { id: 'n1', at: 1.5, says: 'Hold here', set: { length: 7 } }] }))!;
-  assert.deepEqual(read.kept, film.kept);
+test('a video is an OpenTimelineIO timeline: notes are markers, and what another editor wrote stays', () => {
+  const video = { edit: '_film/launch/hero/wide', kept: [{ name: 'A', set: { length: 7 } }], notes: [] };
+  const read = parseVideo(writeVideo(empty, { ...video, notes: [{ id: 'marker-0', at: 2, says: 'Too slow' }, { id: 'n1', at: 1.5, says: 'Hold here', set: { length: 7 } }] }))!;
+  assert.deepEqual(read.kept, video.kept);
   assert.deepEqual(read.notes.map(({ at, says }) => [at, says]), [[2, 'Too slow'], [1.5, 'Hold here']]);
-  const written = JSON.parse(writeFilm(empty, { ...film, notes: [{ id: 'marker-0', at: 2, says: 'Too slow' }] }));
+  const written = JSON.parse(writeVideo(empty, { ...video, notes: [{ id: 'marker-0', at: 2, says: 'Too slow' }] }));
   assert.deepEqual(written.metadata.resolve, { kept: true });
   assert.equal(written.tracks.markers[0].color, 'GREEN');
-  assert.equal(JSON.parse(writeFilm(empty, film)).tracks.markers.length, 0);
+  assert.equal(JSON.parse(writeVideo(empty, video)).tracks.markers.length, 0);
 });
 
-test('its permanent ID is Studio’s own metadata, and a file that isn’t a film says why', () => {
+test('its permanent ID is Studio’s own metadata, and a file that isn’t a video says why', () => {
   assert.equal(idIn(withId(empty, '0123456789abcdef')), '0123456789abcdef');
   assert.match(problemsOf('{}')[0]!, /OpenTimelineIO/);
   assert.match(problemsOf(empty)[0]!, /metadata\.studio\.edit/);
@@ -75,7 +75,7 @@ test('what overlaps takes turns on two rows, and a sound that plays often has on
   assert.deepEqual(groupsOf(all, nameOf).map(([name, each]) => [name, each.length]), [['Tap', 2], ['Sea', 1], ['Guitar', 1]]);
 });
 
-test('a bar’s name goes in it when it fits, and never past the end of the film', () => {
+test('a bar’s name goes in it when it fits, and never past the end of the video', () => {
   assert.equal(labelled('Rain', { left: 100, width: 200 }, 900).at, 'in');
   assert.equal(labelled('Rain', { left: 100, width: 10 }, 900).at, 'after');
   const last = labelled('Rain', { left: 880, width: 10 }, 900);
@@ -88,7 +88,7 @@ test('a dial says which kind of thing it sets', () => {
   assert.equal(Object.keys(parseDials('{"back":{"label":"Draw back","at":0,"for":1,"from":0,"until":2}}')).length, 1);
 });
 
-test('times are marked far enough apart to read, however long the film or close the view', () => {
+test('times are marked far enough apart to read, however long the video or close the view', () => {
   assert.deepEqual(ticksOf(3, 100), [0, 1, 2, 3]);
   assert.deepEqual(ticksOf(90, 10).slice(0, 3), [0, 10, 20]);
   assert.deepEqual([clock(4), clock(0.25), clock(65)], ['4s', '0.25s', '1:05']);
@@ -104,20 +104,20 @@ test('an edit can ask for a sum of dials, or for a move as the seconds it runs b
   assert.match(html, /data-duration="12.5" data-from="wall\+1.2" data-view-over="0.7 2.1" src="tap-\{1-5\}.wav"/);
 });
 
-test('a film finds its edit from where it is, and never outside its prototype', () => {
-  assert.equal(editAt('launch/hook.otio', '../films/_film/launch/hero/wide'), 'films/_film/launch/hero/wide');
-  assert.equal(editAt('films/hero.otio', '_film/launch/hero/wide'), 'films/_film/launch/hero/wide');
-  assert.equal(editAt('films/hero.otio', '../../other/_film/launch/hero/wide'), undefined);
+test('a video finds its edit from where it is, and never outside its prototype', () => {
+  assert.equal(editAt('launch/hook.otio', '../videos/_film/launch/hero/wide'), 'videos/_film/launch/hero/wide');
+  assert.equal(editAt('videos/hero.otio', '_film/launch/hero/wide'), 'videos/_film/launch/hero/wide');
+  assert.equal(editAt('videos/hero.otio', '../../other/_film/launch/hero/wide'), undefined);
 });
 
-test('finishing a film keeps how it was set as its version', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-'));
+test('finishing a video keeps how it was set as its version', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'video-'));
   const file = path.join(dir, 'hero.otio');
   const edit = { file: path.join(dir, 'index.html') };
-  fs.writeFileSync(file, newFilm('hero', '_film/hero/wide'));
+  fs.writeFileSync(file, newVideo('hero', '_film/hero/wide'));
   assert.deepEqual(problemsOf(fs.readFileSync(file, 'utf8')), []);
   fs.writeFileSync(path.join(dir, 'dials.json'), JSON.stringify(dials));
-  const kept = () => parseFilm(fs.readFileSync(file, 'utf8'))!.kept.map(({ name }) => name);
+  const kept = () => parseVideo(fs.readFileSync(file, 'utf8'))!.kept.map(({ name }) => name);
   keepVersion(file, edit, 'v01');
   keepVersion(file, edit, 'v02');
   assert.deepEqual(kept(), ['v02']);
@@ -127,7 +127,7 @@ test('finishing a film keeps how it was set as its version', () => {
   fs.rmSync(dir, { recursive: true });
 });
 
-test('a film’s rounds are its own, the newest first', () => {
+test('a video’s rounds are its own, the newest first', () => {
   const round = { stage: 'final cut' as const, shape: 'wide', script: '' };
   const rounds = roundsOf({ 'hero-v02': round, 'hero-v10': round, 'hero-tall-v01': round, 'one-hero-v11': round }, 'hero');
   assert.deepEqual(rounds.map(({ version }) => version), ['v10', 'v02']);

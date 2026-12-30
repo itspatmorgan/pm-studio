@@ -36,15 +36,15 @@ const PREPARE = `(seconds => {
     resume() { return this.#turn('running'); }
     suspend() { return this.#turn('suspended'); }
     close() { return this.#turn('closed'); }
-    /** Plays on by a frame. \`film\` is where in the film it is, in ms, or -1 off camera. */
-    async __step(ms, film) {
+    /** Plays on by a frame. \`video\` is where in the video it is, in ms, or -1 off camera. */
+    async __step(ms, video) {
       if (this.#state !== 'running') return;
       const from = this.#at;
       this.#at += ms / 1000;
-      if (film >= 0) {
+      if (video >= 0) {
         const last = this.#parts.at(-1);
-        if (last && Math.abs(last.film + last.length - film / 1000) < 1e-4 && Math.abs(last.from + last.length - from) < 1e-4) last.length += ms / 1000;
-        else this.#parts.push({ film: film / 1000, from, length: ms / 1000 });
+        if (last && Math.abs(last.video + last.length - video / 1000) < 1e-4 && Math.abs(last.from + last.length - from) < 1e-4) last.length += ms / 1000;
+        else this.#parts.push({ video: video / 1000, from, length: ms / 1000 });
       }
       const to = (Math.floor((this.#at * this.sampleRate) / BLOCK) * BLOCK) / this.sampleRate;
       if (to <= this.#done) return;
@@ -64,17 +64,17 @@ const PREPARE = `(seconds => {
   window.AudioContext = window.webkitAudioContext = AudioContext;
 })`;
 
-const STEP = `(async (ms, film) => {
+const STEP = `(async (ms, video) => {
   const all = [];
   const visit = w => {
-    try { for (const c of w.__filmSounds ?? []) all.push(c.__step(ms, film)); } catch { return; }
+    try { for (const c of w.__filmSounds ?? []) all.push(c.__step(ms, video)); } catch { return; }
     for (let i = 0; i < w.frames.length; i++) visit(w.frames[i]);
   };
   visit(window);
   await Promise.all(all);
 })`;
 
-/** Everything played while the camera was running, as one recording as long as the film. Where filming was cut, so is the sound. */
+/** Everything played while the camera was running, as one recording as long as the video. Where filming was cut, so is the sound. */
 const FINISH = `(async length => {
   const all = [];
   const visit = w => {
@@ -86,15 +86,15 @@ const FINISH = `(async length => {
   const mix = new OfflineAudioContext(2, Math.max(1, Math.round(length * ${RATE})), ${RATE});
   const FADE = 0.004;
   for (const { buffer, parts } of played)
-    for (const { film, from, length: long } of parts) {
+    for (const { video, from, length: long } of parts) {
       const source = new AudioBufferSourceNode(mix, { buffer });
       const edge = new GainNode(mix, { gain: 0 });
-      edge.gain.setValueAtTime(0, film);
-      edge.gain.linearRampToValueAtTime(1, film + FADE);
-      edge.gain.setValueAtTime(1, Math.max(film + FADE, film + long - FADE));
-      edge.gain.linearRampToValueAtTime(0, film + long);
+      edge.gain.setValueAtTime(0, video);
+      edge.gain.linearRampToValueAtTime(1, video + FADE);
+      edge.gain.setValueAtTime(1, Math.max(video + FADE, video + long - FADE));
+      edge.gain.linearRampToValueAtTime(0, video + long);
       source.connect(edge).connect(mix.destination);
-      source.start(film, from, long);
+      source.start(video, from, long);
     }
   const made = await mix.startRendering();
   const [l, r] = [made.getChannelData(0), made.getChannelData(1)];
@@ -114,7 +114,7 @@ const PART = 3 * 1024 * 1024;
 export async function hearPage(context: BrowserContext, seconds: number) {
   await context.addInitScript(`${PREPARE}(${seconds})`);
   return {
-    step: (page: Page, ms: number, film: number) => page.evaluate(`${STEP}(${ms}, ${film})`),
+    step: (page: Page, ms: number, video: number) => page.evaluate(`${STEP}(${ms}, ${video})`),
     /** The recording, as stereo 32-bit samples. */
     async finish(page: Page, length: number) {
       const { bytes, peak } = (await page.evaluate(`${FINISH}(${length})`)) as { bytes: number; peak: number };

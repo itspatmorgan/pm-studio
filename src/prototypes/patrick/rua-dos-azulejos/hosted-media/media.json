@@ -49,99 +49,99 @@
       "sha256": "8fec559ffb5040a5aa5acdf9e29ba6fa6d7ca711fd9196ebb92e4e42b34f91f8",
       "size": 3162534
     },
-    "films/blocky.jpg": {
+    "videos/blocky.jpg": {
       "sha256": "e2ee185b8e4b5741b4461c214382501f413c6d5d43e0ed88025c247b2d82430f",
       "size": 131120
     },
-    "films/blocky.mp4": {
+    "videos/blocky.mp4": {
       "sha256": "0eebbd8f42c40b3b312b39763b75ed327e986c87af5b4c8d5ef0dedf6dda104d",
       "size": 1889658
     },
-    "films/day-to-night.jpg": {
+    "videos/day-to-night.jpg": {
       "sha256": "ea379d12872005c2849469bd6904eb12e88bd4e1b9b791e189f65e9ace16ec93",
       "size": 186037
     },
-    "films/day-to-night.mp4": {
+    "videos/day-to-night.mp4": {
       "sha256": "41b70da5c32740dbfb3a264cfcda8ce0eeeb99887a73c3ca97b22faf11ce90b0",
       "size": 3186856
     },
-    "films/design-a-house.jpg": {
+    "videos/design-a-house.jpg": {
       "sha256": "7d94c1ca50d74dab889c968894be1db1a28f73086d8da3b28d37cab6b147ed45",
       "size": 247527
     },
-    "films/design-a-house.mp4": {
+    "videos/design-a-house.mp4": {
       "sha256": "77a080f8c38ac09490eec5e257878066dfde9736934685ab217f9efb6ca2d1cc",
       "size": 1702023
     },
-    "films/happy-surprise.jpg": {
+    "videos/happy-surprise.jpg": {
       "sha256": "219f290d6618e23cbf399920a081cfbcb6282c740193b657e77cdf188241a695",
       "size": 112016
     },
-    "films/happy-surprise.mp4": {
+    "videos/happy-surprise.mp4": {
       "sha256": "bdc60b684670b99e89967e3fa86d2035b4699303454e2b59a5c6898e16cbf50e",
       "size": 1288462
     },
-    "films/hook.jpg": {
+    "videos/hook.jpg": {
       "sha256": "2a229ce3928565992b675053d62fb0ef83ce84756c8cbea2ffb6a0be2daa2819",
       "size": 256776
     },
-    "films/hook.mp4": {
+    "videos/hook.mp4": {
       "sha256": "cac2388707339ab62fdcf5044b266edcf2c5faf6ff6bb75641bd01213cb7234b",
       "size": 4797979
     },
-    "films/light-and-rain.jpg": {
+    "videos/light-and-rain.jpg": {
       "sha256": "26bd8644f895459f57f2ecfdc1d2b67420360d94b933700f5c9cf57a20203fb9",
       "size": 82151
     },
-    "films/light-and-rain.mp4": {
+    "videos/light-and-rain.mp4": {
       "sha256": "7de585627af33292b9286e6ac30982511ae0cd556319da5ae3ec6d936d1500d3",
       "size": 1752372
     },
-    "films/look-around.jpg": {
+    "videos/look-around.jpg": {
       "sha256": "5538427877e90ff990deb1b91e6ea3e0be8005893ec015fd128d5e2fb16c3193",
       "size": 191822
     },
-    "films/look-around.mp4": {
+    "videos/look-around.mp4": {
       "sha256": "ce856ebb44a9430831403f1d421ef9d11d12a53d5b27c2efc28448763ab8444e",
       "size": 4173664
     },
-    "films/nano-banana-builds-it.jpg": {
+    "videos/nano-banana-builds-it.jpg": {
       "sha256": "a86e1897c628fea8dddb7bcaa84f3e60ff61c266152c2ceb9c828633b322aa44",
       "size": 119821
     },
-    "films/nano-banana-builds-it.mp4": {
+    "videos/nano-banana-builds-it.mp4": {
       "sha256": "39624e7a95588df7596a75ea0b8ba8f54e3b0174d5b754f23e838ac83af05f9a",
       "size": 4110572
     },
-    "films/one-shot.jpg": {
+    "videos/one-shot.jpg": {
       "sha256": "7076585c96375064033d49911b55ec1cf598091df50b036d847f9f0e016f2dbf",
       "size": 108825
     },
-    "films/one-shot.mp4": {
+    "videos/one-shot.mp4": {
       "sha256": "9d6daa247a5ef61c0b134060eee083e0840fca6a76b103ffa0bd7125b03e839c",
       "size": 1768896
     },
-    "films/one-street.jpg": {
+    "videos/one-street.jpg": {
       "sha256": "164261296f08865b2e26ef851d837b31eacd11b59bed7a2869a47f4bb27c7a42",
       "size": 249988
     },
-    "films/one-street.mp4": {
+    "videos/one-street.mp4": {
       "sha256": "1ad280945be4e2c28a29db8aa226576d7997ca2f0c05c359836676dab8b55677",
       "size": 4435557
     },
-    "films/sound.jpg": {
+    "videos/sound.jpg": {
       "sha256": "af62e7316e005831962936ce86a2a53ceaa5a1f779dc9d6ea63ddfeb762b7a7e",
       "size": 243120
     },
-    "films/sound.mp4": {
+    "videos/sound.mp4": {
       "sha256": "0accb5d76e582c7924305932ae1a60f3b66b2275a858fdcba08921d6fda3ab4e",
       "size": 2463561
     },
-    "films/try-it.jpg": {
+    "videos/try-it.jpg": {
       "sha256": "7c94e86c404d99d4663d5d5b694a72d3c6919e1b027d31cfe3bfbb11f18c0b78",
       "size": 272956
     },
-    "films/try-it.mp4": {
+    "videos/try-it.mp4": {
       "sha256": "6959148a3332a7f412de18111b497612d60a5d4860314f4776906f850a3a59ad",
       "size": 1277616
     },
