@@ -115,7 +115,7 @@ test('a film with its still beside it is pictured by that still', () => {
   write('film/v02.tsx', 'b2'.repeat(8), "format: 'slide', still: 7");
   const file = path.join(dir, 'film/v01.tsx');
   const imports = `import film from '../hosted-media/one.mp4';\nimport poster from '../hosted-media/one.jpg';\n`;
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('\n', `\n${imports}`));
+  fs.appendFileSync(file, imports);
   const covers = build().covers!.map(({ artifact, atRest }) => [(artifact as { path: string }).path, atRest]);
   assert.deepEqual(covers.sort(), [
     ['film/v01.tsx', true],
