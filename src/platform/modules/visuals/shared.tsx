@@ -11,7 +11,7 @@ import { fileOfVersion } from './words.ts';
 import type { VisualType, Visual, VisualPrototype, VisualVersion, VisualsContribution } from './visuals.ts';
 
 export const data = (manifest: Manifest) => contribution<VisualsContribution>(manifest, 'visuals');
-// The version that stands for a visual: its selected one, or while none is, its newest (shared with the export plan).
+// The version that stands for a visual: its selected one, or while none is, its newest that isn't rejected (shared with the export plan).
 export { leadOf };
 export const sizeOf = (visual: Visual, version: VisualVersion = leadOf(visual)) => FORMATS[version.format];
 // A version's address, by permanent identity, as any artifact's is, so renaming or moving it never breaks a link. A link to a
