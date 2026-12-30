@@ -57,6 +57,7 @@ cutting room ([Where files go](#where-files-go)), and clears what the last run l
 - **Time only moves when a frame is taken.** Dates, timers, animation frames, CSS animations and videos are all held.
   `skip` runs the page off camera, at real speed or slower, so what it loads can arrive. `at` sets the page's own clock.
 - **The page draws once for each frame**, so what a script moves goes at an even pace, and the same take films the same way twice (`clock.ts`). Chrome isn't held to the screen's refresh, which would double the wait for a frame.
+- **A page that holds still costs little.** A small picture says whether anything moved since the last frame, and if nothing did, the last full one is used again. In a video of an interface that's often close to half the frames.
 - **A slow load takes no time.** Each frame waits, with the clock held, for what the page has asked for (up to five seconds; not
   recordings, which stream as they play). So a video doesn't depend on how fast the machine was.
 - **No frame is ever a file.** Each goes straight into `clean.mp4`, and is read back from it to be cut.
