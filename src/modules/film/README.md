@@ -245,12 +245,13 @@ A final cut is exported from its version, as any visual is: Download, or Save to
 | Takes and edits | `_film/`, in the prototype | In Git, as they're text |
 | Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<film>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second film in two shapes) |
 | Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved film can't be made again exactly, so export the one that's picked |
-| The versions people watch, 1600 pixels wide | `hosted-media/films/`, in the prototype | Every one, in [Media](../../platform/modules/media/README.md): a few megabytes each, and nobody downloads one until they watch it |
+| The current version, 1600 pixels wide | `hosted-media/films/`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
+| Earlier versions | There too | On the computer that made them, where they still play. Everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
 | The finished film, full size | The version's [export](#exporting-a-film) | What gets posted or put on a page. Only the picked version needs one |
 
 With Cutting room off, the middle two go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
 
-`--add` puts a stage's result in its prototype as the next version:
+`--add` puts a stage's result in its prototype as the next version, with its still beside it:
 
 ```sh
 pnpm film patrick/design-studio/films/visuals --rough --shape screen --add
@@ -266,13 +267,12 @@ lay it out at. Each stage is a version of one visual of the type Reel or Demo cl
 When a round of films is done, close it the same way each time:
 
 1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from its exports.
-2. **Keep every version, not only the last.** `pnpm media` says what isn't uploaded yet, and `pnpm media push` sends it. An approved
-   film can't be made again exactly once the pages it shows have changed.
+2. **Keep the current version online, and earlier ones here.** The dev server does this as versions are added, picked and rejected. `pnpm media drafts`
+   lists what an older round left in the cloud; ask before `--apply`. To show how a film got there, put `online: true` on the versions worth playing.
+   Never delete an earlier version's file here: it's the only copy.
 3. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
 4. **Learn from it.** Read back every note on its rounds, and everything done by hand or twice. What a script can catch becomes a check in `timeline.ts`,
    with a test; what a command can do becomes part of it; what takes judgment goes under [What we've learned](#what-weve-learned), or in the Reel type if it's about composing. Change what's there before adding to it.
-
-The home page films' first round, for scale: 28 versions kept (56 MB in the cloud), and 466 MB cleared from this computer.
 
 ## What we've learned
 

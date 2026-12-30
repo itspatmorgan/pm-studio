@@ -124,6 +124,7 @@ test('a round’s version shows its file, in the type its visual has', () => {
   const round = { name: 'hero-v02', shape: 'screen', about: 'It’s a hero', still: 22.5, type: 'reel', up: '../..', made: 'ada/launch/films/hero' };
   const cut = versionSource({ ...round, stage: 'rough cut' });
   assert.match(cut, /from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.mp4'/);
+  assert.match(cut, /import poster from '\.\.\/\.\.\/hosted-media\/films\/hero-v02\.jpg'/);
   assert.match(cut, /defineVisual\(\{ format: 'video-screen', type: 'reel', still: 22\.5 \}\)/);
   assert.match(versionSource({ ...round, stage: 'storyboard' }), /<Storyboard .*hero|hero-v02\.json\?url/);
 });

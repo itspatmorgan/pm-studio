@@ -29,7 +29,8 @@ export function versionSource({ name, stage, shape, about, still, type, up, made
   return `// Made with: pnpm film ${made} --add. Its next version is made the same way, from its script, not by copying this file.
 import { ${board ? 'Storyboard' : 'Film'} } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
-import film from '${up}/hosted-media/films/${name}.${board ? 'json?url' : 'mp4'}';
+import film from '${up}/hosted-media/films/${name}.${board ? 'json?url' : 'mp4'}';${board ? '' : `
+import poster from '${up}/hosted-media/films/${name}.jpg';`}
 
 export const visual = defineVisual({ format: '${FORMAT[shape]}'${type ? `, type: '${type}'` : ''}${board ? '' : `, still: ${still}`} });
 
@@ -37,7 +38,7 @@ export default function Round() {
   const format = useFormat(visual);
   return (
     <Frame format={format}>
-      ${board ? '<Storyboard src={film} size={formatOf(format)} />' : `<Film src={film} size={formatOf(format)} still={visual.still} label={${quoted(`${about}: the ${stage}`)}} />`}
+      ${board ? '<Storyboard src={film} size={formatOf(format)} />' : `<Film src={film} poster={poster} size={formatOf(format)} still={visual.still} label={${quoted(`${about}: the ${stage}`)}} />`}
     </Frame>
   );
 }

@@ -3,6 +3,7 @@
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/light-and-rain-v01.mp4';
+import poster from '../../hosted-media/films/light-and-rain-v01.jpg';
 
 export const visual = defineVisual({ format: 'slide', still: 12.8 });
 
@@ -10,7 +11,7 @@ export default function Round() {
   const format = useFormat(visual);
   return (
     <Frame format={format}>
-      <Film src={film} size={formatOf(format)} still={visual.still} label={'The layers of a house after dark, the house they make, and the rain built up over it: the final cut'} />
+      <Film src={film} poster={poster} size={formatOf(format)} still={visual.still} label={'The layers of a house after dark, the house they make, and the rain built up over it: the final cut'} />
     </Frame>
   );
 }

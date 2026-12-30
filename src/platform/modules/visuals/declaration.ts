@@ -18,6 +18,8 @@ export type Declaration = {
   /** Where this version is in use, when it's the live one. */
   live?: string;
   still?: number;
+  /** Whether it keeps its film online though it isn't the current version. */
+  online?: boolean;
 };
 
 // Where the object passed to defineVisual( starts and ends ({ to }), or null when the file has none.
@@ -67,6 +69,7 @@ export function readDeclaration(source: string): Declaration | null {
     direction: text('direction'),
     ...(text('live') !== undefined && { live: text('live') }),
     ...(still && { still: Number(still) }),
+    ...(field('online', 'true').test(body) && { online: true }),
   };
 }
 

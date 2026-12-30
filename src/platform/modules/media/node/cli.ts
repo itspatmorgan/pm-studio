@@ -4,6 +4,7 @@
 // pnpm media push       uploads hosted files the manifests don't have yet (what the dev server does on its own)
 //                       A file named after it goes up whatever its state
 // pnpm media pull       downloads hosted files missing here (what the dev server and the build do on their own)
+// pnpm media drafts     what's in the cloud that only earlier versions use; --apply keeps it on this computer instead
 // pnpm media test       checks that the gateway does what Media needs
 // pnpm media prune      what's stored, what's still used, and what nothing reaches any more; --apply deletes that (the
 //                       weekly cleanup workflow does), Admins only
@@ -16,13 +17,15 @@ import { count, prune, purge } from './cleanup.ts';
 import { Stop } from './cloudflare.ts';
 import { CONFIG_FILE, readyConfig } from './config.ts';
 import { testGateway } from './conformance.ts';
-import { pull, push, status } from './media.ts';
+import { draftsOf } from './drafts.ts';
+import { keepHere, pull, push, status } from './media.ts';
 import { setup } from './setup.ts';
 
 const root = process.cwd();
 const USAGE = `pnpm media                       hosted files, and where each one is
 pnpm media setup [--check]       set up where they are kept, or see what's left to do
 pnpm media push | pull           upload or download what's missing
+pnpm media drafts [folder] [--apply]   what only earlier versions use, and keep it on this computer alone
 pnpm media test                  check the gateway
 pnpm media prune [--apply]       what's stored that nothing uses
 pnpm media purge <file> --yes    delete one file everywhere now`;
@@ -54,11 +57,26 @@ const commands: Record<string, () => Promise<void>> = {
   },
   async push() {
     console.log(
-      `media: ${await push(root, { gateway: readyConfig(root).gateway }, target ? [path.resolve(root, target)] : undefined)} uploaded.`,
+      // One named goes up, whatever uses it.
+      `media: ${await push(root, { gateway: readyConfig(root).gateway, ...(!target && { drafts: draftsOf(root) }) }, target ? [path.resolve(root, target)] : undefined)} uploaded.`,
     );
   },
   async pull() {
     console.log(`media: ${await pull(root, { gateway: readyConfig(root).gateway })} pulled.`);
+  },
+  async drafts() {
+    const within = target ? path.resolve(root, target) + path.sep : root + path.sep;
+    const drafts = [...draftsOf(root)].filter(file => file.startsWith(within));
+    const { leaving, notHere } = await keepHere(root, drafts, values.apply);
+    for (const { file, size } of leaving) console.log(`${(size / 1024 / 1024).toFixed(1).padStart(7)} MB  ${file}`);
+    if (!leaving.length) console.log('media: nothing in the cloud is only for earlier versions.');
+    else if (values.apply)
+      console.log(
+        `media: ${count(leaving)} now only on this computer. Commit media.json: the cloud's copies are deleted once no branch or recent commit lists them.`,
+      );
+    else console.log(`media: ${count(leaving)} only earlier versions use. --apply keeps them on this computer alone.`);
+    if (notHere.length)
+      console.log(`media: ${count(notHere)} more aren't on this computer, so they stay in the cloud.`);
   },
   async test() {
     const { gateway, visibility } = values.gateway

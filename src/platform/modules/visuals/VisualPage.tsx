@@ -1513,7 +1513,7 @@ function VisualDetail({
               )}
             </figure>
           ))}
-        {!comparing && (editable || playback) && (
+        {!comparing && (editable || playback || current.direction) && (
           // One strip under the visual: its playback at the left when it plays in steps, and the pill, centred without it.
           <div
             className={cn(
@@ -1523,6 +1523,17 @@ function VisualDetail({
             style={{ width: strip }}
           >
             {playback && <PlaybackBar playback={playback} wrap={narrow} className='flex-1' />}
+            {!editable && current.direction && (
+              // Where it can't be written, such as a published studio, it's read here: what this version led to.
+              <p
+                className={cn(
+                  'line-clamp-2 min-w-0 text-xs text-muted-foreground',
+                  playback ? 'max-w-[45%] shrink-0' : 'text-center',
+                )}
+              >
+                <span className='font-medium text-foreground'>Direction</span> {current.direction}
+              </p>
+            )}
             {editable && (
               // Feedback on the version on stage: its direction, what the next version should change from it. The pill opens
               // the direction sheet (D does too), which saves the direction on this version and copies the prompt for the

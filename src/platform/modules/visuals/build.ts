@@ -6,6 +6,7 @@ import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
+import { draftsIn } from './node/drafts.ts';
 import { drawingHash } from './node/drawing.ts';
 import { makerOf } from './node/made.ts';
 import { leadOf } from './exportPlan.ts';
@@ -38,6 +39,7 @@ const declaresVisual = (dir: string, files: string[]) =>
 // in the manifest and counts each problem, so a visual whose visual type, format or pick is wrong fails the build instead
 // of drawing wrongly.
 export default {
+  drafts: ({ root }) => draftsIn(root),
   manifest({ root, out, includes }) {
     let errors = 0;
     const fail = (where: string, message: string) => {

@@ -69,6 +69,21 @@ test('a file stays while a branch, a recent commit or this copy lists it', () =>
   }
 });
 
+test('a file that stays on its own computer has no copy to keep', () => {
+  const repo = repository();
+  try {
+    repo.host({ 'a.mp4': 'a', 'b.mp4': 'b' });
+    const file = path.join(repo.folder, 'media.json');
+    const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+    manifest.files['a.mp4'].local = true;
+    fs.writeFileSync(file, JSON.stringify(manifest));
+    repo.commit(1);
+    assert.deepEqual([...reachable(repo.root, 30)], [hash('b')]);
+  } finally {
+    repo.done();
+  }
+});
+
 test('an unused file is deleted only once it is older than keepDays', () => {
   const now = Date.parse('2026-12-07T00:00:00Z');
   const at = (days: number) => new Date(now - days * DAY).toISOString();

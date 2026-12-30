@@ -169,7 +169,7 @@ const tracksProblems = (tracks: Record<string, Track>) => Object.entries(tracks)
 
 /** Puts a round in its prototype's hosted-media/films/, where a view imports it, and records what it was made from. A storyboard takes
  *  its pictures in with it. A final cut goes at the web's size, since that's all a review needs: Export works from the full one. */
-async function place(dir: string, made: string, stage: Stage, { shape, at, cut, name: of }: Edit, name: string) {
+async function place(dir: string, made: string, stage: Stage, { shape, at, cut, name: of, file: edit }: Edit, name: string) {
   const { prototype } = filmOfFolder(dir);
   const folder = path.join(ROOT, 'src', 'prototypes', prototype, 'hosted-media', 'films');
   const file = path.join(folder, `${name}${path.extname(made)}`);
@@ -181,6 +181,7 @@ async function place(dir: string, made: string, stage: Stage, { shape, at, cut, 
     fs.writeFileSync(file, JSON.stringify(board));
   } else if (stage === 'final cut') await ran('ffmpeg', ['-v', 'error', '-y', '-i', made, ...toWeb(webSize(SHAPES[shape])), file]);
   else fs.copyFileSync(made, file);
+  if (file.endsWith('.mp4')) await stillOf(file, summaryOf(readEdit(edit)).still);
   recordRound(dir, name, { stage, shape, ...(cut && { of }), script: scriptHash(dir, at), ...(stage === 'final cut' && { cut: path.basename(made) }) });
   console.log(`${here(file)}, ${size(file)}.`);
 }
@@ -226,6 +227,10 @@ function clear(dir: string) {
   if (fs.existsSync(renders)) for (const file of fs.readdirSync(renders)) if (passing.test(file)) fs.rmSync(path.join(renders, file));
   console.log('Cleared the footage and the sheets. The cuts and each round’s storyboard are kept.');
 }
+
+/** A film's still, beside it by the same name: what shows before it plays, and where the film itself isn't. */
+export const stillOf = (film: string, at: number) =>
+  ran('ffmpeg', ['-v', 'error', '-y', '-ss', String(at), '-i', film, '-frames:v', '1', '-q:v', '5', film.replace(/\.mp4$/, '.jpg')]);
 
 export async function makeFilm(args: string[]) {
   const { values, positionals } = parseArgs({
