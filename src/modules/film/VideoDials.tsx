@@ -1,5 +1,5 @@
 // What can be set in this video, in the panel beside it, under the same names the timeline gives things: Shots, Moves and Sounds. Whoever
-// makes the video chooses the dials (dials.json), so the panel says so.
+// makes the video chooses the dials (dials.json).
 import { useSyncExternalStore } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Slider } from 'dialkit';
@@ -27,7 +27,7 @@ export function VideoDials({ live, directing, editable, panel, over }: Desk & { 
   return (
     <StagePanel panel={panel} label='Dials' over={over}>
       <div className='flex flex-col gap-5 px-3 pt-1 pb-4'>
-        <p className='text-xs text-pretty text-muted-foreground'>{groups.length ? 'What your agent made adjustable in this video. Changes play right away.' : 'Nothing in this video can be set by hand yet.'}</p>
+        {groups.length === 0 && <p className='text-xs text-pretty text-muted-foreground'>Nothing in this video can be set by hand yet.</p>}
         <fieldset disabled={!editable} className={cn('flex flex-col gap-5', !editable && 'pointer-events-none')} onPointerDownCapture={directing.mark} onKeyDownCapture={e => !e.repeat && e.key !== 'Tab' && !e.metaKey && !e.ctrlKey && directing.mark()}>
           {groups.map(({ kind, amounts, dragged }) => (
             <section key={kind} aria-label={kind}>
