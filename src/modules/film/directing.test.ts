@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { type Dials, moved, sameSetting, setTo, settingOf, withDials } from './dials.ts';
-import { type Clip, type Shown, idIn, parseFilm, problemsOf, tracksOf, withId, writeFilm } from './film.ts';
+import { type Clip, type Shown, editAt, idIn, parseFilm, problemsOf, tracksOf, withId, writeFilm } from './film.ts';
 import { clock, rowsOf, ticksOf } from './lanes.ts';
 import { trimsOf } from './timeline.ts';
 
@@ -76,5 +76,17 @@ test('times are marked far enough apart to read, however long the film or close 
 });
 
 test('a shot whose length is a dial can be trimmed by its end', () => {
-  assert.deepEqual(trimsOf('<video class="clip shot" data-duration="3"></video><video class="clip shot" data-duration="{length}"></video><video id="last" class="clip shot" data-duration="{end}"></video>'), { 'shot-2': 'length', last: 'end' });
+  assert.deepEqual(trimsOf('<video class="clip shot" data-duration="3"></video><video class="clip shot" data-duration="{length}"></video><video id="last" class="clip shot" data-duration="{end-start}"></video>'), { 'shot-2': { dial: 'length', whole: true }, last: { dial: 'end', whole: false } });
+});
+
+test('an edit can ask for a sum of dials, or for a move as the seconds it runs between', () => {
+  const set: Dials = { start: { label: 'Start', value: 0.9, min: 0, max: 2, step: 0.1 }, end: { label: 'End', value: 13.4, min: 9, max: 13.4, step: 0.1 }, roof: { label: 'In to the roof', in: 'shot-4', at: 0.7, for: 1.4, from: 0, until: 6 } };
+  const html = withDials('<head></head><video data-duration="{end-start}" data-from="wall+{start+0.3}" data-view-over="{roof}" src="tap-{1-5}.wav">', set);
+  assert.match(html, /data-duration="12.5" data-from="wall\+1.2" data-view-over="0.7 2.1" src="tap-\{1-5\}.wav"/);
+});
+
+test('a film finds its edit from where it is, and never outside its prototype', () => {
+  assert.equal(editAt('live-films/hook.otio', '../films/_film/launch/hero/wide'), 'films/_film/launch/hero/wide');
+  assert.equal(editAt('films/hero.otio', '_film/launch/hero/wide'), 'films/_film/launch/hero/wide');
+  assert.equal(editAt('films/hero.otio', '../../other/_film/launch/hero/wide'), undefined);
 });

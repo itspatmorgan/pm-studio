@@ -4,7 +4,8 @@
 /** What a dial is called, what turning it does in a sentence, and the group it's shown in when there are many. */
 type Named = { label: string; about?: string; group?: string };
 /** When something happens and how long it takes, in seconds, somewhere between `from` and `until`. */
-export type Stretch = Named & { at: number; for: number; from: number; until: number };
+/** With `in`, its times are from the start of that shot, so it goes where the shot goes. */
+export type Stretch = Named & { in?: string; at: number; for: number; from: number; until: number };
 /** A number between two others. */
 export type Amount = Named & { value: number; min: number; max: number; step: number; unit?: string };
 export type Dials = Record<string, Stretch | Amount>;
@@ -15,14 +16,23 @@ export const isStretch = (dial: Stretch | Amount): dial is Stretch => 'for' in d
 export type Setting = Record<string, number | { at: number; for: number }>;
 export const settingOf = (dials: Dials): Setting => Object.fromEntries(Object.entries(dials).map(([name, dial]) => [name, isStretch(dial) ? { at: dial.at, for: dial.for } : dial.value]));
 
+const ASKED = /\{([a-z]\w*(?:[+-](?:[a-z]\w*|\d+(?:\.\d+)?))*)\}/gi;
+/** What an attribute asks for: a number, a sum such as `{end-start}` or `{guitar+0.3}`, or a stretch, as the two seconds it runs between. */
+function valueOf(whole: string, sum: string, dials: Dials, attribute: string): string {
+  const only = dials[sum];
+  if (only && isStretch(only) && attribute === 'data-view-over') return `${only.at} ${round(only.at + only.for)}`;
+  let total = 0;
+  for (const [, sign, name] of `+${sum}`.matchAll(/([+-])([\w.]+)/g)) {
+    const dial = dials[name!];
+    const value = /^\d/.test(name!) ? Number(name) : dial && !isStretch(dial) ? dial.value : Number.NaN;
+    if (Number.isNaN(value)) throw new Error(`The edit asks for ${whole}, and ${name} isn’t a number in its dials.json.`);
+    total += sign === '-' ? -value : value;
+  }
+  return String(Math.round(total * 1000) / 1000);
+}
+
 export function withDials(html: string, dials: Dials): string {
-  const set = html.replace(/="[^"]*\{[a-z]\w*\}[^"]*"/gi, text =>
-    text.replace(/\{([a-z]\w*)\}/gi, (whole, name: string) => {
-      const dial = dials[name];
-      if (!dial || isStretch(dial)) throw new Error(`The edit asks for ${whole}, which isn’t a number in its dials.json.`);
-      return String(dial.value);
-    }),
-  );
+  const set = html.replace(/([\w-]+)="[^"]*\{[a-z][^"]*"/gi, (text, attribute: string) => text.replace(ASKED, (whole, sum: string) => valueOf(whole, sum, dials, attribute)));
   const script = `<script>window.dials = ${JSON.stringify(settingOf(dials)).replaceAll('<', '\\u003c')}</script>`;
   return set.replace(/<head\b[^>]*>/, head => `${head}${script}`);
 }

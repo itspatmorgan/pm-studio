@@ -7,7 +7,7 @@ import type { Setting } from './dials.ts';
 
 export type Note = { id: string; at: number; says: string; set?: Setting };
 export type FilmFile = {
-  /** The folder of the edit it plays, from this file: `_film/launch/hero/wide`. */
+  /** The folder of the edit it plays, from this file: `_film/launch/hero/wide`, or `../films/_film/launch/hero/wide`. */
   edit: string;
   kept: { name: string; set: Setting }[];
   notes: Note[];
@@ -16,6 +16,10 @@ export type FilmFile = {
 export type Clip = { name: string; kind: 'Video' | 'Audio'; file: string; from: number; at: number; length: number };
 /** A clip as the timeline draws it: what happens in it, and what to draw it with. */
 export type Shown = Clip & {
+  /** Which shot of the edit it is. */
+  id?: string;
+  /** What it's called, when a dial that sets its whole length says. */
+  called?: string;
   about?: string;
   /** Its footage, as `count` small pictures side by side, one every so many seconds. */
   strip?: { src: string; every: number; count: number };
@@ -37,7 +41,17 @@ type Timeline = Json & { metadata?: Json & { studio?: { id?: string; edit?: stri
 const RATE = 60;
 const time = (seconds: number) => ({ OTIO_SCHEMA: 'RationalTime.1', rate: RATE, value: Math.round(seconds * RATE) });
 const range = (start: number, length: number) => ({ OTIO_SCHEMA: 'TimeRange.1', start_time: time(start), duration: time(length) });
-const EDIT = /^(?:[\w-]+\/)*_film\/(?:[\w-]+\/)+(?:wide|screen|square|tall)$/;
+const EDIT = /^(?:\.\.\/)*(?:[\w-]+\/)*_film\/(?:[\w-]+\/)+(?:wide|screen|square|tall)$/;
+
+/** The folder of a film's edit, from its prototype, given where the film's file is there. Nothing when that's outside it. */
+export function editAt(film: string, edit: string): string | undefined {
+  const at = film.split('/').slice(0, -1);
+  for (const name of edit.split('/')) {
+    if (name !== '..') at.push(name);
+    else if (at.pop() === undefined) return;
+  }
+  return at.join('/');
+}
 
 export function problemsOf(source: string): string[] {
   let file: Timeline;

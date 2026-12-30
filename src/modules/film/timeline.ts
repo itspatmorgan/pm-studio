@@ -62,12 +62,12 @@ export const shotsOf = (html: string): Shot[] =>
     .map(([tag]) => ({ id: attribute(tag, 'id') ?? '', start: Number(attribute(tag, 'data-start')), length: Number(attribute(tag, 'data-duration')), enter: attribute(tag, 'data-enter'), tag }))
     .sort((a, b) => a.start - b.start);
 
-/** The dial that says how long each shot lasts, by the shot's id, from an edit as it's written: `data-duration="{length}"`. */
-export function trimsOf(written: string): Record<string, string> {
+/** The dial that says how long each shot lasts, and whether it says all of it, by the shot's id, from an edit as it's written: `data-duration="{length}"`, or `{end-start}`. */
+export function trimsOf(written: string): Record<string, { dial: string; whole: boolean }> {
   const shots = [...written.matchAll(CLIP)].filter(([tag]) => isShot(tag));
   return Object.fromEntries(shots.flatMap(([tag], i) => {
-    const dial = /^\{([a-z]\w*)\}$/i.exec(attribute(tag, 'data-duration') ?? '')?.[1];
-    return dial ? [[attribute(tag, 'id') ?? `shot-${i + 1}`, dial]] : [];
+    const dial = /^\{([a-z]\w*)((?:[+-][\w.]+)*)\}$/i.exec(attribute(tag, 'data-duration') ?? '');
+    return dial ? [[attribute(tag, 'id') ?? `shot-${i + 1}`, { dial: dial[1]!, whole: !dial[2] }]] : [];
   }));
 }
 
@@ -165,7 +165,7 @@ export function soundsOf(html: string, tracks: Record<string, Track>): Heard[] {
     if (from === undefined) throw new Error(`${src} starts from “${attribute(tag, 'data-from')}”, which ${heard} doesn't mark.`);
     const [, first, last] = /\{(\d+)-(\d+)\}/.exec(src) ?? [];
     return times.map((at, i) => {
-      const end = through ? through.start + through.length : length;
+      const end = through ? through.start + through.length + number('data-past', 0) : length;
       const fade = number('data-fade', EDGE);
       return { src: first ? src.replace(/\{\d+-\d+\}/, String(Number(first) + (i % (Number(last) - Number(first) + 1)))) : src, at: Math.max(0, at), from, seconds: number('data-duration', end - at), gain: number('data-gain', 0), fadeIn: number('data-fade-in', fade), fadeOut: number('data-fade-out', fade) };
     });

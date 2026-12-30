@@ -14,11 +14,11 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="The desk its street is mixed on: bells, a tram, a guitar, and the street they make" data-loudness="-20" data-fps="60">
-      <video id="shot-1" class="clip shot" data-about="The desk by day. The street on its own, then the bells" data-duration="6" data-sound="0" data-fade="0.4" data-still="4" src="assets/footage/desk.mp4" data-from="street+0.2" muted playsinline></video>
-      <video id="shot-2" class="clip shot" data-about="The tram comes by" data-duration="4.6" data-sound="0" data-fade="0.15" src="assets/footage/desk.mp4" data-from="tram+0.3" muted playsinline></video>
-      <video id="shot-3" class="clip shot" data-about="The guitar begins" data-duration="4.4" data-sound="0" data-fade="0.15" src="assets/footage/desk.mp4" data-from="guitar+0.3" muted playsinline></video>
-      <video id="shot-4" class="clip shot" data-about="The street, with the guitar playing on" data-duration="5.5" data-enter="dissolve" data-over="0.6" src="assets/footage/passing.mp4" data-from="street" muted playsinline></video>
-      <audio src="assets/footage/desk.wav" data-in="shot-4" data-from="guitar+4.7" data-gain="0" data-fade-in="0.15" data-fade-out="2"></audio>
+      <video id="shot-1" class="clip shot" data-about="The desk by day. The street on its own, then the bells" data-duration="{street}" data-sound="0" data-fade="0.4" data-still="4" src="assets/footage/desk.mp4" data-from="street+0.2" muted playsinline></video>
+      <video id="shot-2" class="clip shot" data-about="The tram comes by" data-duration="{tram}" data-sound="0" data-fade="0.15" src="assets/footage/desk.mp4" data-from="tram+0.3" muted playsinline></video>
+      <video id="shot-3" class="clip shot" data-about="The guitar begins" data-duration="{guitar}" data-sound="0" data-fade="0.15" src="assets/footage/desk.mp4" data-from="guitar+0.3" muted playsinline></video>
+      <video id="shot-4" class="clip shot" data-about="The street, with the guitar playing on" data-duration="{last}" data-enter="dissolve" data-over="{fade}" src="assets/footage/passing.mp4" data-from="street" muted playsinline></video>
+      <audio src="assets/footage/desk.wav" data-in="shot-4" data-from="guitar+{guitar+0.3}" data-gain="0" data-fade-in="0.15" data-fade-out="2"></audio>
     </div>
     <script>
       window.__timelines["main"] = film(gsap.timeline({ paused: true }));

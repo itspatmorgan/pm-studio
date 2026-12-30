@@ -7,6 +7,8 @@
   const sound = new Audio();
   let state = { ready: false, at: 0, length: 0, playing: false, hearing: false, dials: undefined, clips: [], problem: undefined };
   let film;
+  let heard = '';
+  let resting;
   let stage;
   let began = 0;
   // What to do next. Only the latest of each matters: what's been overtaken is never drawn.
@@ -61,12 +63,8 @@
     // What was showing stays until the new one is drawn.
     [...stage.querySelectorAll('canvas')].forEach((canvas, i) => before?.[i]?.width && canvas.getContext('2d').drawImage(before[i], 0, 0, canvas.width, canvas.height));
     moment ??= at;
-    const heard = cut.sound ? new URL(cut.sound, location.href).href : '';
-    if (sound.src !== heard) {
-      if (heard) sound.src = heard;
-      else sound.removeAttribute('src');
-      if (state.playing) keepSound(true);
-    }
+    heard = cut.sound ? new URL(cut.sound, location.href).href : '';
+    hearLater();
     tell({ dials: cut.dials, clips: cut.clips, length: cut.length, at, problem: undefined });
   }
 
@@ -108,8 +106,21 @@
     if (root) stage.style.transform = `scale(${innerWidth / Number(root.dataset.width)})`;
   };
 
+  // Mixing takes a moment, so it's asked for once what's being dragged has come to rest, and only if someone's listening.
+  const hearLater = () => {
+    if (sound.src === heard || (!heard && !sound.getAttribute('src'))) return;
+    sound.pause();
+    clearTimeout(resting);
+    if (state.hearing) resting = setTimeout(load, 200);
+  };
+  const load = () => {
+    if (heard) sound.src = heard;
+    else sound.removeAttribute('src');
+    keepSound(true);
+  };
+
   const keepSound = from => {
-    if (!state.hearing || !state.playing || !sound.src) return sound.pause();
+    if (!state.hearing || !state.playing || !sound.getAttribute('src') || sound.src !== heard) return sound.pause();
     if (from || Math.abs(sound.currentTime - state.at) > 0.15) sound.currentTime = state.at;
     // Refused until someone has pressed something on the page.
     if (sound.paused) sound.play().catch(error => error.name === 'NotAllowedError' && tell({ hearing: false }));
@@ -153,7 +164,8 @@
     },
     hear(hearing) {
       tell({ hearing });
-      keepSound(true);
+      if (hearing && sound.src !== heard) load();
+      else keepSound(true);
     },
     /** Shows it set another way, or with nothing, as its files have it. */
     set(dials) {

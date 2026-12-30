@@ -1,7 +1,7 @@
 // Where a film's versions are in the studio, and where each one stands: what a round of notes starts from.
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseFilm } from '../film.ts';
+import { editAt, parseFilm } from '../film.ts';
 import { type Edit, visualOf } from './edits.ts';
 import { readRounds, scriptHash } from './rounds.ts';
 import { declared } from './version.ts';
@@ -23,14 +23,15 @@ function addressOf(file: string, url: string) {
   return id && `${url}/prototypes/${studioId}/artifacts/${id}`;
 }
 
-/** What's been said about an edit in the film that plays it (<name>.otio), each at its moment. */
+/** What's been said about an edit in the films of its prototype that play it (<name>.otio), each at its moment. */
 function notesOn(dir: string, edit: Edit) {
-  const beside = path.dirname(path.dirname(dir));
-  const at = path.relative(beside, path.join(dir, edit.at)).split(path.sep).join('/');
-  const films = fs.readdirSync(beside).filter(name => name.endsWith('.otio'));
+  const prototype = prototypeOf(dir);
+  const slashes = (at: string) => at.split(path.sep).join('/');
+  const at = slashes(path.relative(prototype, path.join(dir, edit.at)));
+  const films = fs.globSync('**/*.otio', { cwd: prototype });
   return films.flatMap(name => {
-    const film = parseFilm(fs.readFileSync(path.join(beside, name), 'utf8'));
-    return film?.edit === at ? film.notes.map(note => `  At ${note.at.toFixed(1)}s: ${note.says}`) : [];
+    const film = parseFilm(fs.readFileSync(path.join(prototype, name), 'utf8'));
+    return film && editAt(slashes(name), film.edit) === at ? film.notes.map(note => `  At ${note.at.toFixed(1)}s: ${note.says}`) : [];
   });
 }
 

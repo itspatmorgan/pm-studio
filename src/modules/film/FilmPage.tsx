@@ -10,7 +10,7 @@ import { cn } from '#studio/runtime';
 import { StageHeader, stagePill, stageSheet, stageSheetField, StageTip, useRemembered, useSize } from '#studio/ui';
 import { sameSetting, settingOf } from './dials.ts';
 import { Directing } from './directing.ts';
-import { type Note, parseFilm } from './film.ts';
+import { editAt, type Note, parseFilm } from './film.ts';
 import { FilmSettings } from './FilmSettings';
 import { FilmStage, type Live, useLive } from './FilmStage';
 import type { LoadedFilm } from './load';
@@ -29,7 +29,7 @@ export default function FilmPage({ proto, item, film }: LoadedFilm) {
   const me = useMe();
   const [live, setLive] = useState<Live | null>(null);
   const [directing, setDirecting] = useState<Directing | null>(null);
-  const edit = film && [...item.path.split('/').slice(0, -1), film.edit].join('/');
+  const edit = film && editAt(item.path, film.edit);
   const title = artifactLabel(item.path, proto);
 
   useEffect(() => {

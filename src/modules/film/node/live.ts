@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
-import { type Dials, settingOf, setTo } from '../dials.ts';
+import { type Dials, isStretch, settingOf, setTo } from '../dials.ts';
 import { filmOf, inStep, onCanvas, sourcesOf, tagOf, takesOf } from '../edit.ts';
 import type { Peaks, Shown } from '../film.ts';
 import type { Track } from '../lib/take.ts';
@@ -54,6 +54,8 @@ function cutOf(dir: string, file: string, asked?: Dials) {
     if (!fs.existsSync(track)) throw new Said(`${take} hasn’t been filmed on this computer.`);
     tracks[take] = JSON.parse(fs.readFileSync(track, 'utf8')) as Track;
   }
+  const shots = shotsOf(raw).map(({ id }) => id);
+  for (const dial of Object.values(dials ?? {})) if (isStretch(dial) && dial.in && !shots.includes(dial.in)) throw new Said(`“${dial.label}” is in ${dial.in}, which isn’t a shot. The shots are ${shots.join(', ')}.`);
   return { dials, tracks, footage, html: inStep(raw, tracks) };
 }
 
@@ -63,12 +65,23 @@ function recordingOf(dir: string, folder: string, footage: string, src: string) 
   return take ? path.join(footage, take, 'sound.wav') : fileAt(placesOf(dir), folder, src);
 }
 
+/** How long a recording is, from what a WAV says of itself. Any other kind is taken to last. */
+function lengthOf(recording: string | undefined) {
+  if (!recording?.endsWith('.wav') || !fs.existsSync(recording)) return Number.POSITIVE_INFINITY;
+  const file = fs.openSync(recording, 'r');
+  const start = Buffer.alloc(32);
+  fs.readSync(file, start, 0, 32, 0);
+  fs.closeSync(file);
+  const each = start.toString('latin1', 12, 16) === 'fmt ' ? start.readUInt32LE(28) : 0;
+  return each ? fs.statSync(recording).size / each : Number.POSITIVE_INFINITY;
+}
+
 /** What plays when, from an edit in step with its takes: each shot, and each sound. `file` is as the edit's written. */
-function clipsOf({ dir, folder, file, footage, html, tracks, heard }: { dir: string; folder: string; file: string; footage: string; html: string; tracks: Record<string, Track>; heard: Heard[] }): Shown[] {
+function clipsOf({ dir, folder, file, footage, html, tracks, heard, dials }: { dials?: Dials; dir: string; folder: string; file: string; footage: string; html: string; tracks: Record<string, Track>; heard: Heard[] }): Shown[] {
   const trims = trimsOf(fs.readFileSync(file, 'utf8'));
   const pictures = shotsOf(html).flatMap(({ id, start, length, tag }): Shown[] => {
     const about = tagOf.attribute(tag, 'data-about');
-    const shot = { kind: 'Video' as const, at: start, length, about, trims: trims[id] };
+    const shot = { id, kind: 'Video' as const, at: start, length, about, trims: trims[id]?.dial, called: trims[id]?.whole ? dials?.[trims[id].dial]?.label : undefined };
     const take = tagOf.takeOf(tag);
     if (take) return [{ ...shot, name: take, file: `${take}/clean.mp4`, from: Number(tagOf.attribute(tag, 'data-media-start') ?? 0), strip: stripOf(path.join(footage, take), tracks[take]!) }];
     const src = tagOf.attribute(tag, 'src');
@@ -77,7 +90,7 @@ function clipsOf({ dir, folder, file, footage, html, tracks, heard }: { dir: str
   const sounds = heard.map(({ src, at, from, seconds }): Shown => {
     const name = path.basename(src, path.extname(src));
     const recording = recordingOf(dir, folder, footage, src);
-    return { name, kind: 'Audio', file: src.startsWith('assets/footage/') ? `${name}/sound.wav` : src, from, at, length: seconds, peaks: recording && fs.existsSync(recording) ? `peaks/${drawn(recording)}.json` : undefined };
+    return { name, kind: 'Audio', file: src.startsWith('assets/footage/') ? `${name}/sound.wav` : src, from, at, length: Math.min(seconds, lengthOf(recording) - from), peaks: recording && fs.existsSync(recording) ? `peaks/${drawn(recording)}.json` : undefined };
   });
   return [...pictures, ...sounds];
 }
@@ -143,6 +156,9 @@ function soundFor(key: string) {
       (async () => {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         await mix(scene, heard, length, file);
+        // One for each way it's been set adds up. The last few are what someone goes back to.
+        const kept = fs.readdirSync(KEPT).filter(name => /^[0-9a-f]{20}\.wav$/.test(name)).map(name => path.join(KEPT, name));
+        for (const old of kept.map(each => ({ each, at: fs.statSync(each).mtimeMs })).sort((a, b) => b.at - a.at).slice(40)) fs.rmSync(old.each, { force: true });
         return file;
       })(),
     );
@@ -203,7 +219,7 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
       const key = heard.length ? createHash('sha256').update(JSON.stringify([dir, heard, length, loud])).digest('hex').slice(0, 20) : undefined;
       if (key) sounds.set(key, { dir, folder, footage, html, sounds: heard, length });
       const shots = Object.fromEntries(sourcesOf(html).map(({ i, take, from }) => [i, { take, from }]));
-      return send(JSON.stringify({ html: onCanvas(fromHere(html)), dials, shots, clips: clipsOf({ dir, folder, file, footage, html, tracks, heard }), length, sound: key && `sound/${key}.wav` }), 'application/json');
+      return send(JSON.stringify({ html: onCanvas(fromHere(html)), dials, shots, clips: clipsOf({ dir, folder, file, footage, html, tracks, heard, dials }), length, sound: key && `sound/${key}.wav` }), 'application/json');
     }
     const key = /^sound\/([0-9a-f]{20})\.wav$/.exec(rest)?.[1];
     if (key && sounds.has(key)) return send(await fs.promises.readFile(await soundFor(key)), 'audio/wav');

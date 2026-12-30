@@ -3,6 +3,7 @@ import type { Shown } from './film.ts';
 
 /** `-` and a number at the end are which of several recordings of the same thing it is. */
 export const nameOf = (clip: Shown) => {
+  if (clip.called) return clip.called;
   const plain = (clip.kind === 'Audio' ? clip.name.replace(/-\d+$/, '') : clip.name).replace(/[-_]+/g, ' ');
   return plain.charAt(0).toUpperCase() + plain.slice(1);
 };

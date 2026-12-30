@@ -1,0 +1,61 @@
+{
+  "OTIO_SCHEMA": "Timeline.1",
+  "name": "One shot",
+  "metadata": {
+    "studio": {
+      "id": "acbxmsfgx046pt1h",
+      "edit": "../films/_film/thread/02-one-shot/wide",
+      "kept": [
+        {
+          "name": "v01",
+          "set": {
+            "start": 0,
+            "end": 10.4,
+            "back": {
+              "at": 0,
+              "for": 10.4
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tracks": {
+    "OTIO_SCHEMA": "Stack.1",
+    "name": "tracks",
+    "children": [
+      {
+        "OTIO_SCHEMA": "Track.1",
+        "name": "Video 1",
+        "kind": "Video",
+        "children": [
+          {
+            "OTIO_SCHEMA": "Clip.2",
+            "name": "brush",
+            "source_range": {
+              "OTIO_SCHEMA": "TimeRange.1",
+              "start_time": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 0
+              },
+              "duration": {
+                "OTIO_SCHEMA": "RationalTime.1",
+                "rate": 60,
+                "value": 624
+              }
+            },
+            "media_references": {
+              "DEFAULT_MEDIA": {
+                "OTIO_SCHEMA": "ExternalReference.1",
+                "target_url": "brush/clean.mp4"
+              }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA"
+          }
+        ]
+      }
+    ],
+    "markers": []
+  }
+}

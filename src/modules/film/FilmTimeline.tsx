@@ -125,6 +125,12 @@ function Scrub({ live, directing }: Desk) {
   );
 }
 
+/** A move with when its shot starts, kept inside that shot. */
+function within(dial: Stretch, clips: Shown[]) {
+  const shot = dial.in ? clips.find(({ id }) => id === dial.in) : undefined;
+  return { from: shot?.at ?? 0, dial: shot ? { ...dial, until: Math.min(dial.until, shot.length) } : dial };
+}
+
 const inside = (n: number, least: number, most: number) => Math.min(most, Math.max(least, n));
 
 function Tracks({ live, directing, editable, height, zoom, onZoom }: Desk & { height: number; zoom: number; onZoom(by: number): void }) {
@@ -139,7 +145,7 @@ function Tracks({ live, directing, editable, height, zoom, onZoom }: Desk & { he
   const scale = (Math.max(120, room.width - NAMES - AFTER) * zoom) / (held ?? (now || 1));
   const width = Math.max(now, held ?? 0) * scale;
   const { shots, sounds } = useMemo(() => rowsOf(clips), [clips]);
-  const moves = Object.entries(dials ?? {}).flatMap(([name, dial]) => (isStretch(dial) ? [{ name, dial }] : []));
+  const moves = Object.entries(dials ?? {}).flatMap(([name, dial]) => (isStretch(dial) ? [{ name, ...within(dial, clips) }] : []));
 
   // Zooming keeps what's under the pointer where it is, or the playhead when it's done with a button.
   const keep = useRef<{ time: number; x: number }>(undefined);
@@ -218,10 +224,10 @@ function Tracks({ live, directing, editable, height, zoom, onZoom }: Desk & { he
   };
   // Held still, it shows the moment that's being moved.
   const look = (at: number) => !live.state().playing && live.seek(at);
-  const place = (name: string, dial: Stretch, part: Part) => (by: number) => {
+  const place = (name: string, dial: Stretch, from: number, part: Part) => (by: number) => {
     const to = moved(dial, part, by);
     directing.set(name, to);
-    look(part === 'end' ? to.at + to.for : to.at);
+    look(from + (part === 'end' ? to.at + to.for : to.at));
   };
   const trim = (name: string, dial: Amount) => (by: number) => {
     const steps = Math.round((dial.value + by - dial.min) / dial.step);
@@ -266,9 +272,9 @@ function Tracks({ live, directing, editable, height, zoom, onZoom }: Desk & { he
                 })}
               </Track>
             ))}
-            {moves.map(({ name, dial }) => (
+            {moves.map(({ name, dial, from }) => (
               <Track key={name} icon={EaseInOutIcon} name={dial.label} about={dial.about} height={MOVE} scrub={scrub}>
-                <Move dial={dial} scale={scale} editable={editable} handle={part => ({ onPointerDown: drag(place(name, dial, part)), onKeyDown: nudge(place(name, dial, part)) })} />
+                <Move dial={dial} from={from} scale={scale} editable={editable} handle={part => ({ onPointerDown: drag(place(name, dial, from, part)), onKeyDown: nudge(place(name, dial, from, part)) })} />
               </Track>
             ))}
             {sounds.map(({ name, clips: each }) => (
@@ -372,12 +378,13 @@ const ShotCard = memo(({ clip, live, width }: { clip: Shown; live: Live; width: 
   );
 });
 
-function Move({ dial, scale, editable, handle }: { dial: Stretch; scale: number; editable: boolean; handle(part: Part): { onPointerDown(e: PointerEvent<HTMLElement>): void; onKeyDown(e: KeyboardEvent): void } }) {
+function Move({ dial, from, scale, editable, handle }: { dial: Stretch; from: number; scale: number; editable: boolean; handle(part: Part): { onPointerDown(e: PointerEvent<HTMLElement>): void; onKeyDown(e: KeyboardEvent): void } }) {
   const width = dial.for * scale;
+  const left = (from + dial.at) * scale;
   const says = `${dial.for.toFixed(2)}s`;
   return (
     <>
-      <div className='absolute inset-y-0 rounded-md bg-foreground/10 ring-1 ring-foreground/15 ring-inset hover:bg-foreground/15' style={{ left: dial.at * scale, width: Math.max(20, width) }}>
+      <div className='absolute inset-y-0 rounded-md bg-foreground/10 ring-1 ring-foreground/15 ring-inset hover:bg-foreground/15' style={{ left, width: Math.max(20, width) }}>
         {editable && (
           <>
             <button type='button' aria-label={`${dial.label}, ${dial.at.toFixed(2)} to ${(dial.at + dial.for).toFixed(2)} seconds`} {...handle('whole')} className='absolute inset-0 cursor-grab touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing' />
@@ -386,7 +393,7 @@ function Move({ dial, scale, editable, handle }: { dial: Stretch; scale: number;
           </>
         )}
       </div>
-      <span className='pointer-events-none absolute inset-y-0 flex items-center text-[11px] text-muted-foreground tabular-nums' style={{ left: width > 72 ? dial.at * scale + 14 : dial.at * scale + Math.max(20, width) + 6 }}>
+      <span className='pointer-events-none absolute inset-y-0 flex items-center text-[11px] text-muted-foreground tabular-nums' style={{ left: width > 72 ? left + 14 : left + Math.max(20, width) + 6 }}>
         {says}
       </span>
     </>

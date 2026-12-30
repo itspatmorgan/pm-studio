@@ -14,7 +14,7 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="A soft brush lifts years of soot off a wall of Lisbon tiles" data-fps="60">
-      <video id="shot-1" class="clip shot" data-about="A dirty wall, close enough to see the tiles under the soot. The brush crosses it and their color comes through" data-duration="10.4" data-view="691 345 537" data-view-to="364 325 1190" data-still="5" src="assets/footage/brush.mp4" data-from="dirty" muted playsinline></video>
+      <video id="shot-1" class="clip shot" data-about="A dirty wall, close enough to see the tiles under the soot. The brush crosses it and their color comes through" data-duration="{end-start}" data-view="691 345 537" data-view-to="364 325 1190" data-view-over="{back}" data-still="5" src="assets/footage/brush.mp4" data-from="dirty+{start}" muted playsinline></video>
     </div>
     <script>
       window.__timelines["main"] = film(gsap.timeline({ paused: true }));

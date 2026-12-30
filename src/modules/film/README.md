@@ -153,10 +153,14 @@ the page or in its files, shows in a moment. So settle the pace here, and make t
   notes. What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, and `kept`, the ways of setting it kept to compare. Another editor opens the cut, sound and notes, but not
   the camera moves, which are in the edit's script. It names footage by its take, so the editor asks where that is.
 - **What can be set by hand** is in `dials.json`, beside the edit's `index.html`, by name. A stretch of time is `{ label, at, for, from, until }` in seconds, and a number is `{ label, value, min, max, step, unit }`. `about` says what turning it does, on hover, and `group` puts it under a heading that folds, for an edit with many. The
-  edit's script reads `dials.pull.at`, `dials.pull.for` and `dials.length`, and an attribute takes a number by name: `data-duration="{length}"`. Name each for what someone sees happen, not for the technique.
+  edit's script reads `dials.pull.at`, `dials.pull.for` and `dials.length`, and an attribute takes a number by name: `data-duration="{length}"`. It can be a sum, such as `{end-start}`. Name each for what someone sees happen, not for the technique.
 - **Each part of the page is for one thing.** The timeline along the bottom is *when*: every shot, stretch and sound on a row of its own, worked out from the edit, so nothing is added to it by hand. The panel beside the film is *how*: its numbers,
   the settings kept to compare, and the notes. A new kind of thing in a film is a new row (`lanes.ts`), and a new way to set one is a dial.
-- **A shot's end can be dragged** when its length is a dial: `data-duration="{length}"`. Any other shot is as long as the edit says.
+- **A shot's end can be dragged** when its length is a dial, and it's called what the dial is. Any other shot is as long as the edit says.
+- **A film cut from one recording** has `start` and `end`, where in it the film begins and ends: `data-from="empty+{start}" data-duration="{end-start}"`. Then no way of setting it runs past what was filmed.
+- **A move inside a shot** is a stretch with `in`, the shot's id, and its times are from that shot's start: `data-view-over="{roof}"`. It goes where the shot goes. A sound does the same with `data-in`, or `data-through` and `data-past`.
+- **Give a dial only the room it has.** `max` is what the footage allows, and `min` leaves time for the fades either side. Its first value is what the film is now, so turning a finished film into a live one changes nothing.
+- **The file can be anywhere in the prototype**, such as a folder of its own beside the finished visuals: `edit` may start with `../`.
 - **A note** is left at the moment it's about, and `--status` lists them. Once one is answered, take its marker out of the file.
 - It plays small copies of the footage (`small.mp4`, beside each take's `clean.mp4`), made the first time. The finished film never uses them.
 
@@ -197,7 +201,7 @@ all that follows it. A time that is written, such as `data-start`, is kept.
 | A picture as a shot | `<img class="clip shot">` | A still, from `prototype/` (its prototype's folder) or `work/` (its film's folder in the cutting room) |
 | | `data-fit`, `data-size`, `data-ground` | `contain` to show it whole, how much of the frame it fills, and the color around it |
 | An `<audio>` | `src` | A sound of the prototype's, or a take's: `assets/footage/<take>.wav`. `tap-{1-5}.wav` takes turns |
-| | `data-in`, `data-at`, `data-through` | The shot it starts in, how far into it, and the shot it stops after |
+| | `data-in`, `data-at`, `data-through` | The shot it starts in, how far into it, and the shot it stops after. `data-past` is how many seconds later |
 | | `data-on` | Plays on every moment its shots' takes marked with this name |
 | | `data-from`, `data-duration`, `data-gain`, `data-fade-in`, `data-fade-out` | Where in the sound it starts, for how long, how loud in decibels, and its fades in seconds |
 | A note | `data-in`, `data-at` | The shot it shows in, and how far into it (0.3 seconds unless set) |

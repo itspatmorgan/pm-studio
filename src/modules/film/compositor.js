@@ -46,7 +46,7 @@ window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
     const a = read(e.dataset.view ?? `0 0 ${W}`);
     if (!e.dataset.viewTo) return a;
     const b = read(e.dataset.viewTo);
-    const [begins, ends] = e.dataset.viewOver ? read(e.dataset.viewOver) : [0, length];
+    const [begins, ends] = e.dataset.viewOver ? read(e.dataset.viewOver).map(s => Math.min(s, length)) : [0, length];
     const along = Math.min(1, Math.max(0, (since - begins) / (ends - begins)));
     const p = e.dataset.viewEase === 'none' ? along : 0.5 - Math.cos(Math.PI * along) / 2;
     // Zooming by the same proportion each moment is what looks steady, and holds one point still all the way.
