@@ -44,6 +44,16 @@ test('one with nothing to show in its place, or that something else plays, stays
   );
 });
 
+test('a name elsewhere counts only with its prototype', () => {
+  const three = { v01: '', v02: '', v03: '' };
+  const elsewhere = '../../../elsewhere.md';
+  assert.deepEqual(studio(three, { [elsewhere]: 'such as `hosted-media/films/hero-v01.mp4`' }), [
+    'hero-v01',
+    'hero-v02',
+  ]);
+  assert.deepEqual(studio(three, { [elsewhere]: '../launch/hosted-media/films/hero-v01.mp4' }), ['hero-v02']);
+});
+
 test('keeping a version online doesn’t count as redrawing it', () => {
   const version = (more: string) => `export const visual = defineVisual({ format: 'slide', still: 2${more} });\n`;
   assert.equal(drawingHash(version(', online: true')), drawingHash(version('')));

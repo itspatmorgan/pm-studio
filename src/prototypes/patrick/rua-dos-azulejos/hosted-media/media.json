@@ -101,7 +101,16 @@
     },
     "films/light-and-rain-v01.mp4": {
       "sha256": "72b78d718056a49e542dd5d4517d5b48c8ece1e38bdec17b24d467e24bc4ac5b",
-      "size": 1598429
+      "size": 1598429,
+      "local": true
+    },
+    "films/light-and-rain-v02.jpg": {
+      "sha256": "26bd8644f895459f57f2ecfdc1d2b67420360d94b933700f5c9cf57a20203fb9",
+      "size": 82151
+    },
+    "films/light-and-rain-v02.mp4": {
+      "sha256": "7de585627af33292b9286e6ac30982511ae0cd556319da5ae3ec6d936d1500d3",
+      "size": 1752372
     },
     "films/look-around-v01.jpg": {
       "sha256": "5538427877e90ff990deb1b91e6ea3e0be8005893ec015fd128d5e2fb16c3193",
@@ -133,7 +142,16 @@
     },
     "films/one-street-v01.mp4": {
       "sha256": "31354ed7b645b9ed17ed7b39dda9887de9af491528a24ea6d87ffcb7c500e2db",
-      "size": 4471815
+      "size": 4471815,
+      "local": true
+    },
+    "films/one-street-v02.jpg": {
+      "sha256": "164261296f08865b2e26ef851d837b31eacd11b59bed7a2869a47f4bb27c7a42",
+      "size": 249988
+    },
+    "films/one-street-v02.mp4": {
+      "sha256": "1ad280945be4e2c28a29db8aa226576d7997ca2f0c05c359836676dab8b55677",
+      "size": 4435557
     },
     "films/sound-v01.jpg": {
       "sha256": "4d5644e6d6aaf83492f6d33a42b5bf7a3ee8a1abb2e2717f54ed0ec7a888229c",

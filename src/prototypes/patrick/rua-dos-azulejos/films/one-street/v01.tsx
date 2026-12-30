@@ -5,7 +5,7 @@ import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/one-street-v01.mp4';
 import poster from '../../hosted-media/films/one-street-v01.jpg';
 
-export const visual = defineVisual({ format: 'slide', still: 14.2 });
+export const visual = defineVisual({ format: 'slide', still: 14.2, direction: 'The movement has a small jerk that repeats.' });
 
 export default function Round() {
   const format = useFormat(visual);

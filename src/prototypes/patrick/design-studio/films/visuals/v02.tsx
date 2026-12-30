@@ -2,6 +2,7 @@
 import { Film } from '@module/film';
 import { Frame, defineVisual, formatOf, useFormat } from '@module/visuals';
 import film from '../../hosted-media/films/visuals-v02.mp4';
+import poster from '../../hosted-media/films/visuals-v02.jpg';
 
 export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 20.9, direction: 'Nobody knows what ‘the street’ is. Share Rua dos Azulejos for what people can do in it: explore the historic tile designs and add a house of their own.' });
 
@@ -9,7 +10,7 @@ export default function HomeVisualsRoughCut() {
   const format = useFormat(visual);
   return (
     <Frame format={format}>
-      <Film src={film} size={formatOf(format)} still={visual.still} label='What Visuals lets you do in Design Studio: a rough cut' />
+      <Film src={film} poster={poster} size={formatOf(format)} still={visual.still} label='What Visuals lets you do in Design Studio: a rough cut' />
     </Frame>
   );
 }

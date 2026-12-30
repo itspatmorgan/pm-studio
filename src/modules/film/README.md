@@ -276,6 +276,8 @@ When a round of films is done, close it the same way each time:
 
 ## What we've learned
 
+- **Film a moving canvas on a large page.** A canvas moves by whole page pixels, which shimmers once it's scaled to the film. Three times the `viewport` and the zoom,
+  at a `density` of 1, makes its steps too small to see.
 - **Hold the camera still.** Automatic zooms went to tiny icons and made the page look as if it were changing, so `still` is the
   default. For a bigger interface, film a smaller `viewport` at a higher `density`.
 - **One film, one thing.** Write what each film says as one sentence, before its shots, and leave out what doesn't help say it. A film that shows everything a project does shows none of it.

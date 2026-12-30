@@ -83,6 +83,13 @@
     "script": "3d0816cd17d4aa89c6efff992e6a7a8e09d1c096a8e23b0b8f346118f62d2943",
     "cut": "07-light-and-rain-v01.mp4"
   },
+  "light-and-rain-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "07-light-and-rain",
+    "script": "c931c4aa2f036eea4c5d886eda36b8ad9d4c2ac8e642b19e7709b4e147385faa",
+    "cut": "07-light-and-rain-v02.mp4"
+  },
   "look-around-v01": {
     "stage": "final cut",
     "shape": "wide",
@@ -110,6 +117,13 @@
     "of": "06-one-street",
     "script": "b521dc393ea827c3be11b5bf08e40e80229408ff5dd41facfdb66568305032da",
     "cut": "06-one-street-v01.mp4"
+  },
+  "one-street-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "06-one-street",
+    "script": "b521dc393ea827c3be11b5bf08e40e80229408ff5dd41facfdb66568305032da",
+    "cut": "06-one-street-v02.mp4"
   },
   "sound-v01": {
     "stage": "final cut",

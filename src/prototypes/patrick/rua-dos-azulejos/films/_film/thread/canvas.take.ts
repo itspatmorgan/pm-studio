@@ -2,6 +2,9 @@ import type { Page, Take } from '@module/film';
 
 // Post 7. The Visual Breakdown canvas: along the layers of a house after dark to the house they make, then back to the same house as
 // the rain is built up over it.
+// The canvas moves by whole page pixels, so it's filmed on a page three times the size: its steps are then too small to see.
+const SIZE = 3;
+
 /** Moves the canvas's own camera to a view (the middle of it, and how much it's scaled) over time, gently at both ends. */
 const look = (page: Page, view: { x: number; y: number; zoom: number }, ms = 0) =>
   page.evaluate(
@@ -33,22 +36,22 @@ const look = (page: Page, view: { x: number; y: number; zoom: number }, ms = 0) 
 
 export default {
   address: '/prototypes/fjyyzgfcb0h6dd6e/artifacts/pkggwn6fjpkafgaz?studio-frame=immersive',
-  viewport: { width: 1280, height: 720 },
-  density: 2,
+  viewport: { width: 1280 * SIZE, height: 720 * SIZE },
+  density: 1,
   preroll: 5000,
   async play({ page, mark, hold, skip, pointer }) {
     pointer(false);
     await page.addStyleTag({ content: 'body *{visibility:hidden!important}.excalidraw canvas{visibility:visible!important}' });
-    await look(page, { x: 1010, y: 9010, zoom: 0.6 });
+    await look(page, { x: 1010, y: 9010, zoom: 0.6 * SIZE });
     await skip(3000);
     mark('layers');
     await hold(1300);
-    await look(page, { x: 2090, y: 9340, zoom: 0.6 }, 5000);
+    await look(page, { x: 2090, y: 9340, zoom: 0.6 * SIZE }, 5000);
     await hold(6600);
     mark('rain');
-    await look(page, { x: 1450, y: 6990, zoom: 0.425 }, 2200);
+    await look(page, { x: 1450, y: 6990, zoom: 0.425 * SIZE }, 2200);
     await hold(3200);
-    await look(page, { x: 2070, y: 7105, zoom: 0.66 }, 3000);
+    await look(page, { x: 2070, y: 7105, zoom: 0.66 * SIZE }, 3000);
     await hold(4800);
     mark('end');
   },

@@ -38,15 +38,23 @@ export function draftsIn(root: string): string[] {
       }
     }
   if (!candidates.size) return [];
-  const named = [...candidates].map(film => ({
-    film,
-    name: film.slice(film.lastIndexOf('hosted-media')).split(path.sep).join('/'),
-  }));
+  // Beside the film, its path from hosted-media/ names it. Elsewhere that could be another prototype's, or an example in a
+  // document, so there the name has its prototype's folder too.
+  const named = [...candidates].map(film => {
+    const at = film.lastIndexOf(`${path.sep}hosted-media${path.sep}`);
+    const home = film.slice(0, at);
+    const name = film
+      .slice(at + 1)
+      .split(path.sep)
+      .join('/');
+    return { film, home: home + path.sep, near: name, far: `${path.basename(home)}/${name}` };
+  });
   for (const file of textIn(path.join(root, 'src'))) {
     if (earlier.has(file)) continue;
     const text = fs.readFileSync(file, 'utf8');
-    if (text.includes('hosted-media/'))
-      for (const { film, name } of named) if (text.includes(name)) candidates.delete(film);
+    if (!text.includes('hosted-media/')) continue;
+    for (const { film, home, near, far } of named)
+      if (text.includes(file.startsWith(home) ? near : far)) candidates.delete(film);
   }
   return [...candidates].sort();
 }
