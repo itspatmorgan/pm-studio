@@ -5,7 +5,7 @@
 // plan is exportPlan.ts's, the same one the drawing follows (node/export.ts), so the list is what's downloaded or saved.
 // Saving says once, in the footer, how many files replace one already saved.
 //
-// A version another module exports (ModuleExports), such as a film, has its own choices in place of the pictures': any of the
+// A version another module exports (ModuleExports), such as a video, has its own choices in place of the pictures': any of the
 // types and sizes that module makes. A theme it can't make yet says why and offers what would change that, and once made it
 // can be watched here before it's downloaded or saved.
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -158,7 +158,7 @@ function MadeTheme({
 }) {
   const [now, setNow] = useState<Readiness | null>(null);
   const [error, setError] = useState('');
-  const [film, setFilm] = useState('');
+  const [video, setVideo] = useState('');
   const [opening, setOpening] = useState(false);
   const report = useCallback(
     (next: Readiness) => {
@@ -178,13 +178,13 @@ function MadeTheme({
       onReady(theme, false);
     };
   }, [prototype, version, theme, report, onReady]);
-  useEffect(() => () => URL.revokeObjectURL(film), [film]);
+  useEffect(() => () => URL.revokeObjectURL(video), [video]);
 
   const watch = async () => {
     setError('');
     setOpening(true);
     await watchMade(prototype, version, theme)
-      .then(setFilm)
+      .then(setVideo)
       .catch((e: Error) => setError(e.message));
     setOpening(false);
   };
@@ -216,12 +216,12 @@ function MadeTheme({
   }, [joining, canPrepare, prototype, version, theme, report]);
 
   // Light is what the version's own page shows, so there's nothing more to see of it here.
-  if (!error && (!now || (now.ready && theme === 'light' && !film))) return null;
+  if (!error && (!now || (now.ready && theme === 'light' && !video))) return null;
   return (
     <div className='grid gap-2 text-sm'>
-      {film ? (
+      {video ? (
         <video
-          src={film}
+          src={video}
           aria-label={`${label}, ${theme}`}
           controls
           autoPlay

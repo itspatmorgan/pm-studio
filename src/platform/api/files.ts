@@ -3,6 +3,8 @@
 // manifest in the app is #studio/data.
 /** The declaration a type.ts passes to defineFileType. */
 export type { FileTypeSpec } from '../core/fileTypes.ts';
+/** Where a kind of artifact is in the "+" menu: FileTypeSpec.menu. */
+export type { MenuPlace } from '../core/fileTypes.ts';
 /** What a file type supports: FileTypeSpec.capabilities. */
 export type { ArtifactCapabilities } from '../core/fileTypes.ts';
 /** A surface that can show a live preview of another file: 'document' or 'canvas'. */

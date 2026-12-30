@@ -1,16 +1,16 @@
-// How one shot becomes the next, and how a request is typed, for every film's edit. `make.ts` copies this beside the edit, which
+// How one shot becomes the next, and how a request is typed, for every video's edit. `make.ts` copies this beside the edit, which
 // runs it as `film(timeline)`.
 //
 // Shots are cut straight unless one says how it enters. A shot with `data-enter` starts before the one it follows has ended, and
 // the time they share is how long the change takes:
 //
 //   dissolve   The same place, later.
-//   grow       Into something: it starts over `data-box`, a part of the shot before, and opens out to fill the film. Where that
-//              part is already bigger than it ends up, the film draws back from it.
+//   grow       Into something: it starts over `data-box`, a part of the shot before, and opens out to fill the video. Where that
+//              part is already bigger than it ends up, the video draws back from it.
 //   into       Back out to where something belongs: the shot before shrinks onto `data-box`, a part of this one.
 //   push       The next of several alike, side by side.
 //
-// Boxes are "x y width height" in the film's pixels. `data-focus` is the part of the moving shot that lands on the box, such as the
+// Boxes are "x y width height" in the video's pixels. `data-focus` is the part of the moving shot that lands on the box, such as the
 // same sign in both, and is the whole shot unless it's set.
 window.film = function film(tl) {
   const root = document.querySelector('[data-composition-id]');
@@ -48,7 +48,7 @@ window.film = function film(tl) {
     if (how === 'dissolve') tl.fromTo(shot, { opacity: 0 }, { opacity: 1, duration: time, ease: 'sine.inOut' }, at);
     else if (how === 'grow') {
       const from = over(shot);
-      // Something already bigger than it will be covers the film, and draws back.
+      // Something already bigger than it will be covers the video, and draws back.
       const back = from.scale > 1;
       if (back) {
         from.x = Math.min(0, Math.max(W - W * from.scale, from.x));

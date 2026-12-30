@@ -1,13 +1,13 @@
 ---
 name: demo-clip
-description: "A short square video of one feature or experiment, shown working, for a post. A film of a whole project is a reel. Use it to make a demo, launch or feature clip in Visuals."
+description: "A short square video of one feature or experiment, shown working, for a post. A video of a whole project is a reel. Use it to make a demo, launch or feature clip in Visuals."
 metadata:
   label: Demo clip
   short: Clip
   group: Social
   formats: social-square
   gives: "A silent 15 to 30 second video at 1080×1080, recorded from the real thing with its pointer and short captions. You agree to a storyboard first, and each round you review is a version."
-  ships: "Saved as a film to hosted media, and downloaded for you to post."
+  ships: "Saved as a video to hosted media, and downloaded for you to post."
 ---
 
 # Demo clip
@@ -37,8 +37,8 @@ meets it in a feed, muted, on a phone. They should know what it does before they
 
 ## Agree on it in stages
 
-Storyboard, rough cut, then the film, each a version, exactly as the [reel skill](../reel/SKILL.md) sets out under "Agree on it in
-stages", at one format, from the film's square edit. Never post it: the person does.
+Storyboard, rough cut, then the video, each a version, exactly as the [reel skill](../reel/SKILL.md) sets out under "Agree on it in
+stages", at one format, from the video's square edit. Never post it: the person does.
 
 ## Check it
 

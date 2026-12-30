@@ -1,0 +1,4 @@
+{
+  "start": {"label":"Start","about":"Where in the recording it starts.","group":"Shots","value":0,"min":0,"max":2.5,"step":0.1,"unit":"s"},
+  "end": {"label":"End","about":"Where in the recording it ends.","group":"Shots","value":21,"min":10,"max":21.9,"step":0.1,"unit":"s"}
+}

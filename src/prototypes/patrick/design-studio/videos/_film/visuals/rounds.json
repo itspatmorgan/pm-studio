@@ -1,0 +1,30 @@
+{
+  "visuals-v02": {
+    "stage": "rough cut",
+    "shape": "screen",
+    "script": "",
+    "note": "Nobody knows what ‘the street’ is. Share Rua dos Azulejos for what people can do in it: explore the historic tile designs and add a house of their own."
+  },
+  "visuals-v04": {
+    "stage": "storyboard",
+    "shape": "screen",
+    "script": "a2e8bfb1ed383df3ca61e88151af3619e92af12c90617a948a18d67b27683041"
+  },
+  "visuals-v05": {
+    "stage": "rough cut",
+    "shape": "screen",
+    "script": "7f4cebab9386094c6fa031135ca41605fd2db1e1bda888bec911aff435114629",
+    "note": "Don’t say ‘as the lamps come on’. Just describe the time of day."
+  },
+  "visuals-v06": {
+    "stage": "rough cut",
+    "shape": "screen",
+    "script": "7aa4e45ae5c2dad5f21544e53074130dc06ca77c8d425402fe409a0bcdb66613"
+  },
+  "visuals-v07": {
+    "stage": "final cut",
+    "shape": "screen",
+    "script": "2bb61bfd85dd2f0dfb979f2320f9f5f393ec1250790b77db21c9117f53f59b54",
+    "cut": "screen-v07.mp4"
+  }
+}

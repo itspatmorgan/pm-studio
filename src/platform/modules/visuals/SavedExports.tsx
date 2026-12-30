@@ -28,6 +28,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
+  artifactLabel,
   canChangePrototype,
   revealInFinder,
   useFileStatus,
@@ -213,14 +214,16 @@ export function SavedExports({
   const [anchor, setAnchor] = useState<string | null>(null);
 
   // Each file with its visual and version, in the prototype's order: by visual, its versions newest first, then format,
-  // type, theme and size. Files whose version is gone come last.
+  // type, theme and size. Then files of what isn't a visual, and those whose version is gone.
   const all: Row[] = prototype.saved.map(entry => {
     const visual = visuals.find(v => v.id === entry.visual) ?? null;
     const version = visual?.versions.find(v => v.studioId === entry.version) ?? null;
     const order =
       visual && version
         ? visuals.indexOf(visual) * 1000 + (visual.versions.length - visual.versions.indexOf(version))
-        : Number.MAX_SAFE_INTEGER;
+        : entry.artifact
+          ? Number.MAX_SAFE_INTEGER - 1
+          : Number.MAX_SAFE_INTEGER;
     return { entry, visual, version, order };
   });
   const changedCount = all.filter(row => row.entry.changed).length;
@@ -384,7 +387,15 @@ export function SavedExports({
               <TableBody>
                 {shown.map(row => {
                   const { entry, visual, version } = row;
-                  const name = version ? versionName(version) : 'Removed version';
+                  const name = version
+                    ? versionName(version)
+                    : entry.artifact
+                      ? artifactLabel(entry.artifact, proto)
+                      : 'Removed version';
+                  const source =
+                    visual && version
+                      ? versionHref(visual, version)
+                      : entry.artifact && `/prototypes/${prototype.studioId}/artifacts/${entry.version}`;
                   const on = selected.has(entry.file);
                   const format = FORMATS[entry.format];
                   const pixels = pixelsOf(entry);
@@ -413,20 +424,30 @@ export function SavedExports({
                           <Thumb entry={entry} />
                           <div className='min-w-0'>
                             <div className='truncate text-sm font-medium text-foreground'>
-                              {visual ? visualName(visual) : 'Removed version'}
-                            </div>
-                            <div className='text-muted-foreground'>
-                              {visual && version ? (
-                                <Link
-                                  to={versionHref(visual, version) as never}
-                                  className='underline-offset-2 hover:text-foreground hover:underline'
-                                >
+                              {visual ? (
+                                visualName(visual)
+                              ) : source ? (
+                                <Link to={source as never} className='underline-offset-2 hover:underline'>
                                   {name}
                                 </Link>
                               ) : (
                                 name
                               )}
                             </div>
+                            {visual && (
+                              <div className='text-muted-foreground'>
+                                {source ? (
+                                  <Link
+                                    to={source as never}
+                                    className='underline-offset-2 hover:text-foreground hover:underline'
+                                  >
+                                    {name}
+                                  </Link>
+                                ) : (
+                                  name
+                                )}
+                              </div>
+                            )}
                           </div>
                         </div>
                       </TableCell>
@@ -464,14 +485,13 @@ export function SavedExports({
                           groups={[
                             [
                               { label: 'Download', icon: Download01Icon, onSelect: () => download([row]) },
-                              visual &&
-                                version && {
-                                  // Goes back to the version the file was drawn from. A fixed label, since the row
-                                  // already names the visual and version, and names can be any length.
-                                  label: 'Open source version',
-                                  icon: Image02Icon,
-                                  onSelect: () => void navigate({ to: versionHref(visual, version) as never }),
-                                },
+                              Boolean(source) && {
+                                // Goes back to what the file was drawn from. A fixed label, since the row already names
+                                // the visual and version, and names can be any length.
+                                label: visual ? 'Open source version' : 'Open source',
+                                icon: Image02Icon,
+                                onSelect: () => void navigate({ to: source as never }),
+                              },
                               import.meta.env.DEV && {
                                 label: 'Reveal in Finder',
                                 icon: Folder01Icon,

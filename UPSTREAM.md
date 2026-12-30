@@ -22,6 +22,9 @@ Small and independent: one pull request each.
 - **A cloud machine says who it works for.** `STUDIO_CONTRIBUTOR` names the contributor when an agent commits under its own name: `resolve-contributor.js` and its test and `setup-contributor.js` in `src/platform/node/cli/`, `src/platform/node/check/test.js`, `src/platform/context/contributor-scope.md`, and the Manual's `environment.md`.
 - **A list of moving versions costs only pictures.** Every version that moves has a picture, where only a visual's lead had one, and a thumbnail is that picture until it's pointed at. Before, each thumbnail downloaded and played its version up to its still moment: `build.ts`, `shared.tsx`, `VisualPage.tsx` and the README, in `src/platform/modules/visuals/`.
 - **A rejected version doesn't stand for its visual.** With no pick, a visual's card, link and export show its newest version that isn't rejected, where they showed the newest even when it was: `leadOf` in `exportPlan.ts`, its test in `node/export.test.ts`, the README, and a line in the `use-visuals` skill on versions something else makes, in `src/platform/modules/visuals/`.
+- **One stage for pages that show one piece of work.** The visual page's header, its panel that folds and resizes (along the bottom, or on the right side the same way), and its small controls are shared parts, `src/platform/app/artifacts/Stage.tsx`, exported from `#studio/ui`; `VisualPage.tsx` uses them and looks the same. Another artifact's page can then match it.
+- **A file can be its own card.** A file type whose files keep a still says `card: 'embed'`, so the studio takes no picture of them: `FileTypeSpec` in `src/platform/core/fileTypes.ts`, and `src/platform/node/lib/covers.ts`.
+- **Saving data doesn't rebuild every style.** Tailwind read a prototype's canvases, and the JSON and HTML in its `_` folders, for class names, so saving one held up the studio for about two seconds and could reload the page: `vite-css-plugin.js` in `src/platform/node/build/`.
 
 ## 2. CSS fitting
 
@@ -45,23 +48,30 @@ An address can open a declared state of the studio (`?studio-scene=`), a color m
 
 ## 4. More formats
 
-A visual can be drawn at `video-screen` (1920 by 1200), for a film of a screen set in a page, and at `linkedin-banner` (1584 by 396) and `x-header` (1500 by 500), for a profile's banner: `src/platform/modules/visuals/lib/formats.ts`. To settle first: whether a studio should add formats in a file of its own, as its design systems add visual types.
+A visual can be drawn at `video-screen` (1920 by 1200), for a video of a screen set in a page, and at `linkedin-banner` (1584 by 396) and `x-header` (1500 by 500), for a profile's banner: `src/platform/modules/visuals/lib/formats.ts`. To settle first: whether a studio should add formats in a file of its own, as its design systems add visual types.
 
 ## 5. Exports a module makes itself
 
 A module can say which files it makes of a version, such as a recording's video, and Export offers those in place of a picture. Documented in `src/platform/context/modules.md` (Exports of its own).
 
-- `ModuleExports` and its types in `src/platform/core/modules/index.ts` and `src/platform/api/module.ts`; `src/platform/node/lib/module-exports.js`; and in `src/platform/modules/visuals/`: `node/made.ts`, `node/export.ts`, `exportPlan.ts`, `exporting.ts`, `ExportDialog.tsx`, `saved.ts`, `SavedExports.tsx`, `server.ts`, `build.ts`, `visuals.ts` and the README.
-- To settle first: Film is its only user so far. Propose it with a second one, or with Film.
+- `ModuleExports` and its types in `src/platform/core/modules/index.ts` and `src/platform/api/module.ts`; `src/platform/node/lib/module-exports.js`; and in `src/platform/modules/visuals/`: `node/made.ts`, `node/export.ts`, `exportPlan.ts`, `exporting.ts`, `ExportDialog.tsx`, `saved.ts`, `SavedExports.tsx`, `server.ts`, `build.ts`, `visuals.ts` and the README. The Exports page also lists what was saved of a file that isn't a visual, with a link to it (`madeFiles` in `node/made.ts`).
+- To settle first: Videos is its only user so far. Propose it with a second one, or with Videos.
 
 ## 6. Earlier work stays on its own computer
 
-With Media on, a moving visual keeps only its current version's film in the cloud. An earlier one stays on the computer that made it and shows its still elsewhere.
+With Media on, a moving visual keeps only its current version's video in the cloud. An earlier one stays on the computer that made it and shows its still elsewhere.
 
 - **The declaration**: `drafts` in `src/platform/core/modules/index.ts` and `src/platform/context/modules.md`.
 - **Media** (`src/platform/modules/media/`): `node/drafts.ts`, `node/media.ts`, `node/cleanup.ts`, `node/cli.ts` (`pnpm media drafts`), `vite.ts`, `check.ts`, `app.tsx`, their tests, the README and the `use-media` skill, and the Manual's `media.md`.
 - **Visuals** (`src/platform/modules/visuals/`): `node/drafts.ts` and its test, `online` in `lib/visual.ts`, `declaration.ts` and `node/drawing.ts`, `leadOf` in `exportPlan.ts`, `build.ts`, and the README. `VisualPage.tsx` shows a version's direction where it can't be edited.
-- A film's picture is its own still (`atRest` in `src/platform/core/cover.ts`, `covers.ts` and `cover-pictures.ts`; `filmsIn` in `visuals/node/drafts.ts`), so an earlier version doesn't change when it's pointed at or opened.
+- A video's picture is its own still (`atRest` in `src/platform/core/cover.ts`, `covers.ts` and `cover-pictures.ts`; `videosIn` in `visuals/node/drafts.ts`), so an earlier version doesn't change when it's pointed at or opened.
+
+## 7. The add menu names things once
+
+The "+" beside Artifacts lists what it makes by name (Canvas, Document), without "New" on each and in groups: what prototypes are mostly made of, a studio's own extras, then Folder. Each kind declares its place (`menu`), which a type that can be made now has to. A folder's right-click menu still says "New canvas".
+
+- `src/platform/core/fileTypes.ts` and its test, `src/platform/app/modules.ts`, the `type.ts` of View, Canvas and Diagrams, and `src/platform/context/file-types.md`.
+- `src/platform/app/files/FileTree.tsx`, `src/platform/modules/prototypes/viewer/fileTreePolicy.ts`, `src/platform/modules/systems/content/pages/newKinds.ts`, `src/platform/modules/visuals/artifact.tsx`, and the `create` label in `src/platform/context/modules.md`.
 
 ## Stays here
 
@@ -69,4 +79,4 @@ With Media on, a moving visual keeps only its current version's film in the clou
 - **Deploying**: `wrangler.jsonc`, `site-worker.js`, `public/_headers`, `.github/workflows/deploy.yml` and `shelf.yml`. `site-worker.js` runs for published functions (`src/modules/functions/`), for any video the site carries itself, because Safari plays a video only from a server that answers for part of one, and for requests that match no file, so a missing asset is a 404 and never the app's page.
 - **Team content in platform tests**: `agent-skills.test.js`, `contributor-preferences.test.js` and `src/platform/modules/systems/content/content.test.ts` name this studio's own system, since the samples they named were deleted.
 - **Tooling**: `.claude/launch.json`, `sharp` and `packageManager` in `package.json`.
-- **Experiments that are modules of this studio** (`src/modules/`): Screens, Film (with its `film` command), Functions, Story (a case study's document written from its storyboard), Public shelf (hosted files released for itspatmorgan.com, with its `shelf` command) and Cutting room (a folder beside the studio for heavy experiments, with its `cutting-room` command in `package.json`). They use the public API only.
+- **Experiments that are modules of this studio** (`src/modules/`): Screens, Videos (in `src/modules/film/`, with its `film` command), Functions, Story (a case study's document written from its storyboard), Public shelf (hosted files released for itspatmorgan.com, with its `shelf` command) and Cutting room (a folder beside the studio for heavy experiments, with its `cutting-room` command in `package.json`). They use the public API only.

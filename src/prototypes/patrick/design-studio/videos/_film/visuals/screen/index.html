@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-system="uads">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1200" />
+    <title>Home: Visuals</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <link rel="stylesheet" href="assets/shared-copy/look.css" />
+    <style>
+      .sent { background: var(--ground); }
+      .message { position: absolute; right: 420px; top: 108px; padding: 24px 36px 26px; background: var(--ink); color: var(--ground); font-size: 46px; line-height: 1.1; }
+      .link { position: absolute; left: 420px; top: 232px; width: 1080px; background: #fff; box-shadow: 0 0 0 1px var(--ink); }
+      .link img { display: block; width: 1080px; height: 567px; object-fit: cover; }
+      .link h2 { padding: 30px 36px 0; font-size: 54px; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; }
+      .link p { padding: 8px 36px 34px; font-size: 32px; line-height: 1.2; opacity: 0.62; }
+      [data-theme='dark'] .sent { background: #110d0a; color: var(--ground); }
+      [data-theme='dark'] .message { background: var(--ground); color: var(--ink); }
+      [data-theme='dark'] .link { background: #231e19; box-shadow: 0 0 0 1px rgb(250 248 244 / 0.28); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-type="reel" data-about="Directing a prototype’s share card in Design Studio, from a screenshot to the picture people see when it’s shared" data-still="19" data-width="1920" data-height="1200">
+      <div id="shot-1" data-name="The link as it was" data-about="You share a prototype. Its link shows a screenshot, buttons and all" class="clip shot sent" data-shot data-duration="{first}" data-still="1.2">
+        <div class="message"><p>Add your own house to Rua dos Azulejos</p></div>
+        <div class="link"><img src="assets/first.jpg" alt="" /><h2>Rua dos Azulejos</h2><p>Explore Portugal’s historic tiles and design a house of your own.</p></div>
+      </div>
+      <video id="shot-2" data-name="Its share card" data-about="The picture opens as a visual in the same prototype, its share card" data-enter="grow" data-over="{opens}" data-box="420 232 1080 567" data-focus="427 109 1424 748" class="clip shot" src="assets/footage/round-1.mp4" data-duration="1.7" data-still="1.2" data-from="arrives" muted playsinline></video>
+      <video id="shot-3" data-name="First direction" data-about="You click the version and give your direction" class="clip shot" src="assets/footage/round-1.mp4" data-duration="4.2" data-still="2.4" data-from="ask" muted playsinline></video>
+      <video id="shot-4" data-name="The next version" data-about="The next version arrives beside the first, with your direction kept on it" data-enter="dissolve" data-over="{fade}" class="clip shot" src="assets/footage/round-2.mp4" data-duration="1.7" data-still="1.4" data-from="arrives" muted playsinline></video>
+      <video id="shot-5" data-name="Second direction" data-about="You direct the next version" class="clip shot" src="assets/footage/round-2.mp4" data-duration="4.2" data-still="2.5" data-from="ask" muted playsinline></video>
+      <video id="shot-6" data-name="The third version" data-about="The third version arrives. All three stay, each with its direction" data-enter="dissolve" data-over="{fade}" class="clip shot" src="assets/footage/round-3.mp4" data-duration="2.9" data-still="2.2" data-from="arrives" muted playsinline></video>
+      <video id="shot-7" data-name="Pick it" data-about="You pick it as the share card" class="clip shot" src="assets/footage/round-3.mp4" data-duration="2.3" data-still="1" data-from="picked" muted playsinline></video>
+      <div id="shot-8" data-name="The link now" data-about="The same link, with the version you picked" data-enter="into" data-over="{back}" data-box="420 232 1080 567" data-focus="427 109 1424 748" class="clip shot sent" data-shot data-duration="{rest}" data-still="2.6">
+        <div class="message"><p>Add your own house to Rua dos Azulejos</p></div>
+        <div class="link"><img src="assets/final.jpg" alt="" /><h2>Rua dos Azulejos</h2><p>Explore Portugal’s historic tiles and design a house of your own.</p></div>
+      </div>
+      <div id="ask-1" data-say="ask" class="clip ask" style="left: 700px; top: 520px; width: max-content" data-in="shot-3" data-at="0.3" data-duration="2.9"><p>Too much like a screenshot. Show the tile sign.</p></div>
+      <div id="ask-2" data-say="ask" class="clip ask" style="left: 660px; top: 700px; width: max-content" data-in="shot-5" data-at="0.3" data-duration="2.9"><p>Now show Lisbon behind it, at dusk.</p></div>
+      <div id="ask-3" data-say="ask" class="clip ask" style="left: 760px; top: 640px; width: max-content" data-in="shot-6" data-at="0.3" data-duration="2.5"><p>Pick v03 as the share card.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      film(tl);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "fade": {"label":"Fade between","about":"How long each time of day takes to become the next.","group":"Moves","value":0.9,"min":0.2,"max":1,"step":0.05,"unit":"s"},
+  "rain": {"label":"Rain is heard","about":"How long after the rain is seen. Below zero, it’s heard first.","group":"Sounds","value":-0.2,"min":-2,"max":2,"step":0.1,"unit":"s"},
+  "day": {"label":"Day","group":"Shots","value":3.2,"min":2,"max":3.5,"step":0.1,"unit":"s"},
+  "golden": {"label":"Golden hour","group":"Shots","value":3.4,"min":2,"max":3.7,"step":0.1,"unit":"s"},
+  "blue": {"label":"Blue hour","group":"Shots","value":3.4,"min":2,"max":3.7,"step":0.1,"unit":"s"},
+  "night": {"label":"Night","group":"Shots","value":3.4,"min":2,"max":3.7,"step":0.1,"unit":"s"},
+  "wet": {"label":"Rain","group":"Shots","value":5.4,"min":2,"max":5.7,"step":0.1,"unit":"s"}
+}

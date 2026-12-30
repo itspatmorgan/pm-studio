@@ -1,25 +1,24 @@
-# Film
+# Videos
 
 Films prototypes and Studio pages from a script, for reels, posts and page recordings. Nobody presses record: a take says
 what to do, and the page's clock is moved on a frame at a time, so every frame is drawn however slow the machine is.
 
-A film belongs to a prototype, so its script lives there, in a `_film/` folder beside the visual people watch:
+A video belongs to a prototype, so its script lives there, in a `_film/` folder beside the video people open:
 
 ```
 src/prototypes/<person>/<prototype>/
-  films/hero/
-    v01.tsx, v02.tsx            its versions, as Visuals shows them
-  films/_film/hero/             how it's made
+  videos/hero.otio              the video, as the studio lists and opens it
+  videos/_film/hero/            how it's made
     street.take.ts              what to film
     wide/index.html             the edit, one folder for each shape
-    rounds.json                 what each version was made from, written by pnpm film
-  hosted-media/films/hero-v02.mp4
+    rounds.json                 what each finished version was made from, written by pnpm film
+  hosted-media/videos/hero.mp4  the finished video, with hero.jpg, its still
 ```
 
 A folder that starts with an underscore isn't listed in the studio, and goes wherever its prototype goes when it's renamed, moved or duplicated.
 
 ```ts
-// films/_film/hero/street.take.ts
+// videos/_film/hero/street.take.ts
 import type { Take } from '@module/film';
 
 export default {
@@ -34,10 +33,10 @@ export default {
 ```
 
 ```sh
-pnpm film src/prototypes/ada/launch/films/_film/hero/street.take.ts --shape wide,tall
+pnpm film src/prototypes/ada/launch/videos/_film/hero/street.take.ts --shape wide,tall
 ```
 
-It needs a running studio, Google Chrome (or `CHROME_PATH`), and ffmpeg. It writes to `footage/<name>/` in the film's folder in the
+It needs a running studio, Google Chrome (or `CHROME_PATH`), and ffmpeg. It writes to `footage/<name>/` in the video's folder in the
 cutting room ([Where files go](#where-files-go)), and clears what the last run left there:
 
 | File | What it is |
@@ -57,9 +56,9 @@ cutting room ([Where files go](#where-files-go)), and clears what the last run l
   Anything to be seen goes through the kit's calls, which film as they go.
 - **Time only moves when a frame is taken.** Dates, timers, animation frames, CSS animations and videos are all held.
   `skip` runs the page off camera, at real speed or slower, so what it loads can arrive. `at` sets the page's own clock.
-- **The page draws once for each frame of film**, so what a script moves goes at an even pace, and the same take films the same way twice (`clock.ts`). Chrome isn't held to the screen's refresh, which would double the wait for a frame.
+- **The page draws once for each frame**, so what a script moves goes at an even pace, and the same take films the same way twice (`clock.ts`). Chrome isn't held to the screen's refresh, which would double the wait for a frame.
 - **A slow load takes no time.** Each frame waits, with the clock held, for what the page has asked for (up to five seconds; not
-  recordings, which stream as they play). So a film doesn't depend on how fast the machine was.
+  recordings, which stream as they play). So a video doesn't depend on how fast the machine was.
 - **No frame is ever a file.** Each goes straight into `clean.mp4`, and is read back from it to be cut.
 - **A page is filmed at the size it fills.** Unless a take sets `density`, it has just enough pixels for a still camera.
 - **Sound is recorded in step.** With `sound: true`, what the page plays (Web Audio) is rendered as far as each frame's time and no further, so a tap is heard
@@ -72,88 +71,115 @@ cutting room ([Where files go](#where-files-go)), and clears what the last run l
 - **A shape crops, it doesn't rearrange.** For a vertical video of a page with a phone layout, film a take at a phone's
   size (`viewport`, `density`, `touch`) rather than cropping the desktop one.
 
-## Making a film
+## Making a video
 
-A film is its takes and an edit for each shape. It's made in stages, each far cheaper to change than
+A video is its takes and an edit for each shape. It's made in stages, each far cheaper to change than
 the next, and whoever it's for says yes to one before the next is started:
 
-| Stage | Command | What it makes | For a 27-second film in two shapes |
+| Stage | Command | What it makes | For a 27-second video in two shapes |
 | --- | --- | --- | --- |
-| Storyboard | `--board` | A picture of each shot as the film will frame it, with its words, length and what happens | 2 minutes; 2 seconds for new words or order |
-| Rough cut | `--rough` | A small, choppy film, for its pace | 2 minutes; 1 MB a shape |
-| Film | `--final` | The film, for a site and for a post | 3 minutes; 11 MB a shape |
+| Storyboard | `--board` | A picture of each shot as the video will frame it, with its words, length and what happens | 2 minutes; 2 seconds for new words or order |
+| Rough cut | `--rough` | A small, choppy video, for its pace | 2 minutes; 1 MB a shape |
+| Video | `--final` | The video, for a site and for a post | 3 minutes; 11 MB a shape |
 
 ```sh
-pnpm film ada/launch/films/hero --new --shape screen
-pnpm film ada/launch/films/hero --board
+pnpm film ada/launch/videos/hero --new --shape screen
+pnpm film ada/launch/videos/hero --board
 ```
 
-`--new` starts one: a take and an edit to fill in, in the look of the design system that has one. Takes are filmed a few at a time, and each film is put together as soon as its own are done, so make several films with one command rather than several at once.
+`--new` starts one: its file, and a take and an edit to fill in, in the look of the design system that has one. Takes are filmed a few at a time, and each video is put together as soon as its own are done, so make several videos with one command rather than several at once.
 
-- **A version is a round to review**: the storyboard, the rough cut, the final cut, then revisions of it. `--add` makes a stage the film's next version, with its file, its view and its line in `rounds.json`. It holds only what a review needs.
-  `--note "…"` keeps the gist of what they said about the round before with that round, as its direction, so anyone looking back sees why the next one is different. It prints the new version's link.
-- **The finished film is its export.** A final cut's version is at the web's size; the full one stays in the cutting room, and [Export](#exporting-a-film) works from that.
+- **A video is one artifact**, `videos/hero.otio`, which `--new` starts. **Video**, under the “+” beside Artifacts, makes only that file, and its page offers a prompt for your agent; `--new` with its name then fills it in. It plays live from its script ([Directing a video as it plays](#directing-a-video-as-it-plays)), so its pace is settled there, with nothing rendered.
+- **`--final --add` finishes it.** The finished video goes in `hosted-media/videos/hero.mp4`, with its still beside it. The video's card, its page where the footage isn't, the thread it's in and the published studio all play that one.
+  How the dials were set is kept as the video's next version, such as v04, and `rounds.json` has what each round was made from.
+  `--note "…"` keeps the gist of what they said about the round before, so anyone looking back sees why the next one is different.
+- **Only the current finished video is online,** at the web's size. Every finished version's full-size cut stays in the cutting room, and Download on the video's page hands over the current one.
+- **A video made before videos were artifacts** has no `.otio` file. Its versions are a visual's, one for each stage it was added at, and `--add` makes the next one. Give it a video file when it's next worked on.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
-- **Only what changed is done again**: a take whose script, or a script it imports (from its own film or another), isn't what
+- **Only what changed is done again**: a take whose script, or a script it imports (from its own video or another), isn't what
   its footage was filmed from, or that was only filmed roughly. It can't tell that the page changed, so name those takes with `--refilm`.
-- **Light and dark are one film.** The same script is filmed in dark when it's exported in dark. Look at dark early, with
+- **Light and dark are one video.** The same script is filmed in dark when it's exported in dark. Look at dark early, with
   `--board --dark` and `--rough --dark`: fixing it after the final cut changes a script that was approved. A take that needs more than the
   theme says so: `dark: { at: '2026-12-10T17:45:00Z' }` films it in the evening. What an edit draws itself, such as a message on
   paper, has its dark look in its own CSS, under `[data-theme='dark']`.
 - **The page can be as it was.** `before` runs before the page opens and can answer what it asks for differently, such as the
   studio's `prototypes/manifest.json` without the versions made since. The page then draws itself, so nothing has to be hidden.
-- **A take can be another film's**, with its own settings: `export default { ...street, touch: true } satisfies Take`.
+- **A take can be another video's**, with its own settings: `export default { ...street, touch: true } satisfies Take`.
 - **A shot names its moment.** `data-from="tiles+0.5"` starts a shot half a second after the take's `tiles` mark, and
   the start is worked out from it each time, so filming again doesn't move the cuts. A shot whose moment is gone, or that runs
-  past its footage, stops the film.
+  past its footage, stops the video.
 - **Look before anyone watches.** `<cut>-sheet.jpg` has a still of every second, `<cut>-opening.jpg` has the first three seconds, which is all someone scrolling past gives it, and `<cut>-cuts.jpg` has every change from one shot to
-  the next, up close: just before it, through it and just after. What it prints as `Look at this` is a mistake a film has had before.
+  the next, up close: just before it, through it and just after. What it prints as `Look at this` is a mistake a video has had before.
 
-### A set of films
+### A set of videos
 
-Films cut from the same takes, such as a thread's clips, share one script, with a folder for each: `films/_film/thread/03-wall/wide/index.html`. A take several of them use is filmed once.
-Each is still a film of its own, so each is a visual, named without its number, with its rounds as versions:
+Videos cut from the same takes, such as a thread's clips, share one script, with a folder for each: `videos/_film/thread/03-wall/wide/index.html`. A take several of them use is filmed once.
+Each is still a video of its own, named without its number:
 
 ```
-films/
-  wall/v01.tsx, v02.tsx         one film's versions
-  tile/v01.tsx
+videos/
   thread.tsx                    where they're going, as a view
-  _film/thread/                 the takes, and a folder for each film: 03-wall, 04-tile
+  wall.otio                     one video
+  tile.otio
+  _film/thread/                 the takes, and a folder for each video: 03-wall, 04-tile
 ```
 
 ```sh
-pnpm film ada/launch/films/thread --rough --add
-pnpm film ada/launch/films/thread --rough --add --cut 03,04 --note "03: Only the tile's sounds" --note "04: End on the house by itself"
-pnpm film ada/launch/films/thread --status
+pnpm film ada/launch/videos/thread --rough --cut 03
+pnpm film ada/launch/videos/thread --final --add --cut 03,04 --note "03: Only the tile's sounds" --note "04: End on the house by itself"
+pnpm film ada/launch/videos/thread --status
 ```
 
-`--add` makes each film's next version, and gives a new film its place after the one before it. `--status` says where each stands: its newest version, whether it's picked, anything asked for next, whether its script has changed since, and its link.
+`--status` says where each stands: its finished version, what's been said about it, whether its script has changed since, and its link.
 
-What the set is for, such as the thread or the page the films go on, is an ordinary view beside them, built in the prototype, so they're judged where they'll be seen. It plays each film's pick, or its newest that isn't rejected,
-and gives a film its `src` only once it's scrolled near, since a page of films otherwise downloads them all. `src/prototypes/patrick/rua-dos-azulejos/films/thread.tsx` is one to copy.
+What the set is for, such as the thread or the page the videos go on, is an ordinary view beside them, built in the prototype, so they're judged where they'll be seen. It plays each video's finished version from `hosted-media/videos/`,
+and gives a video its `src` only once it's scrolled near, since a page of videos otherwise downloads them all. `src/prototypes/patrick/rua-dos-azulejos/videos/thread.tsx` is one to copy.
 
 ### A round of notes
 
-Feedback usually comes in chat, about several films at once, while someone watches. Each round goes the same way:
+Feedback usually comes in chat, about several videos at once, while someone watches. Each round goes the same way:
 
-1. **Split it** into a note for each film, and start from `--status`.
+1. **Split it** into a note for each video, and start from `--status`.
 2. **Change the scripts.** Draw a new or changed take with `--board` first: a picture takes seconds, and filming it to find the wrong zoom takes minutes.
-3. **Make them together**, in one command with a `--note` for each: `--rough` if the pace changed, then `--final --add`. Run a final in the background, since it takes minutes.
+3. **Settle the pace live**, then finish them together, in one command with a `--note` for each: `--final --add`. Run a final in the background, since it takes minutes.
 4. **Look** at the sheets, the opening's first, and listen to any sound that changed.
-5. **Answer with links**, film by film, saying what changed since the round they saw. A film that shows another one, such as a look around the studio, is out of date when that one changes: make it last.
+5. **Answer with links**, video by video, saying what changed since the round they saw. A video that shows another one, such as a look around the studio, is out of date when that one changes: make it last.
+
+### Directing a video as it plays
+
+A video can be an artifact of its prototype, `<name>.otio`. Opened in a local studio, it plays from its edit and its footage, with nothing rendered (`live.js`): a change to the edit, by hand on
+the page or in its files, shows in a moment. So settle the pace here, and finish it with `--final --add` once it's right. Anywhere else, such as on another computer or online, its page plays the finished video.
+
+- **The file is [OpenTimelineIO](https://opentimelineio.readthedocs.io)**, the open format editors exchange cuts in (`video.ts`). Its clips are the cut, written from the edit each time it's set, and its markers are the
+  notes. What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, and `kept`, the ways of setting it kept to compare. Another editor opens the cut, sound and notes, but not
+  the camera moves, which are in the edit's script. It names footage by its take, so the editor asks where that is.
+- **What can be set by hand** is in `dials.json`, beside the edit's `index.html`, by name. A stretch of time is `{ label, at, for, from, until }` in seconds, and a number is `{ label, value, min, max, step, unit }`. A number also has a `group`, what it sets: `Shots`, `Moves` or `Sounds`. `about` says what turning it does, on hover. The
+  edit's script reads `dials.pull.at`, `dials.pull.for` and `dials.length`, and an attribute takes a number by name: `data-duration="{length}"`. It can be a sum, such as `{end-start}`. Name each for what someone sees happen, not for the technique.
+- **Each part of the page is for one thing.** The header says which **version** it is: a way of setting the dials that was saved (`kept`), beside the ones to compare it with. The timeline along the bottom is *when*: a kind of thing on
+  the left, and each thing's own name on it, worked out from the edit, so nothing is added to it by hand. The panel beside the video is its **dials**, and only those. A new kind of thing in a video is a new row (`kinds.ts`), and a new way to
+  set one is a dial.
+- **There are four words for what's on the timeline, and the panel uses the same ones.** *Shots* are what you see. *Moves* are the camera moves and fades that can be retimed. *Sounds* are what you hear. *Notes* are what's been said.
+- **Name every shot and sound for what someone sees or hears:** `data-name="The brush"`, not its file or take. A shot whose whole length is a dial is called what the dial is, so it needs none. A dial that sets one sound's loudness has the sound's name.
+- **Dials come from whoever makes the video,** and the panel says so.
+- **A shot's end can be dragged** when its length is a dial, and it's called what the dial is. Any other shot is as long as the edit says.
+- **A video cut from one recording** has `start` and `end`, where in it the video begins and ends: `data-from="empty+{start}" data-duration="{end-start}"`. Then no way of setting it runs past what was filmed.
+- **A move inside a shot** is a stretch with `in`, the shot's id, and its times are from that shot's start: `data-view-over="{roof}"`. It goes where the shot goes. A sound does the same with `data-in`, or `data-through` and `data-past`.
+- **Give a dial only the room it has.** `max` is what the footage allows, and `min` leaves time for the fades either side. Its first value is what the video is now, so turning a finished video into a live one changes nothing.
+- **The file can be anywhere in the prototype**: `edit` may start with `../`. Two videos can't share a name, since that's what the finished one is called.
+- **A note** is written under the video, about the moment that's showing, and then lives on the timeline: open it there to read, change or remove it. `--status` lists them. Once one is answered, take its marker out of the file.
+- It plays small copies of the footage (`small.mp4`, beside each take's `clean.mp4`), made the first time. The finished video never uses them.
 
 ### Given the whole job
 
 Someone may hand over a brief and ask to see only what's finished. Then nobody says yes between stages, and whoever makes it has to look for them:
 
 1. **Settle what only they can** before starting, in one message: what's shown, anything that costs money, anything the brief contradicts. Then go on without asking.
-2. **Write the set as a table**: each film, the one thing it says, and where it stays. Two films that say the same thing, or one that needs two sentences, are found here for free.
+2. **Write the set as a table**: each video, the one thing it says, and where it stays. Two videos that say the same thing, or one that needs two sentences, are found here for free.
 3. **Make the rough cut of everything**, and look at every sheet. It costs minutes, and most of what's wrong shows in it. Fix, and make again only those (`--cut`).
 4. **Make the full ones**, and look again at full size: letters, edges, the pointer, and what a close shot does to a soft picture.
-5. **Check what can be measured**: each film's length against the brief, its size, that it's loud enough or silent, and that every sound lands where it should.
-6. **Say what differs from the brief**, and which film you're least sure of.
+5. **Check what can be measured**: each video's length against the brief, its size, that it's loud enough or silent, and that every sound lands where it should.
+6. **Say what differs from the brief**, and which video you're least sure of.
 
 A person still does these: posting, pressing what sends something from a live site, choosing music, and allowing what costs money. A page that would call a paid service while it's
 filmed is answered in the take instead (`before`, with `page.route`), from what the service made once.
@@ -165,23 +191,23 @@ all that follows it. A time that is written, such as `data-start`, is kept.
 
 | On | Setting | What it is |
 | --- | --- | --- |
-| The root | `data-about` | What the film shows, in a sentence: its label on its version |
+| The root | `data-about` | What the video shows, in a sentence: its label on its version |
 | | `data-still` | The second that stands for it (close to its end unless set) |
 | | `data-type` | The visual type it's reviewed as, such as `reel` |
-| | `data-loudness` | How loud the whole film is, in LUFS: about `-20` where sound matters, `-26` where it's only there |
+| | `data-loudness` | How loud the whole video is, in LUFS: about `-20` where sound matters, `-26` where it's only there |
 | | `data-fps` | `60` for motion that needs it |
 | A shot | `data-duration` | How long it lasts, in seconds |
 | | `data-from` | The moment in its take it starts at, such as `tiles+0.5` |
 | | `data-about`, `data-still` | What happens in it, and the second of it the storyboard draws |
-| | `data-caption` | What the page says beside the film from here on. The storyboard shows it, and `--captions` prints them all with their times |
+| | `data-caption` | What the page says beside the video from here on. The storyboard shows it, and `--captions` prints them all with their times |
 | | `data-enter`, `data-over` | How it takes over from the last shot, and for how long (0.8 seconds unless set) |
-| | `data-view`, `data-view-to` | The part of the picture it shows, as `x y width` in the film's pixels, and where that ends up: a slow push in, or a draw back |
+| | `data-view`, `data-view-to` | The part of the picture it shows, as `x y width` in the video's pixels, and where that ends up: a slow push in, or a draw back |
 | | `data-view-over`, `data-view-ease` | The seconds of the shot it moves between, and `none` for a steady speed |
 | | `data-sound` | Plays what its take recorded, at so many decibels (`0` as it was). `data-fade` softens where it begins and ends, in seconds |
-| A picture as a shot | `<img class="clip shot">` | A still, from `prototype/` (its prototype's folder) or `work/` (its film's folder in the cutting room) |
+| A picture as a shot | `<img class="clip shot">` | A still, from `prototype/` (its prototype's folder) or `work/` (its video's folder in the cutting room) |
 | | `data-fit`, `data-size`, `data-ground` | `contain` to show it whole, how much of the frame it fills, and the color around it |
 | An `<audio>` | `src` | A sound of the prototype's, or a take's: `assets/footage/<take>.wav`. `tap-{1-5}.wav` takes turns |
-| | `data-in`, `data-at`, `data-through` | The shot it starts in, how far into it, and the shot it stops after |
+| | `data-in`, `data-at`, `data-through` | The shot it starts in, how far into it, and the shot it stops after. `data-past` is how many seconds later |
 | | `data-on` | Plays on every moment its shots' takes marked with this name |
 | | `data-from`, `data-duration`, `data-gain`, `data-fade-in`, `data-fade-out` | Where in the sound it starts, for how long, how loud in decibels, and its fades in seconds |
 | A note | `data-in`, `data-at` | The shot it shows in, and how far into it (0.3 seconds unless set) |
@@ -202,7 +228,7 @@ change takes. `cuts.js`, run by every edit as `film(timeline)`, draws four, one 
 | `into` | Coming back out: the shot before shrinks onto `data-box`, a part of this one | A button shrinks into its color in the system |
 | `push` | The next of several alike, side by side | One component, then the next |
 
-Boxes are `x y width height` in the film's pixels. `data-focus` is the part of the moving shot that lands on the box, so the
+Boxes are `x y width height` in the video's pixels. `data-focus` is the part of the moving shot that lands on the box, so the
 same sign, button or picture is in the same place on both sides of the cut.
 
 A request is a note on the picture, typed and sent: `<div data-say="ask" class="clip ask" …><p>Take the blue from the
@@ -211,28 +237,28 @@ tiles.</p></div>`, or `data-say="done"` for the yes at the end, with a tick for 
 A card that isn't footage, such as a link as it's shared, is an element with `class="clip shot"` and `data-shot`, drawn in
 the edit's own HTML.
 
-An edit names the design system it's drawn in, `<html data-system="uads">`. The system has the look of its films, the paper, ink and
-note, in `assets/film/look.css`, beside its fonts. Each time a film is made, its edit is copied to the cutting room with that look, the
+An edit names the design system it's drawn in, `<html data-system="uads">`. The system has the look of its videos, the paper, ink and
+note, in `assets/film/look.css`, beside its fonts. Each time a video is made, its edit is copied to the cutting room with that look, the
 system's fonts and `cuts.js` in `assets/shared-copy/`, so the originals are what you edit.
 
 ### How it's put together
 
 Chrome draws the edit, and `compositor.js` runs in that page. Each shot is a canvas: its footage is decoded in the page, and drawn once with its camera, pointer and view. A frame that's one
 shot and nothing else is read straight back; only a frame with something over it, or on its way to the next shot, is taken as a picture of the page. ffmpeg encodes the frames as they come
-(`node/compose.ts`) and mixes the sound. Nothing is encoded twice, and a 27-second film takes half a minute.
+(`node/compose.ts`) and mixes the sound. Nothing is encoded twice, and a 27-second video takes half a minute.
 
-Before building something new here, see how others did it: [What Film learns from](REFERENCES.md) says where to look for what.
+Before building something new here, see how others did it: [What Videos learns from](REFERENCES.md) says where to look for what.
 
 ### Made for the web
 
-Films are for sites and social posts: H.264 at 1080p, which every browser plays and every network asks for. 30 frames a
+Videos are for sites and social posts: H.264 at 1080p, which every browser plays and every network asks for. 30 frames a
 second, unless the edit's root has `data-fps="60"` for motion that needs it, at twice the frames to film. One file serves
 both: it can't be told from what was rendered, at under half the size.
 
-### Exporting a film
+### Exporting a video
 
-A final cut is exported from its version, as any visual is: Download, or Save to cloud. `exports.ts` offers a video or a still, at full size or for the web
-(1600 pixels on its longer side, about a quarter of the weight), in light and dark.
+Download on a video's page hands over the finished video at full size. A video whose versions are a visual is exported from its version, as any visual is: Download, or Save to cloud. There, `exports.ts` offers a video or a still, at full size or for the web
+(1600 pixels on its longer side, about a quarter of the weight), in light and dark. The Exports page lists what's been saved of either, and says when a video has been finished again since.
 
 - It works from the full-size cut that was approved, named in `rounds.json`. Nothing is filmed again to export it.
 - Dark is filmed the first time it's asked for, in about five minutes, and can be watched in the dialog before it's saved. `--final --as v03 --dark` does the same.
@@ -243,64 +269,55 @@ A final cut is exported from its version, as any visual is: Download, or Save to
 | What | Where | Kept |
 | --- | --- | --- |
 | Takes and edits | `_film/`, in the prototype | In Git, as they're text |
-| Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<film>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second film in two shapes) |
-| Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved film can't be made again exactly, so export the one that's picked |
-| The current version, 1600 pixels wide | `hosted-media/films/`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
-| Earlier versions | There too | On the computer that made them, where they still play. Everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
-| The finished film, full size | The version's [export](#exporting-a-film) | What gets posted or put on a page. Only the picked version needs one |
+| The video, and how its edit is set | `<name>.otio` in the prototype, and `dials.json` beside the edit | In Git |
+| Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<video>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second video in two shapes) |
+| Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved video can't be made again exactly, so export the one that's picked |
+| The finished video, 1600 pixels wide | `hosted-media/videos/<name>.mp4`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
+| Earlier versions | Their full-size cuts, in `renders/` | On the computer that made them. A visual's are in `hosted-media/videos/` there, and everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
 
 With Cutting room off, the middle two go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
 
-`--add` puts a stage's result in its prototype as the next version, with its still beside it:
-
-```sh
-pnpm film patrick/design-studio/films/visuals --rough --shape screen --add
-```
-
-It puts the cut at `hosted-media/films/visuals-v02.mp4`, or the storyboard at `visuals-v02.json` with its pictures inside, and writes
-`films/visuals/v02.tsx` to show it. The view's first line says which command made it, so its next version is filmed rather than copied. `--as v02 --to visuals-v02` does the same without the view, for one you've written. With
-[Media](../../platform/modules/media/README.md) on, the dev server uploads it, so everyone has it and the published studio plays it.
-The library, `@module/film`, has what draws them: `Film` (silent, looping, still for anyone who asked for less motion, with the
+`--as v02 --to visuals-v02` puts a round in `hosted-media/videos/` under a name of your own, for a view you've written: a cut, or a storyboard with its pictures inside. With
+[Media](../../platform/modules/media/README.md) on, the dev server uploads what's there, so everyone has it and the published studio plays it.
+The library, `@module/film`, has what draws them: `Video` (silent, looping, still for anyone who asked for less motion, with the
 player's controls on hover) and `Storyboard` (every shot on one sheet, each opening large). Both take the file's address and the size to
-lay it out at. Each stage is a version of one visual of the type Reel or Demo clip, which are skills in UADS (`src/systems/uads/skills/`).
+lay it out at.
 
-When a round of films is done, close it the same way each time:
+When a round of videos is done, close it the same way each time:
 
 1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from its exports.
-2. **Keep the current version online, and earlier ones here.** The dev server does this as versions are added, picked and rejected. `pnpm media drafts`
-   lists what an older round left in the cloud; ask before `--apply`. To show how a film got there, put `online: true` on the versions worth playing.
-   Never delete an earlier version's file here: it's the only copy.
-3. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
+2. **Keep every cut in the cutting room.** Never delete an earlier version's file: it's the only copy.
+3. **Clear the footage** with `--clear` on each video. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
 4. **Learn from it.** Read back every note on its rounds, and everything done by hand or twice. What a script can catch becomes a check in `timeline.ts`,
    with a test; what a command can do becomes part of it; what takes judgment goes under [What we've learned](#what-weve-learned), or in the Reel type if it's about composing. Change what's there before adding to it.
 
 ## What we've learned
 
-- **Film a moving canvas on a large page.** A canvas moves by whole page pixels, which shimmers once it's scaled to the film. Three times the `viewport` and the zoom,
+- **Film a moving canvas on a large page.** A canvas moves by whole page pixels, which shimmers once it's scaled to the video. Three times the `viewport` and the zoom,
   at a `density` of 1, makes its steps too small to see.
 - **Hold the camera still.** Automatic zooms went to tiny icons and made the page look as if it were changing, so `still` is the
-  default. For a bigger interface, film a smaller `viewport` at a higher `density`.
-- **One film, one thing.** Write what each film says as one sentence, before its shots, and leave out what doesn't help say it. A film that shows everything a project does shows none of it.
+  default. For a bigger interface, video a smaller `viewport` at a higher `density`.
+- **One video, one thing.** Write what each video says as one sentence, before its shots, and leave out what doesn't help say it. A video that shows everything a project does shows none of it.
 - **Stay in one place.** Someone watching keeps a map of where they are, and a cut to the far end of a page, or to another version of it, loses them. Change one thing (the light, the weather, a style) while
   the view stays, or go there in one unbroken move.
 - **Open a set on the finished thing,** at its best and without a cut. How it was made comes after.
 - **Open boldly, and get to the reveal within two seconds.** Someone scrolling past gives it no longer. Move fast at the start and spend the time settling, with one still point for the eye to
   hold. A sweep past things nobody has time to look at loses them as surely as a slow start.
-- **Film one move once in each state, and fade between them.** A page may skip its own fade while it moves. Takes of the same steady drift, each begun where the film has got to, line up exactly.
-- **Pick one light for a set, daylight unless it says otherwise,** and change it only in the film about the light. Each film is watched after another one.
+- **Film one move once in each state, and fade between them.** A page may skip its own fade while it moves. Takes of the same steady drift, each begun where the video has got to, line up exactly.
+- **Pick one light for a set, daylight unless it says otherwise,** and change it only in the video about the light. Each video is watched after another one.
 - **A picture that explains arrives over what it explains.** A template cut to by itself looked like a mistake. Faded in over the house drawn on it, in the same place, it needed no words.
 - **Show the layers someone already laid out.** A canvas that takes a thing apart, with its labels, says it better than its pictures one after another. Its camera can be moved in a take.
 - **Cut on the same thing in the same place.** A house's lit windows alone, then the street around them: nothing moved, so it reads as one picture. Line the two up in numbers
   (`data-view`), not by eye.
 - **What a page does by itself makes the best sound.** Record it (`sound`), and lay a sound by hand only where the page has none. Silence what comes and goes, such as music, in the take.
 - **Zoom only as far as the picture goes.** A 512-pixel picture fills a third of the frame before it's soft. Raise a take's `density` for a shot that goes in close.
-- **Film a phone for a tall film.** A desktop page cropped to 9:16 can't be read. 432 × 768 at density 2.5 with `touch` works.
+- **Film a phone for a tall video.** A desktop page cropped to 9:16 can't be read. 432 × 768 at density 2.5 with `touch` works.
 - **Bring a canvas in off camera.** Zoomed far out it shows names in place of pages, so zoom in and `skip` 20 seconds first.
 - **Film the page at its own density.** At half of it the 3D tile in Rua dos Azulejos wasn't drawn at all. A rough cut takes smaller
   pictures of the same page instead.
 - **Agree on the storyboard.** A wrong shot costs seconds there and minutes after.
 - **Find a control by the end of its name.** An icon's name can come before the words, so match `/Turn on sound$/`.
-- **The studio can be worked on while it films.** A page being filmed isn't told that a file changed. It could still open on a half-made change, so save what a take shows before starting.
+- **The studio can be worked on while it videos.** A page being filmed isn't told that a file changed. It could still open on a half-made change, so save what a take shows before starting.
 - **White pages vanish on a light ground.** Give the window a hairline.
 - **One problem, from what's seen to what's asked to what changed.** Open on the problem as it looks, say it in plain words
   anyone would use, then show the change. End on a moment that answers the opening, such as the same link with its new picture.
@@ -316,12 +333,12 @@ When a round of films is done, close it the same way each time:
 - **Give a request time to be read.** Typing takes 0.028 seconds a letter; hold it a second and a half after.
 - **Stop a click where it leads, then cut.** Swallow the click in the take (`addEventListener('click', …, true)`) and cut to
   where it goes, so a page loading or a transition's empty frames are never filmed.
-- **Change a system on the page, not in its files.** A film that shows a theme changing sets its variables in the take;
-  say so in the film's notes, since the product does it another way.
+- **Change a system on the page, not in its files.** A video that shows a theme changing sets its variables in the take;
+  say so in the video's notes, since the product does it another way.
 
 ## Limits
 
-- A take finds things by their names, so a page whose words change can stop an older film's take. Its storyboard says which step.
+- A take finds things by their names, so a page whose words change can stop an older video's take. Its storyboard says which step.
 - Scrolling the browser animates itself (smooth scrolling, snapping to a place) keeps Chrome's own time. If a page snaps
   back under `scroll`, use `drag`.
 - Only Web Audio is recorded. What an `<audio>` or `<video>` element plays by itself isn't.

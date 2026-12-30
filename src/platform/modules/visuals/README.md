@@ -52,7 +52,7 @@ What a version declares (`lib/visual.ts`), read and changed in place by `declara
 | `direction` | What the next version should change from this one. |
 | `live` | Where it's in use, such as `'example.com/work'`. At most one per visual. It can trail the pick while a new direction is explored. |
 | `still` | For a moving visual, the moment that tells its story, in seconds: where thumbnails, cards and exports hold it. |
-| `online` | `true` keeps an earlier version's film online ([Earlier versions](#earlier-versions)). |
+| `online` | `true` keeps an earlier version's video online ([Earlier versions](#earlier-versions)). |
 
 ## Formats
 
@@ -96,13 +96,13 @@ The module comes with six, in `skills/`, for every prototype. **A team's own typ
 
 **Put to use**, on a pick that isn't live, copies the job for an agent (`putToUsePrompt` in `shared.tsx`), since moving a drawing into a system or a site is code. Picking never changes what's in use by itself.
 
-Only the stage plays. A thumbnail of a version that moves is a picture, so a list of them runs and downloads nothing, and it plays while it's pointed at. Thumbnails and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`. A version with its film's still beside it (`hero-v01.mp4` and `hero-v01.jpg`) is pictured by that still, not by a moment caught while it plays (`atRest`), so nothing changes when the version itself takes over from its picture. Such a version shows its still to anyone who asked for less motion.
+Only the stage plays. A thumbnail of a version that moves is a picture, so a list of them runs and downloads nothing, and it plays while it's pointed at. Thumbnails and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`. A version with its video's still beside it (`hero-v01.mp4` and `hero-v01.jpg`) is pictured by that still, not by a moment caught while it plays (`atRest`), so nothing changes when the version itself takes over from its picture. Such a version shows its still to anyone who asked for less motion.
 
 ### Earlier versions
 
-With [Media](../media/README.md) on, a visual that moves keeps one film online: its current version's, which is the pick, or the newest that isn't rejected. An earlier version's film stays on the computer that made it and plays there as before. Everywhere else, the version shows its still and its direction. `online: true` keeps one playing for everyone, such as to show how the work got there, and so does `live`.
+With [Media](../media/README.md) on, a visual that moves keeps one video online: its current version's, which is the pick, or the newest that isn't rejected. An earlier version's video stays on the computer that made it and plays there as before. Everywhere else, the version shows its still and its direction. `online: true` keeps one playing for everyone, such as to show how the work got there, and so does `live`.
 
-A film stays behind (`node/drafts.ts`) only when its version imports a picture of the same name beside it (`hero-v01.mp4` and `hero-v01.jpg`) and shows that when the film's address is empty, and when nothing else in `src/` names the film. Every other hosted file is online, whichever version uses it.
+A video stays behind (`node/drafts.ts`) only when its version imports a picture of the same name beside it (`hero-v01.mp4` and `hero-v01.jpg`) and shows that when the video's address is empty, and when nothing else in `src/` names the video. Every other hosted file is online, whichever version uses it.
 
 ### Playback
 
@@ -116,7 +116,7 @@ A frame holds the picture and nothing else. A visual that plays in steps hands i
 - **Save to cloud**, with [Media](../media/README.md) on, writes them to the prototype's `hosted-media/exports/` and records each in its `exports.json` (`saved.ts`): its version, format, type, size, theme, who, when, and a fingerprint of the drawing. A file whose version has been redrawn since says **Changed since**. The fingerprint is the version's own file without its status, direction, type and `live`, so changing a component it imports isn't noticed.
 - The prototype's **Exports** page (`SavedExports.tsx`) lists what's saved and how each file stands, to download or remove.
 
-A version can be something a picture wouldn't do, such as a film. The module whose library shows it then makes the files (its [`exports.ts`](../../context/modules.md#exports-of-its-own), found by `node/made.ts`), in the types and sizes it offers. The dialog says when a theme can't be made yet and what would change that, and plays the dark version before it's saved.
+A version can be something a picture wouldn't do, such as a video. The module whose library shows it then makes the files (its [`exports.ts`](../../context/modules.md#exports-of-its-own), found by `node/made.ts`), in the types and sizes it offers. The dialog says when a theme can't be made yet and what would change that, and plays the dark version before it's saved.
 
 Exporting works in a studio on this computer. From the command line, beside a running studio:
 

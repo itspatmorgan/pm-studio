@@ -1,6 +1,6 @@
 ---
 name: studio-module-film-film-take
-description: "Film a prototype or a Studio page from a script and cut the takes into a video, when Film is enabled."
+description: "Film a prototype or a Studio page from a script and cut the takes into a video, when Videos is enabled."
 ---
 
 <!-- studio:generated-skill -->

@@ -1,6 +1,6 @@
 ---
 name: studio-system-uads-reel
-description: "A short film of finished work, cut together from recordings of the real thing. One feature on its own is a demo clip. Use it to make a reel in Visuals."
+description: "A short video of finished work, cut together from recordings of the real thing. One feature on its own is a demo clip. Use it to make a reel in Visuals."
 ---
 
 <!-- studio:generated-skill -->

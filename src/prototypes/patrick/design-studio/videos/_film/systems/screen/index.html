@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-system="uads">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1200" />
+    <title>Home: Systems</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <link rel="stylesheet" href="assets/shared-copy/look.css" />
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-type="reel" data-about="Changing one color in a design system in Design Studio, and the prototype that uses it changing with it" data-still="18.5" data-width="1920" data-height="1200">
+      <video id="shot-1" data-name="The purple button" data-about="Rua dos Azulejos, a prototype assigned Google’s Material 3 design system. The tile is cobalt, and its button came in the system’s purple" class="clip shot" src="assets/footage/before.mp4" data-duration="1.5" data-still="0.8" data-from="purple" muted playsinline></video>
+      <video id="shot-2" data-name="What’s wrong with it" data-about="You click the button and say what’s wrong with its color" class="clip shot" src="assets/footage/before.mp4" data-duration="3.8" data-still="2.8" data-from="ask" muted playsinline></video>
+      <video id="shot-3" data-name="The system’s colors" data-about="The button shrinks into its color on the design system’s Colors page" data-enter="into" data-over="{system}" data-box="68 205 85 60" data-focus="1438 1066 194 71" class="clip shot" src="assets/footage/swatches.mp4" data-duration="1.8" data-still="1.3" data-from="colors" muted playsinline></video>
+      <video id="shot-4" data-name="Change the primary" data-about="You click the primary color and change it once, in the system" class="clip shot" src="assets/footage/swatches.mp4" data-duration="3" data-still="2.7" data-from="swatch" muted playsinline></video>
+      <video id="shot-5" data-name="The colors turn blue" data-about="Every color made from it turns blue" class="clip shot" src="assets/footage/swatches.mp4" data-duration="1.9" data-still="1.2" data-from="changes" muted playsinline></video>
+      <video id="shot-6" data-name="Switches" data-about="So do the system’s switches" data-enter="push" data-over="{slide}" class="clip shot" src="assets/footage/switch.mp4" data-duration="1.9" data-still="1.3" data-from="in" muted playsinline></video>
+      <video id="shot-7" data-name="Tabs" data-about="The tabs" data-enter="push" data-over="{slide}" class="clip shot" src="assets/footage/tabs.mp4" data-duration="1.9" data-still="1.3" data-from="in" muted playsinline></video>
+      <video id="shot-8" data-name="Buttons" data-about="And the buttons" data-enter="push" data-over="{slide}" class="clip shot" src="assets/footage/button.mp4" data-duration="2.2" data-still="1.4" data-from="in" muted playsinline></video>
+      <video id="shot-9" data-name="The prototype turns blue" data-about="Back through the button to the prototype, which inherits the blue from its system" data-enter="grow" data-over="{back}" data-box="117 936 381 104" data-focus="1438 1066 194 71" class="clip shot" src="assets/footage/after.mp4" data-duration="2.333" data-still="1.9" data-from="arrives" muted playsinline></video>
+      <video id="shot-10" data-name="The finished house" data-about="The camera draws back on the finished house" class="clip shot" src="assets/footage/after.mp4" data-duration="2.767" data-still="1.7" data-from="back" muted playsinline></video>
+      <video id="shot-11" data-name="Night" data-about="Night comes, and the components go dark with it, from the same system’s dark colors" data-enter="dissolve" data-over="{dusk}" class="clip shot" src="assets/footage/night.mp4" data-duration="{rest}" data-still="2.4" data-from="whole" muted playsinline></video>
+      <div id="ask-1" data-say="ask" class="clip ask" style="left: 760px; top: 610px; width: max-content" data-in="shot-2" data-at="0.3" data-duration="2.7"><p>This purple clashes with the houses. Try blue.</p></div>
+      <div id="ask-2" data-say="ask" class="clip ask" style="left: 420px; top: 179px; width: max-content" data-in="shot-4" data-at="0.2" data-duration="2.8"><p>Make it the primary color in the design system.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      film(tl);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

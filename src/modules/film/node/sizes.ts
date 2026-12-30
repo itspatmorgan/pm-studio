@@ -1,4 +1,4 @@
-// The shapes a film is cut to, the sizes a finished one goes out at, and how its smaller copy is made: the one a version shows and a site plays.
+// The shapes a video is cut to, the sizes a finished one goes out at, and how its smaller copy is made: the one a version shows and a site plays.
 import type { Size } from '../lib/take.ts';
 
 /** Each shape at its full size, named as its edit's folder is. */
@@ -12,7 +12,7 @@ export const SHAPES: Record<string, Size> = {
 /** H.264 plays in every browser and is what the social sites ask for. `faststart` lets it play before it has all arrived. */
 export const H264 = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'];
 
-/** The longer side of a film on a page, and the most it may weigh for each second: 5 Mb, so even a phone's connection keeps ahead of it. */
+/** The longer side of a video on a page, and the most it may weigh for each second: 5 Mb, so even a phone's connection keeps ahead of it. */
 const WEB = 1600;
 const MOST = ['-maxrate', '5M', '-bufsize', '10M'];
 const even = (n: number) => Math.round(n / 2) * 2;

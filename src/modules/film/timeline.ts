@@ -22,7 +22,7 @@ const reading = (words: string) => thousandths(0.25 + words.replace(/<[^>]*>/g, 
 const withAll = (tag: string, all: Record<string, string | number>) =>
   Object.entries(all).reduce((t, [name, value]) => (attribute(t, name) === undefined ? t.replace(/\s*\/?>$/, ` ${name}="${value}">`) : t), tag);
 
-/** The edit with every time it left out written in: where each shot and note starts, how long a note shows, and the film's length. */
+/** The edit with every time it left out written in: where each shot and note starts, how long a note shows, and the video's length. */
 export function laidOut(html: string): string {
   let end = 0;
   let n = 0;
@@ -62,7 +62,16 @@ export const shotsOf = (html: string): Shot[] =>
     .map(([tag]) => ({ id: attribute(tag, 'id') ?? '', start: Number(attribute(tag, 'data-start')), length: Number(attribute(tag, 'data-duration')), enter: attribute(tag, 'data-enter'), tag }))
     .sort((a, b) => a.start - b.start);
 
-/** What to look at in an edit before anyone watches it. Each was once found by the person the film was for. With `tracks`, where the
+/** The dial that says how long each shot lasts, and whether it says all of it, by the shot's id, from an edit as it's written: `data-duration="{length}"`, or `{end-start}`. */
+export function trimsOf(written: string): Record<string, { dial: string; whole: boolean }> {
+  const shots = [...written.matchAll(CLIP)].filter(([tag]) => isShot(tag));
+  return Object.fromEntries(shots.flatMap(([tag], i) => {
+    const dial = /^\{([a-z]\w*)((?:[+-][\w.]+)*)\}$/i.exec(attribute(tag, 'data-duration') ?? '');
+    return dial ? [[attribute(tag, 'id') ?? `shot-${i + 1}`, { dial: dial[1]!, whole: !dial[2] }]] : [];
+  }));
+}
+
+/** What to look at in an edit before anyone watches it. Each was once found by the person the video was for. With `tracks`, where the
  *  footage of each shot starts is known too. */
 export function worries(html: string, tracks: Record<string, Track> = {}): string[] {
   const shots = shotsOf(html);
@@ -91,28 +100,28 @@ export function worries(html: string, tracks: Record<string, Track> = {}): strin
   return said;
 }
 
-/** What a page says beside the film, and when: `data-caption` on the shot each begins with. */
+/** What a page says beside the video, and when: `data-caption` on the shot each begins with. */
 export const captionsOf = (html: string) => shotsOf(html).flatMap(({ tag, start }) => (attribute(tag, 'data-caption') ? [{ at: start, says: attribute(tag, 'data-caption')! }] : []));
 
-/** What the film is as a whole, from the edit's root: what it shows in a sentence, the second that stands for it, and the visual type it's reviewed as. */
+/** What the video is as a whole, from the edit's root: what it shows in a sentence, the second that stands for it, and the visual type it's reviewed as. */
 export function summaryOf(html: string) {
   const root = ROOT.exec(html)?.[0] ?? '';
   const length = Number(attribute(root, 'data-duration'));
   const still = attribute(root, 'data-still');
-  // Close to the end, where a film rests.
+  // Close to the end, where a video rests.
   return { about: attribute(root, 'data-about'), type: attribute(root, 'data-type'), length, still: Math.round((still ? stillOf(length, still) : length * 0.9) * 10) / 10 };
 }
 
-/** A sound in the finished film. Times are in seconds, and `gain` in decibels. */
-export type Heard = { src: string; at: number; from: number; seconds: number; gain: number; fadeIn: number; fadeOut: number };
+/** A sound in the finished video. Times are in seconds, and `gain` in decibels. */
+export type Heard = { /** What it's called (`data-name`), and the shot whose own sound it is. */ name?: string; shot?: string; src: string; at: number; from: number; seconds: number; gain: number; fadeIn: number; fadeOut: number };
 
-/** How loud the whole film should be, in LUFS, if its edit says. */
+/** How loud the whole video should be, in LUFS, if its edit says. */
 export function loudnessOf(html: string) {
   const said = attribute(ROOT.exec(html)?.[0] ?? '', 'data-loudness');
   return said === undefined ? undefined : Number(said);
 }
 
-/** Everything a film plays, from an edit whose shots are in step with their takes: a shot's own sound (`data-sound`), and each `<audio>`,
+/** Everything a video plays, from an edit whose shots are in step with their takes: a shot's own sound (`data-sound`), and each `<audio>`,
  *  at a time, in a shot, or on every moment its take marked with a name (`data-on`). */
 export function soundsOf(html: string, tracks: Record<string, Track>): Heard[] {
   const shots = shotsOf(html);
@@ -128,7 +137,7 @@ export function soundsOf(html: string, tracks: Record<string, Track>): Heard[] {
     const next = shots[i + 1];
     // Where one shot becomes the next, so do their sounds.
     const over = (a: Shot | undefined, b: Shot | undefined) => (a && b?.enter ? Math.max(EDGE, a.start + a.length - b.start) : EDGE);
-    return [{ src: `assets/footage/${take}.wav`, at: shot.start, from: mediaOf(shot), seconds: shot.length, gain: Number(gain), fadeIn: Math.max(edgeOf(shot), over(shots[i - 1], shot)), fadeOut: Math.max(edgeOf(shot), over(shot, next)) }];
+    return [{ shot: shot.id, src: `assets/footage/${take}.wav`, at: shot.start, from: mediaOf(shot), seconds: shot.length, gain: Number(gain), fadeIn: Math.max(edgeOf(shot), over(shots[i - 1], shot)), fadeOut: Math.max(edgeOf(shot), over(shot, next)) }];
   });
   const laid = [...html.matchAll(AUDIO)].flatMap(([tag]) => {
     const src = attribute(tag, 'src') ?? '';
@@ -152,13 +161,14 @@ export function soundsOf(html: string, tracks: Record<string, Track>): Heard[] {
       : [number('data-start', within?.start ?? 0) + later];
     if (!times.length) throw new Error(`${src} plays on “${on}”, which no shot shows.`);
     const heard = heardOf(tag);
+    const called = attribute(tag, 'data-name');
     const from = heard && attribute(tag, 'data-from') ? startOf(tag, tracks[heard]?.marks ?? []) : number('data-from', 0);
     if (from === undefined) throw new Error(`${src} starts from “${attribute(tag, 'data-from')}”, which ${heard} doesn't mark.`);
     const [, first, last] = /\{(\d+)-(\d+)\}/.exec(src) ?? [];
     return times.map((at, i) => {
-      const end = through ? through.start + through.length : length;
+      const end = through ? through.start + through.length + number('data-past', 0) : length;
       const fade = number('data-fade', EDGE);
-      return { src: first ? src.replace(/\{\d+-\d+\}/, String(Number(first) + (i % (Number(last) - Number(first) + 1)))) : src, at: Math.max(0, at), from, seconds: number('data-duration', end - at), gain: number('data-gain', 0), fadeIn: number('data-fade-in', fade), fadeOut: number('data-fade-out', fade) };
+      return { ...(called && { name: called }), src: first ? src.replace(/\{\d+-\d+\}/, String(Number(first) + (i % (Number(last) - Number(first) + 1)))) : src, at: Math.max(0, at), from, seconds: number('data-duration', end - at), gain: number('data-gain', 0), fadeIn: number('data-fade-in', fade), fadeOut: number('data-fade-out', fade) };
     });
   });
   return [...own, ...laid].filter(({ at, seconds }) => at < length && seconds > 0);

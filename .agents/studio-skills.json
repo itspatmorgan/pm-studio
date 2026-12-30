@@ -107,7 +107,7 @@
     },
     ".agents/skills/studio-module-film-film-take/SKILL.md": {
       "kind": "file",
-      "hash": "472aef3b45870d7cd777c8283604be47b6152d31553afb82e82d673efb20ff85"
+      "hash": "91377dca1ed6170b9602d3d6384ec7147802e29aef90aaae0a8fbd8da13dc361"
     },
     ".claude/skills/studio-module-film-film-take": {
       "kind": "link",
@@ -251,7 +251,7 @@
     },
     ".agents/skills/studio-system-uads-demo-clip/SKILL.md": {
       "kind": "file",
-      "hash": "0613478cefc15acb741db94d62eaae9857f4f9f9c1f0bae4185188655b17e2f4"
+      "hash": "e846610b3c59456b04b6cee191694fb80e094e08872e64997d9ff24b35457b58"
     },
     ".claude/skills/studio-system-uads-demo-clip": {
       "kind": "link",
@@ -259,7 +259,7 @@
     },
     ".agents/skills/studio-system-uads-reel/SKILL.md": {
       "kind": "file",
-      "hash": "cc5d298775c38504671628e43f8574e6c489796f969a4669a457dba7ebfcf6ff"
+      "hash": "1167c27fc46baf264f089e74bbb2a185c36253c78462dd85313b1ccb71027664"
     },
     ".claude/skills/studio-system-uads-reel": {
       "kind": "link",

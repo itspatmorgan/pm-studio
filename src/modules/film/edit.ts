@@ -28,10 +28,10 @@ export function onCanvas(html: string): string {
 }
 
 /** The composition's own settings: how long it runs, in seconds, and its frames a second. 30 unless it says otherwise. */
-export function filmOf(html: string) {
+export function videoOf(html: string) {
   const root = /<[^>]*\sdata-composition-id="[^"]*"[^>]*>/.exec(html)?.[0] ?? '';
   const length = Number(attribute(root, 'data-duration'));
-  if (!(length > 0)) throw new Error('The edit’s root needs a data-duration, or shots to work it out from: how long the film runs, in seconds.');
+  if (!(length > 0)) throw new Error('The edit’s root needs a data-duration, or shots to work it out from: how long the video runs, in seconds.');
   return { length, fps: Number(attribute(root, 'data-fps') ?? 30) };
 }
 

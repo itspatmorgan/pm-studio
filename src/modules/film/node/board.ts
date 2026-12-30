@@ -1,9 +1,9 @@
-// Draws a film's storyboard: one picture for each shot, as the edit will show it, with its words and length. The takes are
+// Draws a video's storyboard: one picture for each shot, as the edit will show it, with its words and length. The takes are
 // played but only those moments are drawn, and nothing is encoded, so it costs about a minute a take and next to no space.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { dueAt, filmOf, inDark, type Still, stillOf, stillsFrom, takesOf, unreached } from '../edit.ts';
+import { dueAt, videoOf, inDark, type Still, stillOf, stillsFrom, takesOf, unreached } from '../edit.ts';
 import type { Take } from '../lib/take.ts';
 import { look, ran } from './compose.ts';
 import { densityFor, type Drawing, drawings } from './cut.ts';
@@ -26,7 +26,7 @@ const scriptOf = (dir: string, take: string) => path.join(dir, `${take}.take.ts`
 const keptAs = (dir: string, take: string, shape: string, moment: string, dark: boolean) =>
   path.join(workOf(dir, dark).footage, '.board', `${createHash('sha256').update(`${scriptsOf(scriptOf(dir, take)).map(f => fs.readFileSync(f, 'utf8')).join('\n')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
 
-/** Copies an edit to where it's made, with what every edit uses in `assets/shared-copy/`: Film's cuts, and the film look and fonts of
+/** Copies an edit to where it's made, with what every edit uses in `assets/shared-copy/`: Videos' cuts, and the video look and fonts of
  *  the system its `data-system` names. Copied each time, so the originals are what's edited. Answers with the copy's page. */
 export function assemble(dir: string, edit: Pick<Edit, 'name' | 'at'>, dark = false) {
   const to = path.join(workOf(dir, dark).edit, edit.name);
@@ -40,7 +40,7 @@ export function assemble(dir: string, edit: Pick<Edit, 'name' | 'at'>, dark = fa
   if (system) {
     const assets = path.join(ROOT, 'src', 'systems', system, 'assets');
     const look = path.join(assets, 'film', 'look.css');
-    if (!fs.existsSync(look)) throw new Error(`${system} has no look for films: src/systems/${system}/assets/film/look.css.`);
+    if (!fs.existsSync(look)) throw new Error(`${system} has no look for videos: src/systems/${system}/assets/film/look.css.`);
     fs.copyFileSync(look, path.join(shared, 'look.css'));
     if (fs.existsSync(path.join(assets, 'fonts'))) fs.cpSync(path.join(assets, 'fonts'), path.join(shared, 'fonts'), { recursive: true });
   }
@@ -112,10 +112,10 @@ export async function storyboard(dir: string, edits: Edit[], dark: boolean, asOf
     );
     const named = `${edit.name}-board${as ? `-${as}` : ''}${dark ? '-dark' : ''}`;
     const captions = captionsOf(html);
-    const board: Board = { length: filmOf(html).length, shots: [] };
-    const film = await look({ dir, folder, html, size: SHAPES[shape], scale: 2 / 3, footage: workOf(dir, dark).footage, tracks: {}, shape, stills });
+    const board: Board = { length: videoOf(html).length, shots: [] };
+    const video = await look({ dir, folder, html, size: SHAPES[shape], scale: 2 / 3, footage: workOf(dir, dark).footage, tracks: {}, shape, stills });
     try {
-      const clips = await film.page.locator('.clip').evaluateAll(all =>
+      const clips = await video.page.locator('.clip').evaluateAll(all =>
         all.map(e => ({ shot: e.hasAttribute('data-shot'), at: Number(e.getAttribute('data-start')), length: Number(e.getAttribute('data-duration')), still: e.getAttribute('data-still'), about: e.getAttribute('data-about') ?? '' })),
       );
       const during = (a: { at: number; length: number }, b: { at: number; length: number }) => a.at < b.at + b.length - 0.01 && b.at < a.at + a.length - 0.01;
@@ -125,12 +125,12 @@ export async function storyboard(dir: string, edits: Edit[], dark: boolean, asOf
       for (const name of fs.readdirSync(out)) if (its.test(name)) fs.rmSync(path.join(out, name));
       for (const [n, shot] of shots.entries()) {
         const picture = `${named}-${n + 1}.jpg`;
-        fs.writeFileSync(path.join(out, picture), await film.show(shot.at + stillOf(shot.length, shot.still)));
-        const words = (await film.page.evaluate(SAID)) as string;
+        fs.writeFileSync(path.join(out, picture), await video.show(shot.at + stillOf(shot.length, shot.still)));
+        const words = (await video.page.evaluate(SAID)) as string;
         board.shots.push({ picture, at: shot.at, length: shot.length, words, about: shot.about, caption: captions.find(c => c.at === shot.at)?.says });
       }
     } finally {
-      await film.close();
+      await video.close();
     }
     fs.writeFileSync(path.join(out, `${named}.json`), `${JSON.stringify(board, null, 2)}\n`);
     // Every picture on one sheet, to look over at once.

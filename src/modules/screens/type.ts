@@ -10,6 +10,7 @@ export default defineFileType({
   inSystemContent: false,
   fallback: false,
   label: 'Screen',
+  menu: { group: 'more', order: 10 },
   identity: jsonIdentityMetadata,
   extensions: ['.screen'],
   language: 'json',

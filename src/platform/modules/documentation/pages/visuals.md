@@ -14,7 +14,7 @@ Visuals live in the prototype they're for, beside its views, documents and canva
 
 To make one:
 
-1. In a prototype's navigation, choose **New visual** from the "+" beside **Artifacts**.
+1. In a prototype's navigation, choose **Visual** from the "+" beside **Artifacts**.
 2. Give it a name and a format, and a visual type if one fits.
 3. Ask your agent to draw it.
 

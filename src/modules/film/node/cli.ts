@@ -1,4 +1,4 @@
-// pnpm film: makes a film a stage at a time (make.ts), or films one take (take.ts).
+// pnpm film: makes a video a stage at a time (make.ts), or films one take (take.ts).
 import { makeFilm } from './make.ts';
 import { filmTake } from './take.ts';
 

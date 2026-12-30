@@ -19,7 +19,7 @@ const check: ModuleCheck = async ({ root }) => {
     problems.push('There are hosted-media/ folders, and Media isn’t set up yet: run pnpm media setup.');
   const drafts = draftsOf(root);
   for (const row of await status(root)) {
-    // Picking an earlier version makes it current, so everyone needs its film again.
+    // Picking an earlier version makes it current, so everyone needs its video again.
     if ((row.state === 'only here' || row.state === 'elsewhere') && !drafts.has(path.join(root, row.file)))
       problems.push(
         `${row.file} is in use again, and only on ${row.state === 'only here' ? 'this computer: run pnpm media push' : 'the computer that made it: run pnpm media push there, or use another version'}.`,

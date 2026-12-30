@@ -9,6 +9,7 @@ import { compatible, type ModuleSpec, type PlacedFolderArtifact } from '@/platfo
 import type { Artifact, Manifest, Prototype, PrototypeInfo } from '@/platform/app/data/types';
 import type { ArtifactAction, ArtifactActionContext } from '@/platform/app/data/fileTypeModule';
 import type { CreationDialog } from '@/platform/app/files/FileTree';
+import type { MenuPlace } from '@/platform/core/fileTypes';
 import { MODULES } from '@/platform/app/data/modules';
 import { installModuleApps } from '@/platform/app/extensions';
 import { isEnabled } from '@/platform/app/data/config';
@@ -94,7 +95,7 @@ export type ModuleApp = {
   folderArtifact?: {
     icon: IconSvgElement;
     Page: ComponentType<FolderArtifactProps & { item: Artifact }>;
-    create?: { label: string; Dialog: CreationDialog };
+    create?: { label: string; menu: MenuPlace; Dialog: CreationDialog };
     Cover: ComponentType<FolderArtifactProps>;
     Menu?: ComponentType<FolderArtifactProps>;
     Mark?: ComponentType<FolderArtifactProps>;

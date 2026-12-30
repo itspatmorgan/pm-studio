@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Size } from './Film';
+import type { Size } from './Video';
 import { NotHere } from './NotHere';
 
 /** What a storyboard's file holds: a picture of each shot, beside it, and what's said and done there. Times are in seconds. */
@@ -18,7 +18,7 @@ function columnsFor(count: number, room: { width: number; height: number }, shap
   return best;
 }
 
-// A film before it's filmed: every shot in order on one sheet, at the film's size. Press a shot to see it as large as the film,
+// A video before it's filmed: every shot in order on one sheet, at the video's size. Press a shot to see it as large as the video,
 // and the arrow keys go from one to the next.
 export function Storyboard({ src, size: { width, height } }: { src: string; size: Size }) {
   const [board, setBoard] = useState<Board | null>();

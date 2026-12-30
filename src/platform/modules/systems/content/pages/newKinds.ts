@@ -4,8 +4,8 @@ import { File01Icon, FolderAddIcon, MagicWand01Icon } from '@hugeicons/core-free
 import type { NewKind } from '@/platform/modules/systems/content/rules';
 
 export const NEW_KINDS: Record<NewKind, { label: string; icon: typeof File01Icon }> = {
-  document: { label: 'New document', icon: File01Icon },
-  folder: { label: 'New folder', icon: FolderAddIcon },
-  skill: { label: 'New skill', icon: MagicWand01Icon },
-  file: { label: 'New file', icon: File01Icon },
+  document: { label: 'Document', icon: File01Icon },
+  folder: { label: 'Folder', icon: FolderAddIcon },
+  skill: { label: 'Skill', icon: MagicWand01Icon },
+  file: { label: 'File', icon: File01Icon },
 };

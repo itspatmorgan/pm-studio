@@ -1,0 +1,7 @@
+{
+  "start": {"label":"Start","about":"Where in the recording it starts.","group":"Shots","value":0.9,"min":0,"max":2,"step":0.1,"unit":"s"},
+  "end": {"label":"End","about":"Where in the recording it ends.","group":"Shots","value":13.4,"min":9,"max":13.4,"step":0.1,"unit":"s"},
+  "scrape": {"label":"Scrape","group":"Sounds","value":-3,"min":-24,"max":6,"step":1,"unit":"dB"},
+  "lift": {"label":"Lift","group":"Sounds","value":-2,"min":-24,"max":6,"step":1,"unit":"dB"},
+  "set": {"label":"Set back","group":"Sounds","value":0,"min":-24,"max":6,"step":1,"unit":"dB"}
+}

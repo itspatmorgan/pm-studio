@@ -1,0 +1,5 @@
+{
+  "canvas": {"label":"Shrinks into the canvas","about":"How long the wall takes to shrink into its place on the canvas.","group":"Moves","value":0.8,"min":0.2,"max":1.2,"step":0.05,"unit":"s"},
+  "back": {"label":"Opens back out","about":"How long the canvas takes to open back into the prototype.","group":"Moves","value":0.8,"min":0.2,"max":1.4,"step":0.05,"unit":"s"},
+  "rest": {"label":"The finished scene","group":"Shots","value":3.466,"min":1.5,"max":4.5,"step":0.1,"unit":"s"}
+}

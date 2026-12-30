@@ -68,7 +68,7 @@ Every file type declares a required `capabilities` object in `type.ts`. Node com
 | Field | Meaning |
 | --- | --- |
 | `source` | Local source viewing and editing are supported. A supported `language` is required. |
-| `create` | The type offers new-file creation. It must match the presence of a `template` function. |
+| `create` | The type offers new-file creation. It must match the presence of a `template` function, and a prototype's type then declares `menu`, its place under "+": `{ group, order }`. `main` is what prototypes are mostly made of, `more` is a studio's own extras, and a folder comes last. |
 | `fidelity` | Prototype fidelity switching is supported. It must match the `fidelity` implementation. |
 | `embeds` | Allowed live-preview host IDs, or `[]`. Built-in hosts are `document` and `canvas`; modules declare namespaced hosts. |
 | `actions` | Namespaced module-owned action IDs, or `[]`. Implementations live in `open.tsx`. |
@@ -117,7 +117,7 @@ The app record is `Artifact`, and a loaded `Prototype` holds an `artifacts` coll
 
 An `Embed` in `open.tsx` supplies a read-only preview for documents and canvases. Core resolves references and uses this contract without importing individual modules. The required `capabilities.embeds` array in `type.ts` explicitly permits declared host IDs, or neither (`[]`). Omission never enables a surface. Types without a preview on that surface appear as cards. Canvas restricts its preview to documents and cards, keeping canvas nesting bounded.
 
-List `prototypes/card` to have a file drawn live on its card on a prototype's Overview until it has a picture; a type with `cover` is drawn there already. A card holds many files at once and passes the screen's width as `viewport`, so keep that preview light: a canvas gives a drawing rather than its editor.
+List `prototypes/card` to have a file drawn live on its card on a prototype's Overview until it has a picture; a type with `cover` is drawn there already. A type whose files keep a still says `card: 'embed'` too: its Embed shows that, and no picture is taken. A card holds many files at once and passes the screen's width as `viewport`, so keep that preview light: a canvas gives a drawing rather than its editor.
 
 A module can provide a lightweight `EmbedPending` in `open.tsx` for document loading. The shared reader uses it during reference resolution and lazy renderer loading. It passes the same `loadingStartedAt` timestamp to the pending surface and `Embed`, so delayed feedback can continue across the handoff. Modules without this surface retain generic loading feedback. The pending component must not import its heavy renderer.
 

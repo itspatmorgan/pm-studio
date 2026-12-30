@@ -54,6 +54,7 @@ export default {assets:{report:{watch:['src/modules/fixture/data.json'],load:({r
 export default defineFileType({
   label: 'Fixture', extensions: ['.fixture'], language: 'json',
   systemUsage: 'independent', inPrototype: true, inSystemContent: false, fallback: false,
+  menu: {group:'main',order:1000},
   capabilities: {source:true,create:true,fidelity:false,embeds:['document','canvas','fixture/storyboard'],actions:[]},
   identity: fixtureIdentity,
   template: () => JSON.stringify({title:'Fixture', links:[]}),

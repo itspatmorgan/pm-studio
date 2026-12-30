@@ -14,7 +14,7 @@ metadata:
 
 How to make one. [src/platform/modules/visuals/skills/use-visuals/SKILL.md](../use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and export. A design system that has a skill with this one's name takes its place for the prototypes that use that system.
 
-An interactive graphic is code that draws, not a picture or a film: it opens as it comes into view, moves on its own, and answers
+An interactive graphic is code that draws, not a picture or a video: it opens as it comes into view, moves on its own, and answers
 the pointer, the scroll or a press. It isn't a still drawing, a video or a motion piece made to be watched. It's a part of
 the site, made here so its versions can be compared and the whole set judged as one family.
 

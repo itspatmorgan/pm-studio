@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Rua dos Azulejos: light and rain</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <style>
+      html, body { margin: 0; background: #10182f; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      .shot { position: absolute; inset: 0; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="The layers of a house after dark, the house they make, and the rain built up over it" data-fps="60">
+      <video id="shot-1" class="clip shot" data-name="The layers" data-about="Along the layers on the canvas they’re laid out on (the house by day, night’s color, its lit windows, the lamps) to the house they make, then up to the rain" data-duration="{end-start}" data-still="6.6" src="assets/footage/canvas.mp4" data-from="layers+{start}" muted playsinline></video>
+    </div>
+    <script>
+      window.__timelines["main"] = film(gsap.timeline({ paused: true }));
+    </script>
+  </body>
+</html>

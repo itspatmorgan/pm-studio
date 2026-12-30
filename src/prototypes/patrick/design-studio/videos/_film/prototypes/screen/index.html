@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-system="uads">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1200" />
+    <title>Home: Prototypes</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <link rel="stylesheet" href="assets/shared-copy/look.css" />
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-type="reel" data-about="Building out a prototype’s scene in Design Studio: ask for layers, arrange them on the canvas, and see them in the prototype" data-still="20.5" data-width="1920" data-height="1200">
+      <video id="shot-1" data-name="The bare scene" data-about="Rua dos Azulejos, a prototype, live in Design Studio. Its scene is only a painted wall and an open sky" class="clip shot" src="assets/footage/flat.mp4" data-duration="1.5" data-still="0.9" data-from="flat" muted playsinline></video>
+      <video id="shot-2" data-name="Ask for layers" data-about="You click the open sky and ask for more of the environment, in layers" class="clip shot" src="assets/footage/flat.mp4" data-duration="3.9" data-still="2.6" data-from="ask" muted playsinline></video>
+      <video id="shot-3" data-name="The canvas" data-about="The wall shrinks into its place on the prototype’s canvas, where the scene is laid out in layers" data-enter="into" data-over="{canvas}" data-box="1430 736 226 181" data-focus="496 620 804 496" class="clip shot" src="assets/footage/layers.mp4" data-duration="2" data-still="1.2" data-from="layers" muted playsinline></video>
+      <video id="shot-4" data-name="Layers are added" data-about="A city, haze and a branch are added between the sky and the wall" class="clip shot" src="assets/footage/layers.mp4" data-duration="2.467" data-still="1.7" data-from="adds" muted playsinline></video>
+      <video id="shot-5" data-name="Ask for the branch" data-about="You click the branch layer and ask for it in front" class="clip shot" src="assets/footage/layers.mp4" data-duration="3.4" data-still="3" data-from="branch" muted playsinline></video>
+      <video id="shot-6" data-name="It moves forward" data-about="It moves forward in the stack, in front of the wall" class="clip shot" src="assets/footage/layers.mp4" data-duration="2.4" data-still="1.4" data-from="forward" muted playsinline></video>
+      <video id="shot-7" data-name="The scene fills in" data-about="Back through the wall to the prototype. The city comes up behind it, then the branch in front" data-enter="grow" data-over="{back}" data-box="919 591 338 245" data-focus="496 620 804 496" class="clip shot" src="assets/footage/fill.mp4" data-duration="4.067" data-still="3.6" data-from="flat" muted playsinline></video>
+      <video id="shot-8" data-name="The finished scene" data-about="The camera draws back on the finished scene, where the film began" class="clip shot" src="assets/footage/fill.mp4" data-duration="{rest}" data-still="2.6" data-from="back" muted playsinline></video>
+      <div id="ask-1" data-say="ask" class="clip ask" style="left: 440px; top: 150px; width: max-content" data-in="shot-2" data-at="0.3" data-duration="2.8"><p>Build out the environment in layers.</p></div>
+      <div id="ask-2" data-say="ask" class="clip ask" style="left: 700px; top: 48px; width: max-content" data-in="shot-5" data-at="0.25" data-duration="3.05"><p>Move the branch in front of the wall.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      film(tl);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

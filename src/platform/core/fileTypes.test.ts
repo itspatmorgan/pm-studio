@@ -122,7 +122,15 @@ test('availability separates unsupported, unavailable scope, missing files, and 
     assert.equal(state.source.supported, true);
     assert.equal(state.source.available, false);
   }
-  const creates = fixture({ template: () => '', capabilities: { ...spec.capabilities, create: true } });
+  assert.throws(
+    () => defineFileType(fixture({ template: () => '', capabilities: { ...spec.capabilities, create: true } })),
+    /declare menu/,
+  );
+  const creates = fixture({
+    menu: { group: 'main', order: 0 },
+    template: () => '',
+    capabilities: { ...spec.capabilities, create: true },
+  });
   assert.equal(
     artifactAvailability(creates, { ...environment, present: false }).create.available,
     true,

@@ -35,12 +35,12 @@ export class Posts {
     for (const listener of this.listeners) listener();
   }
 
-  private changed = () => Object.keys(this.state.posts).filter(film => this.state.posts[film]!.trim() !== this.inFile[film]);
-  private mark = (films: string[], status: Status) => this.show({ status: { ...this.state.status, ...Object.fromEntries(films.map(film => [film, status])) } });
+  private changed = () => Object.keys(this.state.posts).filter(video => this.state.posts[video]!.trim() !== this.inFile[video]);
+  private mark = (videos: string[], status: Status) => this.show({ status: { ...this.state.status, ...Object.fromEntries(videos.map(video => [video, status])) } });
 
-  write = (film: string, words: string) => {
-    this.show({ posts: { ...this.state.posts, [film]: words } });
-    this.mark([film], 'saving');
+  write = (video: string, words: string) => {
+    this.show({ posts: { ...this.state.posts, [video]: words } });
+    this.mark([video], 'saving');
     this.soon(500);
   };
 
@@ -58,13 +58,13 @@ export class Posts {
         const theirs = (await found.json()) as Words;
         const mine = this.changed();
         this.inFile = theirs;
-        const news = Object.keys(theirs).filter(film => !mine.includes(film) && theirs[film] !== this.state.posts[film]?.trim());
-        if (news.length) this.show({ posts: { ...this.state.posts, ...Object.fromEntries(news.map(film => [film, theirs[film]!])) } });
-        const next = { ...theirs, ...Object.fromEntries(mine.map(film => [film, this.state.posts[film]!.trim()])) };
+        const news = Object.keys(theirs).filter(video => !mine.includes(video) && theirs[video] !== this.state.posts[video]?.trim());
+        if (news.length) this.show({ posts: { ...this.state.posts, ...Object.fromEntries(news.map(video => [video, theirs[video]!])) } });
+        const next = { ...theirs, ...Object.fromEntries(mine.map(video => [video, this.state.posts[video]!.trim()])) };
         if (mine.length) await this.save(next);
         this.inFile = next;
         const typedSince = this.changed();
-        this.mark(mine.filter(film => !typedSince.includes(film)), 'saved');
+        this.mark(mine.filter(video => !typedSince.includes(video)), 'saved');
       } catch {
         this.mark(this.changed(), 'unsaved');
         this.soon(2000);

@@ -100,26 +100,26 @@ test('a visual in a prototype is its owner’s to make and pick, and the build r
 
 test('every version that moves has a picture, so a list of them plays none', () => {
   const { write, build } = studio();
-  write('film/v01.tsx', 'a1'.repeat(8), "format: 'slide', still: 4, status: 'selected'");
-  write('film/v02.tsx', 'b2'.repeat(8), "format: 'slide', still: 7");
+  write('video/v01.tsx', 'a1'.repeat(8), "format: 'slide', still: 4, status: 'selected'");
+  write('video/v02.tsx', 'b2'.repeat(8), "format: 'slide', still: 7");
   write('card/v01.tsx', 'c3'.repeat(8), "format: 'card'");
   write('card/v02.tsx', 'd4'.repeat(8), "format: 'card'");
   const built = build();
   const pictures = built.covers!.map(({ artifact, still }) => `${(artifact as { path: string }).path} ${still ?? '-'}`);
-  assert.deepEqual(pictures.sort(), ['card/v02.tsx -', 'film/v01.tsx 4', 'film/v02.tsx 7']);
+  assert.deepEqual(pictures.sort(), ['card/v02.tsx -', 'video/v01.tsx 4', 'video/v02.tsx 7']);
 });
 
-test('a film with its still beside it is pictured by that still', () => {
+test('a video with its still beside it is pictured by that still', () => {
   const { dir, write, build } = studio();
-  write('film/v01.tsx', 'a1'.repeat(8), "format: 'slide', still: 4");
-  write('film/v02.tsx', 'b2'.repeat(8), "format: 'slide', still: 7");
-  const file = path.join(dir, 'film/v01.tsx');
-  const imports = `import film from '../hosted-media/one.mp4';\nimport poster from '../hosted-media/one.jpg';\n`;
+  write('video/v01.tsx', 'a1'.repeat(8), "format: 'slide', still: 4");
+  write('video/v02.tsx', 'b2'.repeat(8), "format: 'slide', still: 7");
+  const file = path.join(dir, 'video/v01.tsx');
+  const imports = `import video from '../hosted-media/one.mp4';\nimport poster from '../hosted-media/one.jpg';\n`;
   fs.appendFileSync(file, imports);
   const covers = build().covers!.map(({ artifact, atRest }) => [(artifact as { path: string }).path, atRest]);
   assert.deepEqual(covers.sort(), [
-    ['film/v01.tsx', true],
-    ['film/v02.tsx', undefined],
+    ['video/v01.tsx', true],
+    ['video/v02.tsx', undefined],
   ]);
 });
 

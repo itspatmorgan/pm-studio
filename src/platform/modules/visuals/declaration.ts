@@ -18,7 +18,7 @@ export type Declaration = {
   /** Where this version is in use, when it's the live one. */
   live?: string;
   still?: number;
-  /** Whether it keeps its film online though it isn't the current version. */
+  /** Whether it keeps its video online though it isn't the current version. */
   online?: boolean;
 };
 
