@@ -12,7 +12,7 @@ import type { Step, Track } from './lib/take.ts';
 import { FRAMES, STEP } from './node/clock.ts';
 import { editsIn, editsOf, notesFor, visualOf } from './node/edits.ts';
 import { sizesOf } from './node/sizes.ts';
-import { declared, noted, versionSource } from './node/version.ts';
+import { versionSource } from './node/version.ts';
 import { videoNamed, videoOfFolder, ROOT } from './node/workspace.ts';
 
 const viewport = { width: 1920, height: 1080 };
@@ -173,16 +173,10 @@ test('captions start with their shots, and the video says what it is', () => {
   assert.deepEqual(summaryOf(html), { about: 'A street', type: 'reel', length: 6, still: 5 });
 });
 
-test('a note on a round is kept as its direction, after what they wrote there', () => {
-  const source = versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, up: '../..', made: 'ada/launch/videos/hero' });
-  const kept = noted(source, "It's too\n slow");
-  assert.match(kept, /still: 2, direction: 'It\\'s too slow' \}\)/);
-  assert.equal(declared(kept, 'direction'), "It's too slow");
-  assert.equal(noted(kept, "It's too slow"), kept);
-  const more = noted(kept, 'And too loud');
-  assert.equal(declared(more, 'direction'), "It's too slow And too loud");
-  assert.equal(more.match(/direction:/g)?.length, 1);
-  assert.equal(declared(noted(kept.replace(/, direction.*\}\)/, ", direction: 'Quicker', status: 'selected' })"), 'Louder'), 'status'), 'selected');
+test('a version says why it was made, in one line', () => {
+  const made = (note?: string) => versionSource({ name: 'hero-v02', shape: 'screen', stage: 'rough cut', about: 'Hero', still: 2, note, up: '../..', made: 'ada/launch/videos/hero' });
+  assert.match(made("It's too\n slow"), /still: 2, note: 'It\\'s too slow' \}\)/);
+  assert.match(made(), /still: 2 \}\)/);
 });
 
 const heardIn = (inside: string, root = '') => soundsOf(laidOut(edit(inside, root)), { street });

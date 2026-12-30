@@ -55,7 +55,7 @@ export function editsOf(dir: string, { shapes, cuts }: { shapes?: string[]; cuts
   return edits;
 }
 
-/** What was said about each video, by its edit's name. Several videos take a note each, named by how the video starts: `03: Only the tile's sounds`. */
+/** Why each video's next version was made, by its edit's name. Several videos take a note each, named by how the video starts: `03: Only the tile's sounds`. */
 export function notesFor(edits: Edit[], said: string[]) {
   const notes = new Map<string, string>();
   for (const each of said) {

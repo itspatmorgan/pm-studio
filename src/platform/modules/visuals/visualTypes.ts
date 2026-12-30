@@ -11,7 +11,7 @@
 //     group: Website                (what it's for: Website, Writing or Social)
 //     formats: card                 (from lib/formats.ts, separated by commas)
 //     gives: "One 800×450 card for the grid of work…"                (what they get back, in a sentence or two)
-//     ships: "Into the design system as the card the grid of work draws."   (where the pick goes when it's put to use)
+//     ships: "Into the design system as the card the grid of work draws."   (where a version goes when it's put to use)
 //   ---
 //   # Project card
 //   …how to make one: compose it, check it…
@@ -84,7 +84,7 @@ function readVisualType(
   if (!label || !short || !description)
     return 'needs a description, and a label and a short word for the navigation in its metadata.';
   if (!GROUPS.includes(group as Group)) return `needs a group in its metadata: ${GROUPS.join(', ')}.`;
-  if (!gives || !ships) return 'needs `gives` (what they get back) and `ships` (where its pick goes) in its metadata.';
+  if (!gives || !ships) return 'needs `gives` (what they get back) and `ships` (where a version goes) in its metadata.';
   if (!formats.length || formats.some(f => !(f in FORMATS)))
     return `needs formats from lib/formats.ts (${Object.keys(FORMATS).join(', ')}).`;
   if (!text) return 'needs its instructions after the frontmatter: how to compose one, and how to check it.';

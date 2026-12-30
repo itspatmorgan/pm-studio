@@ -20,6 +20,9 @@ export type StageVersion = {
   live?: string;
 };
 
+// The one showing is in sight when the list opens, however long the list is.
+const inView = (row: HTMLLIElement | null) => row?.scrollIntoView({ block: 'nearest' });
+
 export function StageVersions<V extends StageVersion>({
   versions,
   showing,
@@ -40,12 +43,20 @@ export function StageVersions<V extends StageVersion>({
   picture?: (version: V) => ReactNode;
   /** What else its row says of it, after its name. */
   mark?: (version: V) => ReactNode;
-  /** What else its menu offers. */
-  actions?: (version: V) => (MenuAction | false | null | undefined)[][];
+  /** What else its menu offers. `close` puts the list away, for one that changes what's on the stage beneath it. */
+  actions?: (version: V, close: () => void) => (MenuAction | false | null | undefined)[][];
 }) {
+  // Its pictures stay once they're drawn, so opening it again shows them at once.
+  const [opened, setOpened] = useState(false);
   const [open, setOpen] = useState(false);
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root
+      open={open}
+      onOpenChange={next => {
+        setOpen(next);
+        if (next) setOpened(true);
+      }}
+    >
       <Popover.Trigger
         aria-label={`Versions, showing ${showing.name}${showing.current ? ', the current one' : ''}`}
         className='flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs tabular-nums outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-muted'
@@ -54,7 +65,7 @@ export function StageVersions<V extends StageVersion>({
         {showing.current && <span className='text-muted-foreground max-sm:hidden'>Current</span>}
         <HugeiconsIcon icon={ArrowDown01Icon} size={12} className='text-muted-foreground' />
       </Popover.Trigger>
-      <Popover.Portal>
+      <Popover.Portal keepMounted={opened}>
         <Popover.Positioner align='start' sideOffset={6} collisionPadding={12} className='isolate z-50'>
           <Popover.Popup
             aria-label='Versions'
@@ -67,6 +78,7 @@ export function StageVersions<V extends StageVersion>({
                 return (
                   <li
                     key={version.id}
+                    ref={on ? inView : undefined}
                     className={cn(
                       'group/card-wrap flex items-start gap-1 rounded-lg pr-1 transition-colors',
                       on ? 'bg-muted' : 'hover:bg-muted/50',
@@ -112,7 +124,7 @@ export function StageVersions<V extends StageVersion>({
                                 onSelect: () => onMakeCurrent(version),
                               },
                           ],
-                          ...(actions?.(version) ?? []),
+                          ...(actions?.(version, () => setOpen(false)) ?? []),
                         ]}
                       />
                     </div>

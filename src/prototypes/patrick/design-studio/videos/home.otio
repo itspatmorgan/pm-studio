@@ -5,14 +5,14 @@
     "studio": {
       "edit": "_film/home/screen",
       "id": "44k03870xc728t7p",
-      "kept": [
+      "versions": [
+        {
+          "name": "v03",
+          "note": "Ask for the last prototype, not ‘the street’. The scroll down to the rest of the work is random: land back on Home with the prototype right there, scroll back up, and rest."
+        },
         {
           "name": "v08",
-          "set": {
-            "peek": 0.5,
-            "opens": 0.9,
-            "rest": 3
-          }
+          "note": "Film it again in today’s studio: Visuals is part of each prototype now, and Home has changed. We can shorten the clip a little bit. You can just click back to home and have that be the end. You don’t need that extra scroll at the end."
         }
       ]
     }
@@ -235,7 +235,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

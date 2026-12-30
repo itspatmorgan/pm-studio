@@ -5,9 +5,9 @@ import path from 'node:path';
 import test from 'node:test';
 import { type Dials, moved, sameSetting, setTo, parseDials, settingOf, withDials } from './dials.ts';
 import type from './type.ts';
-import { type Clip, type Shown, editAt, folderFor, idIn, newVideo, parseVideo, problemsOf, tracksOf, withId, writeVideo } from './video.ts';
+import { type Clip, type Shown, currentOf, editAt, folderFor, idIn, newVideo, parseVideo, problemsOf, tracksOf, withId, writeVideo } from './video.ts';
 import { clock, groupsOf, labelled, lanesOf, nameOf, ticksOf } from './lanes.ts';
-import { keepVersion } from './node/videos.ts';
+import { addVersion } from './node/videos.ts';
 import { roundsOf, versionAfter } from './node/rounds.ts';
 import { trimsOf } from './timeline.ts';
 
@@ -43,15 +43,23 @@ test('a setting changes only how the dials are set', () => {
 
 const empty = JSON.stringify({ OTIO_SCHEMA: 'Timeline.1', name: 'Hero', metadata: { resolve: { kept: true }, studio: { id: 'abcdefghjkmnpqrs' } }, tracks: { OTIO_SCHEMA: 'Stack.1', markers: [{ OTIO_SCHEMA: 'Marker.2', name: 'Too slow', color: 'GREEN', marked_range: { OTIO_SCHEMA: 'TimeRange.1', start_time: { OTIO_SCHEMA: 'RationalTime.1', value: 48, rate: 24 } } }], children: [] } });
 
-test('a video is an OpenTimelineIO timeline: notes are markers, and what another editor wrote stays', () => {
-  const video = { edit: '_film/launch/hero/wide', kept: [{ name: 'A', set: { length: 7 } }], notes: [] };
-  const read = parseVideo(writeVideo(empty, { ...video, notes: [{ id: 'marker-0', at: 2, says: 'Too slow' }, { id: 'n1', at: 1.5, says: 'Hold here', set: { length: 7 } }] }))!;
-  assert.deepEqual(read.kept, video.kept);
-  assert.deepEqual(read.notes.map(({ at, says }) => [at, says]), [[2, 'Too slow'], [1.5, 'Hold here']]);
-  const written = JSON.parse(writeVideo(empty, { ...video, notes: [{ id: 'marker-0', at: 2, says: 'Too slow' }] }));
-  assert.deepEqual(written.metadata.resolve, { kept: true });
-  assert.equal(written.tracks.markers[0].color, 'GREEN');
-  assert.equal(JSON.parse(writeVideo(empty, video)).tracks.markers.length, 0);
+test('a video is an OpenTimelineIO timeline with versions, and what another editor wrote stays', () => {
+  const video = { edit: '_film/launch/hero/wide', versions: [{ name: 'v01' }, { name: 'v02', note: 'Slower' }], current: undefined };
+  const written = writeVideo(empty, video);
+  assert.deepEqual(parseVideo(written), video);
+  assert.deepEqual(JSON.parse(written).metadata.resolve, { kept: true });
+  assert.equal(JSON.parse(written).tracks.markers[0].color, 'GREEN');
+});
+
+test('a video’s newest version is current unless an older one is named', () => {
+  const versions = [{ name: 'v01' }, { name: 'v02' }];
+  assert.equal(currentOf({ edit: '', versions })!.name, 'v02');
+  assert.equal(currentOf({ edit: '', versions, current: 'v01' })!.name, 'v01');
+  assert.equal(currentOf({ edit: '', versions: [] }), undefined);
+  const saying = (studio: object) => problemsOf(JSON.stringify({ OTIO_SCHEMA: 'Timeline.1', metadata: { studio: { edit: '_film/hero/wide', ...studio } }, tracks: {} }));
+  assert.deepEqual(saying({ versions, current: 'v01' }), []);
+  assert.match(saying({ versions, current: 'v03' })[0]!, /one of its versions/);
+  assert.match(saying({ versions: [{ name: 'A' }] })[0]!, /list of/);
 });
 
 test('its permanent ID is Studio’s own metadata, and a file that isn’t a video says why', () => {
@@ -118,20 +126,17 @@ test('a new video is one that can be read, and says where its edit goes under an
   assert.equal(folderFor('…'), 'video');
 });
 
-test('finishing a video keeps how it was set as its version', () => {
+test('finishing a video adds its version, which is current from then on', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'video-'));
   const file = path.join(dir, 'hero.otio');
-  const edit = { file: path.join(dir, 'index.html') };
+  const read = () => parseVideo(fs.readFileSync(file, 'utf8'))!;
   fs.writeFileSync(file, newVideo('hero', '_film/hero/wide'));
-  assert.deepEqual(problemsOf(fs.readFileSync(file, 'utf8')), []);
-  fs.writeFileSync(path.join(dir, 'dials.json'), JSON.stringify(dials));
-  const kept = () => parseVideo(fs.readFileSync(file, 'utf8'))!.kept.map(({ name }) => name);
-  keepVersion(file, edit, 'v01');
-  keepVersion(file, edit, 'v02');
-  assert.deepEqual(kept(), ['v02']);
-  fs.writeFileSync(path.join(dir, 'dials.json'), JSON.stringify(setTo(dials, { length: 7 })));
-  keepVersion(file, edit, 'v03');
-  assert.deepEqual(kept(), ['v02', 'v03']);
+  addVersion(file, { name: 'v01' });
+  addVersion(file, { name: 'v02', note: 'Slower' });
+  assert.deepEqual(read().versions, [{ name: 'v01' }, { name: 'v02', note: 'Slower' }]);
+  fs.writeFileSync(file, writeVideo(fs.readFileSync(file, 'utf8'), { ...read(), current: 'v01' }));
+  addVersion(file, { name: 'v03' });
+  assert.equal(currentOf(read())!.name, 'v03');
   fs.rmSync(dir, { recursive: true });
 });
 

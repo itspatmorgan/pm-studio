@@ -5,13 +5,9 @@
     "studio": {
       "id": "w3wcrk280bmd0h3y",
       "edit": "_film/thread/09-design-a-house/wide",
-      "kept": [
+      "versions": [
         {
-          "name": "v01",
-          "set": {
-            "start": 0,
-            "end": 14.7
-          }
+          "name": "v01"
         }
       ]
     }
@@ -82,7 +78,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

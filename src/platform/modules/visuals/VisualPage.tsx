@@ -129,13 +129,18 @@ export function VisualPage({ proto, item }: { proto: Prototype; item: Artifact }
 
 // ─── A visual ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// A version in the list, small enough to tell it from the others.
-const THUMB = { width: 80, height: 52 };
+// A version in the list, small enough to tell it from the others, and as tall as its shape makes it.
+const THUMB = { width: 80, height: 56 };
 function Thumbnail({ visual, version, proto }: { visual: Visual; version: VisualVersion; proto: Prototype }) {
   const [box] = useSize<HTMLSpanElement>();
   const near = useNear(box);
+  const { width, height } = FORMATS[version.format];
   return (
-    <span ref={box} className='flex shrink-0 items-center justify-center' style={THUMB}>
+    <span
+      ref={box}
+      className='mt-0.5 flex shrink-0 justify-center'
+      style={{ width: THUMB.width, height: Math.min(THUMB.height, (THUMB.width * height) / width) }}
+    >
       {near && <Fitted visual={visual} version={version} proto={proto} box={THUMB} still className='rounded-sm' />}
     </span>
   );
@@ -367,7 +372,7 @@ function VisualDetail({
     id: version.studioId,
     name: versionName(version),
     note: version.note,
-    current: version === shownVisual.current,
+    current: version.studioId === shownVisual.current.studioId,
     live: version.live,
     version,
   }));
@@ -383,12 +388,15 @@ function VisualDetail({
   const addTo = (version: VisualVersion, canvas?: Artifact) =>
     void addVersionToCanvas(manifest, proto, visual, version, canvas);
   // What a version's menu offers in the list: looking at it beside the one showing, and taking it somewhere.
-  const actionsFor = ({ version }: { version: VisualVersion }) => [
+  const actionsFor = ({ version }: { version: VisualVersion }, close: () => void) => [
     [
       version !== showing && {
         label: `Compare with ${versionName(showing)}`,
         icon: LayoutTwoColumnIcon,
-        onSelect: () => setComparedId(version.studioId),
+        onSelect: () => {
+          setComparedId(version.studioId);
+          close();
+        },
       },
     ],
     [

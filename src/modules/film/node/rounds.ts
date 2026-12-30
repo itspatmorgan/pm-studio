@@ -1,5 +1,5 @@
 // What each round of a video was made from: rounds.json, beside its script and in Git with it. The studio shows a small copy; this
-// says which stage it is, which script made it, what its full-size cut is called in the cutting room and what was said about it.
+// says which stage it is, which script made it and what its full-size cut is called in the cutting room.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,8 +16,6 @@ export type Round = {
   script: string;
   /** The full-size cut's file in the video's renders/, for a final cut. */
   cut?: string;
-  /** The gist of what they said about it, which the round after answers. */
-  note?: string;
 };
 /** By its video's name and version, such as hero-v03. */
 export type Rounds = Record<string, Round>;

@@ -5,13 +5,13 @@
     "studio": {
       "id": "1rfjz9k7z1r3nm5r",
       "edit": "_film/thread/07-light-and-rain/wide",
-      "kept": [
+      "versions": [
+        {
+          "name": "v01"
+        },
         {
           "name": "v02",
-          "set": {
-            "start": 0,
-            "end": 14.2
-          }
+          "note": "The movement has a small jerk that repeats."
         }
       ]
     }
@@ -51,7 +51,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

@@ -16,7 +16,7 @@ Put it in a folder named `hosted-media` inside the prototype, or ask your agent 
 
 Media also keeps the pictures that cards and canvases show. Each is taken once and shared, so a teammate opens the studio with every picture already there.
 
-A video's older versions stay on the computer that made them, so your storage holds the current one. They still play there. Teammates and the published site see a picture of each, with its direction. To keep an older version playing for everyone, ask your agent to keep it online.
+A video's older versions stay on the computer that made them, so your storage holds the current one. They still play there. Teammates and the published site see a picture of each, with its note. Make an older version current and it plays for everyone again.
 
 What a file was made from, such as the recordings behind a video, can go in a folder named `sources` inside `hosted-media`. It's stored for everyone and downloaded only when it's needed, so it never slows down opening the studio.
 

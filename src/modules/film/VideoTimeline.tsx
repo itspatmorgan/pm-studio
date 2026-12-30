@@ -1,5 +1,4 @@
-// The video from end to end, in the panel along the bottom. The column on the left says what kind of thing a row holds (Notes, Shots, Moves,
-// Sounds), and each thing carries its own name. Rows scroll under the ruler, and zooming in spreads time out, so it holds one shot or
+// The video from end to end, in the panel along the bottom. The column on the left says what kind of thing a row holds (Shots, Moves, Sounds), and each thing carries its own name. Rows scroll under the ruler, and zooming in spreads time out, so it holds one shot or
 // fifty. Drag anywhere to look around; drag a move, or either end of it, to change when it happens. Folded, it's one line that still
 // plays the video.
 import { type KeyboardEvent, memo, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -8,7 +7,7 @@ import { MinusSignIcon, PauseIcon, PlayIcon, PlusSignIcon, PreviousIcon, VolumeH
 import { cn } from '#studio/runtime';
 import { STAGE_TOOLBAR, StagePanel, stageControl, StageTip, useSize, useStagePanel } from '#studio/ui';
 import { type Amount, isStretch, type Kind, moved, type Part, type Stretch } from './dials.ts';
-import type { Note, Peaks, Shown } from './video.ts';
+import type { Peaks, Shown } from './video.ts';
 import type { Desk } from './VideoPage';
 import { type Live, useLive } from './VideoStage';
 import { KIND } from './kinds';
@@ -18,7 +17,6 @@ const PANEL = { initial: 260, min: 120, max: 640, share: 0.6 };
 /** The column that names the rows, the ruler, and each kind of row, in pixels. */
 const NAMES = 100;
 const RULER = 24;
-const NOTE = 24;
 const SHOT = 52;
 const MOVE = 26;
 const SOUND = 32;
@@ -94,7 +92,6 @@ function Transport({ live }: { live: Live }) {
 function Scrub({ live, directing }: Desk) {
   const at = useLive(live, state => state.at);
   const length = useLive(live, state => state.length) || 1;
-  const { video } = useSyncExternalStore(directing.subscribe, directing.now);
   const line = useRef<HTMLDivElement>(null);
   const seek = (e: PointerEvent) => {
     const box = line.current!.getBoundingClientRect();
@@ -122,9 +119,6 @@ function Scrub({ live, directing }: Desk) {
       <span className='h-[3px] w-full overflow-hidden rounded-full bg-foreground/15'>
         <span className='block h-full bg-foreground/70' style={{ width: share(at) }} />
       </span>
-      {video.notes.map(note => (
-        <span key={note.id} aria-hidden className='absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-info-foreground ring-2 ring-background' style={{ left: share(note.at) }} />
-      ))}
     </div>
   );
 }
@@ -137,13 +131,12 @@ function within(dial: Stretch, clips: Shown[]) {
 
 const inside = (n: number, least: number, most: number) => Math.min(most, Math.max(least, n));
 
-function Tracks({ live, directing, editable, height, zoom, onZoom, note: open, onNote }: Desk & { height: number; zoom: number; onZoom(by: number): void }) {
+function Tracks({ live, directing, editable, height, zoom, onZoom }: Desk & { height: number; zoom: number; onZoom(by: number): void }) {
   const [measure, room] = useSize<HTMLDivElement>();
   const view = useRef<HTMLDivElement>(null);
   const clips = useLive(live, state => state.clips);
   const dials = useLive(live, state => state.dials);
   const now = useLive(live, state => state.length);
-  const { video } = useSyncExternalStore(directing.subscribe, directing.now);
   // While the video's own length is being dragged, a second stays as wide as it was, so what's held stays under the pointer.
   const [held, setHeld] = useState<number>();
   const [moving, setMoving] = useState(false);
@@ -273,13 +266,6 @@ function Tracks({ live, directing, editable, height, zoom, onZoom, note: open, o
             </div>
           </div>
           <div className='relative flex flex-col gap-2 py-1.5'>
-            {video.notes.length > 0 && (
-              <Rows kind='Notes' lanes={[0]} height={NOTE} scrub={scrub}>
-                {video.notes.map((note, i) => (
-                  <NoteMark key={note.id} note={note} left={note.at * scale} room={((video.notes[i + 1]?.at ?? Number.POSITIVE_INFINITY) - note.at) * scale} on={open?.id === note.id} onOpen={() => onNote({ at: note.at, id: note.id })} />
-                ))}
-              </Rows>
-            )}
             <Rows kind='Shots' lanes={shots.map(({ lane }) => lane)} height={SHOT} scrub={scrub}>
               {shots.map(({ clip, lane }, i) => {
                 const trims = clip.trims && dials?.[clip.trims];
@@ -361,25 +347,6 @@ const Ruler = memo(({ length, scale }: { length: number; scale: number }) => (
   </>
 ));
 
-/** A note at its moment, as much of it as there's room for. Opening it is how it's read, changed or removed (VideoPage, NoteSheet). */
-function NoteMark({ note, left, room, on, onOpen }: { note: Note; left: number; room: number; on: boolean; onOpen(): void }) {
-  return (
-    <button
-      type='button'
-      data-note-trigger=''
-      title={note.says}
-      aria-label={`Note at ${note.at.toFixed(1)} seconds: ${note.says}`}
-      aria-expanded={on}
-      className={cn('absolute inset-y-0.5 flex min-w-3 items-center gap-1.5 overflow-hidden rounded-r-md border-l-2 border-info-foreground bg-muted px-1.5 text-[11px] text-foreground outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring', on && 'bg-foreground/15')}
-      style={{ left, maxWidth: Math.max(12, Math.min(220, room - 3)) }}
-      onPointerDown={e => e.stopPropagation()}
-      onClick={onOpen}
-    >
-      <span className='truncate'>{note.says}</span>
-    </button>
-  );
-}
-
 /** Moved by itself with every frame, so nothing else on the timeline is drawn again. */
 function Playhead({ live, scale, head }: { live: Live; scale: number; head?: boolean }) {
   const at = useLive(live, state => state.at);
@@ -390,7 +357,7 @@ function Playhead({ live, scale, head }: { live: Live; scale: number; head?: boo
 
 type Scrubs = { onPointerDown(e: PointerEvent<HTMLElement>): void; onPointerMove(e: PointerEvent<HTMLElement>): void };
 /** The rows that hold one kind of thing, named once. */
-function Rows({ kind, lanes, height, scrub, children }: { kind: Kind | 'Notes'; lanes: number[]; height: number; scrub: Scrubs; children: ReactNode }) {
+function Rows({ kind, lanes, height, scrub, children }: { kind: Kind; lanes: number[]; height: number; scrub: Scrubs; children: ReactNode }) {
   const count = Math.max(0, ...lanes) + 1;
   return (
     <div role='group' aria-label={kind} className='flex' style={{ height: count * (height + GAP) - GAP }}>

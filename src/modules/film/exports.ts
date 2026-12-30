@@ -6,22 +6,22 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ExportChoice, ExportedFile, ModuleExports } from '#studio/module';
-import { parseVideo } from './video.ts';
+import { currentOf, parseVideo } from './video.ts';
 import { editsIn } from './node/edits.ts';
-import { readRounds, roundsOf, scriptHash, type Round } from './node/rounds.ts';
+import { readRounds, scriptHash, type Round } from './node/rounds.ts';
 import { SHAPES, sizesOf, toWeb } from './node/sizes.ts';
 import { workOf } from './node/workspace.ts';
 
 type Made = { dir: string; name: string; round: Round };
 
-/** The round that's exported: a video's finished version, or the one a visual's version imports from hosted-media/videos/. */
+/** The round that's exported: a video's current version, or the one a visual's version imports from hosted-media/videos/. */
 function roundOf({ root, file, source }: ExportedFile): Made | null {
   if (file.endsWith('.otio')) {
     const video = parseVideo(source);
     if (!video) return null;
     const name = path.basename(file, '.otio');
     const dir = path.join(root, path.dirname(file), /^.*?_film\/[\w-]+/.exec(video.edit)![0]);
-    const [round] = roundsOf(readRounds(dir), name);
+    const round = readRounds(dir)[`${name}-${currentOf(video)?.name}`];
     return round?.cut ? { dir, name, round } : null;
   }
   const name = /hosted-media\/videos\/([\w-]+)\.mp4['"?]/.exec(source)?.[1];

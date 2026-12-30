@@ -59,7 +59,7 @@ With Media on, a moving visual keeps only its current version's video in the clo
 
 - **The declaration**: `drafts` in `src/platform/core/modules/index.ts` and `src/platform/context/modules.md`.
 - **Media** (`src/platform/modules/media/`): `node/drafts.ts`, `node/media.ts`, `node/cleanup.ts`, `node/cli.ts` (`pnpm media drafts`), `vite.ts`, `check.ts`, `app.tsx`, their tests, the README and the `use-media` skill, and the Manual's `media.md`.
-- **Visuals** (`src/platform/modules/visuals/`): `node/drafts.ts` and its test, `online` in `lib/visual.ts`, `declaration.ts` and `node/drawing.ts`, `leadOf` in `exportPlan.ts`, `build.ts`, and the README. `VisualPage.tsx` shows a version's direction where it can't be edited.
+- **Visuals** (`src/platform/modules/visuals/`): `node/drafts.ts` and its test, `build.ts`, and the README.
 - A video's picture is its own still (`atRest` in `src/platform/core/cover.ts`, `covers.ts` and `cover-pictures.ts`; `videosIn` in `visuals/node/drafts.ts`), so an earlier version doesn't change when it's pointed at or opened.
 
 ## 7. The add menu names things once
@@ -92,6 +92,14 @@ An agent reads what the person has open and selected with `pnpm studio here`, an
 What a hosted file was made from is kept for everyone and downloaded only when asked for, so work goes on from another computer without everyone downloading it. Documented in `src/platform/modules/media/README.md` (Sources).
 
 - **Media** (`src/platform/modules/media/`): `SOURCES`, `pull` with paths and `drop` in `node/media.ts` and its test, `node/cli.ts`, `app.tsx`, the README, the `use-media` skill, and the Manual's `media.md`.
+
+## 11. Versions, one of them current
+
+A visual is a list of versions: the newest is current unless an older one says so, and each can carry a note that says why it was made. This replaces picking, rejecting, directions, the versions panel, Tune on a visual, and the letter shortcuts. Any page whose work has versions lists them the same way. Documented in `src/platform/modules/visuals/README.md` (Reviewing versions).
+
+- **The list**: `src/platform/app/artifacts/StageVersions.tsx`, on `#studio/ui`; submenus (`choices`) in `src/platform/app/items/ActionMenu.tsx`; and `Stage.tsx`, which loses the pill and sheet a direction was written in.
+- **Visuals** (`src/platform/modules/visuals/`): what a version declares (`lib/visual.ts`, `declaration.ts`, `visuals.ts`, `build.ts`), `VisualPage.tsx`, `server.ts`, `shared.tsx`, `words.ts`, `exportPlan.ts`, `node/drawing.ts`, their tests, the README, the `use-visuals` skill, and the Manual's `visuals.md` and `media.md`.
+- To settle first: a studio with visuals has `status` and `direction` in its files. A release needs to bring them over: drop a pick on the newest version, turn one on an older version into `current: true`, and move each `direction` to the next version's `note`. No drawing changes, so its pictures and exports stay valid.
 
 ## Stays here
 

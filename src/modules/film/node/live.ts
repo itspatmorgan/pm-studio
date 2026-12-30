@@ -13,8 +13,7 @@ import { type Heard, loudnessOf, shotsOf, soundsOf, trimsOf } from '../timeline.
 import { answering, fileAt, fromHere, placesOf } from './assets.ts';
 import { mix, ran } from './compose.ts';
 import { canFetch, fetchFootage, listedAt } from './footage.ts';
-import { videoFileOf } from './videos.ts';
-import { readRounds, roundsOf } from './rounds.ts';
+import { cutOf as versionCut, makeCurrent, videoFileOf } from './videos.ts';
 import { dialsOf, readEdit, takeHash } from './scripts.ts';
 import { SHAPES } from './sizes.ts';
 import { videoOfFolder, ROOT, workOf } from './workspace.ts';
@@ -216,13 +215,23 @@ export function liveEdit(address: string) {
   return { folder, dir, shape: shape!, rest: rest! };
 }
 
-/** An edit's finished video: the full-size cut where it was made, or the copy that everyone has. */
+/** An edit's finished video: the current version's full-size cut where it was made, or the copy that everyone has. */
 function finishedOf(dir: string, folder: string) {
   const video = videoFileOf(dir, { at: path.relative(dir, folder) });
   if (!video) return;
-  const cut = roundsOf(readRounds(dir), video.name)[0]?.cut;
   const copy = path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype, 'hosted-media/videos', `${video.name}.mp4`);
-  return [...(cut ? [path.join(workOf(dir).renders, cut)] : []), copy].find(file => fs.existsSync(file));
+  return versionCut(dir, video) ?? (fs.existsSync(copy) ? copy : undefined);
+}
+
+/** A video, or the part of it that's asked for, which is how a browser moves around in one. */
+function sendVideo(file: string, request: IncomingMessage, response: ServerResponse) {
+  const { size } = fs.statSync(file);
+  const [, from, to] = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '') ?? [];
+  const start = Number(from ?? 0);
+  const end = Math.min(to ? Number(to) : size - 1, size - 1);
+  if (start > end) return void response.writeHead(416, { 'content-range': `bytes */${size}` }).end();
+  response.writeHead(from ? 206 : 200, { 'content-type': 'video/mp4', 'content-length': end - start + 1, 'accept-ranges': 'bytes', 'cache-control': 'no-store', ...(from && { 'content-range': `bytes ${start}-${end}/${size}` }) });
+  fs.createReadStream(file, { start, end }).on('error', () => response.destroy()).pipe(response);
 }
 
 /** Answers for one edit. `changes` keeps the connection, and is told when the edit's files change. */
@@ -242,11 +251,21 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
     fs.renameSync(`${to}.part`, to);
     return send('{}', 'application/json');
   }
-  if (rest === 'finished.mp4') {
-    const finished = finishedOf(dir, folder);
+  if (rest === 'current' && request.method === 'POST') {
+    if (request.headers['sec-fetch-site'] !== 'same-origin') return send('', 'text/plain', 403);
+    try {
+      await makeCurrent(dir, { at: path.relative(dir, folder), shape, file }, (JSON.parse(await read(request)) as { version: string }).version);
+      return send('{}', 'application/json');
+    } catch (error) {
+      return send(JSON.stringify({ error: (error as Error).message }), 'application/json', 422);
+    }
+  }
+  const [, named] = /^(finished|v\d+)\.mp4$/.exec(rest) ?? [];
+  if (named) {
+    const video = videoFileOf(dir, { at: path.relative(dir, folder) });
+    const finished = named === 'finished' ? finishedOf(dir, folder) : video && versionCut(dir, video, named);
     if (!finished) return send('', 'text/plain', 404);
-    response.writeHead(200, { 'content-type': 'video/mp4', 'content-length': fs.statSync(finished).size, 'cache-control': 'no-store' });
-    return void fs.createReadStream(finished).on('error', () => response.destroy()).pipe(response);
+    return sendVideo(finished, request, response);
   }
   if (rest === 'compositor.js' || rest === 'live.js') return send(fs.readFileSync(path.join(FILM, rest)), 'text/javascript');
   try {

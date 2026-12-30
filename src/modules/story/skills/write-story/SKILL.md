@@ -27,7 +27,7 @@ the next takes no learning:
   slide one, and the picture that stands for the case study wherever it's listed or linked. The rest are
   product scenes, each making one slide's point. Slides that were cut go in `case-study/explored`.
 
-A version's history is on the visual itself (its versions, their status and direction), so don't keep a canvas of versions.
+A version's history is on the visual itself (its versions, and the note on each that says why it was made), so don't keep a canvas of versions.
 
 ## A product page's prototype
 

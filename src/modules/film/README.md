@@ -92,9 +92,9 @@ pnpm film ada/launch/videos/hero --board
 
 - **A video is one artifact**, `videos/hero.otio`, which `--new` starts. **Video**, under the “+” beside Artifacts, makes only that file, and its page offers a prompt for your agent; `--new` with its name then fills it in. It plays live from its script ([Directing a video as it plays](#directing-a-video-as-it-plays)), so its pace is settled there, with nothing rendered.
 - **`--final --add` finishes it.** The finished video goes in `hosted-media/videos/hero.mp4`, with its still beside it. The video's card, its page where the footage isn't, the thread it's in and the published studio all play that one.
-  How the dials were set is kept as the video's next version, such as v04, and `rounds.json` has what each round was made from.
-  `--note "…"` keeps the gist of what they said about the round before, so anyone looking back sees why the next one is different.
-- **Only the current finished video is online,** at the web's size. Every finished version's full-size cut stays in the cutting room, and Download on the video's page hands over the current one.
+  It's the video's next version, such as v04, and the current one. `rounds.json` has what it was made from.
+  `--note "…"` says why it was made, which is the gist of what they said about the version before, and shows beside it in the video's list of versions.
+- **Only the current version is online,** at the web's size. Every finished version's full-size cut stays in the cutting room, where the video's page plays and downloads it. `--current v02` makes an older one current again, as **Make current** in the list does, on the computer that has its cut.
 - **A video made before videos were artifacts** has no `.otio` file. Its versions are a visual's, one for each stage it was added at, and `--add` makes the next one. Give it a video file when it's next worked on.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
@@ -132,7 +132,7 @@ pnpm film ada/launch/videos/thread --final --add --cut 03,04 --note "03: Only th
 pnpm film ada/launch/videos/thread --status
 ```
 
-`--status` says where each stands: its finished version, what's been said about it, whether its script has changed since, and its link.
+`--status` says where each stands: its versions, which is current and why each was made, whether its script has changed since the newest, and its link.
 
 What the set is for, such as the thread or the page the videos go on, is an ordinary view beside them, built in the prototype, so they're judged where they'll be seen. It plays each video's finished version from `hosted-media/videos/`,
 and gives a video its `src` only once it's scrolled near, since a page of videos otherwise downloads them all. `src/prototypes/patrick/rua-dos-azulejos/videos/thread.tsx` is one to copy.
@@ -152,15 +152,15 @@ Feedback usually comes in chat, about several videos at once, while someone watc
 A video can be an artifact of its prototype, `<name>.otio`. Opened in a local studio, it plays from its edit and its footage, with nothing rendered (`live.js`): a change to the edit, by hand on
 the page or in its files, shows in a moment. So settle the pace here, and finish it with `--final --add` once it's right. Where there's no footage, such as online, its page plays the finished video.
 
-- **The file is [OpenTimelineIO](https://opentimelineio.readthedocs.io)**, the open format editors exchange cuts in (`video.ts`). Its clips are the cut, written from the edit each time it's set, and its markers are the
-  notes. What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, and `kept`, the ways of setting it kept to compare. Another editor opens the cut, sound and notes, but not
-  the camera moves, which are in the edit's script. It names footage by its take, so the editor asks where that is.
+- **The file is [OpenTimelineIO](https://opentimelineio.readthedocs.io)**, the open format editors exchange cuts in (`video.ts`). Its clips are the cut, written from the edit each time it's set.
+  What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, `versions`, each a `name` and a `note` that says why it was made, and `current`, when that isn't the newest. Another editor opens the cut and its
+  sound, but not the camera moves, which are in the edit's script. It names footage by its take, so the editor asks where that is.
 - **What can be set by hand** is in `dials.json`, beside the edit's `index.html`, by name. A stretch of time is `{ label, at, for, from, until }` in seconds, and a number is `{ label, value, min, max, step, unit }`. A number also has a `group`, what it sets: `Shots`, `Moves` or `Sounds`. `about` says what turning it does, on hover. The
   edit's script reads `dials.pull.at`, `dials.pull.for` and `dials.length`, and an attribute takes a number by name: `data-duration="{length}"`. It can be a sum, such as `{end-start}`. Name each for what someone sees happen, not for the technique.
-- **Each part of the page is for one thing.** The header says which **version** it is: a way of setting the dials that was saved (`kept`), beside the ones to compare it with. The timeline along the bottom is *when*: a kind of thing on
+- **Each part of the page is for one thing.** The header says which **version** it is, and its name opens the list of them all, the same as a visual's. The newest plays from its script, to set and change. An older one plays as it was finished, on the computer that has its cut. The timeline along the bottom is *when*: a kind of thing on
   the left, and each thing's own name on it, worked out from the edit, so nothing is added to it by hand. The panel beside the video is its **dials**, and only those. A new kind of thing in a video is a new row (`kinds.ts`), and a new way to
   set one is a dial.
-- **There are four words for what's on the timeline, and the panel uses the same ones.** *Shots* are what you see. *Moves* are the camera moves and fades that can be retimed. *Sounds* are what you hear. *Notes* are what's been said.
+- **There are three words for what's on the timeline, and the panel uses the same ones.** *Shots* are what you see. *Moves* are the camera moves and fades that can be retimed. *Sounds* are what you hear.
 - **Name every shot and sound for what someone sees or hears:** `data-name="The brush"`, not its file or take. A shot whose whole length is a dial is called what the dial is, so it needs none. A dial that sets one sound's loudness has the sound's name.
 - **Dials come from whoever makes the video,** and the panel says so.
 - **A shot's end can be dragged** when its length is a dial, and it's called what the dial is. Any other shot is as long as the edit says.
@@ -168,7 +168,7 @@ the page or in its files, shows in a moment. So settle the pace here, and finish
 - **A move inside a shot** is a stretch with `in`, the shot's id, and its times are from that shot's start: `data-view-over="{roof}"`. It goes where the shot goes. A sound does the same with `data-in`, or `data-through` and `data-past`.
 - **Give a dial only the room it has.** `max` is what the footage allows, and `min` leaves time for the fades either side. Its first value is what the video is now, so turning a finished video into a live one changes nothing.
 - **The file can be anywhere in the prototype**: `edit` may start with `../`. Two videos can't share a name, since that's what the finished one is called.
-- **A note** is written under the video, about the moment that's showing, and then lives on the timeline: open it there to read, change or remove it. `--status` lists them. Once one is answered, take its marker out of the file.
+- **What someone thinks of it goes in the conversation.** `pnpm studio here` says which version they have open and the second it's at, so "this bit" is enough. Its gist becomes the next version's note.
 - It plays small copies of the footage (`small.mp4`, beside each take's `clean.mp4`), made the first time. The finished video never uses them.
 
 ### Given the whole job
@@ -300,7 +300,7 @@ When a round of videos is done, close it the same way each time:
 1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from its exports.
 2. **Keep every cut in the cutting room.** Never delete an earlier version's file: it's the only copy.
 3. **Clear the footage** with `--clear` on each video, which takes it out of the cloud too. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
-4. **Learn from it.** Read back every note on its rounds, and everything done by hand or twice. What a script can catch becomes a check in `timeline.ts`,
+4. **Learn from it.** Read back the note on every version, and everything done by hand or twice. What a script can catch becomes a check in `timeline.ts`,
    with a test; what a command can do becomes part of it; what takes judgment goes under [What we've learned](#what-weve-learned), or in the Reel type if it's about composing. Change what's there before adding to it.
 
 ## What we've learned
