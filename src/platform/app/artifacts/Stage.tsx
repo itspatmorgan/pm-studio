@@ -1,10 +1,10 @@
 // What a page that shows one piece of work at a time is built from, such as a visual's or a film's: a header beside the
-// studio's floating bar, the work on a stage, and panels along the bottom or the right side that fold to one line. Sharing
+// studio's floating bar, the work on a stage, and panels along the bottom or the right side that fold. Sharing
 // them is what keeps those pages, and the panels on one page, in line with each other.
 import { useState, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUp01Icon } from '@hugeicons/core-free-icons';
-import { Kbd, Tooltip, TooltipContent, TooltipTrigger } from '#studio/components';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { ArrowDown01Icon, ArrowUp01Icon } from '@hugeicons/core-free-icons';
+import { Button, Kbd, Tooltip, TooltipContent, TooltipTrigger } from '#studio/components';
 import { cn } from '#studio/runtime';
 
 /** A small control in a panel's toolbar. Give it a size, such as `size-6`. */
@@ -136,9 +136,9 @@ export function useStagePanel(key: string, { side = 'bottom', initial, min, max,
   return { side, open, setOpen, size: clamp(size), resize, rememberSize, initial, min, max };
 }
 
-/** A panel along the bottom or the right side. Open, a toolbar over its content; folded, one line that can still do the
- * job. Both sides ease, fold and resize the same way: drag the inner edge (or focus it and use the arrow keys) to give it
- * more room, and double-click it to go back to where it opens. */
+/** A panel along the bottom or the right side. Both ease, fold and resize the same way: drag the inner edge (or focus it and
+ * use the arrow keys) to give it more room, and double-click it to go back to where it opens. The bottom one folds to a
+ * line that still does the job. The right one has nothing to say folded, so it folds away, and StagePanelButton opens it. */
 export function StagePanel({
   panel,
   label,
@@ -150,9 +150,9 @@ export function StagePanel({
   panel: ReturnType<typeof useStagePanel>;
   /** What's in it, as a name: "Versions". */
   label: string;
-  /** What its toolbar holds after the button that folds it. */
+  /** What its toolbar holds, after the button that folds it when it's on the bottom. */
   toolbar?: ReactNode;
-  /** What its line holds when it's folded, after the button that opens it. */
+  /** What the bottom panel's line holds when it's folded, after the button that opens it. */
   folded?: ReactNode;
   /** On the right side, it opens over the page rather than beside it, for where there's no room. */
   over?: boolean;
@@ -171,33 +171,30 @@ export function StagePanel({
         onClick={() => setOpen(!open)}
         className={cn(stageControl, 'size-6')}
       >
-        <HugeiconsIcon
-          icon={right ? (open ? ArrowRight01Icon : ArrowLeft01Icon) : open ? ArrowDown01Icon : ArrowUp01Icon}
-          size={14}
-        />
+        <HugeiconsIcon icon={open ? ArrowDown01Icon : ArrowUp01Icon} size={14} />
       </button>
     </StageTip>
   );
   const layer = (on: boolean) =>
     cn(
       'absolute transition-opacity duration-150 motion-reduce:transition-none',
-      right ? 'inset-y-0 left-0 flex flex-col' : 'inset-x-0 top-0',
+      right ? 'inset-y-0 left-0 flex flex-col border-l border-border' : 'inset-x-0 top-0',
       on ? 'opacity-100 delay-75' : 'opacity-0',
     );
-  const section = (
+  return (
     // Both states stay mounted: the panel's size eases between them while each fades, so opening and closing it doesn't
     // jump. The hidden one is inert, and what's in the open one keeps its width, so it doesn't reflow as it's uncovered.
     <section
       aria-label={label}
       className={cn(
-        'shrink-0 border-border',
-        right ? 'border-l' : 'border-t',
+        'shrink-0',
+        !right && 'border-t border-border',
         over ? 'absolute inset-y-0 right-0 z-30 bg-background' : 'relative',
         over && open && 'shadow-lg',
         !dragging && 'duration-150 ease-out motion-reduce:transition-none',
         !dragging && (right ? 'transition-[width]' : 'transition-[height]'),
       )}
-      style={{ [right ? 'width' : 'height']: (open ? size : FOLDED) + 1 }}
+      style={right ? { width: open ? size + 1 : 0 } : { height: (open ? size : FOLDED) + 1 }}
     >
       {open && (
         <Resize
@@ -206,19 +203,21 @@ export function StagePanel({
         />
       )}
       <div className='absolute inset-0 overflow-hidden'>
-        <div inert={open} className={layer(!open)}>
-          {/* On the right side its first line sits level with the page's header. */}
-          <div className={cn('flex items-center gap-2', right ? 'h-[52px] px-1 pt-3' : 'h-8 px-2')}>
-            {!open && toggle}
-            {folded}
+        {!right && (
+          <div inert={open} className={layer(!open)}>
+            <div className='flex h-8 items-center gap-2 px-2'>
+              {!open && toggle}
+              {folded}
+            </div>
           </div>
-        </div>
-        <div inert={!open} className={layer(open)} style={right ? { width: size } : undefined}>
+        )}
+        <div inert={!open} className={layer(open)} style={right ? { width: size + 1 } : undefined}>
           <div
-            className={cn('flex shrink-0 items-center gap-2', right ? 'h-[52px] pr-3 pl-1 pt-3' : 'px-2')}
+            // On the right side it sits level with the page's header, and leaves room for StagePanelButton.
+            className={cn('flex shrink-0 items-center gap-2', right ? 'h-[52px] pt-3 pr-11 pl-3' : 'px-2')}
             style={right ? undefined : { height: STAGE_TOOLBAR }}
           >
-            {open && toggle}
+            {!right && open && toggle}
             <span className='text-xs font-medium text-foreground'>{label}</span>
             {toolbar}
           </div>
@@ -227,15 +226,39 @@ export function StagePanel({
       </div>
     </section>
   );
-  // Over the page, its line keeps its place.
-  return over ? (
-    <div className='relative shrink-0' style={{ width: FOLDED + 1 }}>
-      {section}
+}
+
+/** Opens and closes the panel on the right side, from the page's top right corner. It's the same button in the same place
+ * either way. Put it beside the panel, and StagePanelRoom last in the header's actions. */
+export function StagePanelButton({
+  panel: { open, setOpen },
+  label,
+  icon,
+}: {
+  panel: ReturnType<typeof useStagePanel>;
+  /** The panel's own name. */
+  label: string;
+  icon: IconSvgElement;
+}) {
+  const says = `${open ? 'Hide' : 'Show'} ${label.toLowerCase()}`;
+  return (
+    <div className='absolute top-[18px] right-3 z-40 flex'>
+      <StageTip label={says}>
+        <Button variant='ghost' size='icon-sm' aria-label={says} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <HugeiconsIcon icon={icon} />
+        </Button>
+      </StageTip>
     </div>
-  ) : (
-    section
   );
 }
+
+/** Keeps the header's own actions clear of StagePanelButton while the panel isn't beside them. */
+export const StagePanelRoom = ({ needed }: { needed: boolean }) => (
+  <span
+    aria-hidden
+    className={cn('transition-[width] duration-150 ease-out motion-reduce:transition-none', needed ? 'w-5' : 'w-0')}
+  />
+);
 
 /** The resize handle, the same as the sidebar's (SectionNav): a thin strip over the inner border that lights the border on
  * hover, focus and while dragging; the resize cursor holds everywhere while dragging; double-click resets; arrows step

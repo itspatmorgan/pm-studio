@@ -159,7 +159,7 @@ the page or in its files, shows in a moment. So settle the pace here, and make t
   set one is a dial.
 - **There are four words for what's on the timeline, and the panel uses the same ones.** *Shots* are what you see. *Moves* are the camera moves and fades that can be retimed. *Sounds* are what you hear. *Notes* are what's been said.
 - **Name every shot and sound for what someone sees or hears:** `data-name="The brush"`, not its file or take. A shot whose whole length is a dial is called what the dial is, so it needs none. A dial that sets one sound's loudness has the sound's name.
-- **Dials come from whoever makes the film,** and the panel says so. "Ask for another dial" copies the start of a request to your agent.
+- **Dials come from whoever makes the film,** and the panel says so.
 - **A shot's end can be dragged** when its length is a dial, and it's called what the dial is. Any other shot is as long as the edit says.
 - **A film cut from one recording** has `start` and `end`, where in it the film begins and ends: `data-from="empty+{start}" data-duration="{end-start}"`. Then no way of setting it runs past what was filmed.
 - **A move inside a shot** is a stretch with `in`, the shot's id, and its times are from that shot's start: `data-view-over="{roof}"`. It goes where the shot goes. A sound does the same with `data-in`, or `data-through` and `data-past`.

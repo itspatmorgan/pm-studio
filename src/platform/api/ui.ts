@@ -82,6 +82,8 @@ export {
   STAGE_TOOLBAR,
   StageHeader,
   StagePanel,
+  StagePanelButton,
+  StagePanelRoom,
   StageTip,
   stageChoice,
   stageControl,

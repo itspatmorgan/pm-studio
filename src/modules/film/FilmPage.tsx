@@ -4,11 +4,11 @@
 // It's built like a visual's page (#studio/ui, Stage), so the two read as a family.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Add01Icon, Undo03Icon, Redo03Icon } from '@hugeicons/core-free-icons';
+import { Add01Icon, Undo03Icon, Redo03Icon, SlidersHorizontalIcon } from '@hugeicons/core-free-icons';
 import { Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger, Kbd, Textarea } from '#studio/components';
 import { artifactLabel, canChangePrototype, readSource, useMe } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { stageChoice, StageHeader, stagePill, stageSheet, stageSheetField, StageTip, useSize, useStagePanel } from '#studio/ui';
+import { stageChoice, StageHeader, StagePanelButton, StagePanelRoom, stagePill, stageSheet, stageSheetField, StageTip, useSize, useStagePanel } from '#studio/ui';
 import { sameSetting, settingOf } from './dials.ts';
 import { Directing } from './directing.ts';
 import { editAt, parseFilm } from './film.ts';
@@ -57,6 +57,7 @@ export default function FilmPage({ proto, item, film }: LoadedFilm) {
   const panel = useStagePanel('film:dials', DIALS);
   // Over the film it's only open while it's wanted.
   const [over, setOver] = useState(false);
+  const dials = beside ? panel : { ...panel, open: over, setOpen: setOver };
   const [note, setNote] = useState<OpenNote>();
 
   const missing = !film || !edit ? 'This film needs the folder of its edit. Open its source to fix it.' : !import.meta.env.DEV ? 'This film plays from its footage, in the studio on the computer that has it.' : undefined;
@@ -69,10 +70,12 @@ export default function FilmPage({ proto, item, film }: LoadedFilm) {
         <div className='flex min-w-0 flex-1 flex-col'>
           <StageHeader title={title} about={<About size={size} desk={desk} />} beside={desk && <Versions {...desk} />}>
             {desk && <Steps {...desk} />}
+            {desk && <StagePanelRoom needed={!beside || !panel.open} />}
           </StageHeader>
           {missing ? <Said>{missing}</Said> : <Stage size={size} folder={`prototypes/${proto.contributorKey}/${proto.id}/${edit}`} title={title} onLive={setLive} desk={desk} />}
         </div>
-        {desk && <FilmDials {...desk} panel={beside ? panel : { ...panel, open: over, setOpen: setOver }} over={!beside} title={title} path={`src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`} />}
+        {desk && <FilmDials {...desk} panel={dials} over={!beside} />}
+        {desk && <StagePanelButton panel={dials} label='Dials' icon={SlidersHorizontalIcon} />}
       </div>
       {desk && <FilmTimeline {...desk} />}
       {desk && <Keys {...desk} />}
