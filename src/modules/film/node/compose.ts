@@ -9,14 +9,11 @@ import type { Page } from 'playwright';
 import { filmOf, onCanvas, sourcesOf } from '../edit.ts';
 import type { Size, Track } from '../lib/take.ts';
 import { loudnessOf, type Heard, soundsOf } from '../timeline.ts';
-import { type Drawing, drawings } from './cut.ts';
+import { answering, fileAt, fromHere, placesOf } from './assets.ts';
+import type { Drawing } from './cut.ts';
 import { launch } from './record.ts';
-import { filmOfFolder, ROOT, workOf } from './workspace.ts';
 
 const COMPOSITOR = path.join(import.meta.dirname, '..', 'compositor.js');
-const CDN = 'https://cdn.jsdelivr.net/';
-
-const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 /** Runs a program and answers with what it said. */
 export const ran = (command: string, args: string[]) =>
@@ -27,29 +24,6 @@ export const ran = (command: string, args: string[]) =>
     child.on('error', () => reject(new Error(`Film needs ${command} on the PATH.`)));
     child.on('close', code => (code ? reject(new Error(`${command} stopped with ${code}. ${said.trim().split('\n').slice(-4).join('\n')}`)) : resolve(said)));
   });
-
-/** What an edit loads from the network, kept so a film can be made again without it. */
-async function fromCdn(what: string) {
-  const kept = path.join(ROOT, 'node_modules/.cache/studio-film/cdn', what.replaceAll('/', '_'));
-  if (!fs.existsSync(kept)) {
-    const answer = await fetch(CDN + what);
-    if (!answer.ok) throw new Error(`${CDN}${what} answered ${answer.status}.`);
-    fs.mkdirSync(path.dirname(kept), { recursive: true });
-    fs.writeFileSync(kept, Buffer.from(await answer.arrayBuffer()));
-  }
-  return fs.readFileSync(kept);
-}
-
-/** Where a film's own files are for its edits: `prototype/` is its prototype's folder, and `work/` its folder in the cutting room. */
-function placesOf(dir: string) {
-  return { prototype: path.join(ROOT, 'src', 'prototypes', filmOfFolder(dir).prototype), work: path.dirname(workOf(dir).renders) };
-}
-function fileAt(places: { prototype: string; work: string }, folder: string, src: string) {
-  const [, name, rest] = /^(prototype|work)\/(.+)$/.exec(src) ?? [];
-  const base = name ? places[name as 'prototype' | 'work'] : folder;
-  const file = path.resolve(base, rest ?? src);
-  return file.startsWith(base + path.sep) ? file : undefined;
-}
 
 export type Scene = {
   /** The film's folder, for what its edit uses. */
@@ -69,7 +43,6 @@ export type Scene = {
 
 /** Opens an edit with its compositor ready to draw it. `frame` is given each frame it sends, in order. */
 async function open({ dir, folder, html, size, scale, footage, tracks, stills }: Scene, frame?: (pixels: Buffer) => Promise<void>) {
-  const places = placesOf(dir);
   const files = new Map<string, string>();
   const shots = Object.fromEntries(
     sourcesOf(html).map(({ i, take, from }) => {
@@ -78,8 +51,7 @@ async function open({ dir, folder, html, size, scale, footage, tracks, stills }:
       return [i, still ? { still: `/still/${i}.jpg`, drawing: still.drawing } : { take, from }];
     }),
   );
-  // What the edit itself loads from the network, which is all that's fetched for it.
-  const scripts = html.split(CDN).slice(1).map(after => /^[\w@./-]*/.exec(after)![0]);
+  const answer = answering({ dir, folder, html, size, tracks, film: async take => path.join(footage, take, 'clean.mp4') });
   const failed: Error[] = [];
   // They arrive a few at once, so each waits for the one before it.
   const taken: Promise<void>[] = [];
@@ -102,23 +74,12 @@ async function open({ dir, folder, html, size, scale, footage, tracks, stills }:
         arrived.delete(n + 1);
         return send('', 'text/plain');
       }
-      if (at === '/') return send(onCanvas(html).replaceAll(CDN, '/cdn/'), 'text/html');
-      const script = scripts.find(each => at === `/cdn/${each}`);
-      if (script) return send(await fromCdn(script), 'text/javascript');
-      const [, take, kind] = /^\/take\/([\w-]+)\.(json|h264)$/.exec(at) ?? [];
-      if (kind === 'json') return send(JSON.stringify({ fps: tracks[take].fps, drawings: drawings(tracks[take], size) }), TYPES['.json']);
-      if (kind) {
-        response.writeHead(200);
-        spawn('ffmpeg', ['-v', 'error', '-i', path.join(footage, take, 'clean.mp4'), '-c:v', 'copy', '-bsf:v', 'h264_mp4toannexb,h264_metadata=aud=insert', '-f', 'h264', '-'], { stdio: ['ignore', 'pipe', 'inherit'] }).stdout.pipe(response);
-        return;
-      }
-      const file = files.get(at) ?? fileAt(places, folder, at.slice(1));
-      if (!file || !fs.existsSync(file)) {
-        if (at !== '/favicon.ico') failed.push(new Error(`The edit uses ${at.slice(1)}, which isn't there.`));
-        return void response.writeHead(404).end();
-      }
-      response.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
-      fs.createReadStream(file).pipe(response);
+      if (at === '/') return send(onCanvas(fromHere(html)), 'text/html');
+      const still = files.get(at);
+      if (still) return void fs.createReadStream(still).pipe(response);
+      if (await answer(at.slice(1), response)) return;
+      if (at !== '/favicon.ico') failed.push(new Error(`The edit uses ${at.slice(1)}, which isn't there.`));
+      response.writeHead(404).end();
     } catch (error) {
       failed.push(error as Error);
       response.writeHead(500).end();
@@ -168,7 +129,7 @@ export async function look(scene: Scene): Promise<{ page: Page; show(seconds: nu
 }
 
 /** Mixes a film's sounds into one recording as long as it is. Its loudness is brought to what the edit asks for, if it does. */
-async function mix(scene: Scene, sounds: Heard[], length: number, to: string) {
+export async function mix(scene: Pick<Scene, 'dir' | 'folder' | 'footage' | 'html'>, sounds: Heard[], length: number, to: string) {
   const places = placesOf(scene.dir);
   const inputs = sounds.flatMap(({ src, from }) => {
     const take = /^assets\/footage\/([\w-]+)\.wav$/.exec(src)?.[1];

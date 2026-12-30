@@ -23,7 +23,7 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-about="One tile, drawn back from until it is a house on a street" data-loudness="-22" data-fps="60">
-      <video id="shot-1" class="clip shot" data-about="Out from one tile to the house that wears it and the street it stands on, without a cut" data-duration="10" data-still="4.4" src="assets/footage/pull.mp4" data-from="house" muted playsinline></video>
+      <video id="shot-1" class="clip shot" data-about="Out from one tile to the house that wears it and the street it stands on, without a cut" data-duration="{length}" data-still="4.4" src="assets/footage/pull.mp4" data-from="house+{sooner}" muted playsinline></video>
       <div id="tiles" class="clip" data-start="0" data-duration="4"></div>
       <audio src="assets/footage/desk.wav" data-from="guitar+0.6" data-gain="0" data-fade-in="0.4" data-fade-out="2"></audio>
     </div>
@@ -31,8 +31,8 @@
       const tl = gsap.timeline({ paused: true });
       // Quick to the house, then slow to settle. Each moment shrinks what's there by a share of itself, so the pace looks even.
       const gentle = gsap.parseEase('sine.inOut');
-      tl.fromTo('#root', { '--z': 28.7 }, { '--z': 1, duration: 3.4, ease: p => (28.7 - 28.7 ** (1 - gentle(p ** 0.72))) / 27.7 }, 0.4);
-      tl.fromTo('#tiles', { opacity: 1 }, { opacity: 0, duration: 0.7, ease: 'sine.inOut' }, 1.45);
+      tl.fromTo('#root', { '--z': 28.7 }, { '--z': 1, duration: dials.pull.for, ease: p => (28.7 - 28.7 ** (1 - gentle(p ** dials.settle))) / 27.7 }, dials.pull.at);
+      tl.fromTo('#tiles', { opacity: 1 }, { opacity: 0, duration: dials.fade.for, ease: 'sine.inOut' }, dials.fade.at);
       window.__timelines["main"] = film(tl);
     </script>
   </body>

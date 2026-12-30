@@ -144,6 +144,22 @@ Feedback usually comes in chat, about several films at once, while someone watch
 4. **Look** at the sheets, the opening's first, and listen to any sound that changed.
 5. **Answer with links**, film by film, saying what changed since the round they saw. A film that shows another one, such as a look around the studio, is out of date when that one changes: make it last.
 
+### Directing a film as it plays
+
+A film can be an artifact of its prototype, `<name>.otio`. Opened in a local studio, it plays from its edit and its footage, with nothing rendered (`live.js`): a change to the edit, by hand on
+the page or in its files, shows in a moment. So settle the pace here, and make the finished film with `--final` once it's right.
+
+- **The file is [OpenTimelineIO](https://opentimelineio.readthedocs.io)**, the open format editors exchange cuts in (`film.ts`). Its clips are the cut, written from the edit each time it's set, and its markers are the
+  notes. What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, and `kept`, the ways of setting it kept to compare. Another editor opens the cut, sound and notes, but not
+  the camera moves, which are in the edit's script. It names footage by its take, so the editor asks where that is.
+- **What can be set by hand** is in `dials.json`, beside the edit's `index.html`, by name. A stretch of time is `{ label, at, for, from, until }` in seconds, and a number is `{ label, value, min, max, step, unit }`. `about` says what turning it does, on hover, and `group` puts it under a heading that folds, for an edit with many. The
+  edit's script reads `dials.pull.at`, `dials.pull.for` and `dials.length`, and an attribute takes a number by name: `data-duration="{length}"`. Name each for what someone sees happen, not for the technique.
+- **Each part of the page is for one thing.** The timeline along the bottom is *when*: every shot, stretch and sound on a row of its own, worked out from the edit, so nothing is added to it by hand. The panel beside the film is *how*: its numbers,
+  the settings kept to compare, and the notes. A new kind of thing in a film is a new row (`lanes.ts`), and a new way to set one is a dial.
+- **A shot's end can be dragged** when its length is a dial: `data-duration="{length}"`. Any other shot is as long as the edit says.
+- **A note** is left at the moment it's about, and `--status` lists them. Once one is answered, take its marker out of the file.
+- It plays small copies of the footage (`small.mp4`, beside each take's `clean.mp4`), made the first time. The finished film never uses them.
+
 ### Given the whole job
 
 Someone may hand over a brief and ask to see only what's finished. Then nobody says yes between stages, and whoever makes it has to look for them:
@@ -243,6 +259,7 @@ A final cut is exported from its version, as any visual is: Download, or Save to
 | What | Where | Kept |
 | --- | --- | --- |
 | Takes and edits | `_film/`, in the prototype | In Git, as they're text |
+| How an edit is set, and a film to direct | `dials.json` beside the edit, and `<name>.otio` in the prototype | In Git |
 | Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<film>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second film in two shapes) |
 | Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved film can't be made again exactly, so export the one that's picked |
 | The current version, 1600 pixels wide | `hosted-media/films/`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |

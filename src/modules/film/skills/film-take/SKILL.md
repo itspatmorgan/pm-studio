@@ -16,7 +16,7 @@ Read the module's [README](../../README.md) first, with what past films taught. 
 7. Once they approve the film itself, export it from its version, in light and dark if it's shown in both. Dark is filmed then, so have them watch it before it's saved. Never post a film.
 8. Close it as the README's "Where files go" ends, including what it taught. Ask before adding a rule that changes how the next film is made.
 
-When they say something about a round, usually in chat and about several films at once, follow the README's "A round of notes": one note for each film, kept with `--note` as its gist, close to their words. Never ask them to write it in the studio. When you report on a film, say "recording" for a take, and lead with what changed since the round they saw, with the link it printed.
+When they say something about a round, usually in chat and about several films at once, follow the README's "A round of notes": one note for each film, kept with `--note` as its gist, close to their words. Never ask them to write it in the studio. A film with an `.otio` file plays live for them to set and mark: read its notes with `--status`, change the edit while they watch, and take a note out once it's answered (README, "Directing a film as it plays"). When you report on a film, say "recording" for a take, and lead with what changed since the round they saw, with the link it printed.
 
 With Visuals on, the stages are versions of one Reel or Demo clip visual, so show them there. A direction someone did write there shows in `--status`. Without it, send the files.
 

@@ -11,15 +11,7 @@
 //   D direction. Flags and directions show at once and save to the version's own defineVisual through the module's route (server.ts).
 //
 // Performance: only the stage plays. A thumbnail is a picture, and one of a moving version plays while it's pointed at.
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactElement,
-} from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
@@ -47,7 +39,19 @@ import {
 import type { Artifact, Prototype } from '#studio/data';
 import { artifactLabel, callModule, canChangePrototype, contribution, useManifest, useMe } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { useSize } from '#studio/ui';
+import {
+  STAGE_TOOLBAR,
+  StageHeader,
+  StagePanel,
+  StageTip,
+  stageChoice,
+  stageControl,
+  stagePill,
+  stageSheet,
+  stageSheetField,
+  useSize,
+  useStagePanel,
+} from '#studio/ui';
 import {
   Button,
   ContextMenu,
@@ -246,59 +250,6 @@ export function VisualPage({ proto, item }: { proto: Prototype; item: Artifact }
 
 // ─── A visual ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// A choice remembered in this browser, such as whether the versions panel is open.
-function useRemembered(key: string, initial: boolean) {
-  const [value, setValue] = useState(() => {
-    try {
-      const stored = localStorage.getItem(key);
-      return stored === null ? initial : stored === 'true';
-    } catch {
-      return initial;
-    }
-  });
-  const change = (next: boolean) => {
-    setValue(next);
-    try {
-      localStorage.setItem(key, String(next));
-    } catch {}
-  };
-  return [value, change] as const;
-}
-
-// A size remembered in this browser, such as the versions panel's height.
-function useRememberedSize(key: string, initial: number) {
-  const [value, setValue] = useState(() => {
-    try {
-      const stored = Number(localStorage.getItem(key));
-      return Number.isFinite(stored) && stored > 0 ? stored : initial;
-    } catch {
-      return initial;
-    }
-  });
-  const remember = (next: number) => {
-    try {
-      localStorage.setItem(key, String(Math.round(next)));
-    } catch {}
-  };
-  return [value, setValue, remember] as const;
-}
-
-const quiet =
-  'grid shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none';
-
-// A control's tooltip: what it does, and its key when it has one.
-function Tip({ label, keys, children }: { label: string; keys?: string; children: ReactElement }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger render={children} />
-      <TooltipContent side='top'>
-        {label}
-        {keys && <Kbd>{keys}</Kbd>}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
 // The sheet for writing one version's direction, the note on what to change in the version after it. It opens above the
 // panel; saving with ⌘↵ also copies a prompt for the agent to make the next version from that one.
 function DirectionSheet({
@@ -351,10 +302,7 @@ function DirectionSheet({
       ref={sheet}
       role='dialog'
       aria-label={`Direction for ${name}`}
-      className={cn(
-        'absolute bottom-full z-20 mb-3 w-[min(400px,calc(100vw-32px))] overflow-hidden rounded-xl surface-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none',
-        end ? 'right-0 origin-bottom-right' : 'left-1/2 -translate-x-1/2 origin-bottom',
-      )}
+      className={cn(stageSheet, end ? 'right-0 origin-bottom-right' : 'left-1/2 -translate-x-1/2 origin-bottom')}
     >
       <Textarea
         autoFocus
@@ -369,7 +317,7 @@ function DirectionSheet({
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void save(true);
         }}
         placeholder={`What should change from ${name}?`}
-        className='max-h-[240px] min-h-[96px] resize-none rounded-none border-0 bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed shadow-none focus-visible:ring-0 md:text-sm dark:bg-transparent'
+        className={stageSheetField}
       />
       <div className='flex items-center justify-end gap-1 px-2.5 pb-2.5'>
         <Button variant='ghost' size='sm' className='text-muted-foreground' onClick={() => void save(false)}>
@@ -387,12 +335,8 @@ function DirectionSheet({
 // stage carries its own tools in its title bar, and a version's direction for the next one is a note in its title bar. The newest version leads; older ones run to
 // the right. A filter narrows the chain, and any version folds to a strip (rejected ones start folded).
 //
-// The panel's height, in pixels: where it opens, its smallest, and its largest (also kept under 45% of the window).
-const PANEL_DEFAULT = 200;
-const PANEL_MIN = 160;
-const PANEL_MAX = 360;
-// Its toolbar, the chain's room above and below its devices, and a device's title bar.
-const TOOLBAR = 30;
+const PANEL = { initial: 200, min: 160, max: 360, share: 0.45 };
+// The chain's room above and below its devices, and a device's title bar.
 const CHAIN_PAD = 8;
 const TITLE = 24;
 // A folded version's width, and every open card's least width: the same for all, so the one on stage is marked by its
@@ -442,11 +386,11 @@ function LiveGlyph({ version }: { version: VisualVersion }) {
   if (!version.live) return null;
   const label = `Live on ${version.live}`;
   return (
-    <Tip label={label}>
+    <StageTip label={label}>
       <span role='img' aria-label={label} className='grid size-4 shrink-0 place-items-center text-foreground'>
         <HugeiconsIcon icon={Globe02Icon} size={12} />
       </span>
-    </Tip>
+    </StageTip>
   );
 }
 
@@ -459,7 +403,7 @@ function SavedGlyph({ prototype, version }: { prototype: VisualPrototype; versio
     ? `Saved to cloud, then redrawn: ${saved.length === 1 ? 'its export no longer matches' : 'some exports no longer match'}`
     : `Saved to cloud (${saved.length} ${saved.length === 1 ? 'file' : 'files'})`;
   return (
-    <Tip label={label}>
+    <StageTip label={label}>
       <span
         role='img'
         aria-label={label}
@@ -467,7 +411,7 @@ function SavedGlyph({ prototype, version }: { prototype: VisualPrototype; versio
       >
         <HugeiconsIcon icon={changed ? Alert02Icon : CloudIcon} size={11} />
       </span>
-    </Tip>
+    </StageTip>
   );
 }
 
@@ -503,7 +447,8 @@ function Versions({
   onFlag: (status: Status) => void;
   onPick: (version: VisualVersion) => void;
 }) {
-  const [open, setOpen] = useRemembered('visuals:versions', true);
+  const panel = useStagePanel('visuals:versions', PANEL);
+  const { open } = panel;
   const manifest = useManifest();
   const canvases = canvasesOf(proto);
   const versions = visual.versions;
@@ -516,16 +461,6 @@ function Versions({
     (foldedIds[v.studioId] ?? v.status === 'rejected');
   const toggleFold = (v: VisualVersion) => setFoldedIds(was => ({ ...was, [v.studioId]: !isFolded(v) }));
   const canFold = (v: VisualVersion) => v.studioId !== current.studioId && v.studioId !== pinned?.studioId;
-  // The open panel's height: drag its top edge (or focus it and use the arrow keys) to give the chain more room while
-  // reviewing, within bounds; double-click it to go back to where it opens. Everything in the chain grows with it.
-  const [height, setHeight, rememberHeight] = useRememberedSize('visuals:versions-height', PANEL_DEFAULT);
-  const [dragging, setDragging] = useState(false);
-  const panelMax = () => Math.max(PANEL_MIN, Math.min(PANEL_MAX, Math.round(window.innerHeight * 0.45)));
-  const resize = (next: number) => {
-    const clamped = Math.min(panelMax(), Math.max(PANEL_MIN, Math.round(next)));
-    setHeight(clamped);
-    return clamped;
-  };
   const chain = useRef<HTMLOListElement>(null);
   // Keep the version on stage in view as you step, by scrolling the chain sideways only. (scrollIntoView would also scroll
   // the panel's clipping layer, and with the panel folded that pushes its one line out of sight.)
@@ -538,9 +473,8 @@ function Versions({
     if (left < list.scrollLeft + 12) list.scrollLeft = left - 12;
     else if (right > list.scrollLeft + list.clientWidth - 12) list.scrollLeft = right - list.clientWidth + 12;
   }, [current.studioId, open]);
-  const shownHeight = Math.max(PANEL_MIN, Math.min(height, typeof window === 'undefined' ? height : panelMax()));
   // Everything in the chain is sized from the thumbnails' height, so it scales as one visual rather than reflowing.
-  const H = Math.max(40, shownHeight - TOOLBAR - CHAIN_PAD * 2 - TITLE - 2);
+  const H = Math.max(40, panel.height - STAGE_TOOLBAR - CHAIN_PAD * 2 - TITLE - 2);
   // The even gap between cards, scaled with them.
   const gap = Math.round(Math.min(14, Math.max(8, H * 0.08)));
   const copy = (text: string, title: string) =>
@@ -556,7 +490,7 @@ function Versions({
       {FLAGS.map(flag => {
         const on = current.status === flag.status;
         return (
-          <Tip key={flag.status} label={flag.label} keys={flag.key}>
+          <StageTip key={flag.status} label={flag.label} keys={flag.key}>
             <button
               type='button'
               aria-pressed={on}
@@ -566,11 +500,11 @@ function Versions({
                 event.stopPropagation();
                 onFlag(on ? 'exploring' : flag.status);
               }}
-              className={cn(quiet, 'size-5')}
+              className={cn(stageControl, 'size-5')}
             >
               {on ? <SetFlag status={flag.status} /> : <HugeiconsIcon icon={flag.icon} size={13} strokeWidth={1.5} />}
             </button>
-          </Tip>
+          </StageTip>
         );
       })}
       {versions.length > 1 && (
@@ -578,7 +512,7 @@ function Versions({
         <span aria-hidden className='mx-1 h-3.5 w-px shrink-0 bg-border' />
       )}
       {versions.length > 1 && (
-        <Tip label={pinned ? `Stop comparing with ${versionName(pinned)}` : 'Compare'} keys={pinned ? 'Esc' : 'C'}>
+        <StageTip label={pinned ? `Stop comparing with ${versionName(pinned)}` : 'Compare'} keys={pinned ? 'Esc' : 'C'}>
           <button
             type='button'
             aria-pressed={Boolean(pinned)}
@@ -587,11 +521,11 @@ function Versions({
               event.stopPropagation();
               onCompare();
             }}
-            className={cn(quiet, 'size-5', pinned && 'bg-muted text-foreground')}
+            className={cn(stageControl, 'size-5', pinned && 'bg-muted text-foreground')}
           >
             <HugeiconsIcon icon={LayoutTwoColumnIcon} size={13} strokeWidth={pinned ? 2 : 1.5} />
           </button>
-        </Tip>
+        </StageTip>
       )}
     </div>
   );
@@ -724,376 +658,272 @@ function Versions({
   };
 
   return (
-    // Both states stay mounted: the panel's height eases between them while each fades, so opening and closing it
-    // doesn't jump. The hidden one is inert.
-    <section
-      aria-label='Versions'
-      className={cn(
-        'relative shrink-0 border-t border-border',
-        !dragging && 'transition-[height] duration-150 ease-out motion-reduce:transition-none',
-      )}
-      style={{ height: (open ? shownHeight : 32) + 1 }}
-    >
-      {/* The resize handle, the same as the sidebar's (SectionNav): a thin strip over the top border that lights the border
-          on hover, focus and while dragging; the resize cursor holds everywhere while dragging; double-click resets; arrows
-          step (Shift for more), Home and End go to the limits, Enter resets. */}
-      {open && (
-        <div
-          role='separator'
-          aria-orientation='horizontal'
-          aria-label='Resize versions'
-          aria-valuemin={PANEL_MIN}
-          aria-valuemax={PANEL_MAX}
-          aria-valuenow={shownHeight}
-          title='Drag to resize. Double-click to reset.'
-          tabIndex={0}
-          onPointerDown={event => {
-            if (event.button !== 0) return;
-            event.preventDefault();
-            const start = { y: event.clientY, height: shownHeight };
-            setDragging(true);
-            document.body.style.cursor = 'row-resize';
-            document.body.style.userSelect = 'none';
-            const move = (e: PointerEvent) => resize(start.height + start.y - e.clientY);
-            const up = (e: PointerEvent) => {
-              rememberHeight(resize(start.height + start.y - e.clientY));
-              setDragging(false);
-              document.body.style.cursor = '';
-              document.body.style.userSelect = '';
-              window.removeEventListener('pointermove', move);
-              window.removeEventListener('pointerup', up);
-              window.removeEventListener('pointercancel', up);
-            };
-            window.addEventListener('pointermove', move);
-            window.addEventListener('pointerup', up);
-            window.addEventListener('pointercancel', up);
-          }}
-          onDoubleClick={() => rememberHeight(resize(PANEL_DEFAULT))}
-          onKeyDown={event => {
-            const step = event.shiftKey ? 24 : 8;
-            const next = {
-              ArrowUp: shownHeight + step,
-              ArrowDown: shownHeight - step,
-              Home: PANEL_MIN,
-              End: PANEL_MAX,
-              Enter: PANEL_DEFAULT,
-            }[event.key];
-            if (next === undefined) return;
-            event.preventDefault();
-            event.stopPropagation();
-            rememberHeight(resize(next));
-          }}
-          className={cn(
-            'absolute inset-x-0 top-0 z-10 h-1.5 -translate-y-1/2 cursor-row-resize touch-none',
-            'after:absolute after:inset-x-0 after:top-1/2 after:h-px after:transition-colors',
-            'hover:after:bg-ring focus-visible:outline-none focus-visible:after:bg-ring',
-            dragging && 'after:bg-ring',
-          )}
-        />
-      )}
-      <div className='absolute inset-0 overflow-hidden'>
-        {/* Folded: one line that still does the job. The version on stage in a fixed slot (so nothing after it moves when
-            its status changes) with its tools, then a chip per version, newest first: hover one for a preview, click to
-            open it, right-click for its menu. */}
-        <div
-          inert={open}
-          className={cn(
-            'absolute inset-x-0 top-0 transition-opacity duration-150 motion-reduce:transition-none',
-            open ? 'opacity-0' : 'opacity-100 delay-75',
-          )}
-        >
-          <div className='flex h-8 items-center gap-2 px-2'>
-            <Tip label='Show versions'>
-              <button
-                type='button'
-                aria-expanded={false}
-                aria-label='Show versions'
-                onClick={() => setOpen(true)}
-                className={cn(quiet, 'size-6')}
-              >
-                <HugeiconsIcon icon={ArrowDown01Icon} size={14} className='rotate-180' />
-              </button>
-            </Tip>
-            <span className='flex w-[128px] shrink-0 items-center gap-1.5'>
-              <span className='text-xs font-semibold text-foreground tabular-nums'>{name}</span>
-              <span className='truncate text-xs text-muted-foreground'>{labelOf(current)}</span>
-            </span>
-            {tools}
-            <span aria-hidden className='mx-1 h-4 w-px shrink-0 bg-border' />
-            <ol
-              aria-label='Versions'
-              className='-my-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-1 py-1 [scrollbar-width:none]'
-              onWheel={e => {
-                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
-              }}
-            >
-              {/* Previews wait for a pause on a chip and don't chain from one chip to the next, so clicking back and forth
-                  stays quick; resting on a chip still shows it. */}
-              <TooltipProvider delay={PEEK_DELAY} timeout={0}>
-                {ordered.map(v => {
-                  const on = v.studioId === current.studioId;
-                  const format = FORMATS[v.format];
-                  const peek = { width: 176, height: (176 * format.height) / format.width };
-                  return (
-                    <li key={v.studioId} className='flex shrink-0'>
-                      <ContextMenu>
-                        <ContextMenuTrigger className='flex'>
-                          <Tooltip>
-                            <TooltipTrigger
-                              closeOnClick
-                              render={
-                                <button
-                                  type='button'
-                                  aria-current={on ? 'true' : undefined}
-                                  aria-label={`${versionName(v)}, ${labelOf(v)}`}
-                                  onClick={() => !on && onPick(v)}
-                                  className={cn(
-                                    'flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] leading-[16px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                                    on
-                                      ? 'bg-muted font-medium text-foreground ring-1 ring-foreground/20'
-                                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                                  )}
-                                >
-                                  <StatusGlyph status={v.status} size={9} className='shrink-0' />
-                                  {versionName(v)}
-                                  {v.live && <HugeiconsIcon icon={Globe02Icon} size={11} className='shrink-0' />}
-                                </button>
-                              }
-                            />
-                            <TooltipContent
-                              side='top'
-                              className='w-[192px] max-w-none flex-col items-stretch gap-1.5 p-2'
-                            >
-                              {!open && (
-                                <Fitted
-                                  visual={visual}
-                                  version={v}
-                                  proto={proto}
-                                  box={peek}
-                                  still
-                                  className='rounded-sm ring-0'
-                                />
-                              )}
-                              <span className='flex items-center gap-1.5'>
-                                <span className='font-medium tabular-nums'>{versionName(v)}</span>
-                                <span className='opacity-70'>{labelOf(v)}</span>
-                              </span>
-                              {v.direction && <span className='leading-snug opacity-80'>Next: {v.direction}</span>}
-                            </TooltipContent>
-                          </Tooltip>
-                        </ContextMenuTrigger>
-                        {menuFor(v)}
-                      </ContextMenu>
-                    </li>
-                  );
-                })}
-              </TooltipProvider>
-            </ol>
-          </div>
-        </div>
-        {/* Open: a toolbar over the chain. */}
-        <div
-          inert={!open}
-          className={cn(
-            'absolute inset-x-0 top-0 transition-opacity duration-150 motion-reduce:transition-none',
-            open ? 'opacity-100 delay-75' : 'opacity-0',
-          )}
-        >
-          <div className='flex items-center gap-2 px-2' style={{ height: TOOLBAR }}>
-            <Tip label='Hide versions'>
-              <button
-                type='button'
-                aria-expanded
-                aria-label='Hide versions'
-                onClick={() => setOpen(false)}
-                className={cn(quiet, 'size-6')}
-              >
-                <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
-              </button>
-            </Tip>
-            <span className='text-xs font-medium text-foreground'>Versions</span>
-            <span className='text-xs text-muted-foreground tabular-nums'>
-              {shown.length === versions.length ? versions.length : `${shown.length} of ${versions.length}`}
-            </span>
-            <div role='group' aria-label='Filter versions by status' className='ml-auto flex items-center gap-0.5'>
-              {CHIPS.map(chip => {
-                const count = versions.filter(v => v.status === chip.status).length;
-                const active = only === chip.status;
-                return (
-                  <Tip key={chip.status} label={active ? 'Show all versions' : `Show only ${chip.label.toLowerCase()}`}>
-                    <Toggle
-                      size='sm'
-                      pressed={active}
-                      disabled={!count && !active}
-                      onPressedChange={() => chooseStatus(chip.status)}
-                      className={cn(
-                        "h-6 min-w-6 gap-1.5 rounded-md px-2 text-[11px] leading-[16px] font-normal [&_svg:not([class*='size-'])]:size-3",
-                        active
-                          ? 'text-foreground ring-1 ring-foreground/15'
-                          : only
-                            ? 'text-muted-foreground/70'
-                            : 'text-foreground',
-                      )}
-                    >
-                      <StatusGlyph status={chip.status} size={10} className='shrink-0' />
-                      <span className='max-sm:sr-only'>{chip.label}</span>
-                      <span className='text-muted-foreground tabular-nums'>{count}</span>
-                    </Toggle>
-                  </Tip>
-                );
-              })}
-            </div>
-          </div>
+    <StagePanel
+      panel={panel}
+      label='Versions'
+      // Folded, the version on stage is in a fixed slot (so nothing after it moves when its status changes) with its
+      // tools, then a chip per version, newest first: hover one for a preview, click to open it, right-click for its menu.
+      folded={
+        <>
+          <span className='flex w-[128px] shrink-0 items-center gap-1.5'>
+            <span className='text-xs font-semibold text-foreground tabular-nums'>{name}</span>
+            <span className='truncate text-xs text-muted-foreground'>{labelOf(current)}</span>
+          </span>
+          {tools}
+          <span aria-hidden className='mx-1 h-4 w-px shrink-0 bg-border' />
           <ol
-            ref={chain}
-            aria-label='Versions, newest first'
+            aria-label='Versions'
+            className='-my-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-1 py-1 [scrollbar-width:none]'
             onWheel={e => {
               if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
             }}
-            className='flex min-w-0 items-start overflow-x-auto px-3 [scrollbar-width:thin]'
-            style={{ height: shownHeight - TOOLBAR, paddingTop: CHAIN_PAD, gap }}
           >
-            {shown.map(version => {
-              const format = FORMATS[version.format];
-              const on = version.studioId === current.studioId;
-              const held = version.studioId === pinned?.studioId;
-              const folded = isFolded(version);
-              const label = `${versionName(version)}, ${labelOf(version)}`;
-              const thumbWidth = (H * format.width) / format.height;
+            {/* Previews wait for a pause on a chip and don't chain from one chip to the next, so clicking back and forth
+                  stays quick; resting on a chip still shows it. */}
+            <TooltipProvider delay={PEEK_DELAY} timeout={0}>
+              {ordered.map(v => {
+                const on = v.studioId === current.studioId;
+                const format = FORMATS[v.format];
+                const peek = { width: 176, height: (176 * format.height) / format.width };
+                return (
+                  <li key={v.studioId} className='flex shrink-0'>
+                    <ContextMenu>
+                      <ContextMenuTrigger className='flex'>
+                        <Tooltip>
+                          <TooltipTrigger
+                            closeOnClick
+                            render={
+                              <button
+                                type='button'
+                                aria-current={on ? 'true' : undefined}
+                                aria-label={`${versionName(v)}, ${labelOf(v)}`}
+                                onClick={() => !on && onPick(v)}
+                                className={cn(
+                                  'flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] leading-[16px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                                  on
+                                    ? 'bg-muted font-medium text-foreground ring-1 ring-foreground/20'
+                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                )}
+                              >
+                                <StatusGlyph status={v.status} size={9} className='shrink-0' />
+                                {versionName(v)}
+                                {v.live && <HugeiconsIcon icon={Globe02Icon} size={11} className='shrink-0' />}
+                              </button>
+                            }
+                          />
+                          <TooltipContent
+                            side='top'
+                            className='w-[192px] max-w-none flex-col items-stretch gap-1.5 p-2'
+                          >
+                            {!open && (
+                              <Fitted
+                                visual={visual}
+                                version={v}
+                                proto={proto}
+                                box={peek}
+                                still
+                                className='rounded-sm ring-0'
+                              />
+                            )}
+                            <span className='flex items-center gap-1.5'>
+                              <span className='font-medium tabular-nums'>{versionName(v)}</span>
+                              <span className='opacity-70'>{labelOf(v)}</span>
+                            </span>
+                            {v.direction && <span className='leading-snug opacity-80'>Next: {v.direction}</span>}
+                          </TooltipContent>
+                        </Tooltip>
+                      </ContextMenuTrigger>
+                      {menuFor(v)}
+                    </ContextMenu>
+                  </li>
+                );
+              })}
+            </TooltipProvider>
+          </ol>
+        </>
+      }
+      toolbar={
+        <>
+          <span className='text-xs text-muted-foreground tabular-nums'>
+            {shown.length === versions.length ? versions.length : `${shown.length} of ${versions.length}`}
+          </span>
+          <div role='group' aria-label='Filter versions by status' className='ml-auto flex items-center gap-0.5'>
+            {CHIPS.map(chip => {
+              const count = versions.filter(v => v.status === chip.status).length;
+              const active = only === chip.status;
               return (
-                <li key={version.studioId} className='flex shrink-0 items-start'>
-                  <ContextMenu>
-                    <ContextMenuTrigger className='flex'>
-                      {folded ? (
-                        // A folded version: the same card, narrow, with its name on its side. Its title bar's arrow points
-                        // the way it opens; clicking anywhere on it unfolds it.
-                        <Tip label={`Unfold ${versionName(version)} (${labelOf(version).toLowerCase()})`}>
-                          <button
-                            type='button'
-                            aria-label={`${label}, folded. Unfold`}
-                            aria-expanded={false}
-                            onClick={() => toggleFold(version)}
-                            className={cn(
-                              CARD,
-                              'group items-center text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-                            )}
-                            style={{ width: FOLDED }}
-                          >
-                            <span className={cn(CARD_TITLE, 'w-full justify-center px-0')} style={{ height: TITLE }}>
-                              <HugeiconsIcon icon={ArrowDown01Icon} size={12} className='-rotate-90' />
-                            </span>
-                            <span
-                              className='flex w-full flex-col items-center gap-1.5 bg-muted/40 pt-2'
-                              style={{ height: H }}
-                            >
-                              <StatusGlyph status={version.status} size={10} className='shrink-0' />
-                              <span className='text-[11px] leading-[16px] tabular-nums [writing-mode:vertical-rl]'>
-                                {versionName(version)}
-                              </span>
-                            </span>
-                          </button>
-                        </Tip>
-                      ) : (
-                        // A version: one card, a title bar over its thumbnail. The one on stage is outlined and carries its
-                        // tools; every card keeps the same shape, so nothing appears or disappears around it.
-                        <div
-                          aria-current={on ? 'true' : undefined}
-                          className={cn(
-                            CARD,
-                            on || held ? 'border-foreground/45 shadow-sm' : 'hover:border-foreground/30',
-                          )}
-                          style={{ width: Math.max(thumbWidth, CARD_MIN) + 2 }}
-                        >
-                          {/* The one on stage reads as selected the way a row in the navigation does: a tinted title bar. */}
-                          <div className={cn(CARD_TITLE, (on || held) && 'bg-muted')} style={{ height: TITLE }}>
-                            {canFold(version) && (
-                              <Tip label={`Fold ${versionName(version)}`}>
-                                <button
-                                  type='button'
-                                  aria-label={`Fold ${versionName(version)}`}
-                                  aria-expanded
-                                  onClick={() => toggleFold(version)}
-                                  className={cn(quiet, '-ml-1 size-5')}
-                                >
-                                  <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
-                                </button>
-                              </Tip>
-                            )}
-                            {/* The one on stage shows its status in its flags instead. */}
-                            {!on && <StatusGlyph status={version.status} size={10} className='shrink-0' />}
-                            <span
-                              className={cn(
-                                'text-xs tabular-nums',
-                                on ? 'font-semibold text-foreground' : 'text-muted-foreground',
-                              )}
-                            >
-                              {versionName(version)}
-                            </span>
-                            {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
-                            <LiveGlyph version={version} />
-                            <SavedGlyph prototype={prototype} version={version} />
-                            {version.direction && (
-                              // Its direction for the next version: read it on hover, edit it on click.
-                              <Tooltip>
-                                <TooltipTrigger
-                                  render={
-                                    <button
-                                      type='button'
-                                      data-direction-trigger
-                                      disabled={!editable}
-                                      onClick={() =>
-                                        onDirecting(directing === version.studioId ? null : version.studioId)
-                                      }
-                                      aria-label={`Direction for ${versionName(version)}: ${version.direction}`}
-                                      className={cn(
-                                        quiet,
-                                        'size-5',
-                                        directing === version.studioId && 'bg-muted text-foreground',
-                                      )}
-                                    >
-                                      <HugeiconsIcon icon={Note01Icon} size={12} />
-                                    </button>
-                                  }
-                                />
-                                <TooltipContent side='top' className='flex-col items-start gap-0.5'>
-                                  <span className='opacity-70'>Direction for {versionName(version)}</span>
-                                  <span className='leading-snug'>{version.direction}</span>
-                                </TooltipContent>
-                              </Tooltip>
-                            )}
-                            {on && <div className='-mr-1 ml-auto'>{tools}</div>}
-                          </div>
-                          <button
-                            type='button'
-                            aria-label={label}
-                            onClick={() => !on && onPick(version)}
-                            className='flex justify-center bg-muted/40 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
-                            style={{ height: H }}
-                          >
-                            <Fitted
-                              visual={visual}
-                              version={version}
-                              proto={proto}
-                              box={{ width: thumbWidth, height: H }}
-                              still
-                              className={cn(
-                                'rounded-none bg-transparent ring-0',
-                                version.status === 'rejected' && 'opacity-50 grayscale',
-                              )}
-                            />
-                          </button>
-                        </div>
-                      )}
-                    </ContextMenuTrigger>
-                    {menuFor(version)}
-                  </ContextMenu>
-                </li>
+                <StageTip
+                  key={chip.status}
+                  label={active ? 'Show all versions' : `Show only ${chip.label.toLowerCase()}`}
+                >
+                  <Toggle
+                    size='sm'
+                    pressed={active}
+                    disabled={!count && !active}
+                    onPressedChange={() => chooseStatus(chip.status)}
+                    className={cn(
+                      "h-6 min-w-6 gap-1.5 rounded-md px-2 text-[11px] leading-[16px] font-normal [&_svg:not([class*='size-'])]:size-3",
+                      active
+                        ? 'text-foreground ring-1 ring-foreground/15'
+                        : only
+                          ? 'text-muted-foreground/70'
+                          : 'text-foreground',
+                    )}
+                  >
+                    <StatusGlyph status={chip.status} size={10} className='shrink-0' />
+                    <span className='max-sm:sr-only'>{chip.label}</span>
+                    <span className='text-muted-foreground tabular-nums'>{count}</span>
+                  </Toggle>
+                </StageTip>
               );
             })}
-          </ol>
-        </div>
-      </div>
-    </section>
+          </div>
+        </>
+      }
+    >
+      <ol
+        ref={chain}
+        aria-label='Versions, newest first'
+        onWheel={e => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
+        }}
+        className='flex min-w-0 items-start overflow-x-auto px-3 [scrollbar-width:thin]'
+        style={{ height: panel.height - STAGE_TOOLBAR, paddingTop: CHAIN_PAD, gap }}
+      >
+        {shown.map(version => {
+          const format = FORMATS[version.format];
+          const on = version.studioId === current.studioId;
+          const held = version.studioId === pinned?.studioId;
+          const folded = isFolded(version);
+          const label = `${versionName(version)}, ${labelOf(version)}`;
+          const thumbWidth = (H * format.width) / format.height;
+          return (
+            <li key={version.studioId} className='flex shrink-0 items-start'>
+              <ContextMenu>
+                <ContextMenuTrigger className='flex'>
+                  {folded ? (
+                    // A folded version: the same card, narrow, with its name on its side. Its title bar's arrow points
+                    // the way it opens; clicking anywhere on it unfolds it.
+                    <StageTip label={`Unfold ${versionName(version)} (${labelOf(version).toLowerCase()})`}>
+                      <button
+                        type='button'
+                        aria-label={`${label}, folded. Unfold`}
+                        aria-expanded={false}
+                        onClick={() => toggleFold(version)}
+                        className={cn(
+                          CARD,
+                          'group items-center text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+                        )}
+                        style={{ width: FOLDED }}
+                      >
+                        <span className={cn(CARD_TITLE, 'w-full justify-center px-0')} style={{ height: TITLE }}>
+                          <HugeiconsIcon icon={ArrowDown01Icon} size={12} className='-rotate-90' />
+                        </span>
+                        <span
+                          className='flex w-full flex-col items-center gap-1.5 bg-muted/40 pt-2'
+                          style={{ height: H }}
+                        >
+                          <StatusGlyph status={version.status} size={10} className='shrink-0' />
+                          <span className='text-[11px] leading-[16px] tabular-nums [writing-mode:vertical-rl]'>
+                            {versionName(version)}
+                          </span>
+                        </span>
+                      </button>
+                    </StageTip>
+                  ) : (
+                    // A version: one card, a title bar over its thumbnail. The one on stage is outlined and carries its
+                    // tools; every card keeps the same shape, so nothing appears or disappears around it.
+                    <div
+                      aria-current={on ? 'true' : undefined}
+                      className={cn(CARD, on || held ? 'border-foreground/45 shadow-sm' : 'hover:border-foreground/30')}
+                      style={{ width: Math.max(thumbWidth, CARD_MIN) + 2 }}
+                    >
+                      {/* The one on stage reads as selected the way a row in the navigation does: a tinted title bar. */}
+                      <div className={cn(CARD_TITLE, (on || held) && 'bg-muted')} style={{ height: TITLE }}>
+                        {canFold(version) && (
+                          <StageTip label={`Fold ${versionName(version)}`}>
+                            <button
+                              type='button'
+                              aria-label={`Fold ${versionName(version)}`}
+                              aria-expanded
+                              onClick={() => toggleFold(version)}
+                              className={cn(stageControl, '-ml-1 size-5')}
+                            >
+                              <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
+                            </button>
+                          </StageTip>
+                        )}
+                        {/* The one on stage shows its status in its flags instead. */}
+                        {!on && <StatusGlyph status={version.status} size={10} className='shrink-0' />}
+                        <span
+                          className={cn(
+                            'text-xs tabular-nums',
+                            on ? 'font-semibold text-foreground' : 'text-muted-foreground',
+                          )}
+                        >
+                          {versionName(version)}
+                        </span>
+                        {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
+                        <LiveGlyph version={version} />
+                        <SavedGlyph prototype={prototype} version={version} />
+                        {version.direction && (
+                          // Its direction for the next version: read it on hover, edit it on click.
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <button
+                                  type='button'
+                                  data-direction-trigger
+                                  disabled={!editable}
+                                  onClick={() => onDirecting(directing === version.studioId ? null : version.studioId)}
+                                  aria-label={`Direction for ${versionName(version)}: ${version.direction}`}
+                                  className={cn(
+                                    stageControl,
+                                    'size-5',
+                                    directing === version.studioId && 'bg-muted text-foreground',
+                                  )}
+                                >
+                                  <HugeiconsIcon icon={Note01Icon} size={12} />
+                                </button>
+                              }
+                            />
+                            <TooltipContent side='top' className='flex-col items-start gap-0.5'>
+                              <span className='opacity-70'>Direction for {versionName(version)}</span>
+                              <span className='leading-snug'>{version.direction}</span>
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                        {on && <div className='-mr-1 ml-auto'>{tools}</div>}
+                      </div>
+                      <button
+                        type='button'
+                        aria-label={label}
+                        onClick={() => !on && onPick(version)}
+                        className='flex justify-center bg-muted/40 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
+                        style={{ height: H }}
+                      >
+                        <Fitted
+                          visual={visual}
+                          version={version}
+                          proto={proto}
+                          box={{ width: thumbWidth, height: H }}
+                          still
+                          className={cn(
+                            'rounded-none bg-transparent ring-0',
+                            version.status === 'rejected' && 'opacity-50 grayscale',
+                          )}
+                        />
+                      </button>
+                    </div>
+                  )}
+                </ContextMenuTrigger>
+                {menuFor(version)}
+              </ContextMenu>
+            </li>
+          );
+        })}
+      </ol>
+    </StagePanel>
   );
 }
 
@@ -1119,19 +949,19 @@ function InUse({
   const name = versionName(version);
   if (live?.studioId === version.studioId)
     return (
-      <Tip label={`${name} is what ${live.live} shows now`}>
+      <StageTip label={`${name} is what ${live.live} shows now`}>
         <span className='mr-1 inline-flex h-7 max-w-[20rem] items-center gap-1.5 rounded-md px-2 text-xs text-foreground'>
           <HugeiconsIcon icon={Globe02Icon} size={13} className='shrink-0' />
           <span className='font-medium'>Live</span>
           <span className='truncate text-muted-foreground max-sm:hidden'>on {live.live}</span>
         </span>
-      </Tip>
+      </StageTip>
     );
   const promote = editable && version.status === 'selected';
   return (
     <>
       {live && (
-        <Tip label={`Open ${versionName(live)}, what ${live.live} shows now`}>
+        <StageTip label={`Open ${versionName(live)}, what ${live.live} shows now`}>
           <button
             type='button'
             onClick={() => void navigate({ to: versionHref(visual, live) as never })}
@@ -1143,10 +973,10 @@ function InUse({
               <span className='max-sm:sr-only'> is live</span>
             </span>
           </button>
-        </Tip>
+        </StageTip>
       )}
       {promote && (
-        <Tip
+        <StageTip
           label={
             live
               ? `Replace ${versionName(live)} on ${live.live} with ${name}`
@@ -1166,7 +996,7 @@ function InUse({
           >
             Put to use
           </Button>
-        </Tip>
+        </StageTip>
       )}
     </>
   );
@@ -1199,7 +1029,7 @@ function SaveToCloud({
       ? `${name} changed since it was saved · Save again`
       : `Saved to cloud · ${new Date(last!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
   return (
-    <Tip label={label}>
+    <StageTip label={label}>
       <Button
         variant='ghost'
         size='icon-sm'
@@ -1218,7 +1048,7 @@ function SaveToCloud({
         <HugeiconsIcon icon={saved.length && !changed ? CloudSavingDone01Icon : CloudUploadIcon} />
         {changed && <span aria-hidden className='absolute top-1 right-1 size-1.5 rounded-full bg-foreground' />}
       </Button>
-    </Tip>
+    </StageTip>
   );
 }
 
@@ -1378,12 +1208,12 @@ function VisualDetail({
     // it (--studio-bar-inset, the bar's right edge; App.tsx, ImmersiveBar.tsx), as a canvas's menu does.
     <main data-full-bleed='' className='flex min-h-0 min-w-0 flex-1 flex-col'>
       {canExport() && <ExportDialog />}
-      <header className='flex shrink-0 items-center gap-3 pt-3 pr-5 pl-[max(1.25rem,calc(var(--studio-bar-inset,0px)+0.75rem))]'>
-        <div className='min-w-0'>
-          <h1 className='truncate text-base font-semibold tracking-tight text-foreground'>{visualName(visual)}</h1>
-          {/* Its visual type, a link to what that type is, then its size: each format's in the same cell, only the one shown
+      <StageHeader
+        title={visualName(visual)}
+        about={
+          <>
+            {/* Its visual type, a link to what that type is, then its size: each format's in the same cell, only the one shown
               visible, so the formats beside it hold still. */}
-          <div className='flex min-w-0 text-xs text-muted-foreground tabular-nums'>
             {visualType && (
               <Link {...skillLink(manifest, visualType)!} className='truncate hover:text-foreground hover:underline'>
                 {visualType.label}
@@ -1401,81 +1231,76 @@ function VisualDetail({
                 </p>
               ))}
             </div>
-          </div>
-        </div>
-        {current.formats.length > 1 && (
-          // The same version at each format it ships at. The first is where it's composed; F steps through them.
-          <div role='group' aria-label='Formats' className='ml-2 flex shrink-0 items-center gap-1'>
-            {current.formats.map(id => {
-              const on = id === atFor(current);
-              return (
-                <Tip key={id} label={`${FORMATS[id].label}, ${FORMATS[id].width}×${FORMATS[id].height}`} keys='F'>
-                  <button
-                    type='button'
-                    aria-pressed={on}
-                    onClick={() => showFormat(id)}
-                    className={cn(
-                      'h-6 rounded-md px-2 text-[11px] leading-[16px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                      on
-                        ? 'bg-muted font-medium text-foreground ring-1 ring-foreground/20'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                    )}
+          </>
+        }
+        beside={
+          current.formats.length > 1 && (
+            // The same version at each format it ships at. The first is where it's composed; F steps through them.
+            <div role='group' aria-label='Formats' className='ml-2 flex shrink-0 items-center gap-1'>
+              {current.formats.map(id => {
+                const on = id === atFor(current);
+                return (
+                  <StageTip
+                    key={id}
+                    label={`${FORMATS[id].label}, ${FORMATS[id].width}×${FORMATS[id].height}`}
+                    keys='F'
                   >
-                    {FORMATS[id].label}
-                  </button>
-                </Tip>
-              );
-            })}
-          </div>
+                    <button type='button' aria-pressed={on} onClick={() => showFormat(id)} className={stageChoice(on)}>
+                      {FORMATS[id].label}
+                    </button>
+                  </StageTip>
+                );
+              })}
+            </div>
+          )
+        }
+      >
+        <InUse
+          prototype={prototype}
+          visual={shownVisual}
+          version={current}
+          visualType={visualType}
+          editable={editable}
+        />
+        {canExport() && (
+          // The version on the stage at each of its formats, downloaded (ExportDialog.tsx). Saving it to the prototype is on
+          // its card's menu in the versions panel, as on Overview.
+          <StageTip label={`Download ${versionName(current)}`}>
+            <Button
+              variant='ghost'
+              size='icon-sm'
+              aria-label={`Download ${versionName(current)}`}
+              onClick={() =>
+                requestExport({
+                  destination: 'download',
+                  prototype,
+                  versions: [current.studioId],
+                  label: `${visualName(visual)} ${versionName(current)}`,
+                })
+              }
+            >
+              <HugeiconsIcon icon={Download01Icon} />
+            </Button>
+          </StageTip>
         )}
-        <div className='ml-auto flex shrink-0 items-center gap-1'>
-          <InUse
-            prototype={prototype}
-            visual={shownVisual}
-            version={current}
-            visualType={visualType}
-            editable={editable}
-          />
-          {canExport() && (
-            // The version on the stage at each of its formats, downloaded (ExportDialog.tsx). Saving it to the prototype is on
-            // its card's menu in the versions panel, as on Overview.
-            <Tip label={`Download ${versionName(current)}`}>
-              <Button
-                variant='ghost'
-                size='icon-sm'
-                aria-label={`Download ${versionName(current)}`}
-                onClick={() =>
-                  requestExport({
-                    destination: 'download',
-                    prototype,
-                    versions: [current.studioId],
-                    label: `${visualName(visual)} ${versionName(current)}`,
-                  })
-                }
-              >
-                <HugeiconsIcon icon={Download01Icon} />
-              </Button>
-            </Tip>
-          )}
-          {canExport() && canSave() && editable && (
-            <SaveToCloud prototype={prototype} visual={visual} version={current} />
-          )}
-          {tunable && (
-            <Tip label={`Tune ${versionName(current)} with DialKit`}>
-              <Button
-                variant='ghost'
-                size='icon-sm'
-                aria-label={`Tune ${versionName(current)} with DialKit`}
-                onClick={() =>
-                  void navigate({ to: versionHref(visual, current) as never, search: { mode: 'viewer' } as never })
-                }
-              >
-                <HugeiconsIcon icon={SlidersHorizontalIcon} />
-              </Button>
-            </Tip>
-          )}
-        </div>
-      </header>
+        {canExport() && canSave() && editable && (
+          <SaveToCloud prototype={prototype} visual={visual} version={current} />
+        )}
+        {tunable && (
+          <StageTip label={`Tune ${versionName(current)} with DialKit`}>
+            <Button
+              variant='ghost'
+              size='icon-sm'
+              aria-label={`Tune ${versionName(current)} with DialKit`}
+              onClick={() =>
+                void navigate({ to: versionHref(visual, current) as never, search: { mode: 'viewer' } as never })
+              }
+            >
+              <HugeiconsIcon icon={SlidersHorizontalIcon} />
+            </Button>
+          </StageTip>
+        )}
+      </StageHeader>
       <div
         ref={stage}
         className='relative flex min-h-[280px] flex-1 items-center justify-center'
@@ -1525,7 +1350,7 @@ function VisualDetail({
             {playback && <PlaybackBar playback={playback} wrap={narrow} className='flex-1' />}
             {!editable && current.direction && (
               // Where it can't be written, such as a published studio, the same pill is read: on hover, or in place on a tap.
-              <Tip label={current.direction}>
+              <StageTip label={current.direction}>
                 <div
                   tabIndex={0}
                   className={cn(
@@ -1538,7 +1363,7 @@ function VisualDetail({
                     {current.direction}
                   </span>
                 </div>
-              </Tip>
+              </StageTip>
             )}
             {editable && (
               // Feedback on the version on stage: its direction, what the next version should change from it. The pill opens
@@ -1555,16 +1380,13 @@ function VisualDetail({
                     onSave={note => save(current.studioId, { direction: note })}
                   />
                 )}
-                <Tip label={`What to change from ${versionName(current)}`} keys='D'>
+                <StageTip label={`What to change from ${versionName(current)}`} keys='D'>
                   <button
                     type='button'
                     data-direction-trigger
                     aria-expanded={directing === current.studioId}
                     onClick={() => setDirecting(directing === current.studioId ? null : current.studioId)}
-                    className={cn(
-                      'flex h-7 max-w-[min(100%,32rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring',
-                      directing === current.studioId && 'border-foreground/40',
-                    )}
+                    className={cn(stagePill, directing === current.studioId && 'border-foreground/40')}
                   >
                     <HugeiconsIcon
                       icon={current.direction ? Note01Icon : Add01Icon}
@@ -1580,14 +1402,14 @@ function VisualDetail({
                       <span className='text-foreground'>Add direction</span>
                     )}
                   </button>
-                </Tip>
+                </StageTip>
               </div>
             )}
           </div>
         )}
         {stops.length > 1 && !comparing && (
           <>
-            <Tip label='Newer version' keys='←'>
+            <StageTip label='Newer version' keys='←'>
               <Button
                 variant='ghost'
                 size='icon'
@@ -1598,8 +1420,8 @@ function VisualDetail({
               >
                 <HugeiconsIcon icon={ArrowLeft01Icon} />
               </Button>
-            </Tip>
-            <Tip label='Older version' keys='→'>
+            </StageTip>
+            <StageTip label='Older version' keys='→'>
               <Button
                 variant='ghost'
                 size='icon'
@@ -1610,7 +1432,7 @@ function VisualDetail({
               >
                 <HugeiconsIcon icon={ArrowRight01Icon} />
               </Button>
-            </Tip>
+            </StageTip>
           </>
         )}
       </div>

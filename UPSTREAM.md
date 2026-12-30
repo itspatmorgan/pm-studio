@@ -22,6 +22,8 @@ Small and independent: one pull request each.
 - **A cloud machine says who it works for.** `STUDIO_CONTRIBUTOR` names the contributor when an agent commits under its own name: `resolve-contributor.js` and its test and `setup-contributor.js` in `src/platform/node/cli/`, `src/platform/node/check/test.js`, `src/platform/context/contributor-scope.md`, and the Manual's `environment.md`.
 - **A list of moving versions costs only pictures.** Every version that moves has a picture, where only a visual's lead had one, and a thumbnail is that picture until it's pointed at. Before, each thumbnail downloaded and played its version up to its still moment: `build.ts`, `shared.tsx`, `VisualPage.tsx` and the README, in `src/platform/modules/visuals/`.
 - **A rejected version doesn't stand for its visual.** With no pick, a visual's card, link and export show its newest version that isn't rejected, where they showed the newest even when it was: `leadOf` in `exportPlan.ts`, its test in `node/export.test.ts`, the README, and a line in the `use-visuals` skill on versions something else makes, in `src/platform/modules/visuals/`.
+- **One stage for pages that show one piece of work.** The visual page's header, its bottom panel that folds and resizes, and its small controls are shared parts, `src/platform/app/artifacts/Stage.tsx`, exported from `#studio/ui`; `VisualPage.tsx` uses them and looks the same. Another artifact's page can then match it.
+- **Saving data doesn't rebuild every style.** Tailwind read a prototype's canvases, and the JSON and HTML in its `_` folders, for class names, so saving one held up the studio for about two seconds and could reload the page: `vite-css-plugin.js` in `src/platform/node/build/`.
 
 ## 2. CSS fitting
 

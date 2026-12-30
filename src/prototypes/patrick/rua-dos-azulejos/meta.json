@@ -25,6 +25,7 @@
     "visuals/share-card",
     "films",
     "films/thread.tsx",
+    "films/live-hook.otio",
     "films/hook",
     "films/one-shot",
     "films/blocky",

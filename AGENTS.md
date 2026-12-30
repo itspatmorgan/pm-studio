@@ -70,7 +70,8 @@ Anything Patrick will look at, read or edit is one of Studio's own elements, in 
 
 | What it is | The element |
 | --- | --- |
-| Something with rounds to compare, pick or export: a film, a cover, a graphic | A **visual**, each round a version |
+| Something with rounds to compare, pick or export: a finished film, a cover, a graphic | A **visual**, each round a version |
+| A film while its pace is being worked out, or one to leave notes on | A **film** (`.otio`), which plays from its script ([Film](src/modules/film/README.md)). Its finished versions are a visual |
 | Something to use, read or edit in place, such as a thread made of films | A **view** (`.tsx`), which saves through a [function](src/modules/functions/README.md) |
 | Words | A **document** |
 | Things side by side, or a flow | A **canvas** |

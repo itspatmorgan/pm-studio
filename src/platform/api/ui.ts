@@ -76,6 +76,22 @@ export { useStudioSettings } from '../app/settings/useStudioSettings.ts';
 /** Lazy Mermaid rendering shared by document content and standalone diagrams. */
 export { MermaidDiagram } from '../app/diagrams/MermaidDiagram.tsx';
 
+/** A page that shows one piece of work at a time, such as a visual or a film: its header, the panel along the bottom that
+ * folds, and the look of the small controls on them. */
+export {
+  STAGE_TOOLBAR,
+  StageHeader,
+  StagePanel,
+  StageTip,
+  stageChoice,
+  stageControl,
+  stagePill,
+  stageSheet,
+  stageSheetField,
+  useRemembered,
+  useStagePanel,
+} from '../app/artifacts/Stage.tsx';
+
 /** Shared artifact preparation and presentation; callers retain mounting and visibility policy. */
 export { ArtifactHost } from '../app/artifacts/ArtifactHost.tsx';
 /** Artifact host layout, interaction, and admission inputs. */

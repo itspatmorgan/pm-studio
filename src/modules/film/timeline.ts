@@ -62,6 +62,15 @@ export const shotsOf = (html: string): Shot[] =>
     .map(([tag]) => ({ id: attribute(tag, 'id') ?? '', start: Number(attribute(tag, 'data-start')), length: Number(attribute(tag, 'data-duration')), enter: attribute(tag, 'data-enter'), tag }))
     .sort((a, b) => a.start - b.start);
 
+/** The dial that says how long each shot lasts, by the shot's id, from an edit as it's written: `data-duration="{length}"`. */
+export function trimsOf(written: string): Record<string, string> {
+  const shots = [...written.matchAll(CLIP)].filter(([tag]) => isShot(tag));
+  return Object.fromEntries(shots.flatMap(([tag], i) => {
+    const dial = /^\{([a-z]\w*)\}$/i.exec(attribute(tag, 'data-duration') ?? '')?.[1];
+    return dial ? [[attribute(tag, 'id') ?? `shot-${i + 1}`, dial]] : [];
+  }));
+}
+
 /** What to look at in an edit before anyone watches it. Each was once found by the person the film was for. With `tracks`, where the
  *  footage of each shot starts is known too. */
 export function worries(html: string, tracks: Record<string, Track> = {}): string[] {

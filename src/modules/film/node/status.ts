@@ -1,6 +1,7 @@
 // Where a film's versions are in the studio, and where each one stands: what a round of notes starts from.
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseFilm } from '../film.ts';
 import { type Edit, visualOf } from './edits.ts';
 import { readRounds, scriptHash } from './rounds.ts';
 import { declared } from './version.ts';
@@ -22,6 +23,17 @@ function addressOf(file: string, url: string) {
   return id && `${url}/prototypes/${studioId}/artifacts/${id}`;
 }
 
+/** What's been said about an edit in the film that plays it (<name>.otio), each at its moment. */
+function notesOn(dir: string, edit: Edit) {
+  const beside = path.dirname(path.dirname(dir));
+  const at = path.relative(beside, path.join(dir, edit.at)).split(path.sep).join('/');
+  const films = fs.readdirSync(beside).filter(name => name.endsWith('.otio'));
+  return films.flatMap(name => {
+    const film = parseFilm(fs.readFileSync(path.join(beside, name), 'utf8'));
+    return film?.edit === at ? film.notes.map(note => `  At ${note.at.toFixed(1)}s: ${note.says}`) : [];
+  });
+}
+
 const STANDS: Record<string, string> = { selected: 'picked', rejected: 'rejected' };
 
 /** Each film's newest version: its stage, how they've marked it, what they've asked for next, and whether its script has moved on. */
@@ -32,7 +44,8 @@ export function statusOf(dir: string, edits: Edit[], url: string) {
       const visual = visualOf(dir, edit);
       const files = fs.existsSync(visual) ? fs.readdirSync(visual).filter(name => /^v\d+\.tsx$/.test(name)).sort().reverse() : [];
       const newest = files[0];
-      if (!newest) return `${edit.name}: no versions yet`;
+      const notes = notesOn(dir, edit);
+      if (!newest) return [`${edit.name}: no versions yet`, ...notes].join('\n');
       const version = newest.slice(0, -4);
       const sources = files.map(name => ({ version: name.slice(0, -4), source: fs.readFileSync(path.join(visual, name), 'utf8') }));
       const picked = sources.find(({ source }) => declared(source, 'status') === 'selected');
@@ -43,6 +56,7 @@ export function statusOf(dir: string, edits: Edit[], url: string) {
       return [
         `${edit.name}: ${version}, ${round?.stage ?? 'not made here'}, ${stands}`,
         ...(asked ? [`  Asked for next: ${asked}`] : []),
+        ...notes,
         ...(round && scriptHash(dir, edit.at) !== round.script ? ['  Its script has changed since. Make it again to see it.'] : []),
         `  ${addressOf(path.join(visual, newest), url) ?? path.relative(process.cwd(), path.join(visual, newest))}`,
       ].join('\n');

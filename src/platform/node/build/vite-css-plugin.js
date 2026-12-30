@@ -10,13 +10,16 @@ import { ownPackageOf } from '../lib/system-dependencies.js';
 // so adding a design system or a module needs no edit to it. fonts.css beside it takes the themes too, for their fonts. CSS can't be given a list at run time, so the stylesheet
 // has a marker where each goes and this puts the lines in as the file is read:
 //   /* @studio:system-themes */   an @import of each design system's styles/theme.css (in either system root, src/platform/core/roots.ts)
-//   /* @studio:data-files */      an @source not for each folder of prototype-shaped folders' meta.json files, which
-//                                  Tailwind would otherwise scan for class names and reload the page when they change
+//   /* @studio:data-files */      an @source not for the data in each folder of prototype-shaped folders: their meta.json
+//                                  files, artifacts kept as JSON (a canvas), and the JSON and HTML in their helper
+//                                  folders (`_data/`). Tailwind would otherwise scan it for class names, and rebuild
+//                                  every style and reload the page each time something is saved there
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG, PROTOTYPE_DIRS } from '../lib/modules.js';
 import { PROTOTYPE_SYSTEMS } from '../../modules/systems/node/systems.js';
 import { systemRegistered } from '../../core/config.ts';
+import { INSTALLED_FILE_TYPES } from '../lib/installed-file-types.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const STYLESHEET = path.join(ROOT, 'src', 'platform', 'app', 'styles.css');
@@ -50,6 +53,11 @@ export function inventories(deploy = false) {
       inventory: themeInventory(themeOf(spec).tokens, spec.themeClass),
     }));
 }
+
+// The artifacts that are JSON, such as a canvas. They're saved as someone works.
+const jsonTypes = Object.values(INSTALLED_FILE_TYPES)
+  .filter(type => type.language === 'json')
+  .flatMap(type => type.extensions);
 
 const rel = target => path.relative(path.dirname(STYLESHEET), target).split(path.sep).join('/');
 
@@ -148,8 +156,10 @@ export default function css() {
         .filter(id => !deploy || PROTOTYPE_SYSTEMS[id].status !== 'archived')
         .map(id => `@import "${rel(themeOf(PROTOTYPE_SYSTEMS[id]).file)}";`)
         .join('\n');
+      const dataFiles = ['meta.json', '_*/**/*.json', '_*/**/*.html', ...jsonTypes.map(extension => `*${extension}`)];
       const sources = ['prototypes', ...PROTOTYPE_DIRS.map(dir => path.basename(dir))]
-        .map(name => `@source not "${rel(path.join(ROOT, 'src', name))}/**/meta.json";`)
+        .flatMap(name => dataFiles.map(data => [name, data]))
+        .map(([name, data]) => `@source not "${rel(path.join(ROOT, 'src', name))}/**/${data}";`)
         .join('\n');
       return {
         code: code

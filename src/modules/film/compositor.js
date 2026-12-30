@@ -2,12 +2,12 @@
 // straight from what was filmed, and drawn once with its camera, its pointer and the shot's own view of it. Most frames of a film are
 // one shot and nothing else, and those are read back as they are. Only a frame with something over it, or on its way to the
 // next shot, needs a picture of the page.
-window.compositor = ({ scale, shots: sources }) => {
+// `loaded` holds the footage and pictures it has opened, for the next compositor of the same film (live.js).
+window.compositor = ({ scale, shots: sources, loaded = new Map() }) => {
   const root = document.querySelector('[data-composition-id]');
   const W = Number(root.dataset.width);
   const H = Number(root.dataset.height);
   const [w, h] = [Math.round(W * scale), Math.round(H * scale)];
-  const loaded = new Map();
   const once = (key, load) => loaded.get(key) ?? (loaded.set(key, load()), loaded.get(key));
   const picture = url =>
     once(url, async () => {
@@ -59,18 +59,22 @@ window.compositor = ({ scale, shots: sources }) => {
     const [x, y, wide] = viewOf(e, t - at, until - at);
     const m = (W / wide) * scale;
     const source = e.dataset.shot && sources[e.dataset.shot];
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = e.dataset.ground ?? '#000';
-    ctx.fillRect(0, 0, w, h);
-    ctx.setTransform(m, 0, 0, m, -x * m, -y * m);
+    // Only once there's something to draw, so what was there stays until then for someone watching live.
+    const clear = () => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = e.dataset.ground ?? '#000';
+      ctx.fillRect(0, 0, w, h);
+      ctx.setTransform(m, 0, 0, m, -x * m, -y * m);
+    };
     if (e.dataset.picture) {
       const image = await picture(e.dataset.picture);
+      clear();
       const [iw, ih] = [image.naturalWidth, image.naturalHeight];
       const k = (e.dataset.fit === 'contain' ? Math.min : Math.max)(W / iw, H / ih) * Number(e.dataset.size ?? 1);
       ctx.drawImage(image, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
       return;
     }
-    if (!source) return;
+    if (!source) return clear();
     const { drawing, image } = source.still
       ? { drawing: source.drawing, image: await picture(source.still) }
       : await (async () => {
@@ -79,6 +83,7 @@ window.compositor = ({ scale, shots: sources }) => {
           return { drawing: take.drawings[n], image: await take.frame(n) };
         })();
     const [left, top, k, vw, vh, px, py, size, seen, [rx, ry, rsize, rseen], touch] = drawing;
+    clear();
     ctx.drawImage(image, left, top, vw * k, vh * k);
     // The pointer and its ring stay their own size however close the shot is.
     const own = (cx, cy, s) => ctx.setTransform(scale * s, 0, 0, scale * s, (cx - x) * m, (cy - y) * m);
@@ -104,12 +109,18 @@ window.compositor = ({ scale, shots: sources }) => {
     ctx.globalAlpha = 1;
   };
 
-  /** Moves the edit to a time and draws it. Answers with the canvas that is the whole frame, when one is. */
-  const show = async t => {
+  /** Moves the edit to a time, before its shots are drawn. Answers with what's on then. */
+  const move = t => {
     const on = clips.filter(c => t >= c.at - 1e-6 && t < c.until - 1e-6);
     for (const { e } of clips) e.style.visibility = 'hidden';
     for (const { e } of on) e.style.visibility = 'visible';
     for (const line of Object.values(window.__timelines)) line.seek(t);
+    return on;
+  };
+
+  /** Moves the edit to a time and draws it. Answers with the canvas that is the whole frame, when one is. */
+  const show = async t => {
+    const on = move(t);
     for (const clip of on) if (clip.ctx) await draw(clip, t);
     if (extras || on.length !== 1 || !on[0].ctx) return null;
     const { opacity, transform, clipPath, filter } = getComputedStyle(on[0].e);
@@ -146,8 +157,8 @@ window.compositor = ({ scale, shots: sources }) => {
 
   /** Footage, decoded in order. A shot that starts elsewhere goes on from the whole frame before it. */
   async function footage(name) {
-    const about = await (await fetch(`/take/${name}.json`)).json();
-    const bytes = new Uint8Array(await (await fetch(`/take/${name}.h264`)).arrayBuffer());
+    const about = await (await fetch(`take/${name}.json`)).json();
+    const bytes = new Uint8Array(await (await fetch(`take/${name}.h264`)).arrayBuffer());
     const chunks = [];
     let codec;
     // A frame starts at its delimiter (type 9), which ffmpeg writes before each.
@@ -222,5 +233,5 @@ window.compositor = ({ scale, shots: sources }) => {
       },
     };
   }
-  return { show, film };
+  return { move, show, film };
 };
