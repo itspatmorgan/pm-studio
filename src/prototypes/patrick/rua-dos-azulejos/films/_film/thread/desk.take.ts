@@ -1,7 +1,7 @@
 import type { Take } from '@module/film';
 import { DESK } from './street.ts';
 
-// Post 8. The sound desk by day, and what it plays: the street alone, the bells arriving at 0:20, then the tram.
+// Post 8. The sound desk by day, and what it plays: the street alone, the bells arriving at 0:20, the tram, then the guitar at 0:42.
 export default {
   address: DESK,
   viewport: { width: 1280, height: 720 },
@@ -25,6 +25,10 @@ export default {
     await seek(71);
     await skip(300);
     mark('tram');
-    await hold(12_000);
+    await hold(7000);
+    await seek(41);
+    await skip(300);
+    mark('guitar');
+    await hold(20_000);
   },
 } satisfies Take;

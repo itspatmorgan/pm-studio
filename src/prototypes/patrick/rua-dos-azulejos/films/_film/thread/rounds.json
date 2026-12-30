@@ -34,6 +34,13 @@
     "script": "0d88ff9654f2821f6d6d4898658be0ee02307298846a086abc56460d114aaf7b",
     "cut": "01-hook-v01.mp4"
   },
+  "hook-v02": {
+    "stage": "final cut",
+    "shape": "wide",
+    "of": "01-hook",
+    "script": "56ca36ceac9cf1895c745f07ea799eca19ad41416edf23aba3c67059dcd377c7",
+    "cut": "01-hook-v02.mp4"
+  },
   "light-and-rain-v01": {
     "stage": "final cut",
     "shape": "wide",
