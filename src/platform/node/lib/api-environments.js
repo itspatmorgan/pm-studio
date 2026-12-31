@@ -80,7 +80,17 @@ function browserFeatures(code, file) {
   return [...features];
 }
 
-export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolver(root) }) {
+// The imports of a file as it is now, parsed again only when its text changes: many graphs pass through the same files.
+const lastRead = new Map();
+function importsIn(code, file) {
+  const last = lastRead.get(file);
+  if (last?.code === code) return last.imports;
+  const imports = importsOf(code, file);
+  lastRead.set(file, { code, imports });
+  return imports;
+}
+
+export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolver(root), keep = false }) {
   root = realFile(root);
   const relative = file => path.relative(root, realFile(file)).split(path.sep).join('/');
   const environmentOf = file => {
@@ -144,13 +154,24 @@ export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolv
       return `${destination} belongs to the Studio application and cannot execute in prototype runtime.`;
     return null;
   };
+  // Files whose whole graph was followed and has no problem, by what the verdict depends on. Most entries share most of
+  // their graph, so following it once for all of them is what keeps this quick. Kept only for a caller that asks (`keep`),
+  // which calls `forget` when a file changes, comes or goes, since that can change any verdict.
+  const sound = new Map();
+  const soundFor = (entry, environment) => {
+    const key = `${environment} ${isTeamCode(relative(entry))}`;
+    if (!sound.has(key)) sound.set(key, new Set());
+    return sound.get(key);
+  };
   const problems = (entry, environment = environmentOf(entry)) => {
     if (!environment) return [];
+    const known = soundFor(entry, environment);
     const seen = new Set();
     const failures = [];
     const visit = (file, chain) => {
       file = realFile(file);
-      if (seen.has(file) || !inside(file, root) || file.split(path.sep).includes('node_modules')) return;
+      if (seen.has(file) || known.has(file) || !inside(file, root) || file.split(path.sep).includes('node_modules'))
+        return;
       seen.add(file);
       if (!fs.existsSync(file) || !/\.[cm]?[jt]sx?$/.test(file)) return;
       const code = fs.readFileSync(file, 'utf8');
@@ -158,7 +179,7 @@ export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolv
       if (environment === 'node')
         for (const feature of browserFeatures(code, file))
           report(`${feature} requires a browser in a Node dependency graph.`);
-      for (const { source, typeOnly } of importsOf(code, file)) {
+      for (const { source, typeOnly } of importsIn(code, file)) {
         if (typeOnly) continue;
         if (source === null) {
           // Supplied application globs and the bounded installed-module loader own discovery.
@@ -181,6 +202,8 @@ export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolv
       }
     };
     visit(entry, [relative(entry)]);
+    // With no failure, everything it reached was followed to its end.
+    if (keep && !failures.length) for (const file of seen) known.add(file);
     return failures;
   };
   const computedImportProblem = file =>
@@ -194,6 +217,7 @@ export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolv
     edgeProblem,
     problems,
     computedImportProblem,
+    forget: () => sound.clear(),
     entryProblems: (entries = API_ENTRIES) =>
       entries.flatMap(entry =>
         API_POLICY[entry].flatMap(environment => problems(path.join(root, API_FOLDER, `${entry}.ts`), environment)),

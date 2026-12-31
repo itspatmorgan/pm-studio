@@ -132,6 +132,27 @@ test("each of a prototype's artifacts wants a picture, at its first screen, in a
   }
 });
 
+test("Studio's own theme counts for the pages that show it, not for a view with a design system", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-covers-'));
+  try {
+    const theme = path.join(dir, 'studio.css');
+    fs.writeFileSync(theme, ':root { --one: 1 }');
+    fs.writeFileSync(path.join(dir, 'styles.css'), "@import './studio.css';\n.app { color: red }");
+    fs.writeFileSync(path.join(dir, 'main.tsx'), 'export default () => null;');
+    const inputs = [path.join(dir, 'main.tsx'), path.join(dir, 'styles.css')];
+    const view = () => coverKey([], inputs, [], [theme]);
+    const document = () => coverKey([], inputs);
+    const [viewBefore, documentBefore] = [view(), document()];
+    fs.writeFileSync(theme, ':root { --one: 1; --another: 2 }');
+    assert.equal(view(), viewBefore);
+    assert.notEqual(document(), documentBefore);
+    fs.writeFileSync(path.join(dir, 'styles.css'), "@import './studio.css';\n.app { color: blue }");
+    assert.notEqual(view(), viewBefore);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('each view a canvas shows wants one picture for each page size it is shown at, with a small copy', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-covers-'));
   try {

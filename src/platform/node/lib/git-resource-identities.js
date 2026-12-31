@@ -28,6 +28,7 @@ export function gitResourceIdentities(ref, types, { cwd = process.cwd(), staged 
       return { mode: header[0], oid: header[staged ? 1 : 2], file };
     });
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-git-identities-'));
+  const wanted = [];
   try {
     for (const { mode, oid, file } of entries) {
       const parts = file.split('/');
@@ -53,13 +54,38 @@ export function gitResourceIdentities(ref, types, { cwd = process.cwd(), staged 
       const target = path.join(root, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       if (symbolic) fs.symlinkSync('unavailable-source-target', target);
-      else if (mode === '100644' || mode === '100755') fs.writeFileSync(target, git(['cat-file', 'blob', oid]));
+      else if (mode === '100644' || mode === '100755') wanted.push({ oid, target });
       else throw new Error(`${file}: resource declarations must be ordinary Git files.`);
     }
+    const contents = gitBlobs([...new Set(wanted.map(({ oid }) => oid))], cwd);
+    for (const { oid, target } of wanted) fs.writeFileSync(target, contents.get(oid));
     return checkoutResourceIdentities(root, types);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+}
+
+// The contents of many blobs from one Git process: starting one for each file took longer than everything else here.
+// Each answer is "<oid> <type> <size>\n<contents>\n" (git-cat-file, Batch Output).
+function gitBlobs(oids, cwd) {
+  const contents = new Map();
+  if (!oids.length) return contents;
+  const output = execFileSync('git', ['cat-file', '--batch'], {
+    cwd,
+    input: oids.join('\n') + '\n',
+    stdio: ['pipe', 'pipe', 'pipe'],
+    maxBuffer: Infinity,
+  });
+  let at = 0;
+  for (const oid of oids) {
+    const end = output.indexOf('\n', at);
+    const [, type, size] = output.toString('utf8', at, end).split(' ');
+    if (type !== 'blob') throw new Error(`Git has no file contents for ${oid}.`);
+    const start = end + 1;
+    contents.set(oid, output.subarray(start, start + Number(size)));
+    at = start + Number(size) + 1;
+  }
+  return contents;
 }
 
 // The same inventory from a directory's files. Ownership participates in before/after

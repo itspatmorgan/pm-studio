@@ -172,6 +172,7 @@ const runtimePolicy = scopePolicy({
   defaultSystem: DEFAULT_SYSTEM,
   modules: LIBRARY_MODULES,
   prototypeDirs: PROTOTYPE_DIRS,
+  keep: true,
 });
 problems.push(...runtimePolicy.apiEntryProblems());
 const ids = Object.keys(MODULES);

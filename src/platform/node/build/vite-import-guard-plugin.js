@@ -17,11 +17,18 @@ export default function importGuard({
   modules = LIBRARY_MODULES,
   prototypeDirs = PROTOTYPE_DIRS,
 } = {}) {
-  const policy = scopePolicy({ root, systems, defaultSystem, modules, prototypeDirs });
+  const options = { root, systems, defaultSystem, modules, prototypeDirs };
+  let policy = scopePolicy(options);
   return {
     name: 'prototype-import-guard',
     enforce: 'pre',
+    configResolved(config) {
+      // Files hold still while a build reads them, so it follows what they share once. In dev the graph is read again on
+      // each transform: an edit to a transitive helper must not reuse a stale verdict.
+      if (config.command === 'build') policy = scopePolicy({ ...options, keep: true });
+    },
     buildStart() {
+      policy.forget();
       const problems = policy.apiEntryProblems();
       if (problems.length) this.error(problems.join('\n'));
     },
@@ -55,7 +62,6 @@ export default function importGuard({
       if (file.split(/[\\/]/).includes('node_modules')) return null;
       const rel = path.relative(root, file).split(path.sep).join('/');
       const scope = policy.scopeOf(file);
-      // Re-read the graph on transforms: dev edits to a transitive helper must not reuse a stale verdict.
       const apiProblems = isTeamCode(rel) || scope ? policy.apiProblems(file) : [];
       const entry = apiEntryOf(rel);
       if (entry) apiProblems.push(...policy.apiEntryProblems([entry]));
