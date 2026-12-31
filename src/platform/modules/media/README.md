@@ -13,7 +13,7 @@ public/hosted-media/launch.mp4                                 served at /hosted
 
 - **While `pnpm dev` runs**, a file saved there is uploaded and recorded in the folder's `media.json`. Commit `media.json` and the `.gitignore` Media writes beside it, which keeps the files themselves out of Git. Deleting a file drops it from the manifest.
 - **`pnpm dev` and `pnpm build` download** any hosted file that's missing before anything reads it, so a fresh clone, a cloud agent and CI need no step. The dev server opens without a file it can't get, and says so. A build for publishing stops instead.
-- **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it.
+- **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it. It also fails on code in a hosted folder, such as the script that made a picture: code goes in Git, beside the work.
 - **An image added to a canvas** goes to its prototype's `hosted-media/`, at up to 25 MB, instead of `images/` in Git.
 - **Cards' and canvases' pictures** are kept too, so each is taken once for everyone ([Cards' pictures](#cards-pictures)).
 

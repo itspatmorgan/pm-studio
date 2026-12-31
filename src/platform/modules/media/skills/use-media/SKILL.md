@@ -9,6 +9,7 @@ Read the module README ([src/platform/modules/media/README.md](../../README.md))
 
 1. Put any file too large for Git (over `assetLimitKB`), or likely to change often, such as video, recordings or exports, in a folder named `hosted-media/` beside the work that uses it. Reference it by its usual relative path.
 2. Without a running dev server (cloud jobs, scripts), run `pnpm media push` after adding or changing hosted files. The dev server does this on its own.
+   Never put code there, such as the script that made a picture or cut a sound: keep it in Git, in a `_` folder of the prototype, such as `_making/`. `pnpm check` fails on it.
    Put what a file was made from, such as footage, in `hosted-media/sources/`: it's kept for everyone and downloaded only with `pnpm media pull <path>`.
 3. Commit the folder's `media.json` and `.gitignore`. Never force-add a hosted file to Git.
 4. Check with `pnpm media`: every file should read `uploaded`, `on request` for one in `sources/` that nobody has needed here, or `only here` or `elsewhere` for one only an earlier version uses. Never delete an `only here` file: it's the only copy. Run `pnpm media drafts --apply` only once the person has seen its list and said yes. If a push or pull is refused, `pnpm media setup --check` says what's wrong.

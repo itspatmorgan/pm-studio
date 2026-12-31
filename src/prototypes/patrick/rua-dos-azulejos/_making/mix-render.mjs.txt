@@ -1,0 +1,28 @@
+// node mix-render.mjs <mix.json> <outdir> [takes,comma] : renders each take: whole scene, and each strip alone, as 32-bit float
+import { createRequire } from 'node:module'; import fs from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const [mixFile,out,takes='day,golden,dusk,night,touch']=process.argv.slice(2); fs.mkdirSync(out,{recursive:true});
+const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+const p=await b.newPage(); p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:5173/prototypes/fjyyzgfcb0h6dd6e/artifacts/c27fcchhr1jqxt8t');
+await p.frameLocator('iframe').first().locator('canvas').first().waitFor({timeout:60000});
+const f=p.frames().find(x=>x!==p.mainFrame()); const mix=JSON.parse(fs.readFileSync(mixFile));
+for(const id of takes.split(',')) for (const solo of ['', ...(id==='touch'?[]:['street','passing','guitar','reverb'])]) {
+  const r=await f.evaluate(async({id,mix,solo})=>{
+    const base='/prototypes/patrick/rua-dos-azulejos/_lib/'; const find=n=>performance.getEntriesByType('resource').map(e=>e.name).filter(x=>x.includes('/_lib/'+n)).at(-1);
+    const M=await import(find('soundMix.ts')),T=await import(find('soundTake.ts'));
+    const take=T.TAKES.find(t=>t.id===id); const dec=new OfflineAudioContext(2,1,44100); const c=window.__c??={}; window.__p??={};
+    const parts=window.__p[id]??=await T.prepare(take,u=>c[u]??=fetch(u).then(r=>r.arrayBuffer()).then(a=>dec.decodeAudioData(a)));
+    const ctx=new OfflineAudioContext(2,take.seconds*44100,44100); const air=new BiquadFilterNode(ctx,{type:'lowpass',frequency:M.OPEN_AIR,Q:.3}); air.connect(ctx.destination);
+    const desk=M.mixer(ctx,air,ctx.destination);
+    for(const s of M.STRIPS) desk[s].shape(mix[id],0, !solo||['all',...(solo==='reverb'?['reverb']:[])].includes(s)?{dry:true,wet:true}: solo==='reverb'?{dry:false,wet:true}:s==='reverb'?{dry:false,wet:true}:{dry:s===solo,wet:false});
+    for(const {clip,buffer} of parts){const src=new AudioBufferSourceNode(ctx,{buffer}); const sp=new ChannelSplitterNode(ctx,{numberOfOutputs:4}); src.connect(sp);
+      const to=clip.track==='street'?desk.street:M.soundInto(ctx,clip.id,desk[clip.track]).shape(mix[id]);
+      [to.dry,to.wet].forEach((o,i)=>{const m=new ChannelMergerNode(ctx,{numberOfInputs:2}); sp.connect(m,i*2,0); sp.connect(m,i*2+1,1); m.connect(o);}); src.start(clip.at);}
+    const red=Object.entries(desk).map(([k,v])=>[k,v.squeeze?.reduction]);
+    const a=await ctx.startRendering(); const L=a.getChannelData(0),R=a.getChannelData(1); const x=new Float32Array(L.length*2); for(let i=0;i<L.length;i++){x[2*i]=L[i];x[2*i+1]=R[i];}
+    const u=new Uint8Array(x.buffer); let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768)); return {s:btoa(s),clips:take.clips.map(({track,id,label,at,seconds})=>({track,id,label,at,seconds}))};
+  },{id,mix,solo});
+  fs.writeFileSync(`${out}/${id}${solo?'-'+solo:''}.f32`,Buffer.from(r.s,'base64')); fs.writeFileSync(`${out}/${id}.json`,JSON.stringify(r.clips));
+}
+await b.close();
