@@ -154,3 +154,9 @@ export function skillLink(manifest: Manifest | null | undefined, { id, system }:
   const skill = skills?.artifacts.find(a => a.path === `${id}/SKILL.md`);
   return skills && skill && artifactLink(skills, skill);
 }
+
+/** Where a prototype's saved files are: its Media page, opened to one visual's when it's named. */
+export const mediaLink = (prototype: Pick<VisualPrototype, 'studioId'>, visual?: Pick<Visual, 'folder'>) => ({
+  to: `/prototypes/${prototype.studioId}/media`,
+  search: visual ? { from: visual.folder } : {},
+});

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
+import build from './build.ts';
 import { clamp, follow, plan, whole } from './camera.ts';
 import { dueAt, videoOf, inDark, inStep, onCanvas, stillsFrom, takesOf, unreached } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
@@ -13,6 +14,7 @@ import { FRAMES, STEP } from './node/clock.ts';
 import { editsIn, editsOf, notesFor, visualOf } from './node/edits.ts';
 import { othersOf } from './node/full.ts';
 import { sizesOf } from './node/sizes.ts';
+import { newVideo } from './video.ts';
 import { versionSource } from './node/version.ts';
 import { videoNamed, videoOfFolder, ROOT } from './node/workspace.ts';
 
@@ -269,4 +271,30 @@ test('a new full version replaces only its own video’s earlier ones', () => {
   assert.deepEqual(othersOf(files, 'hero-v03'), ['hero-v01.mp4', 'hero-v02.mp4', 'hero-v02-dark.mp4']);
   // One kept under a name of its own replaces nothing.
   assert.deepEqual(othersOf(files, 'hero'), []);
+});
+
+test('a prototype’s Media page knows each file a video was made into, and the footage it’s cut from', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'film-made-'));
+  const prototype = 'src/prototypes/ana/launch';
+  const dir = path.join(root, prototype);
+  fs.mkdirSync(path.join(dir, 'videos'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'hosted-media'));
+  const file = JSON.parse(newVideo('hero', '_film/hero/wide'));
+  file.metadata.studio.id = 'v'.repeat(16);
+  file.metadata.studio.versions = [{ name: 'v01' }, { name: 'v02' }];
+  fs.writeFileSync(path.join(dir, 'videos/hero.otio'), JSON.stringify(file));
+  const names = ['videos/hero.mp4', 'videos/hero.jpg', 'sources/videos/hero-v01.mp4', 'sources/videos/hero-v02.mp4', 'sources/films/hero/one.mp4', 'photo.jpg'];
+  fs.writeFileSync(path.join(dir, 'hosted-media/media.json'), JSON.stringify({ files: Object.fromEntries(names.map(name => [name, {}])) }));
+  const made = build.madeFrom!({ root, prototype });
+  assert.deepEqual(
+    made.map(({ file, name, version, earlier, from }) => [file.replace(`${prototype}/hosted-media/`, ''), name, version, Boolean(earlier), from.name]),
+    [
+      ['videos/hero.mp4', 'Web copy', 'v02', false, 'Hero'],
+      ['videos/hero.jpg', 'Still', 'v02', false, 'Hero'],
+      ['sources/videos/hero-v01.mp4', 'Full version', 'v01', true, 'Hero'],
+      ['sources/videos/hero-v02.mp4', 'Full version', 'v02', false, 'Hero'],
+      ['sources/films/hero/one.mp4', 'Footage, one.mp4', undefined, false, 'Hero'],
+    ],
+  );
+  assert.ok(made.every(each => each.needed));
 });

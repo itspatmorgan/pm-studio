@@ -59,6 +59,17 @@ Cards, canvases and shared links show pictures of pages ([Covers](../prototypes/
 
 A picture is named by the key of what it was drawn from, so nothing about it is in Git, and an edit simply asks for another name. One that can't be fetched or kept never stops anything: the card draws its page live, or the picture is taken again.
 
+## The Media page
+
+In a running studio, a prototype's navigation has **Media** under Overview ([MediaPage.tsx](MediaPage.tsx)): the static files it keeps outside Git, to see what takes the room and to manage it. A prototype's artifacts are live and mostly code, so they aren't there, only what was cut from them or is stored to use in them:
+
+- **Cut from artifacts** has a row for each artifact that files were made from, such as a video with its web copy and still, or the pictures saved of a visual. A module says which files those are with `madeFrom` in its `build.ts` ([Modules](../../context/modules.md)), and takes them out of its own records in `unmade`.
+- **Stored to use** has the rest, by the folder in `hosted-media/`, or by name when one thing is in several files, such as `clip.mp4`, `clip-dark.mp4` and `clip.jpg`.
+
+The largest come first, and a row opens to its files. **Used in** comes from reading `src/` for what names a file, loads its folder or matches it with a pattern, followed up to something a person knows by name ([node/where.ts](node/where.ts)). It runs nothing, so it can call a file used when only its folder is loaded. A document that only mentions a folder doesn't count. What's outside the studio isn't seen.
+
+Filters narrow it to a kind of file, or to what may need seeing to: **Not used**, **Earlier versions**, **Changed since** and **Not in the cloud**. Download gets a file from the cloud first when it isn't here. Delete is for whoever can change the prototype. It says what would go without the file, then deletes it here and from its manifest; the stored copy follows the usual rules ([Deleting](#deleting)). `?from=<an artifact's path in the prototype>` opens that artifact's row.
+
 ## Marks beside files
 
 On a prototype's Overview and wherever another module shows a file, a hosted file says where it stands: in the cloud, not there yet, changed since, or not on this computer. The platform asks for this with `useFileStatus` ([app.tsx](app.tsx)), so a module that saves files needs to know nothing about Media, and shows no marks without it.

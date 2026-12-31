@@ -6,6 +6,7 @@
 import { validHostSurface, type HostSurfaceSpec } from '../fileTypes.ts';
 import { MODULE_ROOTS, TEAM_MODULES_ROOT } from '../roots.ts';
 import type { ModuleCoverRequest } from '../cover.ts';
+import type { RouteContent } from './routes.ts';
 
 // This copy's API version. A module's `requires` declares the oldest platform it works with.
 // Current declarations and #studio/* entries are authoritative; see context/modules.md.
@@ -73,6 +74,9 @@ export type ModuleSpec = {
   // `data` names the files beside a prototype's meta.json that the build reads, so an edit to one rebuilds the manifest as
   // an edit to meta.json does. Each is JSON, and a duplicate's names its own artifacts where the original's named them by ID.
   folderArtifact?: { data: readonly string[] };
+  // It adds a page to prototypes (ModuleApp.prototypePages) that isn't about artifacts of its own, so its routes may be asked
+  // about a prototype, as those of a module with a folder artifact may.
+  prototypePages?: true;
   // Prototypes may import the module's lib/index.ts as `@module/<id>`, the one way a prototype can reach into a
   // module when lib is true (the import guard allows exactly that). Removing an imported module is refused.
   lib: boolean;
@@ -256,8 +260,34 @@ export type ModuleBuild<Data = unknown> = {
    *  the videos of a visual's older versions, by absolute path: worked out from what Git holds, whether or not they're here.
    *  The module that keeps files leaves these on the computer that made them, so what uses one shows something in its place. */
   drafts?(context: { root: string }): string[];
+  /** What this module knows of a prototype's files kept outside Git (`keeps`): the ones it made from an artifact, such as a
+   *  picture saved of a visual or a video's finished cut. `prototype` is its folder in the repository. The module that keeps
+   *  files shows these by the artifact they're from. */
+  madeFrom?(context: { root: string; prototype: string }): MadeFile[];
+  /** Told which of those a person deleted, so what the module records of them goes too. */
+  unmade?(context: { files: RouteContent; removed: readonly string[] }): void;
   /** Keeps cards' pictures for everyone, somewhere besides Git (src/platform/node/lib/cover-pictures.ts), such as a bucket. */
   pictures?: PictureStore;
+};
+
+/** A file kept outside Git that a module made from an artifact (ModuleBuild.madeFrom). */
+export type MadeFile = {
+  /** Its repository path. */
+  file: string;
+  /** The artifact it's from: its path in the prototype, which files from the same one share, and its name. */
+  from: { path: string; name: string };
+  /** The permanent ID of the exact file it was made from, for a link, when there is one. */
+  opens?: string;
+  /** Which version it's of, such as v03. */
+  version?: string;
+  /** What it is among the files from its artifact, such as "JPEG, 1200×630". */
+  name: string;
+  /** A newer version has come since the one it's of. */
+  earlier?: true;
+  /** What it was made from has changed since. */
+  changed?: true;
+  /** Why it matters though no file names it, in a sentence said before it's deleted. */
+  needed?: string;
 };
 
 type Pictures = {
@@ -310,6 +340,8 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
     !(['prototyping', 'systems', 'team'].includes(m.settings?.group) && Number.isFinite(m.settings?.order))
   )
     problems.push(`${where}: settings must be { group: 'prototyping' | 'systems' | 'team', order: <number> }.`);
+  if (m.prototypePages !== undefined && m.prototypePages !== true)
+    problems.push(`${where}: prototypePages is true, or left out.`);
   if (typeof m.optional !== 'boolean') problems.push(`${where}: declare optional as true or false.`);
   if (m.preferences !== undefined) {
     const p = m.preferences;
@@ -369,7 +401,7 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
       )
     )
       problems.push(
-        `${where}: worksWith names other modules by ID, each with one sentence on what it adds while that module is on, like { media: 'Save to cloud.' }.`,
+        `${where}: worksWith names other modules by ID, each with one sentence on what it adds while that module is on, like { media: 'Save to Media.' }.`,
       );
   }
   if (m.folderArtifact !== undefined) {

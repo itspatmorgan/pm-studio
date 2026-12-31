@@ -43,7 +43,7 @@ import {
 } from '#studio/ui';
 import { Button, toast } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { data, putToUsePrompt, skillLink, versionHref, versionName, visualName } from './shared.tsx';
+import { data, mediaLink, putToUsePrompt, skillLink, versionHref, versionName, visualName } from './shared.tsx';
 import { AdjustmentList, useAdjusting } from './VisualAdjustments.tsx';
 import { Fitted } from './Fitted.tsx';
 import { VersionsPanel } from './VersionsPanel.tsx';
@@ -52,7 +52,6 @@ import type { Playback } from './lib/playback.ts';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
-import { exportsLink } from './SavedExports.tsx';
 import { prototypeDir } from './places.ts';
 import { typesFor, type Visual, type VisualPrototype, type VisualType, type VisualVersion } from './visuals.ts';
 
@@ -177,11 +176,11 @@ function InUse({
   );
 }
 
-/** Saves the version on the stage to the cloud, and says where it stands there: not saved (a plain cloud), saved and up
+/** Saves the version on the stage to Media, and says where it stands there: not saved (a plain cloud), saved and up
  * to date (a cloud with a tick), or changed since it was saved (a dot: its drawing differs from the saved images', as
  * when it was edited in place rather than as a new version, and saving again brings them up to date). The same
- * fingerprint marks the file "changed since" on the Exports page, so the two always agree. */
-function SaveToCloud({
+ * fingerprint marks the file "changed since" on the Media page, so the two always agree. */
+function SaveToMedia({
   prototype,
   version,
   onSave,
@@ -198,10 +197,10 @@ function SaveToCloud({
     .at(-1);
   const name = versionName(version);
   const label = !saved.length
-    ? `Save ${name} to cloud`
+    ? `Save ${name} to Media`
     : changed
       ? `${name} changed since it was saved · Save again`
-      : `Saved to cloud · ${new Date(last!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+      : `Saved to Media · ${new Date(last!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
   return (
     <StageTip label={label}>
       <Button variant='ghost' size='icon-sm' aria-label={label} className='relative' onClick={onSave}>
@@ -338,7 +337,7 @@ function VisualDetail({
       prototype,
       versions: [version.studioId],
       label: `${visualName(visual)} ${versionName(version)}`,
-      onView: () => void navigate(exportsLink(prototype, visual) as never),
+      onView: () => void navigate(mediaLink(prototype, visual) as never),
     });
   const canvases = canvasesOf(proto);
   const addTo = (version: VisualVersion, canvas?: Artifact) =>
@@ -370,7 +369,7 @@ function VisualDetail({
       canExport() &&
         canSave() &&
         editable && {
-          label: 'Save to cloud',
+          label: 'Save to Media',
           icon: CloudUploadIcon,
           onSelect: () => exportVersion(version, 'save'),
         },
@@ -513,7 +512,7 @@ function VisualDetail({
               </StageTip>
             )}
             {canExport() && canSave() && editable && (
-              <SaveToCloud prototype={prototype} version={showing} onSave={() => exportVersion(showing, 'save')} />
+              <SaveToMedia prototype={prototype} version={showing} onSave={() => exportVersion(showing, 'save')} />
             )}
             {editable && <AdjustmentsRoom place={adjustments} />}
           </StageHeader>

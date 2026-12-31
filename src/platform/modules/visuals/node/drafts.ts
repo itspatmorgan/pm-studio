@@ -11,7 +11,7 @@ const PICTURE = /\.(?:jpe?g|png|webp)$/i;
 const IMPORTED = /from\s+['"]([^'"?]+)/g;
 const TEXT = /\.(?:[cm]?[jt]sx?|json|md|mdx|css|html|canvas)$/;
 
-type Version = { file: string; source: string; current: boolean; live: boolean };
+export type Version = { file: string; source: string; current: boolean; live: boolean };
 
 /** The videos a version plays that have their still beside them, by the same name, which it shows in a video's place. */
 export function videosIn(file: string, source: string): string[] {
@@ -63,7 +63,7 @@ export function draftsIn(root: string): string[] {
 }
 
 // Every folder of versions in a prototype, oldest first.
-function* visualsIn(dir: string): Generator<Version[]> {
+export function* visualsIn(dir: string): Generator<Version[]> {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   const versions = entries
     .filter(entry => entry.isFile() && VERSION.test(entry.name))

@@ -10,6 +10,7 @@ import { readAdjust } from './node/adjust.ts';
 import { draftsIn, videosIn } from './node/drafts.ts';
 import { drawingHash } from './node/drawing.ts';
 import { madeFiles, makerOf } from './node/made.ts';
+import { forgetSaved, savedIn } from './node/saved.ts';
 import { prototypeDir } from './places.ts';
 import { prototypeIds, prototypePath } from './node/prototypes.ts';
 import { fileOfVersion, sizeAndType, standingOf } from './words.ts';
@@ -38,6 +39,8 @@ const declaresVisual = (dir: string, files: string[]) =>
 // of drawing wrongly.
 export default {
   drafts: ({ root }) => draftsIn(root),
+  madeFrom: ({ root, prototype }) => savedIn(root, prototype),
+  unmade: ({ files, removed }) => forgetSaved(files, removed),
   manifest({ root, out, includes }) {
     let errors = 0;
     const fail = (where: string, message: string) => {

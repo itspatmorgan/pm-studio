@@ -3,17 +3,16 @@
 // Overview and permissions are the platform's.
 import { useNavigate } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CloudIcon, CloudUploadIcon, Download01Icon, Image02Icon } from '@hugeicons/core-free-icons';
+import { CloudUploadIcon, Download01Icon, Image02Icon } from '@hugeicons/core-free-icons';
 import { canChangePrototype, useManifest, useMe, type Prototype } from '#studio/data';
 import type { PlacedFolderArtifact } from '#studio/module';
-import type { FolderArtifactProps, ModuleApp, PrototypePage } from '#studio/ui';
+import type { FolderArtifactProps, ModuleApp } from '#studio/ui';
 import { Button } from '#studio/components';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { NewVisualDialog } from './NewVisualDialog.tsx';
 import { SavedMark, VisualMenu } from './VisualMenu.tsx';
-import { EXPORTS_PAGE, exportsLink, SavedExports } from './SavedExports.tsx';
-import { Cover, data, visualName, visualsOf } from './shared.tsx';
+import { Cover, data, mediaLink, visualName, visualsOf } from './shared.tsx';
 import { VisualPage } from './VisualPage.tsx';
 
 // What the module's index has of a prototype (VisualPrototype), and its visuals by their folders.
@@ -68,7 +67,7 @@ function ExportSelected({ proto, folders }: { proto: Prototype; folders: readonl
       prototype,
       versions: chosen.map(visual => visual.current.studioId),
       label: chosen.length === 1 ? visualName(chosen[0]!) : `${chosen.length} visuals`,
-      onView: () => void navigate(exportsLink(prototype) as never),
+      onView: () => void navigate(mediaLink(prototype) as never),
     });
   return (
     <>
@@ -79,7 +78,7 @@ function ExportSelected({ proto, folders }: { proto: Prototype; folders: readonl
       {canSave() && canChangePrototype(proto, me) && (
         <Button size='sm' onClick={() => choose('save')}>
           <HugeiconsIcon icon={CloudUploadIcon} data-icon='inline-start' />
-          Save to cloud
+          Save to Media
         </Button>
       )}
       <ExportDialog from={from} />
@@ -95,20 +94,4 @@ export const visualArtifact: NonNullable<ModuleApp['folderArtifact']> = {
   Menu: VisualCardMenu,
   Mark: VisualMark,
   Selection: canExport() ? ExportSelected : undefined,
-};
-
-// Exports: the files saved to the cloud from a prototype's visuals (SavedExports.tsx), in a running studio, once it has
-// visuals to export.
-export const exportsPage: PrototypePage = {
-  id: EXPORTS_PAGE,
-  label: 'Exports',
-  icon: CloudIcon,
-  shown: ({ proto, manifest }) => {
-    const prototype = data(manifest)?.prototypes.find(p => p.studioId === proto.studioId);
-    return import.meta.env.DEV && Boolean(prototype && (prototype.saved.length > 0 || canSave()));
-  },
-  Page: ({ proto }) => {
-    const { prototype, visuals } = usePrototype(proto);
-    return prototype ? <SavedExports prototype={prototype} visuals={visuals} proto={proto} /> : null;
-  },
 };

@@ -22,6 +22,17 @@ What a file was made from, such as the recordings behind a video, can go in a fo
 
 Delete the file to take it out of the project. Its stored copy goes later, once no recent version of your work uses it. If something was shared by mistake and has to go now, ask your agent to purge it.
 
+## See what a prototype keeps
+
+In your running studio, a prototype has a **Media** page under Overview. Your artifacts are live work, mostly code. Media is the static files around them:
+
+- **Cut from artifacts**: the videos and pictures you finished and saved, one row for each video or visual.
+- **Stored to use**: photos, sounds and clips you keep to put into other work.
+
+The largest come first. Each row says where it's used, with a link, and opens to its files. **Not used** shows what nothing in the studio needs, which is the place to start when you want to clear some room.
+
+Select files to download or delete them. If something still uses one, Studio says what before it goes. Your agent can bring a deleted file back for about a week after you commit the change.
+
 ## Who can see the files?
 
 The people who can open your repository on GitHub, with nothing new to sign in to. A file that a published prototype uses is as public as the site. If your site needs a sign-in, a video in it can still be played by someone who has the video's own address.

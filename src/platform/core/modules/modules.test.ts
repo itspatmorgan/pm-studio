@@ -243,7 +243,7 @@ test('module dependency optimization uses enabled compatible declarations and va
 });
 
 test('worksWith names other modules, each with what it adds', () => {
-  assert.deepEqual(moduleProblems({ ...examples, worksWith: { media: 'Save to cloud.' } }, 'examples'), []);
+  assert.deepEqual(moduleProblems({ ...examples, worksWith: { media: 'Save to Media.' } }, 'examples'), []);
   for (const worksWith of [{}, { media: ' ' }, { Media: 'Save.' }, { examples: 'Itself.' }, ['media']])
     assert.match(
       moduleProblems({ ...examples, worksWith } as unknown as ModuleSpec, 'examples')[0],

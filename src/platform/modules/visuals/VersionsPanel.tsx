@@ -454,12 +454,12 @@ function Peek({ visual, version, proto }: { visual: Visual; version: VisualVersi
   return <Fitted visual={visual} version={version} proto={proto} box={box} still className='rounded-sm ring-0' />;
 }
 
-// A version saved to the cloud: a cloud, or an alert once it has been redrawn since.
+// A version saved to Media: a cloud, or an alert once it has been redrawn since.
 function SavedGlyph({ prototype, version }: { prototype: VisualPrototype; version: VisualVersion }) {
   const saved = prototype.saved.filter(entry => entry.version === version.studioId);
   if (!saved.length) return null;
   const changed = saved.some(entry => entry.changed);
-  const label = changed ? 'Changed since it was saved to the cloud' : 'Saved to the cloud';
+  const label = changed ? 'Changed since it was saved to Media' : 'Saved to Media';
   return (
     <StageTip label={label}>
       <span

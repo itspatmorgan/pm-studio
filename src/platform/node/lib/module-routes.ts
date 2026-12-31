@@ -6,7 +6,7 @@
 // The authority is the one CI checks (check-scope.js): a file at the top of a section that the module owns
 // (section.owns) is the Admins'; a file inside an item is its maintainers', as its meta.json says before the change;
 // and a contributor may start a new item by writing its meta.json with themself as a maintainer. A prototype, which a
-// module with a folder artifact (ModuleSpec.folderArtifact) may be asked about, is its owner's and the Admins'.
+// module with a folder artifact or a page on prototypes (ModuleSpec) may be asked about, is its owner's and the Admins'.
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -32,7 +32,7 @@ export type RouteCall = {
   body: unknown;
   /** The module's section, for a module with a section folder. */
   section?: RouteSection | null;
-  /** Whether the module's routes may be about prototypes: it has a folder artifact (ModuleSpec.folderArtifact). */
+  /** Whether the module's routes may be about prototypes: it has a folder artifact or adds a page to them (ModuleSpec). */
   prototypes?: boolean;
   /** The modules that are on, by ID. The studio's settings by default; a test names them to run a route with another
    *  module on or off. */

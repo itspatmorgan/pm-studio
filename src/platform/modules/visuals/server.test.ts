@@ -230,8 +230,8 @@ test('saving to the cloud needs Media: without it, save refuses before drawing a
   assert.deepEqual(fs.readdirSync(dir), ['meta.json']);
 });
 
-test('only a prototype’s owner saves exports to it or removes them', async () => {
-  const { dir, read, call } = studio();
+test('only a prototype’s owner saves files to it, and Media lists what was saved', async () => {
+  const { root, dir, call } = studio();
   const request = {
     versions: ['v'.repeat(16)],
     type: 'png',
@@ -265,26 +265,26 @@ test('only a prototype’s owner saves exports to it or removes them', async () 
       exports: [entry('hero-v01-800x450.png', 1), entry('hero-v01-800x450@2x.png', 2)],
     }),
   );
-  // Any contributor downloads saved files, as one zip of them as saved; a name outside the folder, or a file this
-  // computer doesn't have, is refused.
-  const zipped = await call(KAI, 'download-saved', { files: ['hero-v01-800x450.png', 'hero-v01-800x450@2x.png'] });
-  assert.equal(zipped.status, 200);
-  assert.equal((zipped.body as { count: number }).count, 2);
-  assert.equal(Buffer.from((zipped.body as { data: string }).data, 'base64').readUInt32LE(0), 0x04034b50);
-  assert.equal((await call(KAI, 'download-saved', { files: ['../exports.json'] })).status, 400);
-  assert.equal((await call(KAI, 'download-saved', { files: ['gone-v01-800x450.png'] })).status, 404);
-  const remove = { files: ['hero-v01-800x450.png'] };
-  assert.equal((await call(KAI, 'remove-saved', remove)).status, 403);
-  assert.equal((await call(SAM, 'remove-saved', { ...remove, files: ['../meta.json'] })).status, 400);
-  assert.equal((await call(SAM, 'remove-saved', remove)).status, 200);
-  assert.deepEqual(fs.readdirSync(saved), ['hero-v01-800x450@2x.png']);
+  // What was saved is listed by the visual it's from, and goes from the record once Media says a person deleted it.
+  const listed = build.madeFrom!({ root, prototype: 'src/prototypes/sam/launch' });
   assert.deepEqual(
-    JSON.parse(read('exports.json')).exports.map((e: { file: string }) => e.file),
+    listed.map(file => file.name),
+    ['PNG 800×450', 'PNG 1600×900'],
+  );
+  const written: object[] = [];
+  const files = {
+    read: () => 'there',
+    updateJson: (_: string, change: (now: object) => object) =>
+      void written.push(change(JSON.parse(fs.readFileSync(path.join(dir, 'exports.json'), 'utf8')))),
+  };
+  build.unmade!({
+    files: files as never,
+    removed: ['hosted-media/exports/hero-v01-800x450.png', 'hosted-media/clip.mp4'],
+  });
+  assert.deepEqual(
+    (written[0] as { exports: { file: string }[] }).exports.map(entry => entry.file),
     ['hero-v01-800x450@2x.png'],
   );
-  // Removing the last one takes the empty folder with it, which the navigation would otherwise show.
-  await call(SAM, 'remove-saved', { files: ['hero-v01-800x450@2x.png'] });
-  assert.equal(fs.existsSync(saved), false);
 });
 
 test('adjustments can go in a new version, and the one they were made on stays as it was', async () => {

@@ -53,13 +53,13 @@ A globe then marks the version that's live, and the visual's page says where. It
 On a prototype's Overview, select the visuals you want with the checkbox on a card, or ⌘A for all. Then choose:
 
 - **Download**, for one file or a zip of several. Nothing is kept in the studio.
-- **Save to cloud**, to keep the files with the prototype for everyone with access to the repository. This needs [Media](/documentation/manual/media).
+- **Save to Media**, to keep the files with the prototype for everyone with access to the repository. This needs [Media](/documentation/manual/media).
 
 A visual's menu, a version's menu and the buttons on a visual's page offer the same.
 
 Choose the file type, sizes and themes, and the dialog lists every file before anything is drawn. **WebP** is the smallest, **JPEG** opens anywhere, and **PNG** is lossless but larger. **2×** has twice the pixels, for sharp screens. Files are compressed for the web, with no metadata kept.
 
-Saved files are on the prototype's **Exports** page, under Overview, to download or remove. One whose version has been redrawn since says **Changed since**. Open its version from the file's menu and save it again to bring it up to date.
+Saved files are on the prototype's [Media](/documentation/manual/media) page, under Overview, to download or delete. One whose version has been redrawn since says **Changed since**. Open what it's from in its menu and save it again to bring it up to date.
 
 Exporting works in the studio on your computer, not on the published site. It draws with Chrome. If you don't have it, run `pnpm studio covers --browser` to get a small browser.
 

@@ -50,7 +50,7 @@ A visual can be drawn at `video-screen` (1920 by 1200), for a video of a screen 
 
 A module can say which files it makes of a version, such as a recording's video, and Export offers those in place of a picture. Documented in `src/platform/context/modules.md` (Exports of its own).
 
-- `ModuleExports` and its types in `src/platform/core/modules/index.ts` and `src/platform/api/module.ts`; `src/platform/node/lib/module-exports.js`; and in `src/platform/modules/visuals/`: `node/made.ts`, `node/export.ts`, `exportPlan.ts`, `exporting.ts`, `ExportDialog.tsx`, `saved.ts`, `SavedExports.tsx`, `server.ts`, `build.ts`, `visuals.ts` and the README. The Exports page also lists what was saved of a file that isn't a visual, with a link to it (`madeFiles` in `node/made.ts`).
+- `ModuleExports` and its types in `src/platform/core/modules/index.ts` and `src/platform/api/module.ts`; `src/platform/node/lib/module-exports.js`; and in `src/platform/modules/visuals/`: `node/made.ts`, `node/export.ts`, `exportPlan.ts`, `exporting.ts`, `ExportDialog.tsx`, `saved.ts`, `server.ts`, `build.ts`, `visuals.ts` and the README. What was saved of a file that isn't a visual is listed too, with a link to it (`madeFiles` in `node/made.ts`).
 - To settle first: Videos is its only user so far. Propose it with a second one, or with Videos.
 
 ## 6. Earlier work stays on its own computer
@@ -108,6 +108,14 @@ A visual's version can leave parts of its drawing open to setting by hand, in a 
 - **The panel**: `src/platform/app/artifacts/Adjustments.tsx` and `StagePanel`'s `pinned` (`Stage.tsx`), on `#studio/ui`, with Reset, Save and Save as the next version (`saving`) for any page to fill in, which takes the place of `StagePanelButton` and `StagePanelRoom` there.
 - **DialKit's panel** (`src/platform/modules/dialkit/`): `lib/panel.tsx` and the README, for the same close and reset buttons in both.
 - **Visuals** (`src/platform/modules/visuals/`): `lib/adjust.ts`, `node/adjust.ts` and its test, `VisualAdjustments.tsx`, `VisualPage.tsx`, `Playback.tsx`, `lib/visual.ts`, `lib/index.ts`, `visuals.ts`, `build.ts`, `server.ts`, the README, the `use-visuals` skill, and the Manual's `visuals.md`.
+
+## 13. The Media page
+
+Each prototype has a page of the static files it keeps outside Git: what each was cut from or is stored for, what uses it, and what nothing does, to download or delete. It replaces Visuals' Exports page, and Save to cloud is now Save to Media. Documented in `src/platform/modules/media/README.md` (The Media page).
+
+- **The declarations**: `prototypePages`, `madeFrom` and `unmade` in `src/platform/core/modules/index.ts`, `MadeFile` in `src/platform/api/module.ts`, `src/platform/context/modules.md`, and `prototypePages` in `src/platform/node/build/vite-files-plugin.js` and `src/platform/node/lib/module-routes.ts`.
+- **Media** (`src/platform/modules/media/`): `MediaPage.tsx`, `groups.ts`, `status.ts`, `node/files.ts`, `node/where.ts` and their tests, `node/media.ts` (`drop` clears empty folders), `server.ts`, `app.tsx`, `module.ts`, the README, the `use-media` skill, and the Manual's `media.md`.
+- **Visuals** (`src/platform/modules/visuals/`): `node/saved.ts`, `node/drafts.ts`, `build.ts`, `artifact.tsx`, `app.tsx`, `server.ts`, `exporting.ts`, `shared.tsx`, the menus and dialog that say Save to Media, the README, and the Manual's `visuals.md`. `SavedExports.tsx` goes.
 
 ## Stays here
 
