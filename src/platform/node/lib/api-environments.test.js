@@ -228,6 +228,21 @@ test('Vite uses the same policy for direct edges, build startup and edited trans
   assert.throws(() => guard.buildStart.call(context), /window requires a browser/);
 });
 
+test('a kept policy follows a shared graph once, still reports it for every entry, and starts over when told to', t => {
+  const { root, write, options } = fixture(t);
+  const kept = scopePolicy({ ...options, root, keep: true });
+  write('src/modules/probe/helper.ts', "export { value } from '#studio/files';");
+  const first = write('src/modules/probe/server.ts', "import './helper';");
+  const second = write('src/modules/probe/check.ts', "import './helper';");
+  assert.deepEqual([...kept.apiProblems(first), ...kept.apiProblems(second)], []);
+  write('src/modules/probe/helper.ts', "export { value } from '#studio/ui';");
+  assert.deepEqual(kept.apiProblems(second), []);
+  kept.forget();
+  // A graph with a problem is never kept, so each entry that reaches it says so.
+  for (const entry of [first, second, first])
+    assert.match(kept.apiProblems(entry).join('\n'), /cannot execute in node/);
+});
+
 test('public UI building blocks do not eagerly import the shell or application registry', () => {
   const root = path.resolve(import.meta.dirname, '../../../..'),
     resolve = dependencyResolver(root),

@@ -4,6 +4,9 @@
 // - Each is named by a key, a fingerprint of what it's drawn from: its file and everything that imports (drawn-from.ts),
 //   its system's theme, the app's styles, the page's address and size, and the recipe. Any change there makes a new key,
 //   and the card draws the page live until a picture for it is taken. `pnpm studio covers --all` takes every picture again.
+// - A view that has a design system is drawn with none of Studio's look: the platform keeps Studio's tokens and utilities
+//   out of it (scopeUtilities, tailwind-theme.js). So Studio's own theme counts only for a page that shows it: a
+//   document, a canvas, or a view with no system.
 // - Shared links' pictures (src/platform/core/share.ts) are asked for and kept the same way.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -28,11 +31,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const STYLES = path.join(ROOT, 'src', 'platform', 'app', 'styles.css');
 /** A cover's key: the recipe, what it draws (`parts`), and what it's drawn from (drawn-from.ts). Paths are taken relative to
  * the studio, so the same files give the same key on every machine. */
-export const coverKey = (parts: unknown[], inputs: string[], importsOf: string[] = []): string =>
+export const coverKey = (
+  parts: unknown[],
+  inputs: string[],
+  importsOf: string[] = [],
+  without: string[] = [],
+): string =>
   crypto
     .createHash('sha256')
     .update(JSON.stringify([COVER_RECIPE, ...parts]))
-    .update(drawnFrom(inputs, importsOf).join('\n'))
+    .update(drawnFrom(inputs, importsOf, without).join('\n'))
     .digest('hex');
 
 type PrototypeEntry = {
@@ -87,9 +95,9 @@ export function pictureRequests(entry: PrototypeEntry, dir: string, aspect = 16 
     const request = itemCoverRequest(
       entry,
       { path: file, studioId },
-      { ...(spec.language === 'markdown' ? sized(READING) : size), inputs },
+      { ...(spec.language === 'markdown' ? sized(READING) : size), inputs, page: true },
     );
-    return request ? { ...request, page: true as const } : [];
+    return request ?? [];
   });
 }
 
@@ -149,12 +157,13 @@ type PicturedFile = { path: string; studioId: string };
 type Drawing = Pick<
   ModuleCoverRequest,
   'width' | 'height' | 'still' | 'atRest' | 'parts' | 'inputs' | 'importsOf' | 'search'
->;
+> &
+  Pick<CoverRequest, 'page'>;
 
 function itemCoverRequest(
   entry: PrototypeEntry,
   file: PicturedFile,
-  { width, height, still, atRest, parts = [], inputs, importsOf, search }: Drawing,
+  { width, height, still, atRest, parts = [], inputs, importsOf, search, page }: Drawing,
 ): CoverRequest | undefined {
   if (!entry.studioId) return undefined;
   const target = {
@@ -167,13 +176,15 @@ function itemCoverRequest(
   const address = artifactAddress(resourceId(entry.studioId), resourceId(file.studioId));
   const href = search ? `${address}?${search}` : address;
   const specs = SYSTEM_SPECS as Record<string, { dir: string; themeClass?: string }>;
-  const system = specs[entry.system] ?? specs[PLATFORM_ID as string]!;
+  const studio = specs[PLATFORM_ID as string]!;
+  const system = specs[entry.system] ?? studio;
   // Of its system, only the theme is on every page: the parts a page uses come with its imports.
-  const theme = path.join(ROOT, system.dir, 'styles', 'theme.css');
+  const themeOf = ({ dir }: { dir: string }) => path.join(ROOT, dir, 'styles', 'theme.css');
   const key = coverKey(
     [target, href, width, height, system.themeClass, ...(atRest ? ['at rest'] : []), ...parts],
-    [...inputs, theme, STYLES],
+    [...inputs, themeOf(system), STYLES],
     importsOf,
+    page || system === studio ? [] : [themeOf(studio)],
   );
   return {
     key,
@@ -183,5 +194,6 @@ function itemCoverRequest(
     width,
     height,
     ...(atRest ? { atRest } : still && { still }),
+    ...(page && { page }),
   };
 }

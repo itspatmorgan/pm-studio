@@ -37,6 +37,7 @@ export function once<T>(work: () => T): T {
     return work();
   } finally {
     asked = undefined;
+    keepReads();
   }
 }
 function ask<T>(question: string, file: string, answer: (file: string) => T): T {
@@ -72,8 +73,49 @@ type Read = { hash: string; links: Link[]; globs: string[]; passes?: { as: strin
 const withoutQuery = (source: string) => source.replace(/(?!^)[?#].*$/, '');
 const text = (node: ts.Node | undefined) => (node && ts.isStringLiteralLike(node) ? node.text : undefined);
 
+// What reading each code file gave, kept on disk by its contents. Compiling every file a picture draws is most of the
+// work of a manifest, and each build and dev server makes several, in processes of their own. Another TypeScript, or a
+// change to this file, starts it again. It holds what the last process that read something new used, so it never grows old.
+const READS = path.join(ROOT, 'node_modules', '.cache', 'studio-drawn-from.json');
+const readsMadeBy = () =>
+  sha(`${ts.version}\0${fs.readFileSync(path.join(PLATFORM, 'node/lib/drawn-from.ts'), 'utf8')}`);
+let earlier: Record<string, Read> | undefined;
+const used: Record<string, Read> = {};
+let anyNew = false;
+function earlierReads(): Record<string, Read> {
+  if (earlier) return earlier;
+  try {
+    const kept = JSON.parse(fs.readFileSync(READS, 'utf8')) as { by: string; reads: Record<string, Read> };
+    earlier = kept.by === readsMadeBy() ? kept.reads : {};
+  } catch {
+    earlier = {};
+  }
+  return earlier;
+}
+function keepReads() {
+  if (!anyNew) return;
+  anyNew = false;
+  try {
+    fs.mkdirSync(path.dirname(READS), { recursive: true });
+    const partial = `${READS}.${process.pid}`;
+    fs.writeFileSync(partial, JSON.stringify({ by: readsMadeBy(), reads: used }));
+    fs.renameSync(partial, READS);
+  } catch {
+    // Only a saving of time: without it, the next process reads them again.
+  }
+}
+
 const readCode = perFile((file): Read => {
-  const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+  const source = fs.readFileSync(file, 'utf8');
+  // How a file compiles follows its extension too.
+  const key = sha(`${path.extname(file)}\0${source}`);
+  const known = earlierReads()[key];
+  if (!known) anyNew = true;
+  return (used[key] = known ?? compile(file, source));
+});
+
+function compile(file: string, code: string): Read {
+  const { outputText } = ts.transpileModule(code, {
     fileName: file,
     compilerOptions: {
       target: ts.ScriptTarget.ESNext,
@@ -145,7 +187,7 @@ const readCode = perFile((file): Read => {
   };
   visit(tree);
   return { hash: sha(outputText), links, globs, ...(passesOnly && passes.length && { passes }) };
-});
+}
 
 const readStyles = perFile((file): Read => {
   const css = fs
@@ -268,11 +310,12 @@ function find(source: string, from: string): { file: string } | { line: string }
 }
 
 /** The contents of the files and folders something is drawn from, as lines that are the same on every machine. A code or
- * style file brings everything it imports. One in `importsOf` brings only that: its own contents count some other way. */
-export function drawnFrom(inputs: string[], importsOf: string[] = []): string[] {
+ * style file brings everything it imports. One in `importsOf` brings only that: its own contents count some other way. One
+ * in `without` counts for nothing, whatever imports it. */
+export function drawnFrom(inputs: string[], importsOf: string[] = [], without: string[] = []): string[] {
   const kept = keptFolders();
   const lines = new Set<string>();
-  const seen = new Set<string>();
+  const seen = new Set<string>(without);
 
   const follow = (source: string, from: string, names: string[]) => {
     const found = resolve(source, from);

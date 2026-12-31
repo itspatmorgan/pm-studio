@@ -28,7 +28,7 @@ const prototypeImportAdvice = (name, system) =>
         ? `Import it through a declared library entry of the assigned system (${system}), such as '@/systems/${system}/libraries/<entry>' (icons come from its icons library).`
         : 'A prototype with no system can import only React and React DOM; assign a system to use its libraries.';
 
-export function scopePolicy({ root, systems, modules, prototypeDirs = [] }) {
+export function scopePolicy({ root, systems, modules, prototypeDirs = [], keep = false }) {
   root = realFile(root);
   const src = path.join(root, 'src');
   const protos = path.join(src, 'prototypes');
@@ -118,12 +118,14 @@ export function scopePolicy({ root, systems, modules, prototypeDirs = [] }) {
       return `Shared utility scope: ${source} belongs in a system, not a shared utility.`;
     return null;
   };
-  const api = apiEnvironmentPolicy({ root, scopeOf });
+  const api = apiEnvironmentPolicy({ root, scopeOf, keep });
   return {
     scopeOf,
     packageProblem,
     apiEntryProblems: api.entryProblems,
     computedImportProblem: api.computedImportProblem,
+    /** With `keep`, verdicts on API use are kept until this is called: when a file changes, comes or goes. */
+    forget: api.forget,
     apiProblems(file) {
       // Follow helpers in the caller's environment, even when their own filename has no environment marker.
       return isTeamCode(path.relative(root, file).split(path.sep).join('/')) || scopeOf(file) ? api.problems(file) : [];
