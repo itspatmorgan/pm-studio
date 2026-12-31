@@ -287,26 +287,25 @@ test('only a prototype’s owner saves exports to it or removes them', async () 
   assert.equal(fs.existsSync(saved), false);
 });
 
-test('adjustments can go in a new version, and the one they were made on goes back', async () => {
+test('adjustments can go in a new version, and the one they were made on stays as it was', async () => {
   const { write, read, call, dir } = studio();
-  const lines = (value: number) =>
-    `format: 'x-header', note: 'Good', current: true, live: 'x.com', adjust: { lines: { group: 'Lines', label: 'How many', value: ${value}, min: 0, max: 9, step: 1 } }`;
   write('header/v01.tsx', 'a'.repeat(16), `format: 'x-header'`);
-  write('header/v02.tsx', 'b'.repeat(16), lines(4));
+  write(
+    'header/v02.tsx',
+    'b'.repeat(16),
+    `format: 'x-header', note: 'Good', current: true, live: 'x.com', adjust: { lines: { group: 'Lines', label: 'How many', value: 4, min: 0, max: 9, step: 1 } }`,
+  );
   const before = read('header/v02.tsx');
-  const body = { version: 'b'.repeat(16), setting: { lines: 7 }, was: { lines: 4 } };
-  // The page has already saved what was set by the time it's asked for.
-  assert.equal((await call(SAM, 'adjust', body)).status, 200);
+  const body = { version: 'b'.repeat(16), setting: { lines: 7 } };
   assert.equal((await call(KAI, 'adjust-new', body)).status, 403);
   // Nothing is made when a value can't be set.
-  assert.equal((await call(SAM, 'adjust-new', { ...body, was: { gone: 1 } })).status, 400);
+  assert.equal((await call(SAM, 'adjust-new', { ...body, setting: { lines: 70 } })).status, 400);
   assert.equal(fs.existsSync(path.join(dir, 'header/v03.tsx')), false);
 
   const made = await call(SAM, 'adjust-new', body);
   assert.equal(made.status, 200);
-  const id = (made.body as { version: string }).version;
   const copy = read('header/v03.tsx');
-  assert.match(copy, new RegExp(`@studio-id ${id} `));
+  assert.match(copy, new RegExp(`@studio-id ${(made.body as { version: string }).version} `));
   assert.match(copy, /value: 7/);
   assert.doesNotMatch(copy, /note|current|live/);
   assert.equal(read('header/v02.tsx'), before);

@@ -115,8 +115,9 @@ export default function Header() {
 
 - **Whoever draws the version chooses them**, for what's worth trying by eye. `group` is the part of the picture they set, `unit` goes after a number, and `about` says more on hover.
 - **They're written as plain numbers and words**, since the file is read, never run. The build refuses anything else, or a value outside its range.
-- **The page tells the drawing each value while it's dragged** (`lib/adjust.ts`), then writes what it settles on into the version's file (the `adjust` route, `node/adjust.ts`), where an export, a site and an agent read it. Nothing else in the file changes.
-- **Save as the next version** appears once something has been set. It writes a copy of the version with those values as the next number, without the note, `current` or `live` of the one it's from, and sets that one back to how it was when it was opened (the `adjust-new` route).
+- **The page tells the drawing each value while it's dragged** (`lib/adjust.ts`), and nothing is written until it's saved, as with DialKit in a view. Until then it's kept in the tab, version by version, so looking at another or reloading doesn't lose it. The version's card has a dot, and its thumbnail stays as it's saved.
+- **At the panel's foot, Reset** goes back to how the version is saved. **Save** writes the values into the version's file (the `adjust` route, `node/adjust.ts`), where an export, a site and an agent read them, and changes nothing else in it. **Save as** the next version writes a copy with those values and the next number, without the note, `current` or `live` of the one it's from, leaves that one as it's saved, and opens the new one (the `adjust-new` route).
+- Files are made from what's saved, so Download, Save to cloud and Put to use ask for unsaved changes to be saved or reset first.
 - Undo and redo are in the header and on ⌘Z and ⇧⌘Z, for as long as the version is open.
 - The panel, its sliders and its choices are the platform's (`Adjustments` in `#studio/ui`), for any page whose work can be adjusted. It shows only where the visual can be changed: in a local studio, to whoever may edit the prototype. A version with nothing to adjust starts with it closed.
 

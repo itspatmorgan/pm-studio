@@ -97,12 +97,15 @@ function InUse({
   visual,
   version,
   visualType,
+  ready,
   onMakeCurrent,
 }: {
   prototype: VisualPrototype;
   visual: Visual;
   version: VisualVersion;
   visualType?: VisualType;
+  /** Whether what's on the stage is saved. It says so when it isn't. */
+  ready: () => boolean;
   /** Left out for someone who can't change the visual. */
   onMakeCurrent?: () => void;
 }) {
@@ -160,6 +163,7 @@ function InUse({
             size='sm'
             className='mr-1'
             onClick={() =>
+              ready() &&
               void navigator.clipboard
                 .writeText(putToUsePrompt(prototype, visual, version, visualType))
                 .then(() => toast.add({ title: `Prompt copied. Your agent puts ${name} to use.` }))
@@ -241,23 +245,23 @@ function VisualDetail({
   const [stage, size] = useSize<HTMLDivElement>();
   const adjusting = useAdjusting(proto.studioId!, showing, stage);
   const adjustable = Boolean(showing.adjust);
-  // A version just made from what was set here, opened once the studio has it.
-  const [made, setMade] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const arrived = versions.find(v => v.studioId === made);
-  useEffect(() => {
-    if (!arrived) return;
-    setMade(null);
-    setSaving(false);
-    open(arrived);
-  });
+  const { changed, moved } = adjusting;
+  // A version just made from what was being tried in another, opened once the studio has it.
+  const [made, setMade] = useState<{ version: string; from: string } | null>(null);
+  const [making, setMaking] = useState(false);
+  const arrived = versions.find(v => v.studioId === made?.version);
   const last = Math.max(...versions.map(v => Number.parseInt(versionName(v).slice(1), 10)));
   const next = `v${String(last + 1).padStart(2, '0')}`;
   const saveAsNew = async () => {
-    setSaving(true);
+    setMaking(true);
     const version = await adjusting.saveAsNew();
-    if (version) setMade(version);
-    else setSaving(false);
+    if (version) setMade({ version, from: showing.studioId });
+    else setMaking(false);
+  };
+  // Files, and what an agent is sent, are made from what's saved.
+  const ready = () => {
+    if (changed) toast.add({ title: `Save or reset your changes to ${versionName(showing)} first` });
+    return !changed;
   };
   const adjustments = useAdjustments(room.width, !adjustable);
   const [playbacks, setPlaybacks] = useState<Record<string, Playback | null>>({});
@@ -276,6 +280,16 @@ function VisualDetail({
   const atFor = (version: VisualVersion) => (asked && version.formats.includes(asked) ? asked : version.format);
   const open = (version: VisualVersion) =>
     void navigate({ to: versionHref(visual, version) as never, search: (asked ? { format: asked } : {}) as never });
+  const opening = arrived && arrived !== showing ? arrived : undefined;
+  useEffect(() => {
+    if (!made || !arrived) return;
+    if (opening) return open(opening);
+    // It's on the stage, so the one it's from can go back to how it's saved without being seen to.
+    moved(made.from);
+    setMade(null);
+    setMaking(false);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: opened once, when it arrives
+  }, [made, arrived, opening, moved]);
   const showFormat = (format: FormatId) =>
     void navigate({
       to: versionHref(visual, showing) as never,
@@ -318,6 +332,7 @@ function VisualDetail({
     }),
   }));
   const exportVersion = (version: VisualVersion, destination: 'download' | 'save') =>
+    (version !== showing || ready()) &&
     requestExport({
       destination,
       prototype,
@@ -481,6 +496,7 @@ function VisualDetail({
               visual={shownVisual}
               version={showing}
               visualType={visualType}
+              ready={ready}
               onMakeCurrent={editable ? () => makeCurrent(showing.studioId) : undefined}
             />
             {canExport() && (
@@ -590,19 +606,32 @@ function VisualDetail({
               !adjustable &&
               'Nothing in this version can be set by hand yet. Tell your agent what you’d like to adjust, such as how heavy its lines are.'
             }
-            toolbar={
-              (adjusting.changed || saving) && (
-                <StageTip label={`Put this in ${next}, and ${versionName(showing)} back to how it was`}>
-                  <Button
-                    variant='secondary'
-                    size='sm'
-                    className='ml-auto'
-                    disabled={saving}
-                    onClick={() => void saveAsNew()}
-                  >
-                    Save as {next}
-                  </Button>
-                </StageTip>
+            actions={
+              adjustable && (
+                <>
+                  <StageTip label={`Back to ${versionName(showing)} as it’s saved`}>
+                    <Button variant='ghost' size='sm' disabled={!changed || making} onClick={adjusting.reset}>
+                      Reset
+                    </Button>
+                  </StageTip>
+                  <span className='ml-auto flex gap-2'>
+                    <StageTip label={`Put your changes in ${next}, and leave ${versionName(showing)} as it’s saved`}>
+                      <Button
+                        variant='secondary'
+                        size='sm'
+                        disabled={!changed || making}
+                        onClick={() => void saveAsNew()}
+                      >
+                        Save as {next}
+                      </Button>
+                    </StageTip>
+                    <StageTip label={`Save your changes in ${versionName(showing)}`}>
+                      <Button size='sm' disabled={!changed || making} onClick={() => void adjusting.save()}>
+                        Save
+                      </Button>
+                    </StageTip>
+                  </span>
+                </>
               )
             }
             onBegin={adjusting.begin}
@@ -617,6 +646,7 @@ function VisualDetail({
         proto={proto}
         showing={showing}
         compared={compared}
+        trying={adjusting.trying}
         onShow={open}
         onCompare={version => setComparedId(version?.studioId ?? null)}
         actionsFor={actionsFor}

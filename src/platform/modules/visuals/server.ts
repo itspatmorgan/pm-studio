@@ -8,8 +8,8 @@
 //
 // adjust: sets a version's adjustments, in its own file (node/adjust.ts). For whoever may change the prototype.
 //
-// adjust-new: puts a version's adjustments in a new version instead, a copy of it with the next number, and sets the version
-// back to how it was. For whoever may change the prototype.
+// adjust-new: puts what a version's adjustments are set to in a copy of it with the next number, and leaves the version as it
+// is. For whoever may change the prototype.
 //
 // create-visual: adds a visual to a prototype. It takes a name, a format, and a visual type that uses it or none, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
@@ -146,13 +146,10 @@ function adjustInput(body: unknown) {
   const input = objectInput(body);
   const { version } = input;
   if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
-  return { item: itemOf(input), version, setting: settingIn(input.setting) };
-}
-function settingIn(value: unknown) {
-  const setting = objectInput(value);
+  const setting = objectInput(input.setting);
   if (!Object.values(setting).every(each => typeof each === 'number' || typeof each === 'string'))
     throw new RouteError('Set each adjustment to a number or a choice.');
-  return setting as Setting;
+  return { item: itemOf(input), version, setting: setting as Setting };
 }
 function adjusted(source: string, setting: Setting) {
   try {
@@ -258,8 +255,8 @@ export default function Visual() {
   'adjust-new': {
     allow: 'item-editor',
     item: itemOf,
-    input: (body: unknown) => ({ ...adjustInput(body), was: settingIn(objectInput(body).was) }),
-    run: ({ input: { version, setting, was }, item }) => {
+    input: adjustInput,
+    run: ({ input: { version, setting }, item }) => {
       const { files } = item!;
       const all = versionsIn(files.dir);
       const target = all.find(v => v.id === version);
@@ -277,9 +274,7 @@ export default function Visual() {
         (each, key) => withDeclared(each, key, undefined),
         adjusted(source, setting).replace(`@studio-id ${version}`, `@studio-id ${studioId}`),
       );
-      const before = adjusted(source, was);
       files.write(`${target.folder}/v${String(last + 1).padStart(2, '0')}.tsx`, copy);
-      files.update(target.at, () => before);
       return { version: studioId };
     },
   },

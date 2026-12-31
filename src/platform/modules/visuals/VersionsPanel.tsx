@@ -94,6 +94,7 @@ export function VersionsPanel({
   proto,
   showing,
   compared,
+  trying,
   onShow,
   onCompare,
   actionsFor,
@@ -105,6 +106,8 @@ export function VersionsPanel({
   showing: VisualVersion;
   /** The one beside it, while two are compared. */
   compared?: VisualVersion;
+  /** The IDs of those with adjustments that aren't saved. */
+  trying: string[];
   onShow: (version: VisualVersion) => void;
   /** Compares the one on the stage with this one, or stops comparing. */
   onCompare: (version?: VisualVersion) => void;
@@ -297,6 +300,7 @@ export function VersionsPanel({
                       <span className={cn('tabular-nums', on && 'font-semibold text-foreground')}>
                         {versionName(version)}
                       </span>
+                      {trying.includes(version.studioId) && <Unsaved />}
                       {isCurrent(version) && <span className='truncate'>Current</span>}
                       <LiveGlyph version={version} />
                       <SavedGlyph prototype={prototype} version={version} />
@@ -428,6 +432,18 @@ function VersionMenu({ name, groups }: { name: string; groups: (VersionAction | 
           </Fragment>
         ))}
     </ContextMenuContent>
+  );
+}
+
+// Its adjustments are being tried and aren't saved. Its thumbnail shows it as it's saved.
+function Unsaved() {
+  const label = 'Has changes you haven’t saved';
+  return (
+    <StageTip label={label}>
+      <span role='img' aria-label={label} className='grid size-4 shrink-0 place-items-center'>
+        <span className='size-1.5 rounded-full bg-foreground' />
+      </span>
+    </StageTip>
   );
 }
 

@@ -105,7 +105,7 @@ A visual is a list of versions: the newest is current unless an older one says s
 
 A visual's version can leave parts of its drawing open to setting by hand, in a panel on the right that any page with a stage can use. Documented in `src/platform/modules/visuals/README.md` (Adjustments).
 
-- **The panel**: `src/platform/app/artifacts/Adjustments.tsx`, on `#studio/ui`, which takes the place of `StagePanelButton` and `StagePanelRoom` there.
+- **The panel**: `src/platform/app/artifacts/Adjustments.tsx` and `StagePanel`'s `footer` (`Stage.tsx`), on `#studio/ui`, which takes the place of `StagePanelButton` and `StagePanelRoom` there.
 - **Visuals** (`src/platform/modules/visuals/`): `lib/adjust.ts`, `node/adjust.ts` and its test, `VisualAdjustments.tsx`, `VisualPage.tsx`, `Playback.tsx`, `lib/visual.ts`, `lib/index.ts`, `visuals.ts`, `build.ts`, `server.ts`, the README, the `use-visuals` skill, and the Manual's `visuals.md`.
 
 ## Stays here

@@ -1,4 +1,4 @@
-// The panel on the right of a stage: what can be set by hand in the work on it, saved as it's set. A page fills it with groups
+// The panel on the right of a stage: what can be set by hand in the work on it. A page fills it with groups
 // of sliders and choices in its own words. Sharing it is what makes adjusting one kind of work feel like adjusting another.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
@@ -26,7 +26,7 @@ export function Adjustments({
   place: { panel, over },
   editable = true,
   empty,
-  toolbar,
+  actions,
   onBegin,
   children,
 }: {
@@ -34,15 +34,26 @@ export function Adjustments({
   editable?: boolean;
   /** What it says in place of `children` when there's nothing to set. */
   empty?: string | false;
-  /** Beside its name: what to do with what's been set. */
-  toolbar?: ReactNode;
+  /** At its foot: what to do with what's been set, on a page that saves it when asked. */
+  actions?: ReactNode;
   /** A change is about to start: a drag, a press or a key. */
   onBegin: () => void;
   children?: ReactNode;
 }) {
   return (
     <>
-      <StagePanel panel={panel} label='Adjustments' over={over} toolbar={toolbar}>
+      <StagePanel
+        panel={panel}
+        label='Adjustments'
+        over={over}
+        footer={
+          actions && (
+            <div className='flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-3 py-2.5'>
+              {actions}
+            </div>
+          )
+        }
+      >
         {empty ? (
           <p className='px-3 pt-1 text-xs text-pretty text-muted-foreground'>{empty}</p>
         ) : (

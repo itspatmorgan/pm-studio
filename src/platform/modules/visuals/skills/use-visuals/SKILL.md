@@ -39,8 +39,8 @@ composition, not just a different shape, make a separate visual.
 ## Let them adjust it
 
 When the person wants to try something by eye, or keeps asking for a little more or less of it, give the version
-`adjust` (README, Adjustments) and draw from `useAdjust(visual)`. They set it on the visual's page, and it's saved in the
-version's file.
+`adjust` (README, Adjustments) and draw from `useAdjust(visual)`. They try it on the visual's page, and it reaches the
+version's file when they save it.
 
 - Offer a few that matter to this drawing, grouped by the part of the picture they set, named for what someone sees.
 - Give each a range where every value still looks right, and the system's own colors and papers as the choices.
