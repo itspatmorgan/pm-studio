@@ -115,6 +115,8 @@ Each prototype has a page of the static files it keeps outside Git: captures sav
 
 - **The declarations**: `prototypePages`, `madeFrom` and `unmade` in `src/platform/core/modules/index.ts`, `MadeFile` in `src/platform/api/module.ts`, `src/platform/context/modules.md`, and `prototypePages` in `src/platform/node/build/vite-files-plugin.js` and `src/platform/node/lib/module-routes.ts`.
 - **Media** (`src/platform/modules/media/`): `MediaPage.tsx`, `items.ts`, `status.ts`, `node/files.ts`, `node/where.ts` and their tests, `node/media.ts` (`drop` clears empty folders), `server.ts`, `app.tsx`, `module.ts`, the README, the `use-media` skill, and the Manual's `media.md`.
+- **Studio's system** (`src/platform/systems/studio/`), on `#studio/components`: `TableSortHead` and a `stickyHeader` for Table, `indeterminate` for Checkbox, and Skeleton with its `--animate-pulse` in `styles/theme.css`.
+- **The selection bar**: `src/platform/app/items/SelectionBar.tsx`, on `#studio/ui`, taken out of `PrototypeOverview.tsx` for both to use.
 - **Visuals** (`src/platform/modules/visuals/`): `node/saved.ts`, `node/drafts.ts`, `build.ts`, `artifact.tsx`, `app.tsx`, `server.ts`, `exporting.ts`, `shared.tsx`, the menus and dialog that say Save to Media, the README, and the Manual's `visuals.md`. `SavedExports.tsx` goes.
 
 ## Stays here

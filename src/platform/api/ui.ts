@@ -49,6 +49,8 @@ export { useHover, useNear, useSize } from '../app/items/onScreen.ts';
 export { ItemGrid } from '../app/items/ItemGrid.tsx';
 /** One item in a Collection's list view, or in a home block. */
 export { ItemRow } from '../app/items/ItemRow.tsx';
+/** What can be done with what's selected on a page, floating at its foot. */
+export { SelectionBar } from '../app/items/SelectionBar.tsx';
 /** The "…" menu on any item's card, row or page header, given its actions in groups (only those that apply). */
 export { ActionMenu } from '../app/items/ActionMenu.tsx';
 /** The menu entry that features a prototype or one of its artifacts on the front page, or takes it off, for an Admin. A hook. */

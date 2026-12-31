@@ -6,13 +6,11 @@
 // tabs are the two kinds of thing: captures, saved from the prototype's artifacts, and assets, stored to use in them. The
 // columns say what each is and sort it, and the filters are over the same columns, with one more for what needs seeing to.
 // The view is in the address, so going to where something is used and back keeps it. Deleting says what would break first.
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   ArrowDown01Icon,
-  ArrowDown02Icon,
-  ArrowRight01Icon,
-  ArrowUp02Icon,
+  ArrowUp01Icon,
   Cancel01Icon,
   CloudIcon,
   Delete02Icon,
@@ -23,7 +21,6 @@ import {
   LinkSquare02Icon,
   MusicNote01Icon,
   Search01Icon,
-  Tick02Icon,
   Video01Icon,
 } from '@hugeicons/core-free-icons';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
@@ -40,6 +37,7 @@ import {
 import {
   Badge,
   Button,
+  Checkbox,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -57,12 +55,16 @@ import {
   EmptyTitle,
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
+  Skeleton,
+  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  TableSortHead,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -71,7 +73,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '#studio/components';
-import { ActionMenu, PageScroll } from '#studio/ui';
+import { ActionMenu, PageScroll, SelectionBar } from '#studio/ui';
 import { cn } from '#studio/runtime';
 import {
   FACETS,
@@ -219,23 +221,37 @@ export function MediaPage({ proto }: { proto: Prototype }) {
   };
   const everything = shown.flatMap(item => item.files);
   const head = (id: Column, label: string, className?: string) => (
-    <Head
-      label={label}
+    <TableSortHead
+      align={id === 'size' ? 'right' : 'left'}
       sorted={column === id ? (descending ? 'descending' : 'ascending') : undefined}
       onSort={() => {
         const down = column === id ? !descending : largestFirst(id);
         go({ sort: id, order: down ? 'down' : 'up' });
       }}
       className={className}
-    />
+    >
+      {label}
+    </TableSortHead>
   );
 
   return (
+    // A column, so the selection bar rests at the foot of the window even when there's little above it.
     <PageScroll className='flex flex-col'>
-      <div className='mx-auto w-full max-w-[72rem] grow px-4 pt-10 pb-20 sm:px-6'>
-        <header className='mb-5'>
+      <div className='mx-auto w-full max-w-5xl grow px-6 pt-12 pb-16'>
+        <header className='mb-4'>
           <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Media</h1>
-          <p className='mt-1 text-sm text-muted-foreground'>{VIEWS[view].about}</p>
+          <div className='mt-0.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
+            <p className='min-w-0 text-sm leading-8 text-muted-foreground'>{VIEWS[view].about}</p>
+            {items.length > 0 && (
+              <SearchBox
+                value={words}
+                onChange={next => {
+                  setWords(next);
+                  go({ q: next || undefined });
+                }}
+              />
+            )}
+          </div>
         </header>
         {problem && !answer && <p className='text-sm text-muted-foreground'>{problem}</p>}
         {!answer && !problem && <Waiting />}
@@ -246,39 +262,22 @@ export function MediaPage({ proto }: { proto: Prototype }) {
         )}
         {items.length > 0 && (
           <>
-            <Tabs
-              value={view}
-              onValueChange={next => (
-                go({ view: next === 'all' ? undefined : (next as View), folder: undefined }), setSelected(new Set())
-              )}
-            >
-              <TabsList>
-                {(Object.keys(VIEWS) as View[]).map(id => (
-                  <TabsTrigger key={id} value={id} className='px-2.5'>
-                    {VIEWS[id].label}
-                    <span className='text-xs font-normal text-muted-foreground tabular-nums'>
-                      {items.filter(item => id === 'all' || item.kind === id).length}
-                    </span>
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-            <div className='sticky top-[var(--studio-bar-room,0rem)] z-20 mt-2 flex min-h-12 flex-wrap items-center gap-1.5 bg-background py-2'>
-              <InputGroup className='h-8 w-full sm:w-56'>
-                <InputGroupAddon>
-                  <HugeiconsIcon icon={Search01Icon} size={14} aria-hidden />
-                </InputGroupAddon>
-                <InputGroupInput
-                  type='search'
-                  aria-label='Search media'
-                  placeholder='Search'
-                  value={words}
-                  onChange={event => {
-                    setWords(event.target.value);
-                    go({ q: event.target.value || undefined });
-                  }}
-                />
-              </InputGroup>
+            <div className='mb-2 flex flex-wrap items-center gap-2'>
+              <Tabs
+                value={view}
+                onValueChange={next => {
+                  go({ view: next === 'all' ? undefined : (next as View), folder: undefined });
+                  setSelected(new Set());
+                }}
+              >
+                <TabsList>
+                  {(Object.keys(VIEWS) as View[]).map(id => (
+                    <TabsTrigger key={id} value={id}>
+                      {VIEWS[id].label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
               {FACETS.map(facet => (
                 <FacetMenu
                   key={facet}
@@ -289,22 +288,18 @@ export function MediaPage({ proto }: { proto: Prototype }) {
                 />
               ))}
               {from && (
-                <Button
-                  variant='secondary'
-                  size='sm'
-                  onClick={() => go({ from: undefined })}
-                  aria-label='Show everything'
-                >
-                  From {artifactLabel(from, proto)}
+                <Button variant='outline' onClick={() => go({ from: undefined })} aria-label='Show everything'>
+                  From
+                  <Badge variant='secondary'>{artifactLabel(from, proto)}</Badge>
                   <HugeiconsIcon icon={Cancel01Icon} data-icon='inline-end' />
                 </Button>
               )}
               {narrowed && (
-                <Button variant='ghost' size='sm' onClick={clear}>
+                <Button variant='ghost' onClick={clear}>
                   Clear
                 </Button>
               )}
-              <p className='ml-auto text-xs whitespace-nowrap text-muted-foreground tabular-nums' role='status'>
+              <p className='ml-auto text-sm whitespace-nowrap text-muted-foreground tabular-nums' role='status'>
                 {narrowed
                   ? `${shown.length.toLocaleString()} of ${plural(inView.length, 'item')}`
                   : plural(shown.length, 'item')}{' '}
@@ -312,31 +307,33 @@ export function MediaPage({ proto }: { proto: Prototype }) {
               </p>
             </div>
             {search.usage?.join() === 'unused' && (
-              <p className='pb-2 text-xs text-muted-foreground'>
+              <p className='text-sm leading-8 text-muted-foreground'>
                 Nothing in this studio uses these. Something outside it, such as your website, still could.
               </p>
             )}
             {shown.length ? (
-              <table className='w-full table-fixed text-xs'>
+              <Table stickyHeader className='table-fixed'>
                 <TableHeader>
-                  <tr>
-                    <TableHead className={cn(HEAD, 'w-8 pl-0')}>
-                      <Check
-                        on={chosen.length === everything.length}
-                        some={chosen.length > 0}
-                        label='Select all'
-                        onClick={() => setSelected(new Set(chosen.length ? [] : everything.map(file => file.path)))}
+                  <TableRow className='hover:bg-transparent'>
+                    <TableHead className='w-8'>
+                      <Checkbox
+                        aria-label='Select all'
+                        checked={chosen.length === everything.length}
+                        indeterminate={chosen.length > 0 && chosen.length < everything.length}
+                        onCheckedChange={() =>
+                          setSelected(new Set(chosen.length ? [] : everything.map(file => file.path)))
+                        }
                       />
                     </TableHead>
                     {head('name', 'Name')}
                     {head('type', 'Type', 'hidden w-20 md:table-cell')}
-                    {head('folder', 'Folder', 'hidden w-36 lg:table-cell')}
-                    {head('usage', 'Used in', 'hidden w-52 md:table-cell')}
-                    {head('size', 'Size', 'w-20 text-right')}
-                    <TableHead className={cn(HEAD, 'w-10')}>
+                    {head('folder', 'Folder', 'hidden w-44 lg:table-cell')}
+                    {head('usage', 'Used in', 'hidden w-44 md:table-cell')}
+                    {head('size', 'Size', 'w-20')}
+                    <TableHead className='w-11'>
                       <span className='sr-only'>Actions</span>
                     </TableHead>
-                  </tr>
+                  </TableRow>
                 </TableHeader>
                 <TableBody>
                   {shown.slice(0, room).map(item => (
@@ -352,40 +349,36 @@ export function MediaPage({ proto }: { proto: Prototype }) {
                     />
                   ))}
                 </TableBody>
-              </table>
+              </Table>
             ) : (
-              <Nothing title='Nothing matches'>Try another word, or clear the filters.</Nothing>
+              <Nothing title='No matches'>Try a different search, or clear the filters.</Nothing>
             )}
             {shown.length > room && <More onNear={() => setRoom(room + PAGE)} />}
           </>
         )}
       </div>
       {chosen.length > 0 && (
-        <div className='pointer-events-none sticky bottom-4 z-20 flex justify-center px-4'>
-          <div
-            role='toolbar'
-            aria-label='Selected files'
-            className='pointer-events-auto flex items-center gap-1.5 rounded-xl surface-overlay py-1.5 pr-1.5 pl-3 animate-in fade-in-0 slide-in-from-bottom-2 duration-150 motion-reduce:animate-none'
-          >
-            <span className='mr-1 text-sm whitespace-nowrap text-foreground tabular-nums'>
-              {plural(chosen.length, 'file')} selected<span className='max-sm:hidden'> · {weight(sizeOf(chosen))}</span>
-            </span>
-            <Button variant='ghost' size='sm' onClick={() => setSelected(new Set())}>
-              Clear
-            </Button>
-            <span className='mx-1 h-5 w-px bg-border' aria-hidden />
-            <Button variant='ghost' size='sm' onClick={() => void download(proto, chosen)}>
-              <HugeiconsIcon icon={Download01Icon} data-icon='inline-start' />
-              Download
-            </Button>
-            {editable && (
-              <Button variant='ghost' size='sm' onClick={() => setRemoving(chosen)}>
-                <HugeiconsIcon icon={Delete02Icon} data-icon='inline-start' />
-                Delete
+        <SelectionBar
+          label='Selected files'
+          onClear={() => setSelected(new Set())}
+          actions={
+            <>
+              <Button variant='ghost' size='sm' onClick={() => void download(proto, chosen)}>
+                <HugeiconsIcon icon={Download01Icon} data-icon='inline-start' />
+                Download
               </Button>
-            )}
-          </div>
-        </div>
+              {editable && (
+                <Button variant='ghost' size='sm' onClick={() => setRemoving(chosen)}>
+                  <HugeiconsIcon icon={Delete02Icon} data-icon='inline-start' />
+                  Delete
+                </Button>
+              )}
+            </>
+          }
+        >
+          {chosen.length.toLocaleString()} selected
+          <span className='max-sm:hidden'> · {weight(sizeOf(chosen))}</span>
+        </SelectionBar>
       )}
       <Remove
         proto={proto}
@@ -398,13 +391,40 @@ export function MediaPage({ proto }: { proto: Prototype }) {
   );
 }
 
+/** As Prototypes and Systems have it. */
+function SearchBox({ value, onChange }: { value: string; onChange(next: string): void }) {
+  return (
+    <form role='search' onSubmit={event => event.preventDefault()} className='w-56 shrink-0 max-sm:w-full'>
+      <InputGroup>
+        <InputGroupAddon>
+          <HugeiconsIcon icon={Search01Icon} />
+        </InputGroupAddon>
+        <InputGroupInput
+          inputMode='search'
+          aria-label='Search media'
+          placeholder='Search'
+          value={value}
+          onChange={event => onChange(event.target.value)}
+        />
+        {value && (
+          <InputGroupAddon align='inline-end'>
+            <InputGroupButton size='icon-xs' aria-label='Clear search' onClick={() => onChange('')}>
+              <HugeiconsIcon icon={Cancel01Icon} />
+            </InputGroupButton>
+          </InputGroupAddon>
+        )}
+      </InputGroup>
+    </form>
+  );
+}
+
 function Waiting() {
   return (
-    <div role='status' aria-label='Looking through its files'>
+    <div role='status' aria-label='Looking through its files' className='space-y-3 pt-4'>
       {[0, 1, 2, 3, 4].map(i => (
-        <div key={i} className='flex h-11 items-center gap-3 border-b border-border/60'>
-          <span className='h-7 w-11 rounded bg-muted' />
-          <span className='h-3 w-40 rounded bg-muted' />
+        <div key={i} className='flex items-center gap-3'>
+          <Skeleton className='h-7 w-11' />
+          <Skeleton className='h-4 w-40' />
         </div>
       ))}
     </div>
@@ -413,7 +433,7 @@ function Waiting() {
 
 function Nothing({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Empty className='mt-2 border border-dashed'>
+    <Empty className='border border-dashed py-16'>
       <EmptyHeader>
         <EmptyMedia variant='icon'>
           <HugeiconsIcon icon={CloudIcon} />
@@ -460,12 +480,10 @@ function FacetMenu({
   const values = [...counts].sort(([a], [b]) => name(a).localeCompare(name(b)));
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant={chosen.length ? 'secondary' : 'outline'} size='sm' />}>
+      <DropdownMenuTrigger render={<Button variant='outline' />}>
         {label}
         {chosen.length > 0 && (
-          <span className='max-w-32 truncate text-muted-foreground'>
-            {chosen.length === 1 ? name(chosen[0]!) : chosen.length}
-          </span>
+          <Badge variant='secondary'>{chosen.length === 1 ? name(chosen[0]!) : chosen.length}</Badge>
         )}
         <HugeiconsIcon icon={ArrowDown01Icon} data-icon='inline-end' className='text-muted-foreground' />
       </DropdownMenuTrigger>
@@ -483,46 +501,6 @@ function FacetMenu({
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-// The head stays under the toolbar as the rows scroll. A line drawn inside it, since a stuck cell leaves its border behind.
-const HEAD =
-  'sticky top-[calc(var(--studio-bar-room,0rem)+3rem)] z-10 h-8 bg-background text-xs text-muted-foreground shadow-[inset_0_-1px_var(--border)] max-lg:static';
-
-function Head({
-  label,
-  sorted,
-  onSort,
-  className,
-}: {
-  label: string;
-  sorted?: 'ascending' | 'descending';
-  onSort(): void;
-  className?: string;
-}) {
-  return (
-    <TableHead aria-sort={sorted ?? 'none'} className={cn(HEAD, className)}>
-      <button
-        type='button'
-        onClick={onSort}
-        className={cn(
-          'group/sort inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-          sorted && 'text-foreground',
-        )}
-      >
-        {label}
-        <HugeiconsIcon
-          icon={sorted === 'ascending' ? ArrowUp02Icon : ArrowDown02Icon}
-          size={12}
-          aria-hidden
-          className={cn(
-            !sorted && 'opacity-0 group-hover/sort:opacity-50',
-            className?.includes('text-right') && 'order-first',
-          )}
-        />
-      </button>
-    </TableHead>
   );
 }
 
@@ -545,153 +523,172 @@ function ItemRows({ item, open, onOpen, ...props }: RowProps & { item: Item; ope
   const artifact = item.from?.opens && `/prototypes/${proto.studioId}/artifacts/${item.from.opens}`;
   return (
     <>
-      <TableRow className={cn(ROW, 'h-10 *:py-1', on > 0 && 'bg-muted/50')}>
-        <TableCell className='pl-0'>
-          <Check on={on === files.length} some={on > 0} label={`Select ${item.name}`} onClick={() => onSelect(files)} />
-        </TableCell>
-        <TableCell>
-          <div className='flex min-w-0 items-center gap-2.5'>
-            <Thumb proto={proto} file={face} />
-            <button
-              type='button'
-              aria-expanded={single ? undefined : open}
-              onClick={() => (single ? void openFile(proto, files[0]!) : onOpen())}
-              className='flex min-w-0 items-center gap-1.5 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring'
-            >
-              <span className='truncate text-sm font-medium text-foreground'>{item.name}</span>
-              {item.version && <span className='shrink-0 text-muted-foreground'>{item.version}</span>}
-              {!single && (
-                <span className='flex shrink-0 items-center gap-0.5 text-muted-foreground'>
-                  {files.length}
-                  <span className='max-sm:sr-only'> files</span>
-                  <HugeiconsIcon
-                    icon={ArrowRight01Icon}
-                    size={12}
-                    aria-hidden
-                    className={cn(
-                      'transition-transform duration-150 motion-reduce:transition-none',
-                      open && 'rotate-90',
-                    )}
-                  />
-                </span>
-              )}
-            </button>
-            {item.statuses.map(status => (
-              <Tooltip key={status}>
-                <TooltipTrigger render={<Badge variant='outline' className='max-sm:hidden' />}>
-                  {STATUS[status].label}
-                </TooltipTrigger>
-                <TooltipContent>{STATUS[status].about}</TooltipContent>
-              </Tooltip>
-            ))}
-          </div>
-        </TableCell>
-        <TableCell className='hidden text-muted-foreground md:table-cell'>{TYPE_LABEL[item.type]}</TableCell>
-        <TableCell className='hidden truncate text-muted-foreground lg:table-cell' title={item.folder || undefined}>
-          {item.folder}
-        </TableCell>
-        <TableCell className='hidden text-muted-foreground md:table-cell'>
-          <UsedIn files={files} proto={proto} />
-        </TableCell>
-        <TableCell className='text-right text-muted-foreground tabular-nums'>{weight(item.size)}</TableCell>
-        <TableCell className='py-0 text-right'>
-          <ActionMenu
-            label={`Actions for ${item.name}`}
-            placement='row'
-            groups={[
-              [
-                { label: 'Download', icon: Download01Icon, onSelect: () => void download(proto, files) },
-                Boolean(artifact) && {
-                  label: 'Open artifact',
-                  icon: LinkSquare02Icon,
-                  onSelect: () => void navigate({ to: artifact as never }),
-                },
-                face.here && {
-                  label: 'Reveal in Finder',
-                  icon: Folder01Icon,
-                  onSelect: () => void revealInFinder(proto, face.path),
-                },
-              ],
-              [
-                onRemove && {
-                  label: 'Delete',
-                  icon: Delete02Icon,
-                  destructive: true,
-                  onSelect: () => onRemove(files),
-                },
-              ],
-            ]}
-          />
-        </TableCell>
-      </TableRow>
+      <Row
+        label={item.name}
+        files={files}
+        on={on}
+        onSelect={() => onSelect(files)}
+        proto={proto}
+        type={TYPE_LABEL[item.type]}
+        folder={item.folder}
+        actions={[
+          [
+            { label: 'Download', icon: Download01Icon, onSelect: () => void download(proto, files) },
+            Boolean(artifact) && {
+              label: 'Open artifact',
+              icon: LinkSquare02Icon,
+              onSelect: () => void navigate({ to: artifact as never }),
+            },
+            face.here && {
+              label: 'Reveal in Finder',
+              icon: Folder01Icon,
+              onSelect: () => void revealInFinder(proto, face.path),
+            },
+          ],
+          [onRemove && { label: 'Delete', icon: Delete02Icon, destructive: true, onSelect: () => onRemove(files) }],
+        ]}
+      >
+        <Thumb proto={proto} file={face} />
+        <NameButton
+          onClick={() => (single ? void openFile(proto, files[0]!) : onOpen())}
+          open={single ? undefined : open}
+        >
+          {item.name}
+        </NameButton>
+        {item.version && <span className='text-muted-foreground max-sm:hidden'>{item.version}</span>}
+        {!single && (
+          <Button
+            variant='ghost'
+            size='xs'
+            aria-expanded={open}
+            aria-label={`${files.length} files of ${item.name}`}
+            onClick={onOpen}
+            className='text-muted-foreground'
+          >
+            {files.length}
+            <span className='max-sm:hidden'>files</span>
+            <HugeiconsIcon icon={open ? ArrowUp01Icon : ArrowDown01Icon} data-icon='inline-end' />
+          </Button>
+        )}
+        {item.statuses.map(status => (
+          <Tooltip key={status}>
+            <TooltipTrigger render={<Badge variant='outline' className='max-sm:hidden' />}>
+              {STATUS[status].label}
+            </TooltipTrigger>
+            <TooltipContent>{STATUS[status].about}</TooltipContent>
+          </Tooltip>
+        ))}
+      </Row>
       {open && !single && files.map(file => <FileRow key={file.path} file={file} {...props} />)}
     </>
   );
 }
-// "card-wrap" is what an item's menu shows itself on hover of.
-const ROW = 'group/card-wrap border-border/60 has-aria-expanded:bg-transparent';
 
 function FileRow({ file, proto, selected, onSelect, onRemove }: RowProps & { file: HostedFile }) {
-  const on = selected.has(file.path);
   const name = nameIn(file);
   return (
-    <TableRow className={cn(ROW, 'h-9', on && 'bg-muted/50')}>
-      <TableCell className='py-1 pl-0'>
-        <Check on={on} label={`Select ${name}`} onClick={() => onSelect([file])} />
-      </TableCell>
-      <TableCell className='py-1 pl-8'>
-        <div className='flex min-w-0 items-center gap-2.5'>
-          <Thumb proto={proto} file={file} small />
-          <button
-            type='button'
-            onClick={() => void openFile(proto, file)}
-            className='min-w-0 truncate rounded-sm text-left text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring'
-          >
-            {name}
-          </button>
-        </div>
-      </TableCell>
-      <TableCell className='hidden py-1 text-muted-foreground md:table-cell'>{TYPE_LABEL[typeOf(file.path)]}</TableCell>
-      <TableCell className='hidden py-1 lg:table-cell' />
-      <TableCell className='hidden py-1 text-muted-foreground md:table-cell'>
-        {!(file.made?.needed && !usesOf([file]).length) && <UsedIn files={[file]} proto={proto} />}
-      </TableCell>
-      <TableCell className='py-1 text-right text-muted-foreground tabular-nums'>{weight(file.size)}</TableCell>
-      <TableCell className='py-0 text-right'>
-        <ActionMenu
-          label={`Actions for ${name}`}
-          placement='row'
-          groups={[
-            [
-              { label: 'Download', icon: Download01Icon, onSelect: () => void download(proto, [file]) },
-              file.here && {
-                label: 'Reveal in Finder',
-                icon: Folder01Icon,
-                onSelect: () => void revealInFinder(proto, file.path),
-              },
-            ],
-            [onRemove && { label: 'Delete', icon: Delete02Icon, destructive: true, onSelect: () => onRemove([file]) }],
-          ]}
+    <Row
+      label={name}
+      files={[file]}
+      on={selected.has(file.path) ? 1 : 0}
+      onSelect={() => onSelect([file])}
+      proto={proto}
+      type={TYPE_LABEL[typeOf(file.path)]}
+      inside
+      actions={[
+        [
+          { label: 'Download', icon: Download01Icon, onSelect: () => void download(proto, [file]) },
+          file.here && {
+            label: 'Reveal in Finder',
+            icon: Folder01Icon,
+            onSelect: () => void revealInFinder(proto, file.path),
+          },
+        ],
+        [onRemove && { label: 'Delete', icon: Delete02Icon, destructive: true, onSelect: () => onRemove([file]) }],
+      ]}
+    >
+      <Thumb proto={proto} file={file} />
+      <NameButton onClick={() => void openFile(proto, file)}>{name}</NameButton>
+    </Row>
+  );
+}
+
+/** The cells every row has. `inside` is one of an item's files. */
+function Row({
+  label,
+  files,
+  on,
+  onSelect,
+  proto,
+  type,
+  folder,
+  inside,
+  actions,
+  children,
+}: {
+  label: string;
+  files: HostedFile[];
+  /** How many of its files are selected. */
+  on: number;
+  onSelect(): void;
+  proto: Prototype;
+  type: string;
+  folder?: string;
+  inside?: boolean;
+  actions: ComponentProps<typeof ActionMenu>['groups'];
+  children: ReactNode;
+}) {
+  // What an item is made from is kept for it, so a file of its own that nothing names isn't one to clear.
+  const kept = inside && files.every(file => file.made?.needed) && !usesOf(files).length;
+  return (
+    // "card-wrap" is what the row's menu shows itself on hover of.
+    <TableRow className='group/card-wrap' data-state={on ? 'selected' : undefined}>
+      <TableCell>
+        <Checkbox
+          aria-label={`Select ${label}`}
+          checked={on === files.length}
+          indeterminate={on > 0 && on < files.length}
+          onCheckedChange={onSelect}
         />
+      </TableCell>
+      <TableCell className={cn(inside && 'pl-8')}>
+        <div className='flex min-w-0 items-center gap-2'>{children}</div>
+      </TableCell>
+      <TableCell className='hidden text-muted-foreground md:table-cell'>{type}</TableCell>
+      <TableCell className='hidden truncate text-muted-foreground lg:table-cell' title={folder || undefined}>
+        {folder}
+      </TableCell>
+      <TableCell className='hidden text-muted-foreground md:table-cell'>
+        {!kept && <UsedIn files={files} proto={proto} />}
+      </TableCell>
+      <TableCell className='text-right text-muted-foreground tabular-nums'>{weight(sizeOf(files))}</TableCell>
+      <TableCell className='py-0'>
+        <ActionMenu label={`Actions for ${label}`} placement='row' groups={actions} />
       </TableCell>
     </TableRow>
   );
 }
 
+const NameButton = ({ open, onClick, children }: { open?: boolean; onClick(): void; children: string }) => (
+  <Button
+    variant='link'
+    aria-expanded={open}
+    onClick={onClick}
+    className='h-auto min-w-0 shrink justify-start px-0 text-foreground'
+  >
+    <span className='truncate'>{children}</span>
+  </Button>
+);
+
 // The dev server serves src/ at the studio's base (Vite's root is src/).
 const src = (proto: Prototype, file: HostedFile) =>
   `${import.meta.env.BASE_URL}prototypes/${proto.contributorKey}/${proto.id}/${file.path.split('/').map(encodeURIComponent).join('/')}`;
 
-function Thumb({ proto, file, small }: { proto: Prototype; file: HostedFile; small?: boolean }) {
+function Thumb({ proto, file }: { proto: Prototype; file: HostedFile }) {
   const [failed, setFailed] = useState(false);
   const type = typeOf(file.path);
   return (
-    <span
-      className={cn(
-        'relative grid shrink-0 place-items-center overflow-hidden rounded-[4px] bg-muted text-muted-foreground ring-1 ring-foreground/10',
-        small ? 'h-6 w-9' : 'h-7 w-11',
-      )}
-    >
+    <span className='relative grid h-7 w-11 shrink-0 place-items-center overflow-hidden rounded-sm border bg-muted text-muted-foreground'>
       {type === 'image' && file.here && !failed ? (
         <img
           src={src(proto, file)}
@@ -712,7 +709,7 @@ function Thumb({ proto, file, small }: { proto: Prototype; file: HostedFile; sma
           className='absolute inset-0 size-full object-cover'
         />
       ) : (
-        <HugeiconsIcon icon={ICON[type]} size={small ? 12 : 14} aria-hidden />
+        <HugeiconsIcon icon={ICON[type]} size={14} aria-hidden />
       )}
     </span>
   );
@@ -748,7 +745,7 @@ function UsedIn({ files, proto }: { files: HostedFile[]; proto: Prototype }) {
         .map(user => [user.name, user]),
     ).values(),
   ];
-  if (!first) return <span className='text-muted-foreground/70'>Not used</span>;
+  if (!first) return <span className='text-muted-foreground'>Not used</span>;
   return (
     <span className='flex min-w-0 items-center gap-1.5'>
       {first.to ? (
@@ -899,28 +896,5 @@ function Remove({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** A row's checkbox, drawn as Overview's cards draw theirs. `some` marks part of a group. */
-function Check({ on, some, label, onClick }: { on: boolean; some?: boolean; label: string; onClick(): void }) {
-  return (
-    <button
-      type='button'
-      role='checkbox'
-      aria-checked={on ? true : some ? 'mixed' : false}
-      aria-label={label}
-      onClick={onClick}
-      className={cn(
-        'grid size-4 place-items-center rounded-[4px] border outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        on || some ? 'border-primary bg-primary text-primary-foreground' : 'border-foreground/25 bg-background',
-      )}
-    >
-      {on ? (
-        <HugeiconsIcon icon={Tick02Icon} size={11} strokeWidth={2.5} />
-      ) : (
-        some && <span className='h-0.5 w-2 rounded-full bg-current' />
-      )}
-    </button>
   );
 }

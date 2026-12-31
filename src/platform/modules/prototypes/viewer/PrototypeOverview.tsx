@@ -19,8 +19,8 @@ import { folderArtifactAt, folderArtifactApp } from '@/platform/app/extensions';
 import { CollectionCard } from '@/platform/app/items/CollectionCard';
 import { CoverIcon, ItemCover, useCoverPicture } from '@/platform/app/items/ItemCover';
 import { ItemGrid } from '@/platform/app/items/ItemGrid';
+import { SelectionBar } from '@/platform/app/items/SelectionBar';
 import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
-import { Button } from '@/platform/systems/studio/components/button';
 import {
   Empty,
   EmptyDescription,
@@ -138,22 +138,9 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
         ))}
       </div>
       {Selection && (
-        <div className='pointer-events-none sticky bottom-4 z-10 flex justify-center px-6'>
-          <div
-            role='group'
-            aria-label='Selected artifacts'
-            className='pointer-events-auto flex items-center gap-1.5 rounded-xl surface-overlay py-1.5 pr-1.5 pl-3 animate-in fade-in-0 slide-in-from-bottom-2 duration-150 motion-reduce:animate-none'
-          >
-            <span role='status' className='mr-1 text-sm text-foreground'>
-              {chosen.length} selected
-            </span>
-            <Button variant='ghost' size='sm' onClick={clear}>
-              Clear
-            </Button>
-            <span className='mx-1 h-5 w-px bg-border' aria-hidden />
-            <Selection proto={proto} folders={chosen} />
-          </div>
-        </div>
+        <SelectionBar label='Selected artifacts' onClear={clear} actions={<Selection proto={proto} folders={chosen} />}>
+          {chosen.length} selected
+        </SelectionBar>
       )}
     </PageScroll>
   );
