@@ -24,14 +24,16 @@ Delete the file to take it out of the project. Its stored copy goes later, once 
 
 ## See what a prototype keeps
 
-In your running studio, a prototype has a **Media** page under Overview. Your artifacts are live work, mostly code. Media is the static files around them:
+In your running studio, a prototype has a **Media** page under Overview. Your artifacts are live work, mostly code. Media is the static files around them, in one table with two kinds:
 
-- **Cut from artifacts**: the videos and pictures you finished and saved, one row for each video or visual.
-- **Stored to use**: photos, sounds and clips you keep to put into other work.
+- **Captures**: videos you finished and pictures you saved from your artifacts.
+- **Assets**: photos, sounds and other files you keep to use in them.
 
-The largest come first. Each row says where it's used, with a link, and opens to its files. **Not used** shows what nothing in the studio needs, which is the place to start when you want to clear some room.
+The largest come first. Click a column to sort by it, search by name, or filter by type, folder, usage and status. Something kept as several files, such as a video with its still, is one row that opens to them.
 
-Select files to download or delete them. If something still uses one, Studio says what before it goes. Your agent can bring a deleted file back for about a week after you commit the change.
+**Used in** links to where each is used. To clear some room, set **Usage** to **Not used**. That means nothing in the studio uses it, so check first if your site or another place might.
+
+Select rows to download or delete them. If something still uses one, Studio says so before it goes. Your agent can bring a deleted file back for about a week after you commit the change.
 
 ## Who can see the files?
 

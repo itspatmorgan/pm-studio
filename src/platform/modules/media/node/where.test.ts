@@ -1,10 +1,10 @@
-// What uses each hosted file, and how a prototype's files are put together on its Media page.
+// What uses each hosted file, and how a prototype's files become the rows of its Media page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { groupsOf, nameIn, unused } from '../groups.ts';
+import { found, itemsOf, nameIn, sorted } from '../items.ts';
 import type { HostedFile } from './files.ts';
 import { usesOf } from './where.ts';
 
@@ -50,41 +50,60 @@ test('a file is used by what names it, loads its folder or matches it, up to wha
   assert.deepEqual(by('originals/a.jpg'), [{ by: `${DEMO}/_notes.md`, whole: true, mentions: true }]);
 });
 
-test('what was cut from an artifact is one row, and so is one thing stored in several files', () => {
-  const file = (name: string, size: number, more: Partial<HostedFile> = {}): HostedFile => ({
-    path: `hosted-media/${name}`,
-    size,
-    here: true,
-    stored: true,
-    uses: [],
-    ...more,
-  });
+const file = (name: string, size: number, more: Partial<HostedFile> = {}): HostedFile => ({
+  path: `hosted-media/${name}`,
+  size,
+  here: true,
+  stored: true,
+  uses: [],
+  ...more,
+});
+
+test('a row is a version of an artifact with what goes with it, or one thing stored in several files', () => {
   const from = { path: 'videos/hook.otio', name: 'Hook' };
-  const groups = groupsOf([
+  const items = itemsOf([
     file('videos/hook.jpg', 1, { made: { from, version: 'v02', name: 'Still' } }),
-    file('sources/videos/hook-v02.mp4', 90, {
-      made: { from, version: 'v02', name: 'Full version', opens: 'o'.repeat(16) },
-    }),
+    file('sources/films/hook/one.mp4', 9, { made: { from, name: 'Footage, one.mp4' } }),
+    file('sources/videos/hook-v02.mp4', 90, { made: { from, version: 'v02', name: 'Full version', opens: 'x' } }),
+    file('sources/videos/hook-v01.mp4', 80, { made: { from, version: 'v01', name: 'Full version', earlier: true } }),
     file('ds-home.mp4', 20),
     file('ds-home-dark.mp4', 30),
     file('ds-home.jpg', 1),
-    file('photos/a.jpg', 5),
-    file('solo.png', 2),
+    file('photos/tiles/a.jpg', 5, { stored: false }),
   ]);
   assert.deepEqual(
-    groups.map(({ section, name, version, size, files }) => [section, name, version, size, files.length]),
+    sorted(items, 'size', true).map(({ kind, name, version, type, folder, size, files, statuses }) => [
+      kind,
+      name,
+      version,
+      type,
+      folder,
+      size,
+      files.length,
+      statuses.join(),
+    ]),
     [
-      ['made', 'Hook', 'v02', 91, 2],
-      ['stored', 'ds-home', undefined, 51, 3],
-      ['stored', 'Photos', undefined, 5, 1],
-      ['stored', 'solo.png', undefined, 2, 1],
+      ['capture', 'Hook', 'v02', 'video', 'Videos', 100, 3, ''],
+      ['capture', 'Hook', 'v01', 'video', 'Videos', 80, 1, 'older'],
+      ['asset', 'ds-home', undefined, 'video', '', 51, 3, ''],
+      ['asset', 'a.jpg', undefined, 'image', 'Photos / Tiles', 5, 1, 'waiting'],
     ],
   );
-  assert.deepEqual(
-    groups.map(group => nameIn(group, group.files[0]!)),
-    ['Full version', 'ds-home-dark.mp4', 'a.jpg', 'solo.png'],
-  );
-  assert.equal(unused(groups[0]!.files[0]!), false, 'kept on purpose');
-  assert.equal(unused(groups[3]!.files[0]!), true);
-  assert.equal(unused(file('b.jpg', 1, { uses: [{ by: 'a.md', whole: true, mentions: true }] })), true);
+  assert.deepEqual(items[0]!.files.map(nameIn), ['Full version', 'Footage, one.mp4', 'Still']);
+});
+
+test('filters combine, a search finds every word, and columns sort both ways', () => {
+  const used = { uses: [{ by: 'src/prototypes/ana/demo/street.tsx', whole: false }] };
+  const noted = { uses: [{ by: 'src/prototypes/ana/demo/notes.md', whole: true, mentions: true as const }] };
+  const items = itemsOf([
+    file('photos/tile-10.jpg', 1, used),
+    file('photos/tile-9.jpg', 2, noted),
+    file('sounds/tile.mp3', 3),
+  ]);
+  const names = (found: { name: string }[]) => found.map(({ name }) => name);
+  assert.deepEqual(names(found(items, { usage: ['unused'] })), ['tile-9.jpg', 'tile.mp3']);
+  assert.deepEqual(names(found(items, { usage: ['unused'], type: ['image', 'video'] })), ['tile-9.jpg']);
+  assert.deepEqual(names(found(items, {}, 'TILE photos')), ['tile-10.jpg', 'tile-9.jpg']);
+  assert.deepEqual(names(sorted(items, 'name', false)), ['tile-9.jpg', 'tile-10.jpg', 'tile.mp3']);
+  assert.deepEqual(names(sorted(items, 'usage', true)), ['tile-10.jpg', 'tile-9.jpg', 'tile.mp3']);
 });

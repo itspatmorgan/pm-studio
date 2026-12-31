@@ -179,7 +179,7 @@ function InUse({
 /** Saves the version on the stage to Media, and says where it stands there: not saved (a plain cloud), saved and up
  * to date (a cloud with a tick), or changed since it was saved (a dot: its drawing differs from the saved images', as
  * when it was edited in place rather than as a new version, and saving again brings them up to date). The same
- * fingerprint marks the file "changed since" on the Media page, so the two always agree. */
+ * fingerprint marks the file out of date on the Media page, so the two always agree. */
 function SaveToMedia({
   prototype,
   version,

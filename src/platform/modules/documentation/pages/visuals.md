@@ -59,7 +59,7 @@ A visual's menu, a version's menu and the buttons on a visual's page offer the s
 
 Choose the file type, sizes and themes, and the dialog lists every file before anything is drawn. **WebP** is the smallest, **JPEG** opens anywhere, and **PNG** is lossless but larger. **2×** has twice the pixels, for sharp screens. Files are compressed for the web, with no metadata kept.
 
-Saved files are on the prototype's [Media](/documentation/manual/media) page, under Overview, to download or delete. One whose version has been redrawn since says **Changed since**. Open what it's from in its menu and save it again to bring it up to date.
+Saved files are on the prototype's [Media](/documentation/manual/media) page, under Overview, to download or delete. One whose version has been redrawn since is **Out of date** there. Open what it's from in its menu and save it again to bring it up to date.
 
 Exporting works in the studio on your computer, not on the published site. It draws with Chrome. If you don't have it, run `pnpm studio covers --browser` to get a small browser.
 
