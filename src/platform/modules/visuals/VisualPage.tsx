@@ -22,9 +22,12 @@ import {
   CloudSavingDone01Icon,
   CloudUploadIcon,
   Download01Icon,
+  CopyPlusIcon,
+  FileDownIcon,
   Globe02Icon,
   LayoutTwoColumnIcon,
   Link01Icon,
+  Rotate01Icon,
   ViewIcon,
 } from '@hugeicons/core-free-icons';
 import type { Artifact, Prototype } from '#studio/data';
@@ -606,31 +609,48 @@ function VisualDetail({
               !adjustable &&
               'Nothing in this version can be set by hand yet. Tell your agent what you’d like to adjust, such as how heavy its lines are.'
             }
+            toolbar={
+              adjustable && (
+                <StageTip label={`Reset to ${versionName(showing)} as it’s saved`}>
+                  <Button
+                    variant='ghost'
+                    size='icon-sm'
+                    aria-label='Reset'
+                    className='ml-auto'
+                    disabled={!changed || making}
+                    onClick={adjusting.reset}
+                  >
+                    <HugeiconsIcon icon={Rotate01Icon} className='-scale-x-100' />
+                  </Button>
+                </StageTip>
+              )
+            }
             actions={
               adjustable && (
                 <>
-                  <StageTip label={`Back to ${versionName(showing)} as it’s saved`}>
-                    <Button variant='ghost' size='sm' disabled={!changed || making} onClick={adjusting.reset}>
-                      Reset
+                  <StageTip label={`Save your changes in ${versionName(showing)}`}>
+                    <Button
+                      size='sm'
+                      className='h-9 flex-1 basis-28'
+                      disabled={!changed || making}
+                      onClick={() => void adjusting.save()}
+                    >
+                      <HugeiconsIcon icon={FileDownIcon} />
+                      Save
                     </Button>
                   </StageTip>
-                  <span className='ml-auto flex gap-2'>
-                    <StageTip label={`Put your changes in ${next}, and leave ${versionName(showing)} as it’s saved`}>
-                      <Button
-                        variant='secondary'
-                        size='sm'
-                        disabled={!changed || making}
-                        onClick={() => void saveAsNew()}
-                      >
-                        Save as {next}
-                      </Button>
-                    </StageTip>
-                    <StageTip label={`Save your changes in ${versionName(showing)}`}>
-                      <Button size='sm' disabled={!changed || making} onClick={() => void adjusting.save()}>
-                        Save
-                      </Button>
-                    </StageTip>
-                  </span>
+                  <StageTip label={`Put your changes in ${next}, and leave ${versionName(showing)} as it’s saved`}>
+                    <Button
+                      variant='secondary'
+                      size='sm'
+                      className='h-9 flex-1 basis-28'
+                      disabled={!changed || making}
+                      onClick={() => void saveAsNew()}
+                    >
+                      <HugeiconsIcon icon={CopyPlusIcon} />
+                      Save as {next}
+                    </Button>
+                  </StageTip>
                 </>
               )
             }

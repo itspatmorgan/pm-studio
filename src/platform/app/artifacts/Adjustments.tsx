@@ -26,6 +26,7 @@ export function Adjustments({
   place: { panel, over },
   editable = true,
   empty,
+  toolbar,
   actions,
   onBegin,
   children,
@@ -34,7 +35,9 @@ export function Adjustments({
   editable?: boolean;
   /** What it says in place of `children` when there's nothing to set. */
   empty?: string | false;
-  /** At its foot: what to do with what's been set, on a page that saves it when asked. */
+  /** Beside its name, such as Reset. */
+  toolbar?: ReactNode;
+  /** Under its name, side by side: what to do with what's been set, on a page that saves it when asked. */
   actions?: ReactNode;
   /** A change is about to start: a drag, a press or a key. */
   onBegin: () => void;
@@ -46,13 +49,8 @@ export function Adjustments({
         panel={panel}
         label='Adjustments'
         over={over}
-        footer={
-          actions && (
-            <div className='flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-3 py-2.5'>
-              {actions}
-            </div>
-          )
-        }
+        toolbar={toolbar}
+        pinned={actions && <div className='flex shrink-0 flex-wrap gap-2 px-3 pt-1 pb-3'>{actions}</div>}
       >
         {empty ? (
           <p className='px-3 pt-1 text-xs text-pretty text-muted-foreground'>{empty}</p>
@@ -83,12 +81,15 @@ export function AdjustmentGroup({
   label,
   icon,
   unit,
+  note,
   children,
 }: {
   label: string;
   icon?: IconSvgElement;
   /** What its numbers are in, when it's one thing: "seconds". */
   unit?: string;
+  /** Said under them. */
+  note?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -98,12 +99,14 @@ export function AdjustmentGroup({
         {label}
         <span className='ml-auto font-normal text-muted-foreground'>{unit}</span>
       </h2>
-      <div className='flex flex-col gap-1.5'>{children}</div>
+      {/* One block of rows with a hairline between them, as DialKit draws a view's. */}
+      <div className='flex flex-col gap-px overflow-hidden rounded-lg bg-border'>{children}</div>
+      {note && <p className='mt-1.5 text-xs text-pretty text-muted-foreground'>{note}</p>}
     </section>
   );
 }
 
-const ROW = 'relative flex min-h-9 items-center overflow-hidden rounded-lg bg-muted text-xs text-foreground';
+const ROW = 'relative flex min-h-9 items-center overflow-hidden bg-muted text-xs text-foreground';
 
 /** A number, set by dragging anywhere on its row, with the arrow keys, or by typing it. */
 export function AdjustmentSlider({

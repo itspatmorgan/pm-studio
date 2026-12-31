@@ -22,11 +22,10 @@ export function VideoDials({ live, directing, editable, place }: Desk & { place:
   return (
     <Adjustments place={place} editable={editable} onBegin={directing.mark} empty={groups.length === 0 && 'Nothing in this video can be set by hand yet. Tell your agent what you’d like to adjust, such as how long a shot lasts.'}>
       {groups.map(({ kind, amounts, dragged }) => (
-        <AdjustmentGroup key={kind} label={kind} icon={KIND[kind].icon} unit={unitOf(amounts)}>
+        <AdjustmentGroup key={kind} label={kind} icon={KIND[kind].icon} unit={unitOf(amounts)} note={dragged && 'Drag a move on the timeline to change when it happens.'}>
           {amounts.map(({ name, dial: { label, about, value, min, max, step } }) => (
             <AdjustmentSlider key={name} {...{ label, about, value, min, max, step }} onChange={to => directing.set(name, to)} />
           ))}
-          {dragged && <p className='text-xs text-pretty text-muted-foreground'>Drag a move on the timeline to change when it happens.</p>}
         </AdjustmentGroup>
       ))}
     </Adjustments>

@@ -135,7 +135,7 @@ export function StagePanel({
   toolbar,
   folded,
   over,
-  footer,
+  pinned,
   children,
 }: {
   panel: ReturnType<typeof useStagePanel>;
@@ -147,8 +147,8 @@ export function StagePanel({
   folded?: ReactNode;
   /** On the right side, it opens over the page rather than beside it, for where there's no room. */
   over?: boolean;
-  /** On the right side, what stays at its foot while the rest scrolls. */
-  footer?: ReactNode;
+  /** On the right side, what stays under its name while the rest scrolls. */
+  pinned?: ReactNode;
   children: ReactNode;
 }) {
   const { side, open, setOpen, size, resize, rememberSize, initial, min, max } = panel;
@@ -214,8 +214,8 @@ export function StagePanel({
             <span className='text-xs font-medium text-foreground'>{label}</span>
             {toolbar}
           </div>
+          {right && pinned}
           {right ? <div className='min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]'>{children}</div> : children}
-          {right && footer}
         </div>
       </div>
     </section>
