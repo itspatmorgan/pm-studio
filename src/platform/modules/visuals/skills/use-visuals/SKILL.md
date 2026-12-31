@@ -47,6 +47,7 @@ version's file.
 - Start from the values it has, so adding them changes nothing. Add them to the version you're working on or the next one,
   not to a live one.
 - Read the file before changing it: its values may be ones they set. Keep those unless they ask.
+- They can save what they set as the next version, so look for one newer than the version you last worked on.
 
 ## Change this version, or start the next
 

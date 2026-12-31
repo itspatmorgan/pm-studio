@@ -8,6 +8,9 @@
 //
 // adjust: sets a version's adjustments, in its own file (node/adjust.ts). For whoever may change the prototype.
 //
+// adjust-new: puts a version's adjustments in a new version instead, a copy of it with the next number, and sets the version
+// back to how it was. For whoever may change the prototype.
+//
 // create-visual: adds a visual to a prototype. It takes a name, a format, and a visual type that uses it or none, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
 // agent to draw (the use-visuals skill). The frame is a starting point, not content. For whoever may change
@@ -138,6 +141,27 @@ function versionsIn(dir: string, folder = ''): { id: string; file: string; folde
   });
 }
 
+// A version, and what its adjustments are to be set to.
+function adjustInput(body: unknown) {
+  const input = objectInput(body);
+  const { version } = input;
+  if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
+  return { item: itemOf(input), version, setting: settingIn(input.setting) };
+}
+function settingIn(value: unknown) {
+  const setting = objectInput(value);
+  if (!Object.values(setting).every(each => typeof each === 'number' || typeof each === 'string'))
+    throw new RouteError('Set each adjustment to a number or a choice.');
+  return setting as Setting;
+}
+function adjusted(source: string, setting: Setting) {
+  try {
+    return withAdjusted(source, setting);
+  } catch (error) {
+    throw new RouteError((error as Error).message);
+  }
+}
+
 // A version another module exports, in one theme: what the ready, prepare and watch routes are about.
 function madeInput(body: unknown) {
   const input = objectInput(body);
@@ -222,27 +246,41 @@ export default function Visual() {
   adjust: {
     allow: 'item-editor',
     item: itemOf,
-    input: (body: unknown) => {
-      const input = objectInput(body);
-      const { version } = input;
-      if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
-      const setting = objectInput(input.setting);
-      if (!Object.values(setting).every(value => typeof value === 'number' || typeof value === 'string'))
-        throw new RouteError('Set each adjustment to a number or a choice.');
-      return { item: itemOf(input), version, setting: setting as Setting };
-    },
+    input: adjustInput,
     run: ({ input: { version, setting }, item }) => {
       const { files } = item!;
       const target = versionsIn(files.dir).find(v => v.id === version);
       if (!target) throw new RouteError('This version no longer exists.', 404);
-      files.update(target.at, source => {
-        try {
-          return withAdjusted(source!, setting);
-        } catch (error) {
-          throw new RouteError((error as Error).message);
-        }
-      });
+      files.update(target.at, source => adjusted(source!, setting));
       return { ok: true };
+    },
+  },
+  'adjust-new': {
+    allow: 'item-editor',
+    item: itemOf,
+    input: (body: unknown) => ({ ...adjustInput(body), was: settingIn(objectInput(body).was) }),
+    run: ({ input: { version, setting, was }, item }) => {
+      const { files } = item!;
+      const all = versionsIn(files.dir);
+      const target = all.find(v => v.id === version);
+      if (!target) throw new RouteError('This version no longer exists.', 404);
+      const source = files.read(target.at)!;
+      const last = Math.max(
+        ...fs
+          .readdirSync(path.join(files.dir, target.folder))
+          .filter(name => VERSION.test(name))
+          .map(name => Number.parseInt(name.slice(1), 10)),
+      );
+      const studioId = createResourceId();
+      // What only the version it's from says of itself stays with that one.
+      const copy = (['current', 'live', 'note'] as const).reduce(
+        (each, key) => withDeclared(each, key, undefined),
+        adjusted(source, setting).replace(`@studio-id ${version}`, `@studio-id ${studioId}`),
+      );
+      const before = adjusted(source, was);
+      files.write(`${target.folder}/v${String(last + 1).padStart(2, '0')}.tsx`, copy);
+      files.update(target.at, () => before);
+      return { version: studioId };
     },
   },
   download: {

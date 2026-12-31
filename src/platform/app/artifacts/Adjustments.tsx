@@ -26,6 +26,7 @@ export function Adjustments({
   place: { panel, over },
   editable = true,
   empty,
+  toolbar,
   onBegin,
   children,
 }: {
@@ -33,13 +34,15 @@ export function Adjustments({
   editable?: boolean;
   /** What it says in place of `children` when there's nothing to set. */
   empty?: string | false;
+  /** Beside its name: what to do with what's been set. */
+  toolbar?: ReactNode;
   /** A change is about to start: a drag, a press or a key. */
   onBegin: () => void;
   children?: ReactNode;
 }) {
   return (
     <>
-      <StagePanel panel={panel} label='Adjustments' over={over}>
+      <StagePanel panel={panel} label='Adjustments' over={over} toolbar={toolbar}>
         {empty ? (
           <p className='px-3 pt-1 text-xs text-pretty text-muted-foreground'>{empty}</p>
         ) : (

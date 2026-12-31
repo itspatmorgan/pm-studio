@@ -241,6 +241,24 @@ function VisualDetail({
   const [stage, size] = useSize<HTMLDivElement>();
   const adjusting = useAdjusting(proto.studioId!, showing, stage);
   const adjustable = Boolean(showing.adjust);
+  // A version just made from what was set here, opened once the studio has it.
+  const [made, setMade] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const arrived = versions.find(v => v.studioId === made);
+  useEffect(() => {
+    if (!arrived) return;
+    setMade(null);
+    setSaving(false);
+    open(arrived);
+  });
+  const last = Math.max(...versions.map(v => Number.parseInt(versionName(v).slice(1), 10)));
+  const next = `v${String(last + 1).padStart(2, '0')}`;
+  const saveAsNew = async () => {
+    setSaving(true);
+    const version = await adjusting.saveAsNew();
+    if (version) setMade(version);
+    else setSaving(false);
+  };
   const adjustments = useAdjustments(room.width, !adjustable);
   const [playbacks, setPlaybacks] = useState<Record<string, Playback | null>>({});
   const onPlayback = useCallback(
@@ -571,6 +589,21 @@ function VisualDetail({
             empty={
               !adjustable &&
               'Nothing in this version can be set by hand yet. Tell your agent what you’d like to adjust, such as how heavy its lines are.'
+            }
+            toolbar={
+              (adjusting.changed || saving) && (
+                <StageTip label={`Put this in ${next}, and ${versionName(showing)} back to how it was`}>
+                  <Button
+                    variant='secondary'
+                    size='sm'
+                    className='ml-auto'
+                    disabled={saving}
+                    onClick={() => void saveAsNew()}
+                  >
+                    Save as {next}
+                  </Button>
+                </StageTip>
+              )
             }
             onBegin={adjusting.begin}
           >

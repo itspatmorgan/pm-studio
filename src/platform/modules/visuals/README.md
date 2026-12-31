@@ -116,6 +116,7 @@ export default function Header() {
 - **Whoever draws the version chooses them**, for what's worth trying by eye. `group` is the part of the picture they set, `unit` goes after a number, and `about` says more on hover.
 - **They're written as plain numbers and words**, since the file is read, never run. The build refuses anything else, or a value outside its range.
 - **The page tells the drawing each value while it's dragged** (`lib/adjust.ts`), then writes what it settles on into the version's file (the `adjust` route, `node/adjust.ts`), where an export, a site and an agent read it. Nothing else in the file changes.
+- **Save as the next version** appears once something has been set. It writes a copy of the version with those values as the next number, without the note, `current` or `live` of the one it's from, and sets that one back to how it was when it was opened (the `adjust-new` route).
 - Undo and redo are in the header and on ⌘Z and ⇧⌘Z, for as long as the version is open.
 - The panel, its sliders and its choices are the platform's (`Adjustments` in `#studio/ui`), for any page whose work can be adjusted. It shows only where the visual can be changed: in a local studio, to whoever may edit the prototype. A version with nothing to adjust starts with it closed.
 
@@ -164,6 +165,6 @@ Visuals works on its own. It declares what others add in `module.ts` (`worksWith
 ## Implementation
 
 - `build.ts` reads and validates every visual, places each as a folder artifact, names and sizes its versions for embeds and canvases, and asks for pictures.
-- `server.ts` holds the routes. `create-visual`, `make-current`, `adjust`, `save` and `remove-saved` are for whoever may change the prototype; `download` and `download-saved` for any contributor.
+- `server.ts` holds the routes. `create-visual`, `make-current`, `adjust`, `adjust-new`, `save` and `remove-saved` are for whoever may change the prototype; `download` and `download-saved` for any contributor.
 - `artifact.tsx`, `NewVisualDialog.tsx` and `VisualMenu.tsx` are what the platform's Overview and navigation show of a visual.
 - `VisualPage.tsx` is the page, `VersionsPanel.tsx` the panel along the bottom, `VisualAdjustments.tsx` the one on the right, and `Fitted.tsx` a version drawn to fit a box. Both panels' frame is the platform's (`StagePanel`), so they fold and drag like any other.

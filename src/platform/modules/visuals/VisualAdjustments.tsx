@@ -89,7 +89,31 @@ export function useAdjusting(item: string, version: VisualVersion, stage: RefObj
     setSteps({ id, before: back ? left : kept, after: back ? kept : left });
     if (next) show(next);
   };
+  // How it was before anything was set here, while it's set another way now.
+  const was = before[0] && !same(before[0], setting) ? before[0] : undefined;
+  /** Puts how it's set in a new version, and this one back to how it was. Answers with the new one's ID. */
+  const saveAsNew = async () => {
+    if (!was) return undefined;
+    if (pending.current) window.clearTimeout(pending.current.timer);
+    pending.current = undefined;
+    await saving.current;
+    try {
+      const made = (await callModule('visuals', 'adjust-new', { item, version: id, setting, was })) as {
+        version: string;
+      };
+      setDraft({ id, setting: was });
+      setSteps({ id, before: [], after: [] });
+      return made.version;
+    } catch (error) {
+      toast.add({ title: `Couldn’t save: ${(error as Error).message}` });
+      // It's still set here, so it's kept here.
+      show(setting);
+      return undefined;
+    }
+  };
   return {
+    changed: Boolean(was),
+    saveAsNew,
     adjust,
     setting,
     canUndo: before.some(each => !same(each, setting)),

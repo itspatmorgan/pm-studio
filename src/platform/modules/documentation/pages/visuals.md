@@ -34,7 +34,7 @@ The newest version is **current**: it's the one on the visual's card and whereve
 
 Some versions have **adjustments** on the right: sliders and choices for that drawing, such as how many lines it has or the paper it's on. The picture changes as you drag, and the values are saved in the version, so your agent and every export use them. **⌘Z** undoes and **⇧⌘Z** redoes.
 
-Ask your agent for the ones you want, such as "let me adjust how heavy the lines are". To keep the version as it is and try something else, ask for a new version first.
+Ask your agent for the ones you want, such as "let me adjust how heavy the lines are". To keep the version as it was, press **Save as v05** (or whatever number comes next) once you've changed something: your changes go in a new version, and this one goes back.
 
 ## Put one to use
 
