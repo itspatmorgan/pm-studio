@@ -628,7 +628,7 @@ function VisualDetail({
             actions={
               adjustable && (
                 <>
-                  <StageTip label={`Save your changes in ${versionName(showing)}`}>
+                  <StageTip side='bottom' label={`Save your changes in ${versionName(showing)}`}>
                     <Button
                       size='sm'
                       className='h-9 flex-1 basis-28'
@@ -639,7 +639,10 @@ function VisualDetail({
                       Save
                     </Button>
                   </StageTip>
-                  <StageTip label={`Put your changes in ${next}, and leave ${versionName(showing)} as it’s saved`}>
+                  <StageTip
+                    side='bottom'
+                    label={`Put your changes in ${next}, and leave ${versionName(showing)} as it’s saved`}
+                  >
                     <Button
                       variant='secondary'
                       size='sm'

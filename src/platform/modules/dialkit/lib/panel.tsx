@@ -33,15 +33,21 @@ const SLIDERS = [
   'M11.9996 19.0003L19.9996 19.0003',
   'M3.99963 19.0005L8.99963 19.0003',
 ];
-const slidersMask = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'>${SLIDERS.map(d => `<path d='${d}'/>`).join('')}</svg>`,
-)}")`;
+// Its close and reset icons (Cancel01Icon, and Rotate01Icon turning back), the ones a stage's Adjustments panel has.
+const CLOSE = ['M18 6L6.00081 17.9992M17.9992 18L6 6.00085'];
+const RESET = [
+  'M20.0092 2V5.13219C20.0092 5.42605 19.6418 5.55908 19.4537 5.33333C17.6226 3.2875 14.9617 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12',
+];
+const mask = (paths: string[], turn = '') =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><g transform='${turn}'>${paths.map(d => `<path d='${d}'/>`).join('')}</g></svg>`,
+  )}") center / contain no-repeat`;
 
 // Studio's curation of DialKit's panel (README.md): Studio's popover look, one white (dark: near-black) card with a
 // hairline ring and a large shadow, and a hairline between groups, where DialKit 3 draws each group as its own flat
 // gray card with no shadow (the values are Studio's theme tokens written out, since the panel renders inside the view,
-// under the view's own system); one line in a group with no dials yet, in place of its controls; the outline sliders
-// icon when collapsed; and the playback speed button only where there is motion to slow. These
+// under the view's own system); one line in a group with no dials yet, in place of its controls; Studio's own icons
+// for opening, closing and resetting it, with Reset beside close, where DialKit leaves a button's width between them; and the playback speed button only where there is motion to slow. These
 // select DialKit's class names, so check them after each DialKit upgrade.
 const STYLE = `
   .dialkit-root[data-theme='light'] { --dial-glass-bg: oklch(1 0 0); --dial-border: oklch(0.145 0 0 / 0.1); --dial-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); --dial-shadow-collapsed: var(--dial-shadow); }
@@ -51,7 +57,12 @@ const STYLE = `
   .dialkit-root .dialkit-panel-controls:not(:has(> .dialkit-folder-content .dialkit-folder-inner > *)) > .dialkit-folder-header :is(.dialkit-panel-section-toolbar-clip, .dialkit-panel-actions) { display: none; }
   .dialkit-root .dialkit-panel-controls:not(:has(> .dialkit-folder-content .dialkit-folder-inner > *)) > .dialkit-folder-header::after { content: 'No dials yet. Ask your agent to add some.'; display: block; padding: 0 var(--panel-inset, 0) 12px; font-size: 13px; line-height: 1.5; color: var(--dial-text-label); }
   .dialkit-root .dialkit-panel-inner[data-collapsed='true'] .dialkit-panel-icon { visibility: hidden; }
-  .dialkit-root .dialkit-panel-inner[data-collapsed='true']::after { content: ''; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; background: var(--dial-text-focus); -webkit-mask: ${slidersMask} center / contain no-repeat; mask: ${slidersMask} center / contain no-repeat; pointer-events: none; }
+  .dialkit-root .dialkit-panel-inner[data-collapsed='true']::after { content: ''; position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; background: var(--dial-text-focus); -webkit-mask: ${mask(SLIDERS)}; mask: ${mask(SLIDERS)}; pointer-events: none; }
+  .dialkit-root .dialkit-panel-inner:not([data-collapsed='true']) .dialkit-panel-icon { background: currentColor; -webkit-mask: ${mask(CLOSE)}; mask: ${mask(CLOSE)}; }
+  .dialkit-root .dialkit-tool[aria-label^='Reset'] svg { background: currentColor; -webkit-mask: ${mask(RESET, 'matrix(-1 0 0 1 24 0)')}; mask: ${mask(RESET, 'matrix(-1 0 0 1 24 0)')}; }
+  .dialkit-root :is(.dialkit-panel-inner:not([data-collapsed='true']) .dialkit-panel-icon, .dialkit-tool[aria-label^='Reset'] svg) > * { visibility: hidden; }
+  .dialkit-root .dialkit-panel-controls > .dialkit-folder-header > .dialkit-tools { right: 24px; }
+  .dialkit-root .dialkit-panel-actions > .dialkit-speed { right: 51px; }
   html:not([data-studio-dialkit-motion]) .dialkit-speed { display: none; }
 `;
 
