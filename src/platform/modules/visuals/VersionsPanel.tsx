@@ -1,4 +1,4 @@
-// The panel along the bottom of a visual's page, built like an effect chain: every version is a device in one row, newest
+// The panel along the bottom of a visual's page, a filmstrip as in a photo editor: every version is a card in one row, newest
 // first, with a title bar over its thumbnail, and any but the one on the stage folds to a strip, so a long history stays small.
 // The title bar says whether it's current or live, and a marker on it shows the feedback the version was made from. The one on
 // the stage is outlined and carries Compare. Right-click any for what can be done with it. The panel drags taller and the
