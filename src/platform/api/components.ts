@@ -107,6 +107,8 @@ export {
   SelectTrigger,
   SelectValue,
 } from '../systems/studio/components/select/index.ts';
+/** Skeleton: the shape of content that's still loading, from Studio's interface system. */
+export { Skeleton } from '../systems/studio/components/skeleton/index.ts';
 /** Table, from Studio's interface system. */
 export {
   Table,
@@ -114,6 +116,7 @@ export {
   TableBody,
   TableFooter,
   TableHead,
+  TableSortHead,
   TableRow,
   TableCell,
   TableCaption,

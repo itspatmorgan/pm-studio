@@ -3,9 +3,12 @@ import path from 'node:path';
 import type { ModuleCheck } from '#studio/module';
 import { readConfig } from './node/config.ts';
 import { draftsOf } from './node/drafts.ts';
-import { hostedFolderOf, hostedFolders, status } from './node/media.ts';
+import { hostedFolderOf, hostedFolders, readManifest, status } from './node/media.ts';
 
-// The settings must be whole, and a hosted file the manifest doesn't match would be missing from every other clone and
+// Code, which belongs in Git where people can read it and see it change. A script renamed to end in .txt is still one.
+const CODE = /\.(?:[cm]?[jt]sx?|py|sh|rb|css|ipynb)(?:\.txt)?$/i;
+
+// The settings must be whole, code stays in Git, and a hosted file the manifest doesn't match would be missing from every other clone and
 // from the build.
 const check: ModuleCheck = async ({ root }) => {
   let config: ReturnType<typeof readConfig>;
@@ -29,6 +32,11 @@ const check: ModuleCheck = async ({ root }) => {
         `${row.file} is ${row.state === 'not uploaded' ? 'not uploaded yet' : 'changed since it was uploaded'}: run pnpm media push.`,
       );
   }
+  for (const folder of hostedFolders(root))
+    for (const name of Object.keys(readManifest(folder).files).filter(name => CODE.test(name)))
+      problems.push(
+        `${path.relative(root, path.join(folder, name))} is code, and Media keeps static files: move it beside the work that uses it, outside hosted-media/, and commit it to Git.`,
+      );
   for (const file of committed(root))
     problems.push(`${file} is also in Git, from before Media kept it: run git rm --cached "${file}".`);
   return problems;

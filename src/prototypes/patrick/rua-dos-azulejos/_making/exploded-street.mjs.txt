@@ -1,0 +1,33 @@
+import { createRequire } from 'node:module'; import fs from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const { previewUrl } = await import('../../../../platform/modules/view/preview/address.ts');
+const O=process.env.S+'/ex/';
+const url=previewUrl({target:{contributor:'patrick',prototype:'rua-dos-azulejos',prototypeId:'fjyyzgfcb0h6dd6e',artifact:'street',artifactId:'k7m4p9r2v5w8x3z6'},href:'/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6',dark:false,surface:'page',still:false,inert:false},'strip','http://localhost:5173/index.html');
+const b=await chromium.launch({executablePath:process.env.CHROME_PATH});
+for(const [name,time] of [['day','12:30'],['golden','16:45'],['dusk','17:45'],['night','22:00']]){
+  const c=await b.newContext({viewport:{width:9000,height:1000},deviceScaleFactor:1,reducedMotion:'reduce'}); const p=await c.newPage();
+  p.on('pageerror',e=>console.log('ERR',e.message));
+  await p.clock.setFixedTime(new Date(`2026-12-15T${time}:00Z`));
+  await p.goto(url); await p.waitForFunction("document.documentElement.dataset.previewState==='ready'",null,{timeout:60000});
+  await p.waitForTimeout(6000);
+  const rects=await p.evaluate(()=>{
+    const v=document.querySelector('[class*=streetViewport]'); const stage=v.parentElement;
+    for(const el of stage.parentElement.children) if(el!==stage) el.style.display='none';
+    for(const el of stage.children) if(el!==v&&!/Ground|sunWash|tramWire/.test(el.className)) el.style.visibility='hidden';
+    for(const el of document.querySelectorAll('[class*=emptyLotPill]')) el.style.display='none';
+    return [...v.children].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,w:r.width,t:(e.querySelector('button')?.getAttribute('aria-label')||e.querySelector('[alt]')?.alt||'').slice(0,60)}});
+  });
+  await p.waitForTimeout(800);
+  const last=rects.at(-1); await p.screenshot({path:O+`strip-${name}.png`,clip:{x:rects[0].x,y:0,width:Math.min(9000,last.x+last.w)-rects[0].x,height:1000}});
+  if(name==='golden'){fs.writeFileSync(O+'rects.json',JSON.stringify(rects));console.log(rects);
+    const layers=await p.evaluate(async()=>{
+      const B='/prototypes/patrick/rua-dos-azulejos/'; const t=await import(B+'_lib/tiledHouse.ts'); const r=await import(B+'_lib/roofline.ts');
+      const choice={styleIds:['hispano-moresque'],blending:false,subject:'traditional',words:'',drawing:null,colors:[]};
+      const {layer}=await t.tiledLayer(choice); const photo=await t.loadImage(B+'hosted-media/pictures/street-empty.jpg');
+      return {tiles:layer.toDataURL(),sky:r.skyMask(photo).toDataURL()};
+    });
+    for(const [k,v] of Object.entries(layers)) fs.writeFileSync(O+k+'.png',Buffer.from(v.split(',')[1],'base64'));
+  }
+  await c.close();
+}
+await b.close();

@@ -57,3 +57,54 @@ test('a path outside the repository is refused', async t => {
   for (const paths of [['../hosted-media/a.png'], ['/etc/hosted-media/a.png'], ['a/../../b'], 'a', [1]])
     assert.equal((await ask(root, { paths })).status, 400, JSON.stringify(paths));
 });
+
+test('a prototype’s files are listed for anyone, and only who can change it deletes them', async t => {
+  const root = studio(t);
+  const dir = path.join(root, 'src/prototypes/ana/onboarding');
+  const item = 'p'.repeat(16);
+  fs.writeFileSync(
+    path.join(dir, 'meta.json'),
+    JSON.stringify({ formatVersion: 1, studioId: item, ownerContributorId: asker.id, title: 'Onboarding' }),
+  );
+  fs.mkdirSync(path.join(root, 'contributors'));
+  fs.writeFileSync(
+    path.join(root, 'contributors/ana.json'),
+    JSON.stringify({
+      formatVersion: 1,
+      studioId: asker.id,
+      name: 'Ana',
+      github: '',
+      email: '',
+      preferences: { onboarding: { welcomeDismissed: false } },
+    }),
+  );
+  fs.writeFileSync(path.join(dir, 'start.tsx'), `import kept from './hosted-media/kept.webp';`);
+  const kai = { key: 'kai', id: 'k'.repeat(16), role: 'contributor' as const };
+  const call = (who: typeof asker, name: string, body: object) =>
+    callRoute(routes, name, { root, prototypes: true, asker: who, body: { item, ...body } });
+
+  const listed = (await call(kai, 'files', {})).body as {
+    files: { path: string; here: boolean; stored: boolean; uses: { by: string }[] }[];
+  };
+  assert.deepEqual(
+    Object.fromEntries(listed.files.map(({ path: at, here, stored, uses }) => [at, [here, stored, uses.length]])),
+    {
+      'hosted-media/kept.webp': [true, true, 1],
+      'hosted-media/exports/démo clip.webp': [true, true, 0],
+      'hosted-media/gone.webp': [false, true, 0],
+      'hosted-media/new.webp': [true, false, 0],
+    },
+  );
+
+  const files = ['hosted-media/exports/démo clip.webp', 'hosted-media/gone.webp'];
+  assert.equal((await call(kai, 'remove', { files })).status, 403);
+  // Only its hosted files can be reached.
+  assert.equal((await call(asker, 'remove', { files: ['meta.json'] })).status, 409);
+  assert.equal((await call(asker, 'remove', { files: ['../demo/hosted-media/a.png'] })).status, 400);
+  assert.equal((await call(asker, 'remove', { files })).status, 200);
+  assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(root, FOLDER, 'media.json'), 'utf8')).files), [
+    'kept.webp',
+  ]);
+  assert.equal(fs.existsSync(path.join(root, FOLDER, 'exports')), false, 'an empty folder goes too');
+  assert.equal(fs.existsSync(path.join(root, FOLDER, 'new.webp')), true);
+});

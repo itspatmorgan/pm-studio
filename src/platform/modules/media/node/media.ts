@@ -414,7 +414,17 @@ export function drop(root: string, places: readonly string[]) {
   let dropped = 0;
   for (const folder of hostedFolders(root)) {
     const its = (name: string) => within(path.join(folder, name), places);
-    for (const name of localFiles(folder)) if (its(name)) fs.rmSync(path.join(folder, name), { force: true });
+    for (const name of localFiles(folder)) {
+      if (!its(name)) continue;
+      fs.rmSync(path.join(folder, name), { force: true });
+      // An empty folder would stay in the prototype's navigation, as one made to organize does.
+      for (
+        let at = path.dirname(path.join(folder, name));
+        at !== folder && !fs.readdirSync(at).length;
+        at = path.dirname(at)
+      )
+        fs.rmdirSync(at);
+    }
     // A folder that was named goes too, once it's empty.
     for (const place of places)
       if (place.startsWith(folder + path.sep) && fs.existsSync(place) && !localFiles(folder, place).length)

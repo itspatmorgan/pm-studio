@@ -7,3 +7,4 @@ export const Default = () => (
   </div>
 );
 export const Disabled = () => <Checkbox aria-label='Unavailable Admin assignment' defaultChecked disabled />;
+export const Indeterminate = () => <Checkbox aria-label='Select all, some selected' indeterminate />;

@@ -272,8 +272,8 @@ Every finished video is two files, and only the first matters:
 
 ### Exporting a video
 
-Download on a video's page hands over the full version, from any computer. A video whose versions are a visual is exported from its version, as any visual is: Download, or Save to cloud. There, `exports.ts` offers a video or a still, at full size or for the web
-([Full and web](#full-and-web)), in light and dark. The Exports page lists what's been saved of either, and says when a video has been finished again since.
+Download on a video's page hands over the full version, from any computer. A video whose versions are a visual is exported from its version, as any visual is: Download, or Save to Media. There, `exports.ts` offers a video or a still, at full size or for the web
+([Full and web](#full-and-web)), in light and dark. The prototype's Media page has a row for each video, with its full version, web copy, still and footage (`build.ts`), and says when a video has been finished again since one was saved.
 
 - It works from the full version that was approved, named in `rounds.json`, and downloads it if it isn't here. Nothing is filmed again to export it.
 - The full version is kept already, so save an export to the cloud only for another size or type.

@@ -1,4 +1,4 @@
-// What a visual's card on its prototype's Overview adds (artifact.tsx): its "…" menu, and a mark once it's saved to the cloud.
+// What a visual's card on its prototype's Overview adds (artifact.tsx): its "…" menu, and a mark once it's saved to Media.
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Alert02Icon,
@@ -14,13 +14,12 @@ import { canChangePrototype, revealInFinder, useManifest, useMe, type Prototype 
 import { cn } from '#studio/runtime';
 import { ActionMenu, useFeatureAction } from '#studio/ui';
 import { toast, Tooltip, TooltipContent, TooltipTrigger } from '#studio/components';
-import { data, putToUsePrompt, versionHref, versionName, visualName } from './shared.tsx';
+import { data, mediaLink, putToUsePrompt, versionHref, versionName, visualName } from './shared.tsx';
 import { typesFor, type Visual, type VisualPrototype } from './visuals.ts';
 import { canExport, canSave } from './exporting.ts';
 import { requestExport } from './ExportDialog.tsx';
-import { exportsLink } from './SavedExports.tsx';
 
-// Whether the version a card shows is saved to the cloud: a quiet cloud, named on hover, at the line's end. Words only
+// Whether the version a card shows is saved to Media: a quiet cloud, named on hover, at the line's end. Words only
 // when it asks for something: once its version has changed since it was saved.
 export function SavedMark({ prototype, visual }: { prototype: VisualPrototype; visual: Visual }) {
   const lead = visual.current;
@@ -28,8 +27,8 @@ export function SavedMark({ prototype, visual }: { prototype: VisualPrototype; v
   if (!saved.length) return null;
   const changed = saved.some(entry => entry.changed);
   const label = changed
-    ? `${versionName(lead)} changed since it was saved to the cloud`
-    : `${versionName(lead)} saved to the cloud`;
+    ? `${versionName(lead)} changed since it was saved to Media`
+    : `${versionName(lead)} saved to Media`;
   return (
     <Tooltip>
       <TooltipTrigger
@@ -83,23 +82,23 @@ export function VisualMenu({
       prototype,
       versions: [lead.studioId],
       label,
-      onView: () => void navigate(exportsLink(prototype) as never),
+      onView: () => void navigate(mediaLink(prototype) as never),
     });
   const groups = [
     [
       canExport() && { label: 'Download', icon: Download01Icon, onSelect: () => exportLead('download') },
       canSave() &&
         canChangePrototype(proto, me) && {
-          label: 'Save to cloud',
+          label: 'Save to Media',
           icon: CloudUploadIcon,
           onSelect: () => exportLead('save'),
         },
-      // Its saved files, on the Exports page's table, narrowed to this visual.
+      // Its saved files, on the prototype's Media page.
       import.meta.env.DEV &&
         prototype.saved.some(entry => entry.visual === visual.id) && {
-          label: 'Show saved files',
+          label: 'Show in Media',
           icon: CloudIcon,
-          onSelect: () => void navigate(exportsLink(prototype, visual) as never),
+          onSelect: () => void navigate(mediaLink(prototype, visual) as never),
         },
     ],
     [

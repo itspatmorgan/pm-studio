@@ -1,7 +1,7 @@
 import type { ModuleSpec } from '#studio/module';
 
 // Media: files in any hosted-media/ folder live in object storage behind a gateway instead of in Git, at their usual paths.
-// No page of its own; it says how hosted files stand where other pages list them (app.tsx, server.ts), and works through the dev server and the build (vite.ts, build.ts), `pnpm media` (node/cli.ts) and `pnpm check`
+// A prototype's Media page lists and manages its files (MediaPage.tsx), other pages say how one stands (app.tsx, server.ts), and the rest works through the dev server and the build (vite.ts, build.ts), `pnpm media` (node/cli.ts) and `pnpm check`
 // (check.ts). See README.md.
 export default {
   lib: false,
@@ -12,6 +12,7 @@ export default {
   description:
     'Keep video, recordings and other large files out of Git, in storage your team owns. Ask your agent to set it up.',
   optional: true,
+  prototypePages: true,
   settings: { group: 'prototyping', order: 7 },
   instructions: [
     {

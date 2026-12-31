@@ -79,7 +79,7 @@ import { whenQuiet } from '../_lib/opening';
 import { BrushedWords, type Stroke } from './BrushedWords';
 import styles from './StreetApp.module.css';
 
-/** A light, dry or in the rain (hosted-media/originals/recipes/rain.py). */
+/** A light, dry or in the rain (_making/rain.py). */
 export type Look = SunPreset['id'] | `${SunPreset['id']}-rain`;
 
 const lightOf = (look: Look) => look.replace('-rain', '') as SunPreset['id'];

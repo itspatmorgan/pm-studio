@@ -3,8 +3,8 @@
 // version on its visual's page. Each export goes one of two places, chosen by the action:
 // - Download: drawn and handed to the browser (the module's `download` route), one file or a zip, kept nowhere in the
 //   studio.
-// - Save to cloud: drawn into the prototype's saved exports, which Media keeps in the cloud for everyone with access to
-//   the repository, and listed on its Exports page (the `save` route). Only while Media is on, for whoever may change the prototype.
+// - Save to Media: drawn into the prototype's saved exports, which Media keeps in the cloud for everyone with access to
+//   the repository, and listed on its Media page (the `save` route). Only while Media is on, for whoever may change the prototype.
 // Either action opens the Export dialog (ExportDialog.tsx), which lists the files and sets the file type, sizes and
 // themes, remembered in this browser (useExportSettings).
 import { useSyncExternalStore } from 'react';
@@ -103,33 +103,6 @@ function hand({ name, type, data }: { name: string; type: string; data: string }
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** Downloads saved exports as they were saved: one file as itself, several as a zip. `paths` are their places in the
- * studio (SavedExport.path), served by the dev server. */
-export function downloadSaved(prototype: VisualPrototype, files: { file: string; path: string }[]) {
-  if (files.length === 1) {
-    // The dev server serves src/ at the studio's base (Vite's root is src/).
-    const href = `${import.meta.env.BASE_URL}${files[0]!.path.replace(/^src\//, '')}`;
-    Object.assign(document.createElement('a'), { href, download: files[0]!.file }).click();
-    return;
-  }
-  const done = callModule<Downloaded>('visuals', 'download-saved', {
-    item: prototype.studioId,
-    files: files.map(f => f.file),
-  }).then(answer => {
-    hand(answer);
-    return answer;
-  });
-  void toast
-    .promise(done, {
-      loading: { title: `Zipping ${files.length} files`, type: 'loading' },
-      success: ({ name, count, bytes }: Downloaded) => ({
-        title: `Downloaded ${count} files in ${name} · ${fileSize(bytes)}`,
-      }),
-      error: failed,
-    })
-    .catch(() => {});
-}
-
 /** Draws these versions and downloads them: one file, or a zip. `label` names what's exported while it runs. */
 export function downloadVisuals(versions: string[], settings: ExportSettings, label: string) {
   const done = callModule<Downloaded>('visuals', 'download', request(versions, settings)).then(answer => {
@@ -150,7 +123,7 @@ export function downloadVisuals(versions: string[], settings: ExportSettings, la
     .catch(() => {});
 }
 
-/** Draws these versions into the prototype's saved exports. `onView` opens its Exports page from the toast. */
+/** Draws these versions into the prototype's saved exports. `onView` opens its Media page from the toast. */
 export function saveVisuals(
   prototype: VisualPrototype,
   versions: string[],
@@ -164,10 +137,10 @@ export function saveVisuals(
   });
   void toast
     .promise(done, {
-      loading: { title: `Saving ${label} to the cloud`, type: 'loading' },
+      loading: { title: `Saving ${label} to Media`, type: 'loading' },
       success: ({ saved, bytes }: { saved: string[]; bytes: number }) => ({
-        title: `Saved ${files(saved.length)} to the cloud · ${fileSize(bytes)}`,
-        ...(onView && { actionProps: { children: 'View exports', onClick: onView } }),
+        title: `Saved ${files(saved.length)} to Media · ${fileSize(bytes)}`,
+        ...(onView && { actionProps: { children: 'Show in Media', onClick: onView } }),
       }),
       error: failed,
     })
@@ -211,18 +184,4 @@ export async function watchMade(prototype: VisualPrototype, version: string, the
     theme,
   });
   return URL.createObjectURL(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type }));
-}
-
-/** Removes saved exports from the prototype. */
-export function removeSaved(prototype: VisualPrototype, names: string[]) {
-  const done = callModule<{ removed: string[] }>('visuals', 'remove-saved', { item: prototype.studioId, files: names });
-  void toast
-    .promise(done, {
-      loading: { title: `Removing ${files(names.length)}`, type: 'loading' },
-      success: ({ removed }: { removed: string[] }) => ({
-        title: `Removed ${files(removed.length)} from ${prototype.title}`,
-      }),
-      error: failed,
-    })
-    .catch(() => {});
 }

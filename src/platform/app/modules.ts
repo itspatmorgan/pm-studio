@@ -46,7 +46,7 @@ export type FolderArtifactProps = { proto: Prototype; folder: PlacedFolderArtifa
 // A page a module adds to prototypes, beside Overview and above the artifacts in their navigation: something about the
 // whole prototype that isn't one of its artifacts, such as the files exported from it. It opens at /prototypes/<id>/<page>.
 export type PrototypePage = {
-  // Its place in the address, unlike any other module's page: "exports".
+  // Its place in the address, unlike any other module's page: "media".
   id: string;
   label: string;
   icon: IconSvgElement;

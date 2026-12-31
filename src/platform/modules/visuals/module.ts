@@ -22,6 +22,6 @@ export default {
   worksWith: {
     canvas: 'Add to canvas on a version’s menu, placing it on one of the prototype’s canvases.',
     media:
-      'Save to cloud: exports kept with the prototype for everyone with access to the repository, listed on its Exports page.',
+      'Save to Media: files cut from a visual, kept with the prototype for everyone with access to the repository.',
   },
 } satisfies ModuleSpec;

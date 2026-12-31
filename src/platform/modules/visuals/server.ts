@@ -26,8 +26,6 @@
 // each file in the prototype's exports.json (saved.ts): its version, format, type, size, theme, drawing and who saved it. A
 // file saved again replaces the one before. For whoever may change the prototype, while Media is on.
 //
-// download-saved: hands back saved exports as one zip, as they were saved. For any contributor.
-//
 // ready: for a version another module exports (node/made.ts), whether each theme can be made now, and what would change that,
 // such as filming it. For any contributor.
 //
@@ -35,9 +33,6 @@
 // For whoever may change the prototype.
 //
 // watch: hands back such a version's video in one theme, at its smallest size, to watch before it's exported. For any contributor.
-//
-// remove-saved: deletes saved exports from the prototype and from its exports.json; Media's cleanup deletes the bucket's
-// copy once nothing reaches it. For whoever may change the prototype.
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError } from '#studio/module';
@@ -47,7 +42,7 @@ import { FORMATS, type FormatId } from './lib/formats.ts';
 import type { Setting } from './lib/adjust.ts';
 import { typesFor } from './visuals.ts';
 import { readDeclaration, withDeclared } from './declaration.ts';
-import { EXPORTS_FILE, SAVED_DIR, SAVED_NAME, withSaved, withoutSaved, type SavedFile } from './saved.ts';
+import { EXPORTS_FILE, SAVED_DIR, withSaved, type SavedFile } from './saved.ts';
 import { SAVED_TYPES, isFileType, isSavedType, type SavedType, type Scale, type Theme } from './exportPlan.ts';
 import { withAdjusted } from './node/adjust.ts';
 import { makerOf } from './node/made.ts';
@@ -379,61 +374,6 @@ export default function Visual() {
         still: 0,
       });
       return { type: SAVED_TYPES.mp4.mime, data: data.toString('base64') };
-    },
-  },
-  'download-saved': {
-    allow: 'contributor',
-    input: (body: unknown) => {
-      const input = objectInput(body);
-      const { files } = input;
-      if (!itemOf(input)) throw new RouteError('Name the prototype.');
-      if (
-        !Array.isArray(files) ||
-        !files.length ||
-        files.length > 500 ||
-        !files.every(f => typeof f === 'string' && SAVED_NAME.test(f))
-      )
-        throw new RouteError('Choose saved exports to download.');
-      return { item: itemOf(input), files: [...new Set(files as string[])] };
-    },
-    item: input => input.item,
-    run: async ({ input: { files }, item }) => {
-      const dir = path.join(item!.files.dir, SAVED_DIR);
-      const missing = files.filter(file => !fs.existsSync(path.join(dir, file)));
-      if (missing.length)
-        throw new RouteError(
-          `${missing.length === 1 ? `${missing[0]} isn’t` : `${missing.length} files aren’t`} on this computer yet. Run pnpm media pull.`,
-          404,
-        );
-      const { zip } = await import('./node/zip.ts');
-      const data = zip(files.map(name => ({ name, data: fs.readFileSync(path.join(dir, name)) })));
-      return {
-        name: `${item!.folder}-exports.zip`,
-        type: 'application/zip',
-        data: data.toString('base64'),
-        count: files.length,
-        bytes: data.length,
-      };
-    },
-  },
-  'remove-saved': {
-    allow: 'item-editor',
-    input: (body: unknown) => {
-      const input = objectInput(body);
-      const { files } = input;
-      if (!itemOf(input)) throw new RouteError('Name the prototype.');
-      if (!Array.isArray(files) || !files.length || !files.every(f => typeof f === 'string' && SAVED_NAME.test(f)))
-        throw new RouteError('Choose saved exports to remove.');
-      return { item: itemOf(input), files: files as string[] };
-    },
-    item: input => input.item,
-    run: ({ input: { files }, item }) => {
-      const dir = path.join(item!.files.dir, SAVED_DIR);
-      for (const file of files) fs.rmSync(path.join(dir, file), { force: true });
-      // An empty folder would show in the prototype's navigation, which keeps empty folders as made to organize.
-      if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir);
-      item!.files.updateJson<SavedFile>(EXPORTS_FILE, file => withoutSaved(file, files));
-      return { removed: files };
     },
   },
 });

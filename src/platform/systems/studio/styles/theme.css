@@ -89,6 +89,7 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --animate-spin: studio-theme-spin 1s linear infinite;
+  --animate-pulse: studio-theme-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --blur-xs: 4px;
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -176,6 +177,11 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@keyframes studio-theme-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
 @keyframes studio-theme-spin {
   to {
     transform: rotate(360deg);

@@ -22,7 +22,13 @@ export type { ModuleUses } from '../core/modules/index.ts';
 /** The default export of a module's exports.ts: the files it makes itself of what its library shows, such as a recording. */
 export type { ExportChoice, ExportedFile, ExportOffer, ExportReady, ModuleExports } from '../core/modules/index.ts';
 /** The default export of a module's build.ts: the data it adds to the manifest, folders the dev server watches, and the source files it exposes. */
-export type { ArtifactDescription, FolderArtifact, ModuleBuild, PlacedFolderArtifact } from '../core/modules/index.ts';
+export type {
+  ArtifactDescription,
+  FolderArtifact,
+  MadeFile,
+  ModuleBuild,
+  PlacedFolderArtifact,
+} from '../core/modules/index.ts';
 /** A picture a module's build asks for, of a file in a prototype it adds artifacts to. */
 export type { ModuleCoverRequest } from '../core/cover.ts';
 /** A module's build.ts `pictures`: cards' pictures kept for everyone, somewhere besides Git. */

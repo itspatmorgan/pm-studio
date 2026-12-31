@@ -81,7 +81,7 @@ The module comes with six, in `skills/`, for every prototype. **A team's own typ
 
 `VisualPage.tsx` is a visual's page, at any of its versions' addresses:
 
-- **The header** names the visual, its type (a link to the type's skill) and its size. Beside them is a chip for each format when it has several, then what can be done with the version: Make current, Put to use, Download and Save to cloud, and where the visual is live.
+- **The header** names the visual, its type (a link to the type's skill) and its size. Beside them is a chip for each format when it has several, then what can be done with the version: Make current, Put to use, Download and Save to Media, and where the visual is live.
 - **The stage** plays the version, with its [playback](#playback) under it when it plays in steps, or two versions side by side.
 - **The adjustments** on the right are what can be set by hand in the version showing ([Adjustments](#adjustments)).
 - **The versions panel** along the bottom is a filmstrip, as in a photo editor: every version is a card in one row, newest first, with a title bar over its thumbnail. The title bar says whether it's current or live, and a marker there shows its note, the feedback it was made from. Selecting one puts it on the stage, outlined, with **Compare** in its title bar, which starts with the version before it. Any other folds to a strip, one at a time or with **Fold older**, and the browser remembers which. Right-click a version to compare it, make it current, export it, add it to a canvas or copy its link. The panel drags taller, and folds to a line that still steps through the versions, with a preview of the one being pointed at.
@@ -117,7 +117,7 @@ export default function Header() {
 - **They're written as plain numbers and words**, since the file is read, never run. The build refuses anything else, or a value outside its range.
 - **The page tells the drawing each value while it's dragged** (`lib/adjust.ts`), and nothing is written until it's saved, as with DialKit in a view. Until then it's kept in the tab, version by version, so looking at another or reloading doesn't lose it. The version's card has a dot, and its thumbnail stays as it's saved.
 - **At the top of the panel**, placed as DialKit places them in a view, **Reset** goes back to how the version is saved. **Save** writes the values into the version's file (the `adjust` route, `node/adjust.ts`), where an export, a site and an agent read them, and changes nothing else in it. **Save as** the next version writes a copy with those values and the next number, without the note, `current` or `live` of the one it's from, leaves that one as it's saved, and opens the new one (the `adjust-new` route).
-- Files are made from what's saved, so Download, Save to cloud and Put to use ask for unsaved changes to be saved or reset first.
+- Files are made from what's saved, so Download, Save to Media and Put to use ask for unsaved changes to be saved or reset first.
 - Undo and redo are in the header and on ⌘Z and ⇧⌘Z, for as long as the version is open.
 - The panel, its sliders and its choices are the platform's (`Adjustments` in `#studio/ui`), for any page whose work can be adjusted. It shows only where the visual can be changed: in a local studio, to whoever may edit the prototype. A version with nothing to adjust starts with it closed.
 
@@ -136,8 +136,8 @@ A frame holds the picture and nothing else. A visual that plays in steps hands i
 `exportPlan.ts` decides the files without a browser: each chosen version at each of its formats, sizes and themes, with a name that says which version it shows (`hero-v03-1120x720-dark@2x.webp`). The Export dialog lists them before anything is drawn. `node/export.ts` then draws each on the view's own page in a window exactly the format's size, and encodes it for the web without metadata: **WebP** (the smallest), **JPEG** (opens anywhere) or **PNG** (lossless).
 
 - **Download** hands the files over, one or a zip, and keeps nothing.
-- **Save to cloud**, with [Media](../media/README.md) on, writes them to the prototype's `hosted-media/exports/` and records each in its `exports.json` (`saved.ts`): its version, format, type, size, theme, who, when, and a fingerprint of the drawing. A file whose version has been redrawn since says **Changed since**. The fingerprint is the version's own file without its note, type, `current` and `live`, so changing a component it imports isn't noticed.
-- The prototype's **Exports** page (`SavedExports.tsx`) lists what's saved and how each file stands, to download or remove.
+- **Save to Media**, with [Media](../media/README.md) on, writes them to the prototype's `hosted-media/exports/` and records each in its `exports.json` (`saved.ts`): its version, format, type, size, theme, who, when, and a fingerprint of the drawing. A file whose version has been redrawn since is **Out of date** there. The fingerprint is the version's own file without its note, type, `current` and `live`, so changing a component it imports isn't noticed.
+- The prototype's [Media](../media/README.md#the-media-page) page lists what's saved and how each file stands, to download or delete (`node/saved.ts`).
 
 A version can be something a picture wouldn't do, such as a video. The module whose library shows it then makes the files (its [`exports.ts`](../../context/modules.md#exports-of-its-own), found by `node/made.ts`), in the types and sizes it offers. The dialog says when a theme can't be made yet and what would change that, and plays the dark version before it's saved.
 
@@ -156,7 +156,7 @@ Visuals works on its own. It declares what others add in `module.ts` (`worksWith
 
 | | Without | With |
 | --- | --- | --- |
-| Media | Download | Save to cloud, the Exports page, and cloud marks on cards and versions |
+| Media | Download | Save to Media, its files on the prototype's Media page, and cloud marks on cards and versions |
 | Canvas | | Add to canvas, on a version's menu: placed whole at its format |
 
 ## Library

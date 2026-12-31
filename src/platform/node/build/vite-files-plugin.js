@@ -159,7 +159,9 @@ export default function filesPlugin() {
         ]),
       );
       // The modules whose routes may be about a prototype: the ones with a folder artifact in it.
-      const routesOnPrototypes = new Set(ENABLED_MODULES.filter(m => m.folderArtifact).map(m => m.id));
+      const routesOnPrototypes = new Set(
+        ENABLED_MODULES.filter(m => m.folderArtifact || m.prototypePages).map(m => m.id),
+      );
       const moduleRoutes = async id => (await server.ssrLoadModule(serverFiles[id])).default;
       // Who you are, worked out once (it can call the GitHub CLI), and again if a contributor profile changes.
       let key;

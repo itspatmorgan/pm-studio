@@ -40,7 +40,7 @@ type Request = {
   versions: string[];
   /** What's exported, in a few words: "Hero v01", "3 visuals". */
   label: string;
-  /** Opens the prototype's Exports page, from the toast once saved. */
+  /** Opens the prototype's Media page, from the toast once saved. */
   onView?: () => void;
 };
 
@@ -325,7 +325,7 @@ export function ExportDialog({ from }: { from?: string }) {
     <Dialog open={!!current} onOpenChange={open => !open && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{saving ? `Save ${current?.label} to cloud` : `Download ${current?.label}`}</DialogTitle>
+          <DialogTitle>{saving ? `Save ${current?.label} to Media` : `Download ${current?.label}`}</DialogTitle>
         </DialogHeader>
         {/* Settings first, then the files they make, then the action: read top to bottom in the order of choosing. */}
         <div className='grid gap-2'>

@@ -13,7 +13,7 @@ public/hosted-media/launch.mp4                                 served at /hosted
 
 - **While `pnpm dev` runs**, a file saved there is uploaded and recorded in the folder's `media.json`. Commit `media.json` and the `.gitignore` Media writes beside it, which keeps the files themselves out of Git. Deleting a file drops it from the manifest.
 - **`pnpm dev` and `pnpm build` download** any hosted file that's missing before anything reads it, so a fresh clone, a cloud agent and CI need no step. The dev server opens without a file it can't get, and says so. A build for publishing stops instead.
-- **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it.
+- **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it. It also fails on code in a hosted folder, such as the script that made a picture: code goes in Git, beside the work.
 - **An image added to a canvas** goes to its prototype's `hosted-media/`, at up to 25 MB, instead of `images/` in Git.
 - **Cards' and canvases' pictures** are kept too, so each is taken once for everyone ([Cards' pictures](#cards-pictures)).
 
@@ -58,6 +58,21 @@ A module can say that only earlier work uses a file, such as the video of a visu
 Cards, canvases and shared links show pictures of pages ([Covers](../prototypes/README.md#covers)). Without Media each computer takes its own. With it, a picture one person's dev server or `pnpm studio covers` takes is kept in the bucket, and everyone else's `pnpm dev` and `pnpm build` fetch it ([node/pictures.ts](node/pictures.ts)). So a fresh clone, a cloud agent with no browser and the published site have them from the start.
 
 A picture is named by the key of what it was drawn from, so nothing about it is in Git, and an edit simply asks for another name. One that can't be fetched or kept never stops anything: the card draws its page live, or the picture is taken again.
+
+## The Media page
+
+In a running studio, a prototype's navigation has **Media** under Overview ([MediaPage.tsx](MediaPage.tsx)): the static files it keeps outside Git, to see what takes the room and to manage it. A prototype's artifacts are live and mostly code, so they aren't there.
+
+It's one table. **A row is a thing a person would name**, and opens to its files when it's kept as several ([items.ts](items.ts)): a version of a video with its web copy and still, or `clip.mp4`, `clip-dark.mp4` and `clip.jpg`. Its tabs are the two kinds of thing:
+
+- **Captures** were saved from the prototype's artifacts, such as a finished video or a picture of a visual. A module says which files it made, and from what, with `madeFrom` in its `build.ts` ([Modules](../../context/modules.md)), and takes them out of its own records in `unmade`.
+- **Assets** were stored to use in them: every other file, such as photos and sounds.
+
+The columns are Name, Type, Folder, Used in and Size, and each sorts. The largest come first. The filters are the same facts: Type, Folder and Usage, with Status for what may need seeing to (Out of date, Older version, Not uploaded). A filter with nothing to choose between isn't shown. The view, its filters and its order are in the address, and `?from=<an artifact's path in the prototype>` narrows it to that artifact's captures.
+
+**Used in** comes from reading `src/` for what names a file, loads its folder or matches it with a pattern, followed up to something a person knows by name ([node/where.ts](node/where.ts)). It runs nothing, so it can call a file used when only its folder is loaded. A document that only mentions a folder doesn't count. What's outside the studio isn't seen.
+
+Download gets a file from the cloud first when it isn't here. Delete is for whoever can change the prototype. It says what still uses the files and what can't be made again, then deletes them here and from their manifest; the stored copies follow the usual rules ([Deleting](#deleting)).
 
 ## Marks beside files
 

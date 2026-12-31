@@ -23,7 +23,7 @@ test('a module that asks about another and declares it has no problems', () => {
     'node/export.ts': 'export const canSave = () => moduleEnabled("media");',
     'self.ts': "isEnabled('gallery');",
   });
-  assert.deepEqual(check(root, { media: 'Save to cloud.' }), []);
+  assert.deepEqual(check(root, { media: 'Save to Media.' }), []);
 });
 
 test('asking about a module it doesn’t declare is named, once per file', () => {
