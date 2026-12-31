@@ -42,9 +42,6 @@ export const roundsOf = (rounds: Rounds, video: string) =>
     })
     .sort((a, b) => Number(b.version.slice(1)) - Number(a.version.slice(1)));
 
-/** The version after a video's newest, such as v04. */
-export const versionAfter = (newest?: string) => `v${String(Number(newest?.slice(1) ?? 0) + 1).padStart(2, '0')}`;
-
 /** A fingerprint of everything one edit is made from, by its folder in the video's (`wide`, or `03-wall/wide`): the edit, its takes and what they import. */
 export function scriptHash(dir: string, at: string) {
   const edit = path.join(dir, at);

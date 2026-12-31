@@ -1,5 +1,5 @@
-// A video. Its newest version plays from its script: what's set here shows at once and nothing is rendered. An older one plays as it was
-// finished. Each part of the page is for one thing: the header says which version it is and lists the others, the stage shows it, the
+// A video. Its newest version plays from its script: what's set here shows at once, is only being tried until it's saved, and nothing is
+// rendered. An older one plays as it was finished, or from the script too if it was set by hand since. Each part of the page is for one thing: the header says which version it is and lists the others, the stage shows it, the
 // timeline says when everything happens, and the adjustments are what can be set.
 // It's built like a visual's page (#studio/ui, Stage), so the two read as a family.
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -8,8 +8,8 @@ import { Download01Icon } from '@hugeicons/core-free-icons';
 import { Button, toast } from '#studio/components';
 import { artifactLabel, canChangePrototype, readSource, useMe, usePointing } from '#studio/data';
 import { AdjustmentsRoom, StageHeader, StageTip, UndoRedo, useAdjustments, useSize } from '#studio/ui';
-import { Directing } from './directing.ts';
-import { currentOf, editAt, parseVideo, type VideoFile } from './video.ts';
+import { Directing, isTrying } from './directing.ts';
+import { currentOf, editAt, parseVideo, versionAfter, type VideoFile } from './video.ts';
 import { NotMade } from './NotMade';
 import { VideoDials } from './VideoDials';
 import { VideoStage, type Live, useLive } from './VideoStage';
@@ -24,7 +24,7 @@ const PAD_X = 24;
 const PAD_Y = 28;
 const UNDER = 28;
 
-export default function VideoPage({ proto, item, video: loaded, made, finished }: LoadedVideo) {
+export default function VideoPage({ proto, item, video: loaded, made: filmed, finished }: LoadedVideo) {
   const me = useMe();
   const [live, setLive] = useState<Live | null>(null);
   const [directing, setDirecting] = useState<Directing | null>(null);
@@ -32,25 +32,34 @@ export default function VideoPage({ proto, item, video: loaded, made, finished }
   const edit = video && editAt(item.path, video.edit);
   const title = artifactLabel(item.path, proto);
 
-  useEffect(() => {
-    if (!live || !edit) return setDirecting(null);
-    const next = new Directing(live, proto, item.path);
-    setDirecting(next);
-    return () => next.close();
-  }, [live, edit, proto.contributorKey, proto.id, item.path]);
-
   const [page, room] = useSize<HTMLElement>();
   const adjustments = useAdjustments(room.width);
   const stopped = useStopped(live);
 
-  // The one that's current until another is asked for. The newest is the one its script makes, so it's the one that plays from it.
+  // The one that's current until another is asked for, or was just made here.
   const [asked, setAsked] = useState<string>();
+  const [made, setMade] = useState<string>();
   const versions = video?.versions ?? [];
   const current = video ? currentOf(video) : undefined;
-  const version = versions.find(({ name }) => name === asked) ?? current;
+  const newest = versions.at(-1);
+  const version = versions.find(({ name }) => name === made) ?? versions.find(({ name }) => name === asked) ?? current ?? newest;
   // Its cut isn't on this computer, so there's nothing to play or download.
   const [away, setAway] = useState<string>();
-  const older = Boolean(version && version !== versions.at(-1));
+  // The newest is what its script makes. An older one plays from it too when it's set another way than it was finished.
+  const own = version !== newest ? version?.setting : undefined;
+  const older = Boolean(version && version !== newest && !own);
+
+  useEffect(() => {
+    if (!live || !edit || older) return setDirecting(null);
+    const next = new Directing(live, proto, item.path, version?.name, own);
+    setDirecting(next);
+    return () => next.close();
+    // How it's set can change while it's open, which the next effect sees to.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, edit, older, version?.name, proto.contributorKey, proto.id, item.path]);
+  useEffect(() => directing?.setAs(own), [directing, own]);
+  // Drawn again when something starts or stops being tried.
+  useSyncExternalStore(directing?.subscribe ?? NOTHING, () => directing?.now().changed);
 
   usePointing(() => {
     const now = live?.state();
@@ -66,15 +75,15 @@ export default function VideoPage({ proto, item, video: loaded, made, finished }
     <main ref={page} data-full-bleed='' className='flex min-h-0 min-w-0 flex-1 flex-col'>
       <div className='relative flex min-h-0 flex-1'>
         <div className='flex min-w-0 flex-1 flex-col'>
-          <StageHeader title={title} about={<About size={size} desk={desk} />} beside={version && <VideoVersions versions={versions} showing={version.name} current={current?.name} onShow={name => setAsked(name === current?.name ? undefined : name)} />}>
+          <StageHeader title={title} about={<About size={size} desk={desk} />} beside={version && <VideoVersions versions={versions} showing={version.name} current={current?.name} trying={versions.flatMap(({ name }) => (isTrying(proto, item.path, name) ? [name] : []))} onShow={name => (setMade(undefined), setAsked(name))} />}>
             {desk && <Steps {...desk} />}
-            {import.meta.env.DEV && editable && made && version && version !== current && away !== version.name && <MakeCurrent key={version.name} version={version.name} folder={folder} />}
-            {import.meta.env.DEV && edit && made && (!version || away !== version.name) && <Download file={`${import.meta.env.BASE_URL}__film/${folder}/${version && version !== current ? version.name : 'finished'}.mp4`} name={version ? `${title} ${version.name}` : title} />}
+            {import.meta.env.DEV && editable && filmed && version && version !== current && version.finished !== false && away !== version.name && <MakeCurrent key={version.name} version={version.name} folder={folder} />}
+            {import.meta.env.DEV && edit && filmed && version?.finished !== false && (!version || away !== version.name) && <Download file={`${import.meta.env.BASE_URL}__film/${folder}/${version && version !== current ? version.name : 'finished'}.mp4`} name={version ? `${title} ${version.name}` : title} />}
             {desk && <AdjustmentsRoom place={adjustments} />}
           </StageHeader>
-          {missing ? <Said>{missing}</Said> : !made ? <NotMade path={`src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`} /> : <Stage key={older ? version!.name : 'live'} size={size} folder={folder} title={title} finished={version === current ? finished : import.meta.env.DEV ? { src: `${import.meta.env.BASE_URL}__film/${folder}/${version!.name}.mp4` } : {}} older={older ? version!.name : undefined} stopped={stopped} onLive={setLive} onAway={() => setAway(version?.name)} desk={desk} />}
+          {missing ? <Said>{missing}</Said> : !filmed ? <NotMade path={`src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`} /> : <Stage key={older ? version!.name : 'live'} size={size} folder={folder} title={title} finished={version === current ? finished : import.meta.env.DEV && version!.finished !== false ? { src: `${import.meta.env.BASE_URL}__film/${folder}/${version!.name}.mp4` } : {}} older={older ? version!.name : undefined} stopped={stopped} onLive={setLive} onAway={() => setAway(version?.name)} desk={desk} />}
         </div>
-        {desk && <VideoDials {...desk} place={adjustments} />}
+        {desk && <VideoDials {...desk} place={adjustments} version={version?.name} next={newest && versionAfter(newest.name)} onMade={setMade} />}
       </div>
       {desk && <VideoTimeline {...desk} />}
       {desk && <Keys {...desk} />}
@@ -95,15 +104,9 @@ function About({ size, desk }: { size: { width: number; height: number }; desk?:
     </p>
   );
 }
-function Runs({ live, directing }: Desk) {
+function Runs({ live }: Desk) {
   const length = useLive(live, state => state.length);
-  const { saving } = useSyncExternalStore(directing.subscribe, directing.now);
-  return (
-    <>
-      {length > 0 && <>&nbsp;·&nbsp;{length.toFixed(1)}s</>}
-      {saving === 'failed' && <span role='status' className='text-destructive'>&nbsp;·&nbsp;Not saved yet</span>}
-    </>
-  );
+  return length > 0 && <>&nbsp;·&nbsp;{length.toFixed(1)}s</>;
 }
 
 /** The video's file as it is now: whoever makes the video adds a version while this is open. */
@@ -185,8 +188,8 @@ function Download({ file, name }: { file: string; name: string }) {
   );
 }
 
-/** The video as large as the room left for it, in its own shape. The newest version plays from its script, or where it can't, as it was
- *  finished. An older one, named in `older`, always plays as it was finished. */
+/** The video as large as the room left for it, in its own shape. It plays from its script, or where it can't, as it was finished. One
+ *  named in `older` always plays as it was finished. */
 function Stage({ size, folder, title, finished, older, stopped, onLive, onAway, desk }: { size: { width: number; height: number }; folder: string; title: string; finished: Finished; older?: string; stopped?: string; onLive(live: Live | null): void; onAway(): void; desk?: Desk }) {
   const [stage, room] = useSize<HTMLDivElement>();
   const [gone, setGone] = useState(false);
@@ -204,7 +207,7 @@ function Stage({ size, folder, title, finished, older, stopped, onLive, onAway, 
           </>
         )}
       </div>
-      {stopped && !gone && !older && <p className='absolute inset-x-6 bottom-4 truncate text-center text-xs text-muted-foreground'>The finished video. {stopped}</p>}
+      {stopped && !gone && !older && finished.src && <p className='absolute inset-x-6 bottom-4 truncate text-center text-xs text-muted-foreground'>The finished video. {stopped}</p>}
     </div>
   );
 }

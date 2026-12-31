@@ -12,7 +12,7 @@ Read the module's [README](../../README.md) first, with what past videos taught.
    Join shots with `data-enter` only where a cut has a reason (the README's table).
 4. **Storyboard**: make it with `--board`, look at every picture, and show it. If it's shown in dark, look at `--board --dark` yourself first. Change it until the person says yes. Don't film before then.
 5. **Pace**: film it with `--rough`, and have them open the video, which plays live for them to set. Before you show it, look at the sheets it names: `-sheet.jpg` for pages still loading, steps that did nothing and controls that aren't part of the story, `-opening.jpg` for what someone scrolling past sees, and `-cuts.jpg` for every change of shot. Settle everything it prints as `Look at this`, and the page's problems. Settle dark now too, with `--rough --dark`. Change it until they say yes.
-6. **Video**: only when they ask for it, finish it with `--final --add`, and look at both sheets in every shape. The page's own sound can be recorded and mixed (`sound`, `data-sound`, `<audio>`); they choose any music.
+6. **Video**: only when they ask for it, finish it with `--final --add` (`--status` says if they saved a version by hand for you to finish, which keeps its name), and look at both sheets in every shape. The page's own sound can be recorded and mixed (`sound`, `data-sound`, `<audio>`); they choose any music.
 7. Once they approve it, the finished video is Download on its page. If it's shown in dark too, make that with `--final --dark` and have them watch it. Never post a video.
 8. Close it as the README's "Where files go" ends, including what it taught. Ask before adding a rule that changes how the next video is made.
 

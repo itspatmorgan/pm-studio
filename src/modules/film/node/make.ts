@@ -13,7 +13,8 @@ import { cutsSheet } from './cut.ts';
 import { type AsOf, type Edit, editsIn, editsOf, notesFor, visualOf } from './edits.ts';
 import { dropFootage, fetchFootage, shareFootage } from './footage.ts';
 import { addVersion, hostCut, makeCurrent, stillOf, videoFileOf } from './videos.ts';
-import { readRounds, recordRound, roundsOf, scriptHash, type Stage, versionAfter } from './rounds.ts';
+import { readRounds, recordRound, roundsOf, scriptHash, type Stage } from './rounds.ts';
+import { versionAfter } from '../video.ts';
 import { readEdit, takeHash } from './scripts.ts';
 import { startVideo } from './start.ts';
 import { linkOf, statusOf } from './status.ts';
@@ -202,7 +203,12 @@ async function place(dir: string, made: string, stage: Stage, { shape, at, cut, 
 /** What an edit's next version is called. */
 function nextVersion(dir: string, edit: Edit) {
   const video = videoFileOf(dir, edit);
-  if (video) return versionAfter(roundsOf(readRounds(dir), video.name)[0]?.version);
+  if (video) {
+    const newest = video.video.versions.at(-1);
+    // One that was only set by hand is what's being finished.
+    if (newest?.finished === false) return newest.name;
+    return versionAfter(roundsOf(readRounds(dir), video.name)[0]?.version);
+  }
   const visual = visualOf(dir, edit);
   const taken = fs.existsSync(visual) ? fs.readdirSync(visual).filter(name => /^v\d+\.tsx$/.test(name)).sort() : [];
   return versionAfter(taken.at(-1)?.slice(0, -4));

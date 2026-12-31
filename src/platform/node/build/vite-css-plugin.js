@@ -235,12 +235,13 @@ export function fontsApart() {
   return {
     name: 'studio-fonts-apart',
     transform(code, id) {
-      return fileOf(id) === FONTS ? { code: splitFonts(code, 'fonts'), map: null } : null;
+      return fileOf(id) === FONTS ? { code: fontsOf(code), map: null } : null;
     },
   };
 }
 
-const takeFonts = root => {
+/** Takes a parsed stylesheet's font registrations out of it, and returns them. */
+export const takeFonts = root => {
   const fonts = [];
   root.walkAtRules(/^font-face$/i, rule => {
     fonts.push(rule.remove());
@@ -248,12 +249,8 @@ const takeFonts = root => {
   return fonts;
 };
 
-/** A stylesheet's font registrations alone, or everything but them. */
-export function splitFonts(code, keep) {
-  const root = postcss.parse(code);
-  const fonts = takeFonts(root);
-  return keep === 'fonts' ? postcss.root({ nodes: fonts }).toString() : root.toString();
-}
+/** A stylesheet's font registrations alone. */
+export const fontsOf = code => postcss.root({ nodes: takeFonts(postcss.parse(code)) }).toString();
 
 export function scopedUtilities() {
   return {

@@ -17,7 +17,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import type { Prototype } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { STAGE_TOOLBAR, StagePanel, StageTip, stageChoice, stageControl, useStagePanel } from '#studio/ui';
+import { STAGE_TOOLBAR, StagePanel, StageTip, Unsaved, stageChoice, stageControl, useStagePanel } from '#studio/ui';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -436,17 +436,6 @@ function VersionMenu({ name, groups }: { name: string; groups: (VersionAction | 
 }
 
 // Its adjustments are being tried and aren't saved. Its thumbnail shows it as it's saved.
-function Unsaved() {
-  const label = 'Has changes you haven’t saved';
-  return (
-    <StageTip label={label}>
-      <span role='img' aria-label={label} className='grid size-4 shrink-0 place-items-center'>
-        <span className='size-1.5 rounded-full bg-foreground' />
-      </span>
-    </StageTip>
-  );
-}
-
 function LiveGlyph({ version }: { version: VisualVersion }) {
   if (!version.live) return null;
   const label = `Live on ${version.live}`;

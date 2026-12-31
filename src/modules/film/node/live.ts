@@ -80,7 +80,7 @@ function cutOf(dir: string, file: string, asked?: Dials) {
   if (older.length) coming(dir, older, true);
   const shots = shotsOf(raw).map(({ id }) => id);
   for (const dial of Object.values(dials ?? {})) if (isStretch(dial) && dial.in && !shots.includes(dial.in)) throw new Said(`“${dial.label}” is in ${dial.in}, which isn’t a shot. The shots are ${shots.join(', ')}.`);
-  return { dials, tracks, footage, html: inStep(raw, tracks) };
+  return { dials, saved: own, tracks, footage, html: inStep(raw, tracks) };
 }
 
 /** The recording a sound plays: a take's own, or a file of its prototype's. */
@@ -271,14 +271,14 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
   try {
     if (rest === 'cut.json') {
       const asked = request.method === 'POST' ? (JSON.parse(await read(request)) as Dials) : undefined;
-      const { html, dials, tracks, footage } = cutOf(dir, file, asked);
+      const { html, dials, saved, tracks, footage } = cutOf(dir, file, asked);
       const { length } = videoOf(html);
       const heard = soundsOf(html, tracks);
       const loud = loudnessOf(html);
       const key = heard.length ? createHash('sha256').update(JSON.stringify([dir, heard, length, loud])).digest('hex').slice(0, 20) : undefined;
       if (key) sounds.set(key, { dir, folder, footage, html, sounds: heard, length });
       const shots = Object.fromEntries(sourcesOf(html).map(({ i, take, from }) => [i, { take, from }]));
-      return send(JSON.stringify({ html: onCanvas(fromHere(html)), dials, shots, clips: clipsOf({ dir, folder, file, footage, html, tracks, heard, dials }), length, sound: key && `sound/${key}.wav` }), 'application/json');
+      return send(JSON.stringify({ html: onCanvas(fromHere(html)), dials, saved, shots, clips: clipsOf({ dir, folder, file, footage, html, tracks, heard, dials }), length, sound: key && `sound/${key}.wav` }), 'application/json');
     }
     const key = /^sound\/([0-9a-f]{20})\.wav$/.exec(rest)?.[1];
     if (key && sounds.has(key)) return send(await fs.promises.readFile(await soundFor(key)), 'audio/wav');

@@ -34,7 +34,7 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 ## Agree on it in stages
 
 Its versions are its history, in order: each round of the storyboard, then the rough cut, then the video. A stage is made once the one
-before is picked:
+before is approved:
 
 - **Storyboard**: every shot, with what happens in it and the page's caption for it.
 - **Rough cut**: small and choppy, for its pace.

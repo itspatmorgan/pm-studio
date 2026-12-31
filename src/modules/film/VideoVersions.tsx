@@ -4,20 +4,24 @@ import { Popover } from '@base-ui/react/popover';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { cn } from '#studio/runtime';
+import { Unsaved } from '#studio/ui';
 import type { VideoVersion } from './video.ts';
 
 /** The one showing is in sight when the list opens, however long the list is. */
 const inView = (row: HTMLLIElement | null) => row?.scrollIntoView({ block: 'nearest' });
 
-export function VideoVersions({ versions, showing, current, onShow }: { /** Oldest first. */ versions: VideoVersion[]; showing: string; current?: string; onShow(name: string): void }) {
+export function VideoVersions({ versions, showing, current, trying, onShow }: { /** Oldest first. */ versions: VideoVersion[]; showing: string; current?: string; /** Those with changes that aren't saved. */ trying: string[]; onShow(name: string): void }) {
+  const standing = ({ name, finished }: VideoVersion) => (name === current ? 'Current' : finished === false ? 'Not finished' : undefined);
+  const shown = standing(versions.find(({ name }) => name === showing)!);
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label={`Versions, showing ${showing}${showing === current ? ', the current one' : ''}`}
+        aria-label={`Versions, showing ${showing}${shown ? `, ${shown.toLowerCase()}` : ''}`}
         className='flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs tabular-nums outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-muted'
       >
         <span className='font-medium text-foreground'>{showing}</span>
-        {showing === current && <span className='text-muted-foreground max-sm:hidden'>Current</span>}
+        {trying.includes(showing) && <Unsaved />}
+        {shown && <span className='text-muted-foreground max-sm:hidden'>{shown}</span>}
         <HugeiconsIcon icon={ArrowDown01Icon} size={12} className='text-muted-foreground' />
       </Popover.Trigger>
       <Popover.Portal>
@@ -27,7 +31,8 @@ export function VideoVersions({ versions, showing, current, onShow }: { /** Olde
             className='flex max-h-[min(560px,var(--available-height))] w-[min(360px,calc(100vw-24px))] origin-(--transform-origin) flex-col overflow-hidden rounded-xl surface-overlay outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none'
           >
             <ol className='flex min-h-0 flex-col gap-0.5 overflow-y-auto p-1 [scrollbar-width:thin]'>
-              {versions.toReversed().map(({ name, note }) => {
+              {versions.toReversed().map(version => {
+                const { name, note } = version;
                 const on = name === showing;
                 return (
                   <li key={name} ref={on ? inView : undefined}>
@@ -39,7 +44,8 @@ export function VideoVersions({ versions, showing, current, onShow }: { /** Olde
                     >
                       <span className='flex h-5 items-center gap-2'>
                         <span className='font-medium text-foreground tabular-nums'>{name}</span>
-                        {name === current && 'Current'}
+                        {trying.includes(name) && <Unsaved />}
+                        {standing(version)}
                       </span>
                       {note && <span className='leading-relaxed text-pretty'>{note}</span>}
                     </button>

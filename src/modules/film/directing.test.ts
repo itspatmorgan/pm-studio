@@ -5,10 +5,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { type Dials, moved, sameSetting, setTo, parseDials, settingOf, withDials } from './dials.ts';
 import type from './type.ts';
-import { type Clip, type Shown, currentOf, editAt, folderFor, idIn, newVideo, parseVideo, problemsOf, tracksOf, withId, writeVideo } from './video.ts';
+import { type Clip, type Shown, currentOf, editAt, folderFor, idIn, newVideo, parseVideo, problemsOf, savedAsNew, savedIn, tracksOf, versionAfter, withId, writeVideo } from './video.ts';
 import { clock, groupsOf, labelled, lanesOf, nameOf, ticksOf } from './lanes.ts';
 import { addVersion } from './node/videos.ts';
-import { roundsOf, versionAfter } from './node/rounds.ts';
+import { roundsOf } from './node/rounds.ts';
 import { trimsOf } from './timeline.ts';
 
 const dials: Dials = {
@@ -58,7 +58,7 @@ test('a video’s newest version is current unless an older one is named', () =>
   assert.equal(currentOf({ edit: '', versions: [] }), undefined);
   const saying = (studio: object) => problemsOf(JSON.stringify({ OTIO_SCHEMA: 'Timeline.1', metadata: { studio: { edit: '_film/hero/wide', ...studio } }, tracks: {} }));
   assert.deepEqual(saying({ versions, current: 'v01' }), []);
-  assert.match(saying({ versions, current: 'v03' })[0]!, /one of its versions/);
+  assert.match(saying({ versions, current: 'v03' })[0]!, /one of its finished versions/);
   assert.match(saying({ versions: [{ name: 'A' }] })[0]!, /list of/);
 });
 
@@ -137,6 +137,32 @@ test('finishing a video adds its version, which is current from then on', () => 
   fs.writeFileSync(file, writeVideo(fs.readFileSync(file, 'utf8'), { ...read(), current: 'v01' }));
   addVersion(file, { name: 'v03' });
   assert.equal(currentOf(read())!.name, 'v03');
+  fs.rmSync(dir, { recursive: true });
+});
+
+test('a version saved by hand waits to be finished, and the one before keeps how it was saved', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'video-'));
+  const file = path.join(dir, 'hero.otio');
+  const read = () => parseVideo(fs.readFileSync(file, 'utf8'))!;
+  const write = (video: ReturnType<typeof read>) => fs.writeFileSync(file, writeVideo(fs.readFileSync(file, 'utf8'), video));
+  fs.writeFileSync(file, newVideo('hero', '_film/hero/wide'));
+  addVersion(file, { name: 'v01' });
+  // Finished as it's set, so there's nothing for it to keep.
+  write(savedAsNew(read(), 'v02', { length: 7 }, { length: 9 }));
+  assert.deepEqual(read().versions, [{ name: 'v01' }, { name: 'v02', finished: false, setting: { length: 7 } }]);
+  assert.equal(currentOf(read())!.name, 'v01');
+  // The edit's files may have been set since, by whoever makes the video.
+  write(savedAsNew(savedIn(read(), 'v02', { length: 6 }), 'v03', { length: 5 }, { length: 6.5 }));
+  assert.deepEqual(read().versions.map(({ setting }) => setting), [undefined, { length: 6.5 }, { length: 5 }]);
+  addVersion(file, { name: 'v03', note: 'Shorter' });
+  assert.deepEqual(read().versions.at(-1), { name: 'v03', note: 'Shorter' });
+  assert.equal(currentOf(read())!.name, 'v03');
+  assert.equal(read().versions[1]!.finished, false);
+  // Changed by hand since it was finished: the next one finished has that.
+  write(savedIn(read(), 'v03', { length: 4 }));
+  addVersion(file, { name: 'v04' });
+  assert.deepEqual(read().versions.slice(2), [{ name: 'v03', note: 'Shorter' }, { name: 'v04' }]);
+  assert.match(problemsOf(writeVideo(fs.readFileSync(file, 'utf8'), { ...read(), current: 'v02' }))[0]!, /finished versions/);
   fs.rmSync(dir, { recursive: true });
 });
 

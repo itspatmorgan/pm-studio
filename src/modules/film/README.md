@@ -153,13 +153,15 @@ A video can be an artifact of its prototype, `<name>.otio`. Opened in a local st
 the page or in its files, shows in a moment. So settle the pace here, and finish it with `--final --add` once it's right. Where there's no footage, such as online, its page plays the finished video.
 
 - **The file is [OpenTimelineIO](https://opentimelineio.readthedocs.io)**, the open format editors exchange cuts in (`video.ts`). Its clips are the cut, written from the edit each time it's set.
-  What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, `versions`, each a `name` and a `note` that says why it was made, and `current`, when that isn't the newest. Another editor opens the cut and its
+  What the format has no words for is under `metadata.studio`: `edit`, the edit's folder from the file, `versions`, each a `name` and a `note` that says why it was made, and `current`, when that isn't the newest finished one. A version set by hand has its `setting`, and `"finished": false` until a video is made of it. Another editor opens the cut and its
   sound, but not the camera moves, which are in the edit's script. It names footage by its take, so the editor asks where that is.
 - **What can be set by hand** is in `dials.json`, beside the edit's `index.html`, by name. A stretch of time is `{ label, at, for, from, until }` in seconds, and a number is `{ label, value, min, max, step, unit }`. A number also has a `group`, what it sets: `Shots`, `Moves` or `Sounds`. `about` says what turning it does, on hover. The
   edit's script reads `dials.pull.at`, `dials.pull.for` and `dials.length`, and an attribute takes a number by name: `data-duration="{length}"`. It can be a sum, such as `{end-start}`. Name each for what someone sees happen, not for the technique.
 - **Each part of the page is for one thing.** The header says which **version** it is, and its name opens the list of them all, since the timeline has the bottom of the page. The newest plays from its script, to set and change. An older one plays as it was finished, on the computer that has its cut. The timeline along the bottom is *when*: a kind of thing on
-  the left, and each thing's own name on it, worked out from the edit, so nothing is added to it by hand. The panel on the right is its **adjustments**: its dials, and only those. It's the platform's (`Adjustments` in `#studio/ui`), so a video is adjusted the way a visual is. A new kind of thing in a video is a new row (`kinds.ts`), and a new way to
+  the left, and each thing's own name on it, worked out from the edit, so nothing is added to it by hand. The panel on the right is its **adjustments**: its dials, and only those. It's the platform's (`Adjustments` in `#studio/ui`), so a video is adjusted and saved the way a visual is. A new kind of thing in a video is a new row (`kinds.ts`), and a new way to
   set one is a dial.
+- **What's set is only being tried until it's saved**, in the panel or on the timeline. It's kept in the tab, version by version, and the version has a dot. **Reset** goes back to how it's saved. **Save** puts it in the version that's showing. **Save as** the next version leaves that one alone, and the edit is set the new way from then on.
+- **Saving makes no video.** A version saved by hand says **Not finished** and plays from its script. The finished one stays current, so nothing that shows the video changes, until `--final --add` finishes the newest under the name it has. `--status` says which are waiting. To finish an older one that was set by hand, open it and save it as the next version first.
 - **There are three words for what's on the timeline, and the panel uses the same ones.** *Shots* are what you see. *Moves* are the camera moves and fades that can be retimed. *Sounds* are what you hear.
 - **Name every shot and sound for what someone sees or hears:** `data-name="The brush"`, not its file or take. A shot whose whole length is a dial is called what the dial is, so it needs none. A dial that sets one sound's loudness has the sound's name.
 - **Dials come from whoever makes the video,** and the panel says so.
@@ -272,12 +274,12 @@ Download on a video's page hands over the finished video at full size. A video w
 | Takes and edits | `_film/`, in the prototype | In Git, as they're text |
 | The video, and how its edit is set | `<name>.otio` in the prototype, and `dials.json` beside the edit | In Git |
 | Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<video>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second video in two shapes) |
+| Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved video can't be made again exactly, so export the current one |
 | A copy of the footage, for other computers | `hosted-media/sources/films/<video>/`, in the prototype | Online, until `--clear` ([Working from another computer](#working-from-another-computer)) |
-| Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved video can't be made again exactly, so export the one that's picked |
 | The finished video, 1600 pixels wide | `hosted-media/videos/<name>.mp4`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
 | Earlier versions | Their full-size cuts, in `renders/` | On the computer that made them. A visual's are in `hosted-media/videos/` there, and everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
 
-With Cutting room off, the middle two go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
+With Cutting room off, the footage and the full-size cuts go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
 
 `--as v02 --to visuals-v02` puts a round in `hosted-media/videos/` under a name of your own, for a view you've written: a cut, or a storyboard with its pictures inside. With
 [Media](../../platform/modules/media/README.md) on, the dev server uploads what's there, so everyone has it and the published studio plays it.

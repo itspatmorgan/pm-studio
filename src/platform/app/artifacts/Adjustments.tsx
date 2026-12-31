@@ -2,7 +2,14 @@
 // of sliders and choices in its own words. Sharing it is what makes adjusting one kind of work feel like adjusting another.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { Redo03Icon, SlidersHorizontalIcon, Undo03Icon } from '@hugeicons/core-free-icons';
+import {
+  CopyPlusIcon,
+  FileDownIcon,
+  Redo03Icon,
+  Rotate01Icon,
+  SlidersHorizontalIcon,
+  Undo03Icon,
+} from '@hugeicons/core-free-icons';
 import { Button } from '@/platform/systems/studio/components/button';
 import { cn } from '#studio/runtime';
 import { StagePanel, StagePanelButton, StagePanelRoom, StageTip, useStagePanel } from './Stage';
@@ -26,8 +33,7 @@ export function Adjustments({
   place: { panel, over },
   editable = true,
   empty,
-  toolbar,
-  actions,
+  saving,
   onBegin,
   children,
 }: {
@@ -35,10 +41,8 @@ export function Adjustments({
   editable?: boolean;
   /** What it says in place of `children` when there's nothing to set. */
   empty?: string | false;
-  /** Beside its name, such as Reset. */
-  toolbar?: ReactNode;
-  /** Under its name, side by side: what to do with what's been set, on a page that saves it when asked. */
-  actions?: ReactNode;
+  /** What to do with what's been set, which is only being tried until then. */
+  saving?: Saving | false;
   /** A change is about to start: a drag, a press or a key. */
   onBegin: () => void;
   children?: ReactNode;
@@ -49,8 +53,8 @@ export function Adjustments({
         panel={panel}
         label='Adjustments'
         over={over}
-        toolbar={toolbar}
-        pinned={actions && <div className='flex shrink-0 flex-wrap gap-2 px-3 pt-1 pb-3'>{actions}</div>}
+        toolbar={saving && <Reset {...saving} />}
+        pinned={saving && <Save {...saving} />}
       >
         {empty ? (
           <p className='px-3 pt-1 text-xs text-pretty text-muted-foreground'>{empty}</p>
@@ -69,6 +73,72 @@ export function Adjustments({
       </StagePanel>
       <StagePanelButton panel={panel} label='Adjustments' icon={SlidersHorizontalIcon} />
     </>
+  );
+}
+
+type Saving = {
+  /** The version that's being set, or nothing for work that has none yet. */
+  version?: string;
+  /** What the next version is called, when it can be saved as one. */
+  next?: string;
+  /** Whether it's set differently from how it's saved. */
+  changed: boolean;
+  /** While it's being saved. */
+  busy?: boolean;
+  onReset: () => void;
+  onSave: () => void;
+  onSaveAsNew: () => void;
+};
+
+const Reset = ({ version, changed, busy, onReset }: Saving) => (
+  <StageTip label={version ? `Reset to ${version} as it’s saved` : 'Reset to how it’s saved'}>
+    <Button
+      variant='ghost'
+      size='icon-sm'
+      aria-label='Reset'
+      className='ml-auto'
+      disabled={!changed || busy}
+      onClick={onReset}
+    >
+      <HugeiconsIcon icon={Rotate01Icon} className='-scale-x-100' />
+    </Button>
+  </StageTip>
+);
+
+const Save = ({ version, next, changed, busy, onSave, onSaveAsNew }: Saving) => (
+  <div className='flex shrink-0 flex-wrap gap-2 px-3 pt-1 pb-3'>
+    <StageTip side='bottom' label={version ? `Save your changes in ${version}` : 'Save your changes'}>
+      <Button size='sm' className='h-9 flex-1 basis-28' disabled={!changed || busy} onClick={onSave}>
+        <HugeiconsIcon icon={FileDownIcon} />
+        Save
+      </Button>
+    </StageTip>
+    {next && (
+      <StageTip side='bottom' label={`Put your changes in ${next}, and leave ${version} as it’s saved`}>
+        <Button
+          variant='secondary'
+          size='sm'
+          className='h-9 flex-1 basis-28'
+          disabled={!changed || busy}
+          onClick={onSaveAsNew}
+        >
+          <HugeiconsIcon icon={CopyPlusIcon} />
+          Save as {next}
+        </Button>
+      </StageTip>
+    )}
+  </div>
+);
+
+/** Marks a version with changes that aren't saved, in a list of them. */
+export function Unsaved() {
+  const label = 'Has changes you haven’t saved';
+  return (
+    <StageTip label={label}>
+      <span role='img' aria-label={label} className='grid size-4 shrink-0 place-items-center'>
+        <span className='size-1.5 rounded-full bg-foreground' />
+      </span>
+    </StageTip>
   );
 }
 

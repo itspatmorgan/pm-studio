@@ -5,7 +5,7 @@
   const ran = new Set();
   const listeners = new Set();
   const sound = new Audio();
-  let state = { ready: false, at: 0, length: 0, playing: false, hearing: false, dials: undefined, clips: [], problem: undefined };
+  let state = { ready: false, at: 0, length: 0, playing: false, hearing: false, dials: undefined, saved: undefined, clips: [], problem: undefined };
   let film;
   let heard = '';
   let resting;
@@ -70,7 +70,7 @@
     moment ??= at;
     heard = cut.sound ? new URL(cut.sound, location.href).href : '';
     hearLater();
-    tell({ dials: cut.dials, clips: cut.clips, length: cut.length, at, problem: undefined });
+    tell({ dials: cut.dials, saved: cut.saved, clips: cut.clips, length: cut.length, at, problem: undefined });
   }
 
   async function work() {

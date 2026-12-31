@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { summaryOf } from '../timeline.ts';
-import { currentOf, editAt, type VideoFile, type VideoVersion, parseVideo, writeVideo } from '../video.ts';
+import { currentOf, editAt, finishedAs, type VideoFile, type VideoVersion, parseVideo, writeVideo } from '../video.ts';
 import type { Edit } from './edits.ts';
 import { ran } from './compose.ts';
 import { readRounds } from './rounds.ts';
@@ -52,8 +52,7 @@ export function addVersion(file: string, version: VideoVersion) {
   const source = fs.readFileSync(file, 'utf8');
   const video = parseVideo(source);
   if (!video) return;
-  const others = video.versions.filter(({ name }) => name !== version.name);
-  fs.writeFileSync(file, writeVideo(source, { ...video, versions: [...others, version], current: undefined }));
+  fs.writeFileSync(file, writeVideo(source, finishedAs(video, version)));
 }
 
 /** Makes one of a video's versions the one that's played everywhere. Its script and dials stay as they are, for the next version. */
@@ -62,11 +61,12 @@ export async function makeCurrent(dir: string, edit: Pick<Edit, 'at' | 'shape' |
   if (!found) throw new Error('Only a video that has a file has a current version.');
   const { name, file, video } = found;
   if (!video.versions.some(each => each.name === version)) throw new Error(`${name} has no ${version}. Its versions are ${video.versions.map(each => each.name).join(', ') || 'not finished yet'}.`);
+  if (video.versions.some(each => each.name === version && each.finished === false)) throw new Error(`${version} isn’t finished yet. Finish it with --final --add.`);
   if (currentOf(video)?.name === version) return;
   const cut = cutOf(dir, found, version);
   if (!cut) throw new Error(`${version}’s full-size cut isn’t on this computer. Make it current on the one that finished it.`);
   await hostCut(cut, path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype, 'hosted-media/videos', `${name}.mp4`), edit);
   const source = fs.readFileSync(file, 'utf8');
   const now = parseVideo(source)!;
-  fs.writeFileSync(file, writeVideo(source, { ...now, current: now.versions.at(-1)?.name === version ? undefined : version }));
+  fs.writeFileSync(file, writeVideo(source, { ...now, current: currentOf({ ...now, current: undefined })?.name === version ? undefined : version }));
 }

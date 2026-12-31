@@ -89,7 +89,7 @@ export {
   useStagePanel,
 } from '../app/artifacts/Stage.tsx';
 
-/** The adjustments beside the work on a stage: its panel, what fills it, and undo and redo. */
+/** The adjustments beside the work on a stage: its panel, what fills it, undo and redo, and the mark for what isn't saved. */
 export {
   AdjustmentChoice,
   AdjustmentGroup,
@@ -97,6 +97,7 @@ export {
   Adjustments,
   AdjustmentsRoom,
   UndoRedo,
+  Unsaved,
   useAdjustments,
 } from '../app/artifacts/Adjustments.tsx';
 

@@ -30,8 +30,8 @@ function videoStatus(dir: string, edit: Edit, { name, file, video }: NonNullable
   const newest = video.versions.at(-1);
   const round = newest && readRounds(dir)[`${name}-${newest.name}`];
   return [
-    `${edit.name}: ${newest ? `${currentOf(video)!.name} is current` : 'not finished yet'}`,
-    ...video.versions.toReversed().map(({ name: version, note }) => `  ${version}${note ? `: ${note}` : ''}`),
+    `${edit.name}: ${newest ? `${currentOf(video)?.name ?? 'nothing'} is current` : 'not finished yet'}`,
+    ...video.versions.toReversed().map(({ name: version, note, finished, setting }) => `  ${version}${finished === false ? ', set by hand and not finished yet' : setting ? ', set by hand since it was finished' : ''}${note ? `: ${note}` : ''}`),
     ...(round && scriptHash(dir, edit.at) !== round.script ? ['  Its script has changed since. Finish it again to see it everywhere.'] : []),
     `  ${addressOf(file, url) ?? path.relative(process.cwd(), file)}`,
   ].join('\n');
