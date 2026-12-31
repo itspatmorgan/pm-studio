@@ -2,15 +2,19 @@
 // who may call it, checks its input, and writes through the item's own files (`item.files`) with the item's authority.
 // Dev only, like every module route. An item, a prototype, is named by its permanent ID.
 //
-// record: changes one version's status or direction, in the version's own file: its defineVisual({ … }), the way the
-// lofi switch changes a view's /** @lofi */ marker. Picking a version puts its visual's previous pick back in the running,
-// since a visual has one. The version is found by the permanent id at the top of its file, inside the prototype. For
-// whoever may change the prototype.
+// make-current: makes a version its visual's current one, in the versions' own files: the newest is by itself, and an older
+// one says `current: true` in its defineVisual({ … }). The version is found by the permanent id at the top of its file,
+// inside the prototype. For whoever may change the prototype.
+//
+// adjust: sets a version's adjustments, in its own file (node/adjust.ts). For whoever may change the prototype.
+//
+// adjust-new: puts what a version's adjustments are set to in a copy of it with the next number, and leaves the version as it
+// is. For whoever may change the prototype.
 //
 // create-visual: adds a visual to a prototype. It takes a name, a format, and a visual type that uses it or none, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
-// agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For
-// whoever may change the prototype.
+// agent to draw (the use-visuals skill). The frame is a starting point, not content. For whoever may change
+// the prototype.
 //
 // download: draws visuals at their format's exact size, encoded for the web (node/export.ts), and hands them back to
 // download, keeping nothing: one file, or a zip of several. It takes what to export (version IDs; a prototype or visual
@@ -40,14 +44,15 @@ import { defineRoutes, objectInput, RouteError } from '#studio/module';
 import { createResourceId } from '#studio/files';
 import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
+import type { Setting } from './lib/adjust.ts';
 import { typesFor } from './visuals.ts';
-import { withDeclared } from './declaration.ts';
+import { readDeclaration, withDeclared } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, SAVED_NAME, withSaved, withoutSaved, type SavedFile } from './saved.ts';
 import { SAVED_TYPES, isFileType, isSavedType, type SavedType, type Scale, type Theme } from './exportPlan.ts';
+import { withAdjusted } from './node/adjust.ts';
 import { makerOf } from './node/made.ts';
 
 const STUDIO_ID = /^[a-z0-9]{16}$/;
-const MAX_DIRECTION = 2000;
 const VERSION = /^v\d{2,}\.tsx$/;
 
 // What to draw, in which file type, at which sizes and in which themes, from where: the request every export makes.
@@ -136,6 +141,24 @@ function versionsIn(dir: string, folder = ''): { id: string; file: string; folde
   });
 }
 
+// A version, and what its adjustments are to be set to.
+function adjustInput(body: unknown) {
+  const input = objectInput(body);
+  const { version } = input;
+  if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
+  const setting = objectInput(input.setting);
+  if (!Object.values(setting).every(each => typeof each === 'number' || typeof each === 'string'))
+    throw new RouteError('Set each adjustment to a number or a choice.');
+  return { item: itemOf(input), version, setting: setting as Setting };
+}
+function adjusted(source: string, setting: Setting) {
+  try {
+    return withAdjusted(source, setting);
+  } catch (error) {
+    throw new RouteError((error as Error).message);
+  }
+}
+
 // A version another module exports, in one theme: what the ready, prepare and watch routes are about.
 function madeInput(body: unknown) {
   const input = objectInput(body);
@@ -152,9 +175,6 @@ function makerIn(root: string, item: { path: string; files: { dir: string } }, v
 }
 // What's being prepared now, by version and theme, so a dialog closed and opened again finds it still going.
 const preparing = new Map<string, Promise<void>>();
-
-const STATUS_OF = { selected: 'selected', rejected: 'rejected', exploring: undefined } as const;
-const declaredStatus = (source: string) => /\bstatus\s*:\s*['"]selected['"]/.test(source);
 
 export default defineRoutes({
   'create-visual': {
@@ -196,41 +216,66 @@ export default function Visual() {
       return { visual: `${item!.path}/${folder}`, version: studioId, path: `${folder}/v01.tsx` };
     },
   },
-  record: {
+  'make-current': {
     allow: 'item-editor',
     item: itemOf,
     input: (body: unknown) => {
       const input = objectInput(body);
-      const { version, status, direction } = input;
+      const { version } = input;
       if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
-      if (status !== undefined && !(typeof status === 'string' && status in STATUS_OF))
-        throw new RouteError('Unknown status.');
-      if (direction !== undefined && (typeof direction !== 'string' || direction.length > MAX_DIRECTION))
-        throw new RouteError('Invalid direction.');
-      return {
-        item: itemOf(input),
-        version,
-        status: status as keyof typeof STATUS_OF | undefined,
-        direction: direction as string | undefined,
-      };
+      return { item: itemOf(input), version };
     },
-    run: ({ input: { version, status, direction }, item }) => {
+    run: ({ input: { version }, item }) => {
       const { files } = item!;
       const all = versionsIn(files.dir);
       const target = all.find(v => v.id === version);
       if (!target) throw new RouteError('This version no longer exists.', 404);
-      // Picking this one puts the visual's previous pick back in the running.
-      if (status === 'selected')
-        for (const other of all)
-          if (other.folder === target.folder && other.id !== version && declaredStatus(files.read(other.at) ?? ''))
-            files.update(other.at, source => withDeclared(source!, 'status', undefined));
-      files.update(target.at, source => {
-        let next = source!;
-        if (status !== undefined) next = withDeclared(next, 'status', STATUS_OF[status]);
-        if (direction !== undefined) next = withDeclared(next, 'direction', direction.trim() || undefined);
-        return next;
-      });
+      const versions = all.filter(v => v.folder === target.folder).sort((a, b) => a.at.localeCompare(b.at));
+      for (const each of versions) {
+        // The newest is current by itself.
+        const says = each === target && each !== versions.at(-1);
+        if (says !== Boolean(readDeclaration(files.read(each.at) ?? '')?.current))
+          files.update(each.at, source => withDeclared(source!, 'current', says || undefined));
+      }
       return { ok: true };
+    },
+  },
+  adjust: {
+    allow: 'item-editor',
+    item: itemOf,
+    input: adjustInput,
+    run: ({ input: { version, setting }, item }) => {
+      const { files } = item!;
+      const target = versionsIn(files.dir).find(v => v.id === version);
+      if (!target) throw new RouteError('This version no longer exists.', 404);
+      files.update(target.at, source => adjusted(source!, setting));
+      return { ok: true };
+    },
+  },
+  'adjust-new': {
+    allow: 'item-editor',
+    item: itemOf,
+    input: adjustInput,
+    run: ({ input: { version, setting }, item }) => {
+      const { files } = item!;
+      const all = versionsIn(files.dir);
+      const target = all.find(v => v.id === version);
+      if (!target) throw new RouteError('This version no longer exists.', 404);
+      const source = files.read(target.at)!;
+      const last = Math.max(
+        ...fs
+          .readdirSync(path.join(files.dir, target.folder))
+          .filter(name => VERSION.test(name))
+          .map(name => Number.parseInt(name.slice(1), 10)),
+      );
+      const studioId = createResourceId();
+      // What only the version it's from says of itself stays with that one.
+      const copy = (['current', 'live', 'note'] as const).reduce(
+        (each, key) => withDeclared(each, key, undefined),
+        adjusted(source, setting).replace(`@studio-id ${version}`, `@studio-id ${studioId}`),
+      );
+      files.write(`${target.folder}/v${String(last + 1).padStart(2, '0')}.tsx`, copy);
+      return { version: studioId };
     },
   },
   download: {

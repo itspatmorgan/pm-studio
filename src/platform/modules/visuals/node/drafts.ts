@@ -3,8 +3,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readDeclaration } from '../declaration.ts';
-import { leadOf } from '../exportPlan.ts';
-import type { Status } from '../visuals.ts';
 import { prototypeIds, prototypePath } from './prototypes.ts';
 
 const VERSION = /^v\d{2,}\.tsx$/;
@@ -13,7 +11,7 @@ const PICTURE = /\.(?:jpe?g|png|webp)$/i;
 const IMPORTED = /from\s+['"]([^'"?]+)/g;
 const TEXT = /\.(?:[cm]?[jt]sx?|json|md|mdx|css|html|canvas)$/;
 
-type Version = { file: string; source: string; status: Status; stays: boolean };
+type Version = { file: string; source: string; current: boolean; live: boolean };
 
 /** The videos a version plays that have their still beside them, by the same name, which it shows in a video's place. */
 export function videosIn(file: string, source: string): string[] {
@@ -27,16 +25,15 @@ export function videosIn(file: string, source: string): string[] {
   );
 }
 
-/** A version is online while it stands for its visual, is in use somewhere (`live`) or says so (`online`). A video of any
- * other is a draft once its still is beside it, by the same name, to show in its place, and nothing else in `src/` names it. */
+/** A version is online while it's its visual's current one or in use somewhere (`live`). A video of any other is a draft once its still is beside it, by the same name, to show in its place, and nothing else in `src/` names it. */
 export function draftsIn(root: string): string[] {
   const candidates = new Set<string>();
   const earlier = new Set<string>();
   for (const id of prototypeIds(root))
     for (const versions of visualsIn(prototypePath(root, id))) {
-      const lead = leadOf({ selected: versions.find(v => v.status === 'selected') ?? null, versions });
+      const current = versions.find(version => version.current) ?? versions.at(-1);
       for (const version of versions) {
-        if (version === lead || version.stays) continue;
+        if (version === current || version.live) continue;
         for (const video of videosIn(version.file, version.source)) {
           candidates.add(video);
           earlier.add(version.file);
@@ -76,9 +73,7 @@ function* visualsIn(dir: string): Generator<Version[]> {
       const source = fs.readFileSync(file, 'utf8');
       const said = readDeclaration(source);
       if (!said) return [];
-      return [
-        { file, source, status: (said.status ?? 'exploring') as Status, stays: Boolean(said.online || said.live) },
-      ];
+      return [{ file, source, current: Boolean(said.current), live: Boolean(said.live) }];
     });
   if (versions.length) yield versions;
   for (const entry of entries)

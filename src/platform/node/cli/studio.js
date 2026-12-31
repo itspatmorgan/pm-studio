@@ -6,6 +6,8 @@ const HELP = `Usage: pnpm studio <command> [options]
   configure [--name "..."] [--usage personal|team] [--system <id>] [--tagline "..."]
             [--admins key,key] [--maintainers system=key,key] [--recovery] [--yes]
                                       change only the settings you pass; the rest are kept
+  here                                what the person has open and selected in the running studio, as JSON
+    [--click]                         have them click what they mean first, and wait for it (a minute at most)
   status                              studio name, usage, default system, and contributor
   list                                what is installed, and what is on
   check                               validate the local studio
@@ -39,5 +41,6 @@ if (command === 'help' || process.argv.includes('--help') || process.argv.includ
 // Identity inspection and scoped assignment run without loading the runtime manifest.
 if (['identity-audit', 'identify'].includes(command)) await import('./studio-identity.js');
 else if (command === 'preferences') await import('./studio-preferences.js');
+else if (command === 'here') await import('./studio-here.js');
 else if (command === 'covers') await import('./studio-covers.js');
 else await import('./studio-runtime.js');

@@ -1,19 +1,22 @@
 // The fonts stay in a stylesheet of their own, so replacing the styles never makes the browser load them again.
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import postcss from 'postcss';
-import plugin, { keepSystem, splitFonts } from './vite-css-plugin.js';
+import plugin, { fontsOf, keepSystem, stylesWhenChanged, takeFonts } from './vite-css-plugin.js';
 
 const css = `@layer base { .a { color: red } @font-face { font-family: 'B'; src: url(b.woff2) } }
 @font-face { font-family: 'A'; src: url(a.woff2) }
 .b { font-family: 'A' }`;
 
 test('the styles keep everything but the fonts, and the fonts nothing else', () => {
-  const styles = splitFonts(css, 'styles');
+  const root = postcss.parse(css);
+  takeFonts(root);
+  const styles = root.toString();
   assert.doesNotMatch(styles, /@font-face/);
   assert.match(styles, /\.a \{ color: red \}[\s\S]*\.b \{ font-family: 'A' \}/);
-  const fonts = splitFonts(css, 'fonts');
+  const fonts = fontsOf(css);
   assert.equal(fonts.match(/@font-face/g).length, 2);
   assert.doesNotMatch(fonts, /\.a|\.b|@layer/);
 });
@@ -65,6 +68,40 @@ test('every page’s styles keep what belongs to no one system', () => {
 test('no rule is lost or in two stylesheets', () => {
   const rules = css => [...css.matchAll(/\{([^{}]*)\}/g)].map(match => match[1].trim()).sort();
   assert.deepEqual([null, ...classes].flatMap(keep => rules(part(keep))).sort(), rules(whole.replace(/\s+/g, ' ')));
+});
+
+// Tailwind's plugin as Vite runs it: its CSS has the classes in `classes`, and `view` is the entry that makes the
+// stylesheet depend on a view it read.
+const edited = async (file, change) => {
+  const classes = new Set(['flex']);
+  const generate = {
+    name: '@tailwindcss/vite:generate:serve',
+    transform: { handler: async code => ({ code: `${code} ${[...classes].join(' ')}` }) },
+  };
+  const plugins = stylesWhenChanged([generate]);
+  const environment = { name: 'client' };
+  const id = path.resolve('src/platform/app/styles.css');
+  await generate.transform.handler.call({ environment }, 'styles', id);
+  change(classes);
+  const component = { id: file, importers: new Set() };
+  const view = { id: null, importers: new Set([{ id }]) };
+  const kept = await plugins[0].hotUpdate.handler.call({ environment }, { file, modules: [component, view] });
+  return { kept: kept ?? [component, view], component, view };
+};
+
+test('an edit that adds no class updates the view without the styles', async () => {
+  const { kept, component } = await edited('/src/view.tsx', () => {});
+  assert.deepEqual(kept, [component]);
+});
+
+test('an edit that adds a class updates the styles too', async () => {
+  const { kept, component, view } = await edited('/src/view.tsx', classes => classes.add('grid'));
+  assert.deepEqual(kept, [component, view]);
+});
+
+test('a changed stylesheet always updates the styles', async () => {
+  const { kept } = await edited('/src/theme.css', () => {});
+  assert.equal(kept.length, 2);
 });
 
 test('Tailwind skips canvases, meta.json and saved data, which are saved as someone works, and still reads the code', () => {

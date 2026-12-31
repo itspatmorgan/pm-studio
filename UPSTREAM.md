@@ -19,6 +19,7 @@ Small and independent: one pull request each.
 - **A cloud machine says who it works for.** `STUDIO_CONTRIBUTOR` names the contributor when an agent commits under its own name: `resolve-contributor.js` and its test and `setup-contributor.js` in `src/platform/node/cli/`, `src/platform/node/check/test.js`, `src/platform/context/contributor-scope.md`, and the Manual's `environment.md`.
 - **One stage for pages that show one piece of work.** The visual page's header, its panel that folds and resizes (along the bottom, or on the right side the same way), and its small controls are shared parts, `src/platform/app/artifacts/Stage.tsx`, exported from `#studio/ui`; `VisualPage.tsx` uses them and looks the same. Another artifact's page can then match it.
 - **A file can be its own card.** A file type whose files keep a still says `card: 'embed'`, so the studio takes no picture of them: `FileTypeSpec` in `src/platform/core/fileTypes.ts`, and `src/platform/node/lib/covers.ts`.
+- **An edit shows up at once.** Any edit to a view or a document rebuilt every system's styles, and the page waited for them: about five seconds on a slow machine. Now the styles are left alone unless the edit adds a class (`stylesWhenChanged` in `vite-css-plugin.js` and its test, and `vite.config.ts`), documents aren't read for classes, and a rebuild that is needed costs about a sixth (`tailwind-theme.js` reads each selector once, `css-fit.js` keeps each system's theme until a file of it changes). The manifest waits for a pause in the editing of a view's code: `vite-manifest-watch-plugin.js`. A visual's version updates in place, where React loaded it again for its `visual` export: `src/platform/modules/visuals/lib/visual.ts`.
 - **Saving data doesn't rebuild every style.** Design Studio skips a prototype's canvases and `meta.json` when it looks for class names. This studio also skips the JSON and HTML in its `_` folders, since its pages save there (posts, mixes, houses) and each save would rebuild every style. Upstream still reads them, because data can hold class names there: `vite-css-plugin.js` and its test in `src/platform/node/build/`. To settle first: how a studio says its data holds none.
 
 ## 2. CSS fitting
@@ -58,7 +59,7 @@ With Media on, a moving visual keeps only its current version's video in the clo
 
 - **The declaration**: `drafts` in `src/platform/core/modules/index.ts` and `src/platform/context/modules.md`.
 - **Media** (`src/platform/modules/media/`): `node/drafts.ts`, `node/media.ts`, `node/cleanup.ts`, `node/cli.ts` (`pnpm media drafts`), `vite.ts`, `check.ts`, `app.tsx`, their tests, the README and the `use-media` skill, and the Manual's `media.md`.
-- **Visuals** (`src/platform/modules/visuals/`): `node/drafts.ts` and its test, `online` in `lib/visual.ts`, `declaration.ts` and `node/drawing.ts`, `leadOf` in `exportPlan.ts`, `build.ts`, and the README. `VisualPage.tsx` shows a version's direction where it can't be edited.
+- **Visuals** (`src/platform/modules/visuals/`): `node/drafts.ts` and its test, `build.ts`, and the README.
 - A video's picture is its own still (`atRest` in `src/platform/core/cover.ts`, `covers.ts` and `cover-pictures.ts`; `videosIn` in `visuals/node/drafts.ts`), so an earlier version doesn't change when it's pointed at or opened.
 
 ## 7. The add menu names things once
@@ -67,6 +68,46 @@ The "+" beside Artifacts lists what it makes by name (Canvas, Document), without
 
 - `src/platform/core/fileTypes.ts` and its test, `src/platform/app/modules.ts`, the `type.ts` of View, Canvas and Diagrams, and `src/platform/context/file-types.md`.
 - `src/platform/app/files/FileTree.tsx`, `src/platform/modules/prototypes/viewer/fileTreePolicy.ts`, `src/platform/modules/systems/content/pages/newKinds.ts`, `src/platform/modules/visuals/artifact.tsx`, and the `create` label in `src/platform/context/modules.md`.
+
+## 8. Writing on a document's page
+
+A document is written on its own page in a local studio: it looks as the reader does, saves by itself, and merges with an agent's changes to the file. Documented in `src/platform/modules/document/README.md` (Writing on the page).
+
+- **The editor**: `src/platform/app/docs/editor/` and its tests, `DocumentPage.tsx` and `documentEditor.ts` beside it, and `markdownFileModule.tsx`, which opens them. `@codemirror/merge` and `github-slugger` in `package.json`.
+- **What it shares with the reader and the source editor**: `DocToc.tsx`, `Prose.tsx` and `markdownComponents.tsx` in `src/platform/app/docs/`, `src/platform/app/source/access.ts` and `ArtifactSource.tsx`, and `src/platform/core/source/sourceTheme.ts`.
+- **Guidance**: the `write-document` skill, `src/platform/context/maintainers/source.md`, and the Manual's `prototypes.md` and `questions.md`.
+- To settle first: a system's own documents open in it too, and the Manual's chapters don't.
+
+## 9. Pointing
+
+An agent reads what the person has open and selected with `pnpm studio here`, and `--click` has them click one thing on a page or in a view. Documented in `src/platform/context/pointing.md`.
+
+- **The app**: `src/platform/app/pointing/`, shown by `App.tsx`; its entry in `CommandPaletteDialog.tsx`; `usePointing` in `src/platform/api/data.ts`.
+- **The command**: `studio-here.js` and `studio.js` in `src/platform/node/cli/`, `src/platform/node/lib/running.js` and its test, `src/platform/node/build/vite-pointing-plugin.js`, and `vite.config.ts`.
+- **What each page adds**: `DocumentEditor.tsx` (package 8), `Canvas.tsx` and `agent.ts` in Canvas, and `VisualPage.tsx` in Visuals.
+- **Guidance**: `src/platform/AGENTS.md`, the `use-canvas` skill, and the Manual's `agent.md`.
+
+## 10. Sources in Media
+
+What a hosted file was made from is kept for everyone and downloaded only when asked for, so work goes on from another computer without everyone downloading it. Documented in `src/platform/modules/media/README.md` (Sources).
+
+- **Media** (`src/platform/modules/media/`): `SOURCES`, `pull` with paths and `drop` in `node/media.ts` and its test, `node/cli.ts`, `app.tsx`, the README, the `use-media` skill, and the Manual's `media.md`.
+
+## 11. Versions, one of them current
+
+A visual is a list of versions: the newest is current unless an older one says so, and each can carry a note that says why it was made. This replaces picking, rejecting, directions, status filters, Tune on a visual, and the letter shortcuts. The panel of thumbnails along the bottom stays, and any version there can be folded. Documented in `src/platform/modules/visuals/README.md` (Reviewing versions).
+
+- **Shared**: `src/platform/app/artifacts/Stage.tsx`, which loses the pill and sheet a direction was written in.
+- **Visuals** (`src/platform/modules/visuals/`): what a version declares (`lib/visual.ts`, `declaration.ts`, `visuals.ts`, `build.ts`), `VisualPage.tsx`, `VersionsPanel.tsx`, `Fitted.tsx`, `server.ts`, `shared.tsx`, `words.ts`, `exportPlan.ts`, `node/drawing.ts`, their tests, the README, the `use-visuals` skill, and the Manual's `visuals.md` and `media.md`.
+- To settle first: a studio with visuals has `status` and `direction` in its files. A release needs to bring them over: drop a pick on the newest version, turn one on an older version into `current: true`, and move each `direction` to the next version's `note`. No drawing changes, so its pictures and exports stay valid.
+
+## 12. Adjustments
+
+A visual's version can leave parts of its drawing open to setting by hand, in a panel on the right that any page with a stage can use. Documented in `src/platform/modules/visuals/README.md` (Adjustments).
+
+- **The panel**: `src/platform/app/artifacts/Adjustments.tsx` and `StagePanel`'s `pinned` (`Stage.tsx`), on `#studio/ui`, with Reset, Save and Save as the next version (`saving`) for any page to fill in, which takes the place of `StagePanelButton` and `StagePanelRoom` there.
+- **DialKit's panel** (`src/platform/modules/dialkit/`): `lib/panel.tsx` and the README, for the same close and reset buttons in both.
+- **Visuals** (`src/platform/modules/visuals/`): `lib/adjust.ts`, `node/adjust.ts` and its test, `VisualAdjustments.tsx`, `VisualPage.tsx`, `Playback.tsx`, `lib/visual.ts`, `lib/index.ts`, `visuals.ts`, `build.ts`, `server.ts`, the README, the `use-visuals` skill, and the Manual's `visuals.md`.
 
 ## Stays here
 

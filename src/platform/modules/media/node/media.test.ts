@@ -10,6 +10,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
 import {
+  drop,
   forget,
   hostedFolderOf,
   isElsewhere,
@@ -329,4 +330,38 @@ test('files that are alike in one folder all arrive', async t => {
     fs.readdirSync(folder).filter(name => name.startsWith('.media-')),
     [],
   );
+});
+
+test('what others were made from is uploaded, comes only when it’s asked for, and can be dropped without it', async t => {
+  const gw = await gateway();
+  t.after(gw.close);
+  const { root, folder, clip } = studio();
+  const take = path.join(folder, 'sources/walk/clean.mp4');
+  const other = path.join(folder, 'sources/walk-2/clean.mp4');
+  for (const file of [take, other]) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, crypto.randomBytes(1000));
+  }
+  const options = { gateway: gw.url, log: quiet };
+  assert.equal(await push(root, options), 3);
+  const original = fs.readFileSync(take);
+
+  // As another computer has it: only the manifest.
+  for (const file of [clip, take, other]) fs.rmSync(file);
+  assert.equal(await pull(root, options), 1);
+  assert.equal(fs.existsSync(clip), true);
+  assert.deepEqual(
+    (await status(root)).map(r => r.state),
+    ['uploaded', 'on request', 'on request'],
+  );
+  assert.equal(
+    await pull(root, options, [path.dirname(take)]),
+    1,
+    'only the folder named, not one that starts the same',
+  );
+  assert.deepEqual(fs.readFileSync(take), original);
+
+  assert.equal(drop(root, [path.join(folder, 'sources')]), 2);
+  assert.equal(fs.existsSync(path.join(folder, 'sources')), false);
+  assert.deepEqual(Object.keys(readManifest(folder).files), ['clip.mp4']);
 });

@@ -44,6 +44,9 @@ const MODULE_ROOT_DIRS = MODULE_ROOTS.map(modulesRoot => path.join(ROOT, modules
 // The system content's map reads it (src/platform/modules/systems/content/map.ts).
 const AGENTS = path.join(ROOT, 'AGENTS.md');
 const BATCH_MS = 50;
+// An edit to a view's code can change its picture's key and whether it's lofi, neither of which the open view waits for.
+// The rebuild holds up the server, so it runs once the edit is on the page and the editing has paused.
+const PAUSE_MS = 1500;
 
 // The last manifest sent to the app. The files plugin publishes right after its own changes
 // (with the tab that made them), so the watcher skips the same manifest a moment later.
@@ -87,6 +90,9 @@ const hasFidelity = file => {
   const id = fileTypeOf(file);
   return Boolean(id && FILE_TYPES[id].capabilities.fidelity);
 };
+
+// Whether an edit to this file is to a view's code alone, not to its place in the prototype.
+const onlyDrawing = file => hasFidelity(file) && !OWNED.has(file) && !isPrototypeData(file) && !lacksIdentity(file);
 
 // A file saved over without its identity (an agent rewriting a new view whole) needs one again. One in a helper folder
 // (`_notes/plan.md`) never has one, so an edit to it isn't a reason to rebuild.
@@ -143,6 +149,7 @@ export default function manifestWatch() {
         AGENTS,
       ]);
       let timer = null;
+      let due = 0;
       // Every file that changed since the last build, even ones that don't ask for a rebuild: the next one tells the
       // build which prototypes to look at again, so an edit that waited for it is never missed.
       const touched = new Set();
@@ -172,8 +179,12 @@ export default function manifestWatch() {
       const onEvent = kind => file => {
         touched.add(file);
         if (!relevant(file, kind)) return;
+        const wait = kind === 'change' && onlyDrawing(file) ? PAUSE_MS : BATCH_MS;
+        // A rebuild that's due sooner covers this file too.
+        if (timer && wait > due - Date.now() && due - Date.now() <= BATCH_MS) return;
         clearTimeout(timer);
-        timer = setTimeout(flush, BATCH_MS);
+        due = Date.now() + wait;
+        timer = setTimeout(flush, wait);
       };
       for (const kind of ['add', 'unlink', 'addDir', 'unlinkDir', 'change']) server.watcher.on(kind, onEvent(kind));
     },

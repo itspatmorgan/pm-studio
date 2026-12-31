@@ -1,4 +1,4 @@
-import { ribbonLines, ruledToRibbon } from './ruled-to-ribbon';
+import { ribbonLines, ribbonSet, ruledToRibbon, RIBBON } from './ruled-to-ribbon';
 import type { Draw } from './drawing';
 
 // The ribbon of v18 with his mark on it, in two ways.
@@ -13,11 +13,12 @@ const squares = (w: number, h: number, [x, y]: [number, number], tall: number) =
 };
 
 /** Small and solid in the open paper under the ribbon's arch, as a maker signs a print. Clear of the photo, and of what X can crop. */
-export const ribbonSigned: Draw = (ctx, w, h, sheet) => {
-  ruledToRibbon(ctx, w, h, sheet);
+export const signed = (set = RIBBON, mark = { across: 0.58, down: 0.79, tall: 0.15 }): Draw => (ctx, w, h, sheet) => {
+  ribbonSet(set)(ctx, w, h, sheet);
   ctx.fillStyle = sheet.words;
-  for (const [x, y, side] of squares(w, h, [0.58, 0.79], 0.15)) ctx.fillRect(x, y, side, side);
+  for (const [x, y, side] of squares(w, h, [mark.across, mark.down], mark.tall)) ctx.fillRect(x, y, side, side);
 };
+export const ribbonSigned = signed();
 
 /** Drawn by the ribbon itself: its lines are heavier where they pass through the four pixels, as on a banknote. */
 export const ribbonEngraved: Draw = (ctx, w, h, sheet) => {

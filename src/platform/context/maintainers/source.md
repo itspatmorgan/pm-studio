@@ -12,6 +12,8 @@ Right-click a file-backed navigation item to **Edit source** or **View source** 
 
 Locally, **⌘' / Ctrl+'** toggles the selected page between rendering and source. The editor receives focus when opened; returning focuses the rendered content. **⌘S / Ctrl+S** saves. **Done** also returns to the rendered view. **⌘; / Ctrl+;** toggles navigation in either view.
 
+A document is also written on its own page, which saves by itself and merges changes to the file ([Writing on the page](../../modules/document/README.md#writing-on-the-page)). What follows is the source editor.
+
 Returning or navigating away with unsaved changes requires confirmation. External edits reload clean editors and offer a conflict choice when local changes are unsaved. Saving checks the version read from disk before writing.
 
 Source editing is available during local development. Published pages retain their reading experience and copying actions without repository editing.
@@ -93,7 +95,7 @@ Manual chapters and owner README documents have separate source files. Each read
 - `src/platform/core/source/SourceEditor.tsx`: shared CodeMirror editor, syntax selection, save state, route blocking, and external-change handling. Its `SourceAccess` contract supplies a repository path, read/write callbacks, and editability.
 - `src/platform/core/source/useSourceView.ts`: shared source URL state (`?mode=source`), keyboard toggle, and return focus.
 - `src/platform/core/source/sourceTheme.ts`, `markdownSource.ts`, `mermaidSource.ts`: shared Flexoki highlighting, including Mermaid fences in Markdown. CSS theme files also receive syntax highlighting.
-- `src/platform/app/source/ArtifactSource.tsx`: prototype and system context access adapter.
+- `src/platform/app/source/ArtifactSource.tsx`: prototype and system context access adapter. `access.ts` beside it is what the document's page shares.
 - `src/platform/app/shell/FileNavItem.tsx` and `FileActionItems.tsx`: file-backed navigation and common actions. File trees use the same actions with their own structure.
 - `src/platform/node/build/files/source.js`: versioned, size-limited access to explicitly allowlisted Documentation and Systems files. Prototype and system context access retain their existing file policies.
 

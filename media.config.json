@@ -4,7 +4,7 @@
   "repo": "itspatmorgan/pm-studio",
   "branch": "main",
   "visibility": "private",
-  "keepDays": 30,
+  "keepDays": 7,
   "cloudflare": {
     "account": "d4aa899a45d106bffba8be16b015b614",
     "bucket": "pm-studio-media",

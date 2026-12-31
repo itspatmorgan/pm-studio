@@ -2,8 +2,7 @@
   "systems-v02": {
     "stage": "rough cut",
     "shape": "screen",
-    "script": "",
-    "note": "Say what really happens: the primary color changes in the design system, and the prototype assigned to it inherits the change. It doesn’t ‘belong to the street’. Specific, as a designer would say it, without naming tokens."
+    "script": ""
   },
   "systems-v04": {
     "stage": "storyboard",
@@ -13,8 +12,7 @@
   "systems-v05": {
     "stage": "rough cut",
     "shape": "screen",
-    "script": "21facdeac901be58ae45549f2fd1764486e5dc564ee557910c1b75ae210e88a7",
-    "note": "Smooth out the jump at 16 to 17 seconds. The two clips are very close, but look like they’re filmed at slightly different widths."
+    "script": "21facdeac901be58ae45549f2fd1764486e5dc564ee557910c1b75ae210e88a7"
   },
   "systems-v06": {
     "stage": "rough cut",

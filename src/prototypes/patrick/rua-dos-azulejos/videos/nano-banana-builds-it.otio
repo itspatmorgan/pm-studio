@@ -5,17 +5,9 @@
     "studio": {
       "id": "jrg8d1rvznzsdc1j",
       "edit": "_film/thread/10-nano-banana-builds-it/wide",
-      "kept": [
+      "versions": [
         {
-          "name": "v01",
-          "set": {
-            "fade": 0.5,
-            "gain": -9,
-            "build": 17.8,
-            "tile": 1.5,
-            "house": 1.5,
-            "lit": 2
-          }
+          "name": "v01"
         }
       ]
     }
@@ -205,7 +197,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

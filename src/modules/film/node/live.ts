@@ -1,6 +1,7 @@
 // Plays an edit live for a local studio, straight from its script: nothing is rendered. The page is live.js, which asks here for the
 // edit as it's set now and draws it with the compositor that makes the video, from small copies of the footage.
 import { createHash } from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -11,9 +12,9 @@ import type { Track } from '../lib/take.ts';
 import { type Heard, loudnessOf, shotsOf, soundsOf, trimsOf } from '../timeline.ts';
 import { answering, fileAt, fromHere, placesOf } from './assets.ts';
 import { mix, ran } from './compose.ts';
-import { videoFileOf } from './videos.ts';
-import { readRounds, roundsOf } from './rounds.ts';
-import { dialsOf, readEdit } from './scripts.ts';
+import { canFetch, fetchFootage, listedAt } from './footage.ts';
+import { cutOf as versionCut, makeCurrent, videoFileOf } from './videos.ts';
+import { dialsOf, readEdit, takeHash } from './scripts.ts';
 import { SHAPES } from './sizes.ts';
 import { videoOfFolder, ROOT, workOf } from './workspace.ts';
 
@@ -24,6 +25,25 @@ const WIDE = 1280;
 
 /** Something to tell whoever's watching: a cut that can't be played as it's set, or footage that isn't here. */
 class Said extends Error {}
+
+/** Says a video's folder once what could be downloaded of its footage has been. */
+export const arrivals = new EventEmitter().setMaxListeners(0);
+/** Whether each download asked for is still under way, by what was asked for and what the cloud had then. */
+const downloads = new Map<string, boolean>();
+/** Whether footage is on its way. `current` takes only what was filmed from the scripts as they are. */
+function coming(dir: string, takes: string[], current = false) {
+  if (!canFetch(dir, takes)) return false;
+  const scripts = new Map(takes.map(take => [take, takeHash(path.join(dir, `${take}.take.ts`))]));
+  const key = JSON.stringify([dir, current, listedAt(dir), ...scripts]);
+  if (!downloads.has(key)) {
+    downloads.set(key, true);
+    void fetchFootage(dir, takes, (take, track) => !current || track.script === scripts.get(take)).then(came => {
+      downloads.set(key, false);
+      if (came.length || !current) arrivals.emit('footage', dir);
+    });
+  }
+  return downloads.get(key)!;
+}
 
 const copying = new Map<string, Promise<string>>();
 /** A small copy of a take's footage, with every frame of it, made again when the take has been filmed again. */
@@ -51,14 +71,16 @@ function cutOf(dir: string, file: string, asked?: Dials) {
   const raw = readEdit(file, dials);
   const { footage } = workOf(dir);
   const tracks: Record<string, Track> = {};
-  for (const take of takesOf(raw)) {
-    const track = path.join(footage, take, 'track.json');
-    if (!fs.existsSync(track)) throw new Said(`“${take}” hasn’t been filmed on this computer.`);
-    tracks[take] = JSON.parse(fs.readFileSync(track, 'utf8')) as Track;
-  }
+  const trackIn = (take: string) => path.join(footage, take, 'track.json');
+  const missing = takesOf(raw).filter(take => !fs.existsSync(trackIn(take)));
+  if (missing.length) throw new Said(coming(dir, missing) ? 'Its footage is being downloaded.' : `“${missing[0]}” hasn’t been filmed on this computer.`);
+  for (const take of takesOf(raw)) tracks[take] = JSON.parse(fs.readFileSync(trackIn(take), 'utf8')) as Track;
+  // Filmed again on another computer since: what's here plays until that arrives.
+  const older = Object.keys(tracks).filter(take => tracks[take]!.script !== takeHash(path.join(dir, `${take}.take.ts`)));
+  if (older.length) coming(dir, older, true);
   const shots = shotsOf(raw).map(({ id }) => id);
   for (const dial of Object.values(dials ?? {})) if (isStretch(dial) && dial.in && !shots.includes(dial.in)) throw new Said(`“${dial.label}” is in ${dial.in}, which isn’t a shot. The shots are ${shots.join(', ')}.`);
-  return { dials, tracks, footage, html: inStep(raw, tracks) };
+  return { dials, saved: own, tracks, footage, html: inStep(raw, tracks) };
 }
 
 /** The recording a sound plays: a take's own, or a file of its prototype's. */
@@ -193,13 +215,23 @@ export function liveEdit(address: string) {
   return { folder, dir, shape: shape!, rest: rest! };
 }
 
-/** An edit's finished video: the full-size cut where it was made, or the copy that everyone has. */
+/** An edit's finished video: the current version's full-size cut where it was made, or the copy that everyone has. */
 function finishedOf(dir: string, folder: string) {
   const video = videoFileOf(dir, { at: path.relative(dir, folder) });
   if (!video) return;
-  const cut = roundsOf(readRounds(dir), video.name)[0]?.cut;
   const copy = path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype, 'hosted-media/videos', `${video.name}.mp4`);
-  return [...(cut ? [path.join(workOf(dir).renders, cut)] : []), copy].find(file => fs.existsSync(file));
+  return versionCut(dir, video) ?? (fs.existsSync(copy) ? copy : undefined);
+}
+
+/** A video, or the part of it that's asked for, which is how a browser moves around in one. */
+function sendVideo(file: string, request: IncomingMessage, response: ServerResponse) {
+  const { size } = fs.statSync(file);
+  const [, from, to] = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '') ?? [];
+  const start = Number(from ?? 0);
+  const end = Math.min(to ? Number(to) : size - 1, size - 1);
+  if (start > end) return void response.writeHead(416, { 'content-range': `bytes */${size}` }).end();
+  response.writeHead(from ? 206 : 200, { 'content-type': 'video/mp4', 'content-length': end - start + 1, 'accept-ranges': 'bytes', 'cache-control': 'no-store', ...(from && { 'content-range': `bytes ${start}-${end}/${size}` }) });
+  fs.createReadStream(file, { start, end }).on('error', () => response.destroy()).pipe(response);
 }
 
 /** Answers for one edit. `changes` keeps the connection, and is told when the edit's files change. */
@@ -219,24 +251,34 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
     fs.renameSync(`${to}.part`, to);
     return send('{}', 'application/json');
   }
-  if (rest === 'finished.mp4') {
-    const finished = finishedOf(dir, folder);
+  if (rest === 'current' && request.method === 'POST') {
+    if (request.headers['sec-fetch-site'] !== 'same-origin') return send('', 'text/plain', 403);
+    try {
+      await makeCurrent(dir, { at: path.relative(dir, folder), shape, file }, (JSON.parse(await read(request)) as { version: string }).version);
+      return send('{}', 'application/json');
+    } catch (error) {
+      return send(JSON.stringify({ error: (error as Error).message }), 'application/json', 422);
+    }
+  }
+  const [, named] = /^(finished|v\d+)\.mp4$/.exec(rest) ?? [];
+  if (named) {
+    const video = videoFileOf(dir, { at: path.relative(dir, folder) });
+    const finished = named === 'finished' ? finishedOf(dir, folder) : video && versionCut(dir, video, named);
     if (!finished) return send('', 'text/plain', 404);
-    response.writeHead(200, { 'content-type': 'video/mp4', 'content-length': fs.statSync(finished).size, 'cache-control': 'no-store' });
-    return void fs.createReadStream(finished).on('error', () => response.destroy()).pipe(response);
+    return sendVideo(finished, request, response);
   }
   if (rest === 'compositor.js' || rest === 'live.js') return send(fs.readFileSync(path.join(FILM, rest)), 'text/javascript');
   try {
     if (rest === 'cut.json') {
       const asked = request.method === 'POST' ? (JSON.parse(await read(request)) as Dials) : undefined;
-      const { html, dials, tracks, footage } = cutOf(dir, file, asked);
+      const { html, dials, saved, tracks, footage } = cutOf(dir, file, asked);
       const { length } = videoOf(html);
       const heard = soundsOf(html, tracks);
       const loud = loudnessOf(html);
       const key = heard.length ? createHash('sha256').update(JSON.stringify([dir, heard, length, loud])).digest('hex').slice(0, 20) : undefined;
       if (key) sounds.set(key, { dir, folder, footage, html, sounds: heard, length });
       const shots = Object.fromEntries(sourcesOf(html).map(({ i, take, from }) => [i, { take, from }]));
-      return send(JSON.stringify({ html: onCanvas(fromHere(html)), dials, shots, clips: clipsOf({ dir, folder, file, footage, html, tracks, heard, dials }), length, sound: key && `sound/${key}.wav` }), 'application/json');
+      return send(JSON.stringify({ html: onCanvas(fromHere(html)), dials, saved, shots, clips: clipsOf({ dir, folder, file, footage, html, tracks, heard, dials }), length, sound: key && `sound/${key}.wav` }), 'application/json');
     }
     const key = /^sound\/([0-9a-f]{20})\.wav$/.exec(rest)?.[1];
     if (key && sounds.has(key)) return send(await fs.promises.readFile(await soundFor(key)), 'audio/wav');

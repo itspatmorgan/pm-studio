@@ -37,7 +37,7 @@ Give the agent the affected screen, expected appearance, and any references. Ask
 
 ## How do I edit source?
 
-Locally, right-click a supported document or artifact and choose **Edit source**. **⌘' / Ctrl+'** toggles source and rendering. **⌘S / Ctrl+S** saves; **Done** returns to the result. Unsaved changes require confirmation before leaving. Canvases save automatically.
+Locally, right-click a supported document or artifact and choose **Edit source**. **⌘' / Ctrl+'** toggles source and rendering. **⌘S / Ctrl+S** saves; **Done** returns to the result. Unsaved changes require confirmation before leaving. Documents and canvases save automatically when you work on the page itself.
 
 **Open in editor** uses an installed code editor; otherwise Studio offers Finder as a fallback. You can also ask the agent to make the change.
 

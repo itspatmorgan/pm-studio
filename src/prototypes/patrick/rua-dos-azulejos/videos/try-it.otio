@@ -5,13 +5,9 @@
     "studio": {
       "id": "vhft0aycntmgzzbh",
       "edit": "_film/thread/11-try-it/wide",
-      "kept": [
+      "versions": [
         {
-          "name": "v01",
-          "set": {
-            "start": 0,
-            "end": 10.4
-          }
+          "name": "v01"
         }
       ]
     }
@@ -82,7 +78,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

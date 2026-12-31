@@ -6,7 +6,7 @@ import { paper } from '../../_components/Banner';
 import { Post } from '../../_components/Post';
 
 // An issue of the newsletter, open to be read, on the site's rules for writing. The title is a step smaller, so Unknown, the longest word in the set, has room on its right.
-export const visual = defineVisual({ format: 'link-preview', status: 'selected' });
+export const visual = defineVisual({ format: 'link-preview' });
 
 export default function Version() {
   return (

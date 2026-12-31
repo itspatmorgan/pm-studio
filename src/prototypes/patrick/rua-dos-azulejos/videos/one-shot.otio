@@ -5,17 +5,9 @@
     "studio": {
       "id": "acbxmsfgx046pt1h",
       "edit": "_film/thread/02-one-shot/wide",
-      "kept": [
+      "versions": [
         {
-          "name": "v01",
-          "set": {
-            "start": 0,
-            "end": 10.4,
-            "back": {
-              "at": 0,
-              "for": 10.4
-            }
-          }
+          "name": "v01"
         }
       ]
     }
@@ -55,7 +47,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

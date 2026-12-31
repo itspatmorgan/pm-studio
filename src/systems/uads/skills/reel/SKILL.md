@@ -12,7 +12,7 @@ metadata:
 
 # Reel
 
-How to make one. [src/platform/modules/visuals/skills/use-visuals/SKILL.md](../../../../platform/modules/visuals/skills/use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and its pick.
+How to make one. [src/platform/modules/visuals/skills/use-visuals/SKILL.md](../../../../platform/modules/visuals/skills/use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and putting one to use.
 
 Someone meets a reel with the sound off, between other things. In half a minute they should know what was made and want to open it.
 
@@ -34,7 +34,7 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 ## Agree on it in stages
 
 Its versions are its history, in order: each round of the storyboard, then the rough cut, then the video. A stage is made once the one
-before is picked:
+before is approved:
 
 - **Storyboard**: every shot, with what happens in it and the page's caption for it.
 - **Rough cut**: small and choppy, for its pace.
@@ -42,7 +42,7 @@ before is picked:
 
 `pnpm film <video> --board --add` makes a stage and its version together; `--rough` and `--final` do the same. The video's script is in `_film/<visual>/`, beside the visual.
 
-Each round the person reviews is a version, never drawn over: `--add` gives it its own file, and `--note "…"` keeps what they said about the round before as that version's `direction`. Fixes made before they've seen it
+Each round the person reviews is a version, never drawn over: `--add` gives it its own file, and `--note "…"` keeps what they said about the round before as the new version's `note`. Fixes made before they've seen it
 are drawn in place.
 
 Iterate on the storyboard until the story is agreed, and make the video itself only when the person asks for it. A video in

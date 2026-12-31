@@ -234,3 +234,4 @@ export function createCanvasAgent({ api, proto, item, manifest, editable, persis
     },
   };
 }
+export type CanvasAgent = ReturnType<typeof createCanvasAgent>;

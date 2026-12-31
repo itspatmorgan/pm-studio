@@ -99,7 +99,7 @@ Imports, relative document links, and assets still depend on file locations. Stu
 
 ## How do supporting artifacts connect?
 
-**Documents** use Markdown and can preview artifacts from the same prototype. Mermaid diagrams can also appear inside a document without the standalone Diagrams module. Documents and diagrams use Studio's reading style.
+**Documents** are written on the page: click and type, and it saves by itself. Your agent can write in the same document while you do, and its changes show up as they come in. Documents use Markdown, whose marks show only where your cursor is, and can preview artifacts from the same prototype. Mermaid diagrams can also appear inside a document without the standalone Diagrams module. Documents and diagrams use Studio's reading style.
 
 **Diagrams** open whole, and a small one opens near the size it was drawn at. Pinch to zoom in or out, scroll or drag to pan, or use the zoom controls in the lower left, as on a canvas. **Fit diagram** fills the page with it. A canvas preview of that diagram stays fitted, because the canvas has its own zoom.
 

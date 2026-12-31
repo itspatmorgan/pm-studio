@@ -6,17 +6,15 @@ import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
+import { readAdjust } from './node/adjust.ts';
 import { draftsIn, videosIn } from './node/drafts.ts';
 import { drawingHash } from './node/drawing.ts';
 import { madeFiles, makerOf } from './node/made.ts';
-import { leadOf } from './exportPlan.ts';
 import { prototypeDir } from './places.ts';
 import { prototypeIds, prototypePath } from './node/prototypes.ts';
 import { fileOfVersion, sizeAndType, standingOf } from './words.ts';
 import {
-  STATUSES,
   typesFor,
-  type Status,
   type Visual,
   type VisualPrototype,
   type VisualType,
@@ -33,10 +31,10 @@ const declaresVisual = (dir: string, files: string[]) =>
   files.some(file => /\bdefineVisual\s*\(/.test(fs.readFileSync(path.join(dir, file), 'utf8')));
 
 // Reads every prototype with its meta.json (its title and order), and its visuals as folders: a folder holding versions
-// (v01.tsx, v02.tsx… each a view whose defineVisual declares its format, visual type and status) is a visual, named by its
+// (v01.tsx, v02.tsx… each a view whose defineVisual declares its format and visual type) is a visual, named by its
 // folder; a folder holding none groups visuals. Anything else in a
 // prototype (a brief, sources, its saved exports in hosted-media/ with their record, exports.json) is its own. Puts the index
-// in the manifest and counts each problem, so a visual whose visual type, format or pick is wrong fails the build instead
+// in the manifest and counts each problem, so a visual whose visual type, format or current version is wrong fails the build instead
 // of drawing wrongly.
 export default {
   drafts: ({ root }) => draftsIn(root),
@@ -72,6 +70,8 @@ export default {
       const readVisual = (folder: string, files: string[]) => {
         const at = `${where}/${folder}`;
         const versions: VisualVersion[] = [];
+        // Those that say they're current.
+        const chosen: VisualVersion[] = [];
         // Its visual type, or none: undefined until its first version says.
         let visualType: VisualType | null | undefined;
         for (const file of files.sort()) {
@@ -112,12 +112,12 @@ export default {
             for (const each of formats)
               if (!own.formats.includes(each))
                 fail(where, `is drawn at ${each}, which the ${own.id} type doesn't use (${own.formats.join(', ')}).`);
-          const status = declared?.status ?? 'exploring';
-          if (!STATUSES.includes(status as Status) || (status === 'exploring' && declared?.status))
-            fail(
-              where,
-              `declares the status "${status}": use 'selected' or 'rejected', or leave it out while it's in the running.`,
-            );
+          let adjust: VisualVersion['adjust'];
+          try {
+            adjust = readAdjust(source);
+          } catch (error) {
+            fail(where, (error as Error).message);
+          }
           versions.push({
             studioId,
             path: `${folder}/${file}`,
@@ -127,15 +127,15 @@ export default {
             ...(offer && {
               exports: { types: offer.types, sizes: offer.sizes },
             }),
-            status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
-            ...(declared?.direction && { direction: declared.direction }),
+            ...(adjust && { adjust }),
+            ...(declared?.note && { note: declared.note }),
             ...(declared?.live && { live: declared.live }),
           });
+          if (declared?.current) chosen.push(versions.at(-1)!);
           if (declared?.live !== undefined && !declared.live.trim())
             fail(where, "declares live without where: name where it's in use, such as 'example.com/work'.");
         }
-        const selected = versions.filter(v => v.status === 'selected');
-        if (selected.length > 1) fail(at, 'has more than one selected version; select one.');
+        if (chosen.length > 1) fail(at, 'has more than one version that says `current: true`; keep it on one.');
         const live = versions.filter(v => v.live);
         if (live.length > 1)
           fail(
@@ -151,7 +151,7 @@ export default {
           folder,
           type: visualType?.id ?? null,
           versions,
-          selected: selected[0] ?? null,
+          current: chosen[0] ?? versions.at(-1)!,
           live: live[0] ?? null,
         });
       };
@@ -238,11 +238,11 @@ export default {
           size: { name: format.label, width: format.width, height: format.height },
         };
       }
-    // A picture of each visual's lead version, at its first format, which its card shows instead of drawing it live, and of
+    // A picture of each visual's current version, at its first format, which its card shows instead of drawing it live, and of
     // every version that moves, so a list of them runs and downloads none until it's pointed at.
-    // Each is drawn from its own source (without its status and direction, which don't change how it looks) and what that imports.
+    // Each is drawn from its own source (without what only says where it stands) and what that imports.
     const covers: ModuleCoverRequest[] = visuals.flatMap(visual => {
-      const lead = leadOf(visual);
+      const lead = visual.current;
       return [lead, ...visual.versions.filter(version => version !== lead && version.still)].map(version => {
         const format = FORMATS[version.format];
         const file = pathOf(visual, version.path);
@@ -268,7 +268,7 @@ export default {
     for (const prototype of new Set(visuals.map(visual => visual.prototype))) {
       const leads = visuals
         .filter(visual => visual.prototype === prototype)
-        .map(visual => ({ visual, lead: leadOf(visual) }));
+        .map(visual => ({ visual, lead: visual.current }));
       const carded = CARD_SHAPES.map(shape => leads.find(({ lead }) => lead.formats.includes(shape))).find(Boolean);
       const { visual, lead } = carded ?? leads[0]!;
       const format = CARD_SHAPES.find(shape => lead.formats.includes(shape)) ?? lead.format;
@@ -292,7 +292,7 @@ export default {
       const visualType = typeOf.get(visual.id);
       (folders[visual.prototypeStudioId] ??= []).push({
         path: visual.folder,
-        lead: leadOf(visual).studioId,
+        lead: visual.current.studioId,
         label: [visualType?.short, nameOf(visual.folder)].filter(Boolean).join(' · '),
         description: sizeAndType(visual, visualType),
         standing: standingOf(visual),

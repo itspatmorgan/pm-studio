@@ -5,16 +5,13 @@
     "studio": {
       "id": "1t935g14930t1msv",
       "edit": "_film/thread/03-blocky/wide",
-      "kept": [
+      "versions": [
+        {
+          "name": "v01"
+        },
         {
           "name": "v02",
-          "set": {
-            "start": 0.9,
-            "end": 13.4,
-            "scrape": -3,
-            "lift": -2,
-            "set": 0
-          }
+          "note": "I'm hearing more background ambience than I think should be there. It should just be silent with the tile pick up and put down sounds."
         }
       ]
     }
@@ -188,7 +185,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

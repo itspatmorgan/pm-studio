@@ -14,7 +14,7 @@ import { canChangePrototype, revealInFinder, useManifest, useMe, type Prototype 
 import { cn } from '#studio/runtime';
 import { ActionMenu, useFeatureAction } from '#studio/ui';
 import { toast, Tooltip, TooltipContent, TooltipTrigger } from '#studio/components';
-import { data, leadOf, putToUsePrompt, versionHref, versionName, visualName } from './shared.tsx';
+import { data, putToUsePrompt, versionHref, versionName, visualName } from './shared.tsx';
 import { typesFor, type Visual, type VisualPrototype } from './visuals.ts';
 import { canExport, canSave } from './exporting.ts';
 import { requestExport } from './ExportDialog.tsx';
@@ -23,7 +23,7 @@ import { exportsLink } from './SavedExports.tsx';
 // Whether the version a card shows is saved to the cloud: a quiet cloud, named on hover, at the line's end. Words only
 // when it asks for something: once its version has changed since it was saved.
 export function SavedMark({ prototype, visual }: { prototype: VisualPrototype; visual: Visual }) {
-  const lead = leadOf(visual);
+  const lead = visual.current;
   const saved = prototype.saved.filter(entry => entry.version === lead.studioId);
   if (!saved.length) return null;
   const changed = saved.some(entry => entry.changed);
@@ -66,7 +66,7 @@ export function VisualMenu({
 }) {
   const router = useRouter();
   const navigate = useNavigate();
-  const lead = leadOf(visual);
+  const lead = visual.current;
   const label = `${visualName(visual)} ${versionName(lead)}`;
   const local = import.meta.env.DEV;
   const me = useMe();
@@ -114,28 +114,26 @@ export function VisualMenu({
           ),
       },
     ],
-    // A pick that isn't in use yet: the job that puts it there, for your agent (putToUsePrompt, as on the visual's page).
+    // A current version that isn't in use yet: the job that puts it there, for your agent (putToUsePrompt, as on the visual's page).
     [
       local &&
         canChangePrototype(proto, me) &&
-        visual.selected &&
-        visual.live?.studioId !== visual.selected.studioId && {
-          label: `Put ${versionName(visual.selected)} to use`,
+        visual.live !== lead && {
+          label: `Put ${versionName(lead)} to use`,
           icon: Rocket01Icon,
           onSelect: () =>
             copy(
               putToUsePrompt(
                 prototype,
                 visual,
-                visual.selected!,
+                lead,
                 typesFor(data(manifest)?.types ?? [], proto.system).find(t => t.id === visual.type),
               ),
-              `Prompt copied. Your agent puts ${versionName(visual.selected!)} to use.`,
+              `Prompt copied. Your agent puts ${versionName(lead)} to use.`,
             ),
         },
     ],
-    // Home's board plays a visual's pick, so only a picked visual can be featured.
-    [visual.selected && feature],
+    [feature],
   ];
   return <ActionMenu label={`Actions for ${visualName(visual)}`} groups={groups} placement='card' />;
 }

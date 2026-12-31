@@ -5,22 +5,21 @@
     "studio": {
       "id": "tc1nwnzbbmxnk2ec",
       "edit": "_film/thread/01-hook/wide",
-      "kept": [
+      "versions": [
+        {
+          "name": "v01"
+        },
+        {
+          "name": "v02",
+          "note": "It opens kind of randomly in the middle of the street. What else might be super high impact and pique curiosity? This one opens on the street’s name being painted."
+        },
+        {
+          "name": "v03",
+          "note": "I both like it and also I think it's moving too fast for my eyes to focus and actually see, which is essential for it to work as the opening hook."
+        },
         {
           "name": "v04",
-          "set": {
-            "pull": {
-              "at": 0.4,
-              "for": 3.4
-            },
-            "fade": {
-              "at": 1.45,
-              "for": 0.7
-            },
-            "settle": 0.72,
-            "sooner": 0,
-            "length": 10
-          }
+          "note": "I like this a lot more, but it takes too long to go from the zoomed in tile to the street. I like the bold tile visual up front but it needs to quickly move to the reveal."
         }
       ]
     }
@@ -91,7 +90,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

@@ -1,3 +1,4 @@
+import pointing from './src/platform/node/build/vite-pointing-plugin.js';
 import artifactRevisions from './src/platform/node/build/vite-artifact-revisions-plugin.js';
 import moduleEntries from './src/platform/node/build/vite-module-entries-plugin.js';
 import resourceDirectoryPlugin from './src/platform/node/build/vite-resource-directory-plugin.js';
@@ -31,7 +32,7 @@ import settings from './src/platform/node/build/vite-settings-plugin.js';
 import markdownRefresh from './src/platform/node/build/vite-markdown-refresh-plugin.js';
 import buildAssets from './src/platform/node/build/vite-build-assets-plugin.js';
 import globs from './src/platform/node/build/vite-globs-plugin.js';
-import css, { fontsApart, scopedUtilities } from './src/platform/node/build/vite-css-plugin.js';
+import css, { fontsApart, scopedUtilities, stylesWhenChanged } from './src/platform/node/build/vite-css-plugin.js';
 import { optimizedDependencies } from './src/platform/core/modules/index.ts';
 import { SYSTEM_GLOB_ROOTS } from './src/platform/core/roots.ts';
 import { ENABLED_MODULES, LIBRARY_MODULES, MODULE_DIRS } from './src/platform/node/lib/modules.js';
@@ -165,7 +166,7 @@ export default defineConfig({
       },
     },
     css(),
-    tailwindcss(),
+    ...stylesWhenChanged(tailwindcss()),
     fontsApart(),
     globs(),
     moduleEntries(),
@@ -173,6 +174,7 @@ export default defineConfig({
     manifestWatch(),
     covers(),
     settings(),
+    pointing(import.meta.dirname),
     files(),
     buildAssets(),
     spa404(),

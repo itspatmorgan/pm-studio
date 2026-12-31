@@ -5,14 +5,10 @@
     "studio": {
       "edit": "_film/prototypes/screen",
       "id": "739s176g2jdm4xt3",
-      "kept": [
+      "versions": [
         {
           "name": "v07",
-          "set": {
-            "canvas": 0.8,
-            "back": 0.8,
-            "rest": 3.466
-          }
+          "note": "The mouse is hard to notice. The brief and the drag onto the canvas don’t help the story. Make it about composing the opening frame, with the canvas as the place it’s worked out. Make it about adding to the environment: break it down into layers, choose their order, and see the changes in the scene. Then just zoom back out, rather than merging the same scene again."
         }
       ]
     }
@@ -291,7 +287,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

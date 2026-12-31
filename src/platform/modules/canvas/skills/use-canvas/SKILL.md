@@ -32,7 +32,7 @@ For file operations, run `pnpm canvas <file.excalidraw> <tool> '<json>'`.
 
 For an open local canvas, compatible browser tools can use `window.__studioCanvas`. Read its `help()` before use.
 
-Use `describe` before and after changes. For live tools, use `context` when the request refers to the current selection or viewport.
+Use `describe` before and after changes. When the request refers to what's selected or on screen, `pnpm studio here` reads it; the live tools' `context` does too.
 
 Prefer tools over manual JSON edits. They maintain element bindings and versions. Use `point` to identify an artifact when live access supports it.
 

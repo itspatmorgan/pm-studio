@@ -5,16 +5,13 @@
     "studio": {
       "id": "nt8hk4amtcbd3gew",
       "edit": "_film/thread/08-sound/wide",
-      "kept": [
+      "versions": [
+        {
+          "name": "v01"
+        },
         {
           "name": "v02",
-          "set": {
-            "fade": 0.6,
-            "street": 6,
-            "tram": 4.6,
-            "guitar": 4.4,
-            "last": 5.5
-          }
+          "note": "I want to hear the guitar too. It helps capture the dreamy ambience."
         }
       ]
     }
@@ -275,7 +272,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

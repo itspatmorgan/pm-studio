@@ -5,14 +5,13 @@
     "studio": {
       "id": "pzxgdr51b7e4q98v",
       "edit": "_film/thread/04-happy-surprise/wide",
-      "kept": [
+      "versions": [
+        {
+          "name": "v01"
+        },
         {
           "name": "v02",
-          "set": {
-            "code": 2,
-            "painted": 2,
-            "house": 4.2
-          }
+          "note": "Feels like it should cut to the individual house image, not the street."
         }
       ]
     }
@@ -100,7 +99,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

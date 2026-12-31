@@ -5,18 +5,13 @@
     "studio": {
       "id": "ged7azt24e3dw4dq",
       "edit": "_film/thread/05-day-to-night/wide",
-      "kept": [
+      "versions": [
+        {
+          "name": "v01"
+        },
         {
           "name": "v02",
-          "set": {
-            "fade": 0.9,
-            "rain": -0.2,
-            "day": 3.2,
-            "golden": 3.4,
-            "blue": 3.4,
-            "night": 3.4,
-            "wet": 5.4
-          }
+          "note": "Would be nice if this transitioned smoothly like it does in the app instead of the instant cuts."
         }
       ]
     }
@@ -301,7 +296,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

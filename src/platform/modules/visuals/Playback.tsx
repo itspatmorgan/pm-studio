@@ -86,7 +86,11 @@ export function PlaybackBar({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== ' ' || event.metaKey || event.ctrlKey || event.altKey) return;
       // Space on a control presses that control, and in a field it's a space.
-      if ((event.target as HTMLElement).closest('button, a, input, textarea, [contenteditable], [role="separator"]'))
+      if (
+        (event.target as HTMLElement).closest(
+          'button, a, input:not([type=range]), textarea, [contenteditable], [role="separator"]',
+        )
+      )
         return;
       event.preventDefault();
       press.current();

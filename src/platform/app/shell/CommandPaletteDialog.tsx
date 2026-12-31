@@ -1,5 +1,8 @@
 // The ⌘K palette's dialog, and the same search in place for the front page (InlineSearch). It loads shortly after the app
 // starts (CommandPalette.tsx), so cmdk isn't in the main bundle.
+import { copyHere } from '@/platform/app/pointing/copy';
+import { toast } from '@/platform/systems/studio/components/toast';
+import { startPointing } from '@/platform/app/pointing/start';
 import { Fragment, useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -88,6 +91,32 @@ function PaletteGroups({ close, ...context }: PaletteContext & { close: () => vo
             {Palette && <Palette {...context} />}
           </Fragment>
         ))}
+
+      {import.meta.env.DEV && (
+        <>
+          <CommandSeparator />
+          <CommandGroup heading='Your agent'>
+            <PaletteItem
+              id='agent:point'
+              label='Point at something'
+              keywords={['select element inspect this agent']}
+              onSelect={() => {
+                close();
+                startPointing();
+              }}
+            />
+            <PaletteItem
+              id='agent:copy'
+              label='Copy what I have open and selected'
+              keywords={['agent cloud paste pointing this']}
+              onSelect={() => {
+                close();
+                void copyHere().then(copied => copied && toast.add({ title: 'Copied. Paste it to any agent.' }));
+              }}
+            />
+          </CommandGroup>
+        </>
+      )}
 
       <CommandSeparator />
       <CommandGroup heading='Appearance'>

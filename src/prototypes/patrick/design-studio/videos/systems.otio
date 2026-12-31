@@ -5,16 +5,10 @@
     "studio": {
       "edit": "_film/systems/screen",
       "id": "tv7f8x4yh584dsyk",
-      "kept": [
+      "versions": [
         {
           "name": "v07",
-          "set": {
-            "system": 0.8,
-            "slide": 0.6,
-            "back": 0.8,
-            "rest": 3.3,
-            "dusk": 1
-          }
+          "note": "Say what really happens: the primary color changes in the design system, and the prototype assigned to it inherits the change. It doesn’t ‘belong to the street’. Specific, as a designer would say it, without naming tokens. Smooth out the jump at 16 to 17 seconds. The two clips are very close, but look like they’re filmed at slightly different widths."
         }
       ]
     }
@@ -413,7 +407,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

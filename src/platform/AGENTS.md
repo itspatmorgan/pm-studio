@@ -14,6 +14,8 @@ The human Manual lives in `src/platform/modules/documentation/pages/`; technical
 
 Work within the contributor's [scope](context/contributor-scope.md); `pnpm check` warns about edits outside it, and a task that asks for a shared change authorizes it. Preserve user edits; do not reset, overwrite, or delete work to simplify a task.
 
+When the person says "this", "here" or "that one" about something in the studio and the conversation doesn't say what, run `pnpm studio here` before asking: it reads what they have open and selected ([Pointing](context/pointing.md)). If that doesn't settle it, `pnpm studio here --click` has them click what they mean. Say what you took it to be.
+
 Honor enabled module declarations. A visible file or skill does not enable an unavailable capability. Use the owning module's technical contract before changing formats, dependencies, or lifecycle behavior. Product guidance cannot relax platform boundaries. When changing behavioral declarations or scaffolds, follow [explicit declaration](context/principles.md#declare-what-the-system-provides): write defaults visibly and validate missing required fields.
 
 Run `pnpm build` before committing completed changes. Fix reported type, boundary, and asset errors rather than suppressing checks. Inspect rendered results for interface or prototype changes. When adding or changing static assets, follow the [asset convention and guard](context/assets.md).

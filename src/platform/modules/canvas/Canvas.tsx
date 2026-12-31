@@ -11,12 +11,14 @@ import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { AppState, ExcalidrawImperativeAPI, ExcalidrawProps } from '@excalidraw/excalidraw/types';
 import { ownsPrototype, useMe } from '@/platform/app/data/files';
 import { useFrame } from '@/platform/app/shell/frame';
+import { usePointing } from '@/platform/app/pointing/pointing';
 import { addressPart } from '@/platform/app/shell/scenes';
 import { useManifest } from '@/platform/app/data/useManifest';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
 import { PICTURES_UNAVAILABLE, PICTURES_WANTED } from '@/platform/core/cover';
 import { toast } from '@/platform/systems/studio/components/toast';
 import './canvas.css';
+import type { CanvasAgent } from './agent';
 import { cameraKey, initialCamera, useRememberCamera } from './camera';
 import { ControlTooltip } from './ControlTooltip';
 import {
@@ -313,9 +315,10 @@ function Editor({
   // deployed site doesn't carry them.
   const editableRef = useRef(editable);
   editableRef.current = editable;
+  const agent = useRef<CanvasAgent | undefined>(undefined);
   useEffect(() => {
     if (!api || !import.meta.env.DEV) return undefined;
-    let installed: object | undefined;
+    let installed: CanvasAgent | undefined;
     let cancelled = false;
     import('./agent').then(({ createCanvasAgent }) => {
       if (cancelled) return;
@@ -327,14 +330,26 @@ function Editor({
         editable: () => editableRef.current,
         persist,
       });
+      agent.current = installed;
       (window as unknown as { __studioCanvas?: object }).__studioCanvas = installed;
     });
     return () => {
       cancelled = true;
+      agent.current = undefined;
       const w = window as unknown as { __studioCanvas?: object };
       if (w.__studioCanvas === installed) delete w.__studioCanvas;
     };
   }, [api]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // What's selected, or with nothing selected, what's on screen.
+  usePointing(() => {
+    const tools = agent.current;
+    if (!tools) return null;
+    const scope = tools.context().selection.length ? 'selection' : 'view';
+    return {
+      [scope === 'selection' ? 'selected' : 'onScreen']: (tools.describe({ scope }) as { elements: unknown }).elements,
+    };
+  });
 
   const lastVersion = useRef(0);
   const wholeViews = useRef<WholeViews>(new Map());

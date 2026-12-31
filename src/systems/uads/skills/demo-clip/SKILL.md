@@ -12,7 +12,7 @@ metadata:
 
 # Demo clip
 
-How to make one. [src/platform/modules/visuals/skills/use-visuals/SKILL.md](../../../../platform/modules/visuals/skills/use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and its pick.
+How to make one. [src/platform/modules/visuals/skills/use-visuals/SKILL.md](../../../../platform/modules/visuals/skills/use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and putting one to use.
 
 A demo clip shows one thing working: a feature that shipped, a prototype's best interaction, an experiment worth showing. Someone
 meets it in a feed, muted, on a phone. They should know what it does before they scroll on.

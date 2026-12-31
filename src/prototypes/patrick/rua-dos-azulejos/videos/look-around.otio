@@ -5,13 +5,9 @@
     "studio": {
       "id": "abfrnx8zxg9545xd",
       "edit": "_film/thread/12-look-around/wide",
-      "kept": [
+      "versions": [
         {
-          "name": "v01",
-          "set": {
-            "start": 0,
-            "end": 21
-          }
+          "name": "v01"
         }
       ]
     }
@@ -51,7 +47,6 @@
           }
         ]
       }
-    ],
-    "markers": []
+    ]
   }
 }

@@ -3,7 +3,7 @@
 // them is what keeps those pages, and the panels on one page, in line with each other.
 import { useState, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowUp01Icon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { Button, Kbd, Tooltip, TooltipContent, TooltipTrigger } from '#studio/components';
 import { cn } from '#studio/runtime';
 
@@ -20,22 +20,23 @@ export const stageChoice = (on: boolean) =>
       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
   );
 
-/** The button under the work that says something about it, which opens a sheet to write in. */
-export const stagePill =
-  'flex h-7 max-w-[min(100%,32rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring';
-
-/** The sheet that button opens, above it. Its text field and its row of buttons fill it. */
-export const stageSheet =
-  'absolute bottom-full z-20 mb-3 w-[min(400px,calc(100vw-32px))] overflow-hidden rounded-xl surface-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none';
-export const stageSheetField =
-  'max-h-[240px] min-h-[96px] resize-none rounded-none border-0 bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed shadow-none focus-visible:ring-0 md:text-sm dark:bg-transparent';
-
 /** A control's tooltip: what it does, and its key when it has one. */
-export function StageTip({ label, keys, children }: { label: string; keys?: string; children: ReactElement }) {
+export function StageTip({
+  label,
+  keys,
+  side = 'top',
+  children,
+}: {
+  label: string;
+  keys?: string;
+  side?: 'top' | 'bottom';
+  children: ReactElement;
+}) {
   return (
-    <Tooltip>
+    // It never takes the pointer, so a control it lands on can still be pressed.
+    <Tooltip disableHoverablePopup>
       <TooltipTrigger render={children} />
-      <TooltipContent side='top'>
+      <TooltipContent side={side} className='pointer-events-none'>
         {label}
         {keys && <Kbd>{keys}</Kbd>}
       </TooltipContent>
@@ -145,6 +146,7 @@ export function StagePanel({
   toolbar,
   folded,
   over,
+  pinned,
   children,
 }: {
   panel: ReturnType<typeof useStagePanel>;
@@ -156,6 +158,8 @@ export function StagePanel({
   folded?: ReactNode;
   /** On the right side, it opens over the page rather than beside it, for where there's no room. */
   over?: boolean;
+  /** On the right side, what stays under its name while the rest scrolls. */
+  pinned?: ReactNode;
   children: ReactNode;
 }) {
   const { side, open, setOpen, size, resize, rememberSize, initial, min, max } = panel;
@@ -214,13 +218,14 @@ export function StagePanel({
         <div inert={!open} className={layer(open)} style={right ? { width: size + 1 } : undefined}>
           <div
             // On the right side it sits level with the page's header, and leaves room for StagePanelButton.
-            className={cn('flex shrink-0 items-center gap-2', right ? 'h-[52px] pt-3 pr-11 pl-3' : 'px-2')}
+            className={cn('flex shrink-0 items-center gap-2', right ? 'h-[52px] pt-3 pr-10 pl-3' : 'px-2')}
             style={right ? undefined : { height: STAGE_TOOLBAR }}
           >
             {!right && open && toggle}
             <span className='text-xs font-medium text-foreground'>{label}</span>
             {toolbar}
           </div>
+          {right && pinned}
           {right ? <div className='min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]'>{children}</div> : children}
         </div>
       </div>
@@ -228,8 +233,8 @@ export function StagePanel({
   );
 }
 
-/** Opens and closes the panel on the right side, from the page's top right corner. It's the same button in the same place
- * either way. Put it beside the panel, and StagePanelRoom last in the header's actions. */
+/** Opens and closes the panel on the right side, from the page's top right corner. It stays in the same place, with the
+ * panel's icon while it's closed and a cross while it's open, as DialKit's does in a view. Put it beside the panel, and StagePanelRoom last in the header's actions. */
 export function StagePanelButton({
   panel: { open, setOpen },
   label,
@@ -238,14 +243,22 @@ export function StagePanelButton({
   panel: ReturnType<typeof useStagePanel>;
   /** The panel's own name. */
   label: string;
+  /** What opens it. */
   icon: IconSvgElement;
 }) {
   const says = `${open ? 'Hide' : 'Show'} ${label.toLowerCase()}`;
   return (
     <div className='absolute top-[18px] right-3 z-40 flex'>
       <StageTip label={says}>
-        <Button variant='ghost' size='icon-sm' aria-label={says} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <HugeiconsIcon icon={icon} />
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          aria-label={says}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className='aria-expanded:not-hover:bg-transparent'
+        >
+          <HugeiconsIcon icon={open ? Cancel01Icon : icon} />
         </Button>
       </StageTip>
     </div>

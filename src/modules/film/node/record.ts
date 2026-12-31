@@ -12,6 +12,9 @@ const ARGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--
 export const launch = () =>
   chromium.launch({ channel: process.env.CHROME_PATH ? undefined : 'chrome', executablePath: process.env.CHROME_PATH, args: ARGS }).catch(() => chromium.launch());
 
+/** How far the page moves at a time off camera, in ms: as often as a slow screen draws, so what moves by the frame still lands where it would. */
+const OFF = 32;
+
 export const viewportOf = (take: Take): Size => take.viewport ?? { width: 1920, height: 1080 };
 
 const isLocator = (t: Target): t is Locator => 'boundingBox' in t;
@@ -46,6 +49,7 @@ export async function record(take: Take, { base, fps, density, half, frame, hear
     await context.route('**/__studio/write', route => route.fulfill({ json: { version: 'filmed' } }));
     await context.route(/\/__studio\/(op|prototype)/, route => (route.request().method() === 'GET' ? route.continue() : route.abort()));
     await take.before?.(page);
+    const { arrived, quiet } = arrivals(page);
     const problem = (text: string) => track.problems.includes(text) || track.problems.push(text);
 
     // Once to warm it up, so that what's filmed is a page whose files are all here.
@@ -55,7 +59,7 @@ export async function record(take: Take, { base, fps, density, half, frame, hear
     // A page is open once its document is; a slow recording or font shouldn't hold it, or stop the take.
     const open = async (href: string) => {
       await page.goto(href, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-      await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
+      await quiet();
     };
     await open(address.href);
     let url = address.href;
@@ -81,17 +85,17 @@ export async function record(take: Take, { base, fps, density, half, frame, hear
     await holdFrames(context);
     await page.goto('about:blank');
     await open(url);
-    const arrived = arrivals(page);
     const clock = await takeClock(context, page, half ? density / 2 : density);
 
     // Off camera the page runs no faster than real time, so what it loads on the way arrives.
     const run = async (ms: number) => {
-      for (let t = 0; t < ms; t += 16) {
+      for (let t = 0; t < ms; t += OFF) {
         const began = Date.now();
         await arrived();
-        await clock.step(16);
-        await hearing?.step(page, 16, -1);
-        await page.waitForTimeout(Math.max(0, 16 - (Date.now() - began)));
+        // The last is drawn, ready to be filmed.
+        await clock.step(OFF, t + OFF >= ms);
+        await hearing?.step(page, OFF, -1);
+        await page.waitForTimeout(Math.max(0, OFF - (Date.now() - began)));
       }
     };
     await run(take.preroll ?? 3000);

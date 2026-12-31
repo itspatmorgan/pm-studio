@@ -11,6 +11,8 @@ export type LiveState = {
   hearing: boolean;
   /** How it's set now: its dials.json, or what it was last set to here. */
   dials?: Dials;
+  /** How its dials.json sets it, as it was when this was laid out. */
+  saved?: Dials;
   /** What plays when, as it's set. */
   clips: Shown[];
   /** Why it can't be shown as it's set. What showed before stays. */

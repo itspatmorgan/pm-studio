@@ -7,7 +7,6 @@ import { Sheet } from '../../_components/Sheet';
 export const visual = defineVisual({
   format: 'figure-wide',
   type: 'interactive-graphic',
-  direction: 'The knot flips to the other side partway round, which reads as a bug. It should turn smoothly all the way, and the joint can flex.',
 });
 
 export default function Version() {
