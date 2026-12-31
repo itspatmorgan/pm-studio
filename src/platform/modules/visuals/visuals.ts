@@ -1,4 +1,5 @@
 // What the Visuals build puts in the manifest (contributions.visuals), read by the module's pages. Plain data, so Node and the browser share it.
+import type { Adjust } from './lib/adjust.ts';
 import type { FormatId } from './lib/formats.ts';
 import type { ExportOffer } from '#studio/module';
 import type { SavedEntry } from './saved.ts';
@@ -16,6 +17,8 @@ export type VisualVersion = {
   /** The files another module makes of it (its exports.ts), such as a recording's video: Export offers these in place of a
    * picture of the view. */
   exports?: Pick<ExportOffer, 'types' | 'sizes'>;
+  /** What can be set by hand in it (its defineVisual `adjust`). */
+  adjust?: Adjust;
   /** Why it was made (its defineVisual `note`). */
   note?: string;
   /** Where it's in use, when it's the version people see now (its defineVisual `live`). */

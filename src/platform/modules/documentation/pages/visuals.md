@@ -30,6 +30,12 @@ The newest version is **current**: it's the one on the visual's card and whereve
 
 **Compare**, on the version showing, puts it beside the one before. To compare it with another, right-click that one. The same menu adds a version to a canvas beside other work. **←** and **→** step between versions, and **Esc** stops comparing.
 
+## Adjust one by hand
+
+Some versions have **adjustments** on the right: sliders and choices for that drawing, such as how many lines it has or the paper it's on. The picture changes as you drag, and the values are saved in the version, so your agent and every export use them. **⌘Z** undoes and **⇧⌘Z** redoes.
+
+Ask your agent for the ones you want, such as "let me adjust how heavy the lines are". To keep the version as it is and try something else, ask for a new version first.
+
 ## Put one to use
 
 Making a version current never changes your site or product by itself. When you want it there, choose **Put to use** on its page, or in its menu on Overview. That copies a prompt for your agent to do the work.

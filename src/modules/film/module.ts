@@ -12,7 +12,6 @@ export default {
   description: 'Videos of prototypes and Studio pages, filmed from a script and put together frame by frame, for reels and posts.',
   optional: true,
   settings: { group: 'prototyping', order: 7 },
-  dependencies: { dialkit: '3.0.0' },
   worksWith: {
     'cutting-room': 'Keeps footage, cuts and storyboards in the cutting room, outside the studio.',
     media: 'Keeps a copy of a video’s footage for other computers, and downloads it when they work on the video.',

@@ -101,6 +101,13 @@ A visual is a list of versions: the newest is current unless an older one says s
 - **Visuals** (`src/platform/modules/visuals/`): what a version declares (`lib/visual.ts`, `declaration.ts`, `visuals.ts`, `build.ts`), `VisualPage.tsx`, `VersionsPanel.tsx`, `Fitted.tsx`, `server.ts`, `shared.tsx`, `words.ts`, `exportPlan.ts`, `node/drawing.ts`, their tests, the README, the `use-visuals` skill, and the Manual's `visuals.md` and `media.md`.
 - To settle first: a studio with visuals has `status` and `direction` in its files. A release needs to bring them over: drop a pick on the newest version, turn one on an older version into `current: true`, and move each `direction` to the next version's `note`. No drawing changes, so its pictures and exports stay valid.
 
+## 12. Adjustments
+
+A visual's version can leave parts of its drawing open to setting by hand, in a panel on the right that any page with a stage can use. Documented in `src/platform/modules/visuals/README.md` (Adjustments).
+
+- **The panel**: `src/platform/app/artifacts/Adjustments.tsx`, on `#studio/ui`, which takes the place of `StagePanelButton` and `StagePanelRoom` there.
+- **Visuals** (`src/platform/modules/visuals/`): `lib/adjust.ts`, `node/adjust.ts` and its test, `VisualAdjustments.tsx`, `VisualPage.tsx`, `Playback.tsx`, `lib/visual.ts`, `lib/index.ts`, `visuals.ts`, `build.ts`, `server.ts`, the README, the `use-visuals` skill, and the Manual's `visuals.md`.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

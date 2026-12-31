@@ -36,6 +36,18 @@ For the same piece at other sizes, add `alsoAt: ['social-portrait']` with format
 `<Frame format={useFormat(visual)}>`, and check each from the chips beside its size. When a format needs a different
 composition, not just a different shape, make a separate visual.
 
+## Let them adjust it
+
+When the person wants to try something by eye, or keeps asking for a little more or less of it, give the version
+`adjust` (README, Adjustments) and draw from `useAdjust(visual)`. They set it on the visual's page, and it's saved in the
+version's file.
+
+- Offer a few that matter to this drawing, grouped by the part of the picture they set, named for what someone sees.
+- Give each a range where every value still looks right, and the system's own colors and papers as the choices.
+- Start from the values it has, so adding them changes nothing. Add them to the version you're working on or the next one,
+  not to a live one.
+- Read the file before changing it: its values may be ones they set. Keep those unless they ask.
+
 ## Change this version, or start the next
 
 - **Change the version in place** while a round is still going: until the person has seen it, it's one attempt.

@@ -82,14 +82,23 @@ export {
   STAGE_TOOLBAR,
   StageHeader,
   StagePanel,
-  StagePanelButton,
-  StagePanelRoom,
   StageTip,
   stageChoice,
   stageControl,
   useRemembered,
   useStagePanel,
 } from '../app/artifacts/Stage.tsx';
+
+/** The adjustments beside the work on a stage: its panel, what fills it, and undo and redo. */
+export {
+  AdjustmentChoice,
+  AdjustmentGroup,
+  AdjustmentSlider,
+  Adjustments,
+  AdjustmentsRoom,
+  UndoRedo,
+  useAdjustments,
+} from '../app/artifacts/Adjustments.tsx';
 
 /** Shared artifact preparation and presentation; callers retain mounting and visibility policy. */
 export { ArtifactHost } from '../app/artifacts/ArtifactHost.tsx';

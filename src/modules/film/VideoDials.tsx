@@ -1,20 +1,15 @@
 // What can be set in this video, in the panel beside it, under the same names the timeline gives things: Shots, Moves and Sounds. Whoever
 // makes the video chooses the dials (dials.json).
 import { useSyncExternalStore } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Slider } from 'dialkit';
-import 'dialkit/styles.css';
-import { cn } from '#studio/runtime';
-import { StagePanel, type useStagePanel } from '#studio/ui';
+import { AdjustmentGroup, AdjustmentSlider, Adjustments, type useAdjustments } from '#studio/ui';
 import { type Amount, isStretch, KINDS } from './dials.ts';
 import type { Desk } from './VideoPage';
-import styles from './VideoPage.module.css';
 import { useLive } from './VideoStage';
 import { KIND } from './kinds';
 
 const UNITS: Record<string, string> = { s: 'seconds', dB: 'decibels' };
 
-export function VideoDials({ live, directing, editable, panel, over }: Desk & { panel: ReturnType<typeof useStagePanel>; over: boolean }) {
+export function VideoDials({ live, directing, editable, place }: Desk & { place: ReturnType<typeof useAdjustments> }) {
   const dials = useLive(live, state => state.dials) ?? {};
   useSyncExternalStore(directing.subscribe, directing.now);
   const all = Object.entries(dials);
@@ -25,32 +20,16 @@ export function VideoDials({ live, directing, editable, panel, over }: Desk & { 
     dragged: kind === 'Moves' && all.some(([, dial]) => isStretch(dial)),
   })).filter(({ amounts, dragged }) => amounts.length > 0 || dragged);
   return (
-    <StagePanel panel={panel} label='Dials' over={over}>
-      <div className='flex flex-col gap-5 px-3 pt-1 pb-4'>
-        {groups.length === 0 && <p className='text-xs text-pretty text-muted-foreground'>Nothing in this video can be set by hand yet.</p>}
-        <fieldset disabled={!editable} className={cn('flex flex-col gap-5', !editable && 'pointer-events-none')} onPointerDownCapture={directing.mark} onKeyDownCapture={e => !e.repeat && e.key !== 'Tab' && !e.metaKey && !e.ctrlKey && directing.mark()}>
-          {groups.map(({ kind, amounts, dragged }) => (
-            <section key={kind} aria-label={kind}>
-              <h2 className='mb-1.5 flex h-6 items-center gap-2 text-xs font-medium text-foreground'>
-                <HugeiconsIcon icon={KIND[kind].icon} size={14} className='text-muted-foreground' />
-                {kind}
-                <span className='ml-auto font-normal text-muted-foreground'>{unitOf(amounts)}</span>
-              </h2>
-              {amounts.length > 0 && (
-                <div className={`dialkit-root ${styles.dials}`}>
-                  {amounts.map(({ name, dial }) => (
-                    <div key={name} title={dial.about}>
-                      <Slider label={dial.label} value={dial.value} min={dial.min} max={dial.max} step={dial.step} onChange={value => directing.set(name, value)} />
-                    </div>
-                  ))}
-                </div>
-              )}
-              {dragged && <p className={cn('text-xs text-pretty text-muted-foreground', amounts.length > 0 && 'mt-2')}>Drag a move on the timeline to change when it happens.</p>}
-            </section>
+    <Adjustments place={place} editable={editable} onBegin={directing.mark} empty={groups.length === 0 && 'Nothing in this video can be set by hand yet. Tell your agent what you’d like to adjust, such as how long a shot lasts.'}>
+      {groups.map(({ kind, amounts, dragged }) => (
+        <AdjustmentGroup key={kind} label={kind} icon={KIND[kind].icon} unit={unitOf(amounts)}>
+          {amounts.map(({ name, dial: { label, about, value, min, max, step } }) => (
+            <AdjustmentSlider key={name} {...{ label, about, value, min, max, step }} onChange={to => directing.set(name, to)} />
           ))}
-        </fieldset>
-      </div>
-    </StagePanel>
+          {dragged && <p className='text-xs text-pretty text-muted-foreground'>Drag a move on the timeline to change when it happens.</p>}
+        </AdjustmentGroup>
+      ))}
+    </Adjustments>
   );
 }
 

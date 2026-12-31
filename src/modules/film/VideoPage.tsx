@@ -1,13 +1,13 @@
 // A video. Its newest version plays from its script: what's set here shows at once and nothing is rendered. An older one plays as it was
 // finished. Each part of the page is for one thing: the header says which version it is and lists the others, the stage shows it, the
-// timeline says when everything happens, and the panel of dials is what can be set.
+// timeline says when everything happens, and the adjustments are what can be set.
 // It's built like a visual's page (#studio/ui, Stage), so the two read as a family.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Download01Icon, Undo03Icon, Redo03Icon, SlidersHorizontalIcon } from '@hugeicons/core-free-icons';
+import { Download01Icon } from '@hugeicons/core-free-icons';
 import { Button, toast } from '#studio/components';
 import { artifactLabel, canChangePrototype, readSource, useMe, usePointing } from '#studio/data';
-import { StageHeader, StagePanelButton, StagePanelRoom, StageTip, useSize, useStagePanel } from '#studio/ui';
+import { AdjustmentsRoom, StageHeader, StageTip, UndoRedo, useAdjustments, useSize } from '#studio/ui';
 import { Directing } from './directing.ts';
 import { currentOf, editAt, parseVideo, type VideoFile } from './video.ts';
 import { NotMade } from './NotMade';
@@ -23,9 +23,6 @@ const SIZES: Record<string, { width: number; height: number }> = { wide: { width
 const PAD_X = 24;
 const PAD_Y = 28;
 const UNDER = 28;
-/** Narrower than this, the panel opens over the video rather than beside it. */
-const BESIDE = 860;
-const DIALS = { side: 'right' as const, initial: 288, min: 220, max: 480, share: 0.8 };
 
 export default function VideoPage({ proto, item, video: loaded, made, finished }: LoadedVideo) {
   const me = useMe();
@@ -43,11 +40,7 @@ export default function VideoPage({ proto, item, video: loaded, made, finished }
   }, [live, edit, proto.contributorKey, proto.id, item.path]);
 
   const [page, room] = useSize<HTMLElement>();
-  const beside = room.width >= BESIDE;
-  const panel = useStagePanel('film:dials', DIALS);
-  // Over the video it's only open while it's wanted.
-  const [over, setOver] = useState(false);
-  const dials = beside ? panel : { ...panel, open: over, setOpen: setOver };
+  const adjustments = useAdjustments(room.width);
   const stopped = useStopped(live);
 
   // The one that's current until another is asked for. The newest is the one its script makes, so it's the one that plays from it.
@@ -77,12 +70,11 @@ export default function VideoPage({ proto, item, video: loaded, made, finished }
             {desk && <Steps {...desk} />}
             {import.meta.env.DEV && editable && made && version && version !== current && away !== version.name && <MakeCurrent key={version.name} version={version.name} folder={folder} />}
             {import.meta.env.DEV && edit && made && (!version || away !== version.name) && <Download file={`${import.meta.env.BASE_URL}__film/${folder}/${version && version !== current ? version.name : 'finished'}.mp4`} name={version ? `${title} ${version.name}` : title} />}
-            {desk && <StagePanelRoom needed={!beside || !panel.open} />}
+            {desk && <AdjustmentsRoom place={adjustments} />}
           </StageHeader>
           {missing ? <Said>{missing}</Said> : !made ? <NotMade path={`src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`} /> : <Stage key={older ? version!.name : 'live'} size={size} folder={folder} title={title} finished={version === current ? finished : import.meta.env.DEV ? { src: `${import.meta.env.BASE_URL}__film/${folder}/${version!.name}.mp4` } : {}} older={older ? version!.name : undefined} stopped={stopped} onLive={setLive} onAway={() => setAway(version?.name)} desk={desk} />}
         </div>
-        {desk && <VideoDials {...desk} panel={dials} over={!beside} />}
-        {desk && <StagePanelButton panel={dials} label='Dials' icon={SlidersHorizontalIcon} />}
+        {desk && <VideoDials {...desk} place={adjustments} />}
       </div>
       {desk && <VideoTimeline {...desk} />}
       {desk && <Keys {...desk} />}
@@ -149,36 +141,20 @@ function MakeCurrent({ version, folder }: { version: string; folder: string }) {
 function Steps({ directing, editable }: Desk) {
   const { canUndo, canRedo } = useSyncExternalStore(directing.subscribe, directing.now);
   if (!editable) return null;
-  return (
-    <>
-      <StageTip label='Undo' keys='⌘Z'>
-        <Button variant='ghost' size='icon-sm' aria-label='Undo' disabled={!canUndo} onClick={directing.undo}>
-          <HugeiconsIcon icon={Undo03Icon} />
-        </Button>
-      </StageTip>
-      <StageTip label='Redo' keys='⇧⌘Z'>
-        <Button variant='ghost' size='icon-sm' aria-label='Redo' disabled={!canRedo} onClick={directing.redo}>
-          <HugeiconsIcon icon={Redo03Icon} />
-        </Button>
-      </StageTip>
-    </>
-  );
+  return <UndoRedo canUndo={canUndo} canRedo={canRedo} onUndo={directing.undo} onRedo={directing.redo} />;
 }
 
 function Keys({ live, directing, editable }: Desk) {
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       const on = e.target as HTMLElement;
-      if (on.closest('input, textarea, [contenteditable], [role=dialog], [role=menu]')) return;
+      if (on.closest('input:not([type=range]), textarea, [contenteditable], [role=dialog], [role=menu]')) return;
       const step = { ArrowLeft: -FRAME, ArrowRight: FRAME }[e.key];
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && editable) {
-        if (e.shiftKey) directing.redo();
-        else directing.undo();
-      } else if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       else if (e.key === ' ' && !on.closest('button, a, [role=separator]')) {
         if (live.state().playing) live.pause();
         else live.play();
-      } else if (step && !on.closest('[role=slider]:not([data-scrub]), [role=separator]')) {
+      } else if (step && !on.closest('input, [role=slider]:not([data-scrub]), [role=separator]')) {
         live.pause();
         live.seek(live.state().at + step * (e.shiftKey ? 10 : 1));
       } else return;

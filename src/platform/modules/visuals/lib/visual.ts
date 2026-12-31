@@ -1,3 +1,4 @@
+import type { Adjust } from './adjust.ts';
 import type { FormatId } from './formats';
 
 // What a view says about itself as a visual's version, exported beside its default export:
@@ -24,9 +25,15 @@ export type VisualMeta = {
   live?: string;
   /** For a still of a moving visual (a poster, reduced motion): the moment that tells the story on its own, in seconds. */
   still?: number;
+  /** What someone can set by hand on the visual's page, by name: numbers and choices its drawing reads with useAdjust. */
+  adjust?: Adjust;
 };
 
-export const defineVisual = (meta: VisualMeta): VisualMeta => meta;
+export function defineVisual<const Meta extends VisualMeta>(
+  meta: Meta,
+): VisualMeta & Pick<Meta, 'adjust' & keyof Meta> {
+  return meta;
+}
 
 // React keeps a file in place through an edit only when its exports are all components. Nothing reads `visual` from a
 // loaded version (the server reads the file), so an edit to one needn't load the version again.

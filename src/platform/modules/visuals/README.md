@@ -51,6 +51,7 @@ What a version declares (`lib/visual.ts`), read and changed in place by `declara
 | `note` | Why it was made, in a sentence: usually what someone said about the version before it. |
 | `current` | `true` on an older version that stands for the visual in place of the newest. At most one per visual, and never the newest, which is current without saying so. |
 | `live` | Where it's in use, such as `'example.com/work'`. At most one per visual. It can be older than the current one while something new is explored. |
+| `adjust` | What someone can [set by hand](#adjustments) on its page, by name. |
 | `still` | For a moving visual, the moment that tells its story, in seconds: where thumbnails, cards and exports hold it. |
 
 ## Formats
@@ -82,6 +83,7 @@ The module comes with six, in `skills/`, for every prototype. **A team's own typ
 
 - **The header** names the visual, its type (a link to the type's skill) and its size. Beside them is a chip for each format when it has several, then what can be done with the version: Make current, Put to use, Download and Save to cloud, and where the visual is live.
 - **The stage** plays the version, with its [playback](#playback) under it when it plays in steps, or two versions side by side.
+- **The adjustments** on the right are what can be set by hand in the version showing ([Adjustments](#adjustments)).
 - **The versions panel** along the bottom is a filmstrip, as in a photo editor: every version is a card in one row, newest first, with a title bar over its thumbnail. The title bar says whether it's current or live, and a marker there shows its note, the feedback it was made from. Selecting one puts it on the stage, outlined, with **Compare** in its title bar, which starts with the version before it. Any other folds to a strip, one at a time or with **Fold older**, and the browser remembers which. Right-click a version to compare it, make it current, export it, add it to a canvas or copy its link. The panel drags taller, and folds to a line that still steps through the versions, with a preview of the one being pointed at.
 
 ← and → go to a newer and an older version, Space plays or pauses, and Esc stops comparing. Everything else is in a menu or a button, since most changes are asked for in the conversation.
@@ -91,6 +93,31 @@ The module comes with six, in `skills/`, for every prototype. **A team's own typ
 **Put to use**, on the current version while it isn't live, copies the job for an agent (`putToUsePrompt` in `shared.tsx`), since moving a drawing into a system or a site is code. Making a version current never changes what's in use by itself.
 
 Only the stage plays. A thumbnail of a version that moves is a picture, so a row of them runs and downloads nothing, and it plays while it's pointed at. Thumbnails and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`. A version with its video's still beside it (`hero-v01.mp4` and `hero-v01.jpg`) is pictured by that still, not by a moment caught while it plays (`atRest`), so nothing changes when the version itself takes over from its picture. Such a version shows its still to anyone who asked for less motion.
+
+### Adjustments
+
+A version can leave parts of its drawing open to setting by hand: how many lines, how heavy, which paper. They change the drawing itself, not a picture of it, so every format and export follows.
+
+```tsx
+export const visual = defineVisual({
+  format: 'x-header',
+  adjust: {
+    lines: { group: 'Lines', label: 'How many', value: 54, min: 16, max: 96, step: 1 },
+    paper: { group: 'Paper', label: 'Color', value: 'sand', options: { sand: 'Sand', night: 'Night' } },
+  },
+});
+
+export default function Header() {
+  const { lines, paper } = useAdjust(visual);
+  …
+}
+```
+
+- **Whoever draws the version chooses them**, for what's worth trying by eye. `group` is the part of the picture they set, `unit` goes after a number, and `about` says more on hover.
+- **They're written as plain numbers and words**, since the file is read, never run. The build refuses anything else, or a value outside its range.
+- **The page tells the drawing each value while it's dragged** (`lib/adjust.ts`), then writes what it settles on into the version's file (the `adjust` route, `node/adjust.ts`), where an export, a site and an agent read it. Nothing else in the file changes.
+- Undo and redo are in the header and on ⌘Z and ⇧⌘Z, for as long as the version is open.
+- The panel, its sliders and its choices are the platform's (`Adjustments` in `#studio/ui`), for any page whose work can be adjusted. It shows only where the visual can be changed: in a local studio, to whoever may edit the prototype. A version with nothing to adjust starts with it closed.
 
 ### Earlier versions
 
@@ -132,11 +159,11 @@ Visuals works on its own. It declares what others add in `module.ts` (`worksWith
 
 ## Library
 
-`@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage`, `defineVisual` and `useFormat`. While the module is off, `lib/off.ts` serves the same, so a visual still draws, as an ordinary view. Removing the module is refused while views import it, so delete the visuals first, or turn the module off and keep them.
+`@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage`, `defineVisual`, `useAdjust` and `useFormat`. While the module is off, `lib/off.ts` serves the same, so a visual still draws, as an ordinary view. Removing the module is refused while views import it, so delete the visuals first, or turn the module off and keep them.
 
 ## Implementation
 
 - `build.ts` reads and validates every visual, places each as a folder artifact, names and sizes its versions for embeds and canvases, and asks for pictures.
-- `server.ts` holds the routes. `create-visual`, `make-current`, `save` and `remove-saved` are for whoever may change the prototype; `download` and `download-saved` for any contributor.
+- `server.ts` holds the routes. `create-visual`, `make-current`, `adjust`, `save` and `remove-saved` are for whoever may change the prototype; `download` and `download-saved` for any contributor.
 - `artifact.tsx`, `NewVisualDialog.tsx` and `VisualMenu.tsx` are what the platform's Overview and navigation show of a visual.
-- `VisualPage.tsx` is the page, `VersionsPanel.tsx` its panel, and `Fitted.tsx` a version drawn to fit a box. The panel's frame is the platform's (`StagePanel` in `#studio/ui`), so it folds and drags like any other.
+- `VisualPage.tsx` is the page, `VersionsPanel.tsx` the panel along the bottom, `VisualAdjustments.tsx` the one on the right, and `Fitted.tsx` a version drawn to fit a box. Both panels' frame is the platform's (`StagePanel`), so they fold and drag like any other.

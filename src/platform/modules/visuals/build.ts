@@ -6,6 +6,7 @@ import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
+import { readAdjust } from './node/adjust.ts';
 import { draftsIn, videosIn } from './node/drafts.ts';
 import { drawingHash } from './node/drawing.ts';
 import { madeFiles, makerOf } from './node/made.ts';
@@ -111,6 +112,12 @@ export default {
             for (const each of formats)
               if (!own.formats.includes(each))
                 fail(where, `is drawn at ${each}, which the ${own.id} type doesn't use (${own.formats.join(', ')}).`);
+          let adjust: VisualVersion['adjust'];
+          try {
+            adjust = readAdjust(source);
+          } catch (error) {
+            fail(where, (error as Error).message);
+          }
           versions.push({
             studioId,
             path: `${folder}/${file}`,
@@ -120,6 +127,7 @@ export default {
             ...(offer && {
               exports: { types: offer.types, sizes: offer.sizes },
             }),
+            ...(adjust && { adjust }),
             ...(declared?.note && { note: declared.note }),
             ...(declared?.live && { live: declared.live }),
           });

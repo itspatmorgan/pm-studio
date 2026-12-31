@@ -5,4 +5,5 @@ export { FORMATS, aspectOf, formatOf, type Format, type FormatId } from './forma
 export { Frame } from './Frame';
 export { Stage } from './Stage';
 export { defineVisual, type VisualMeta } from './visual';
+export { useAdjust } from './adjust';
 export { useFormat } from './useFormat';

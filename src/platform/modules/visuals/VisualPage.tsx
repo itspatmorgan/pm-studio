@@ -1,8 +1,9 @@
-// A visual's page, at any of its versions' addresses, inside its prototype's viewer. It shows the visual in three layers:
+// A visual's page, at any of its versions' addresses, inside its prototype's viewer. It shows the visual in four parts:
 //
 // - The header names the visual and holds what can be done with the version showing.
 // - The stage plays the version at its true shape, with its playback bar under it when it plays in steps (Playback.tsx), or
 //   two versions side by side.
+// - The panel on the right has what can be set by hand in that version (VisualAdjustments.tsx).
 // - The panel along the bottom has every version, to look through and compare (VersionsPanel.tsx).
 //
 // ← and → go to a newer and an older version. Making one current saves to the versions' own files through the module's route
@@ -29,10 +30,21 @@ import {
 import type { Artifact, Prototype } from '#studio/data';
 import { artifactLabel, callModule, canChangePrototype, useManifest, useMe, usePointing } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { StageHeader, StageTip, stageChoice, stageControl, useSize } from '#studio/ui';
+import {
+  Adjustments,
+  AdjustmentsRoom,
+  StageHeader,
+  StageTip,
+  UndoRedo,
+  stageChoice,
+  stageControl,
+  useAdjustments,
+  useSize,
+} from '#studio/ui';
 import { Button, toast } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { data, putToUsePrompt, skillLink, versionHref, versionName, visualName } from './shared.tsx';
+import { AdjustmentList, useAdjusting } from './VisualAdjustments.tsx';
 import { Fitted } from './Fitted.tsx';
 import { VersionsPanel } from './VersionsPanel.tsx';
 import { PlaybackBar, usePlayback } from './Playback.tsx';
@@ -224,8 +236,12 @@ function VisualDetail({
     });
   };
   const showing = versions.find(v => v.path === item.path)!;
+  const [page, room] = useSize<HTMLElement>();
   const [comparedId, setComparedId] = useState<string | null>(null);
   const [stage, size] = useSize<HTMLDivElement>();
+  const adjusting = useAdjusting(proto.studioId!, showing, stage);
+  const adjustable = Boolean(showing.adjust);
+  const adjustments = useAdjustments(room.width, !adjustable);
   const [playbacks, setPlaybacks] = useState<Record<string, Playback | null>>({});
   const onPlayback = useCallback(
     (id: string, playback: Playback | null) =>
@@ -379,150 +395,187 @@ function VisualDetail({
   return (
     // The stage fills the window, immersive too, and its header sits beside the studio's floating bar rather than below
     // it (--studio-bar-inset, the bar's right edge; App.tsx, ImmersiveBar.tsx), as a canvas's menu does.
-    <main data-full-bleed='' className='flex min-h-0 min-w-0 flex-1 flex-col'>
+    <main ref={page} data-full-bleed='' className='flex min-h-0 min-w-0 flex-1 flex-col'>
       {canExport() && <ExportDialog />}
-      <StageHeader
-        title={visualName(visual)}
-        about={
-          <>
-            {/* Its visual type, a link to what that type is, then its size: each format's in the same cell, only the one shown
+      <div className='relative flex min-h-0 flex-1'>
+        <div className='flex min-w-0 flex-1 flex-col'>
+          <StageHeader
+            title={visualName(visual)}
+            about={
+              <>
+                {/* Its visual type, a link to what that type is, then its size: each format's in the same cell, only the one shown
               visible, so the formats beside it hold still. */}
-            {visualType && (
-              <Link {...skillLink(manifest, visualType)!} className='truncate hover:text-foreground hover:underline'>
-                {visualType.label}
-              </Link>
-            )}
-            <div className='grid shrink-0'>
-              {showing.formats.map(id => (
-                <p
-                  key={id}
-                  aria-hidden={id !== atFor(showing) || undefined}
-                  className={`col-start-1 row-start-1 truncate ${id === atFor(showing) ? '' : 'invisible'}`}
-                >
-                  {visualType && <>&nbsp;·&nbsp;</>}
-                  {FORMATS[id].width}×{FORMATS[id].height}
-                </p>
-              ))}
-            </div>
-          </>
-        }
-        beside={
-          // The same version at each format it ships at. The first is where it's composed.
-          showing.formats.length > 1 && (
-            <div role='group' aria-label='Formats' className='flex shrink-0 items-center gap-1'>
-              {showing.formats.map(id => {
-                const on = id === atFor(showing);
-                return (
-                  <StageTip key={id} label={`${FORMATS[id].label}, ${FORMATS[id].width}×${FORMATS[id].height}`}>
-                    <button type='button' aria-pressed={on} onClick={() => showFormat(id)} className={stageChoice(on)}>
-                      {FORMATS[id].label}
-                    </button>
-                  </StageTip>
-                );
-              })}
-            </div>
-          )
-        }
-      >
-        <InUse
-          prototype={prototype}
-          visual={shownVisual}
-          version={showing}
-          visualType={visualType}
-          onMakeCurrent={editable ? () => makeCurrent(showing.studioId) : undefined}
-        />
-        {canExport() && (
-          // The version on the stage at each of its formats, downloaded (ExportDialog.tsx).
-          <StageTip label={`Download ${versionName(showing)}`}>
-            <Button
-              variant='ghost'
-              size='icon-sm'
-              aria-label={`Download ${versionName(showing)}`}
-              onClick={() => exportVersion(showing, 'download')}
-            >
-              <HugeiconsIcon icon={Download01Icon} />
-            </Button>
-          </StageTip>
-        )}
-        {canExport() && canSave() && editable && (
-          <SaveToCloud prototype={prototype} version={showing} onSave={() => exportVersion(showing, 'save')} />
-        )}
-      </StageHeader>
-      <div
-        ref={stage}
-        className='relative flex min-h-[280px] flex-1 items-center justify-center'
-        style={{ gap, paddingBottom: pillRoom }}
-      >
-        {cell.width > 0 &&
-          cell.height > 0 &&
-          shown.map(version => (
-            <figure key={version.studioId} className='flex flex-col items-center gap-2'>
-              {comparing && (
-                <figcaption className='flex h-6 items-center gap-1 text-xs font-medium text-foreground tabular-nums'>
-                  {versionName(version)}
-                  {version === compared && (
-                    <StageTip label='Stop comparing' keys='Esc'>
-                      <button
-                        type='button'
-                        aria-label='Stop comparing'
-                        onClick={() => setComparedId(null)}
-                        className={cn(stageControl, 'size-5')}
-                      >
-                        <HugeiconsIcon icon={Cancel01Icon} size={12} />
-                      </button>
-                    </StageTip>
-                  )}
-                </figcaption>
-              )}
-              <Staged
-                visual={visual}
-                version={version}
-                proto={proto}
-                box={cell}
-                at={atFor(version)}
-                onPlayback={onPlayback}
-              />
-              {comparing && (
-                <div className='h-7' style={{ width: cell.width }}>
-                  {playbacks[version.studioId] && (
-                    <PlaybackBar playback={playbacks[version.studioId]!} keys={version === showing} />
-                  )}
+                {visualType && (
+                  <Link
+                    {...skillLink(manifest, visualType)!}
+                    className='truncate hover:text-foreground hover:underline'
+                  >
+                    {visualType.label}
+                  </Link>
+                )}
+                <div className='grid shrink-0'>
+                  {showing.formats.map(id => (
+                    <p
+                      key={id}
+                      aria-hidden={id !== atFor(showing) || undefined}
+                      className={`col-start-1 row-start-1 truncate ${id === atFor(showing) ? '' : 'invisible'}`}
+                    >
+                      {visualType && <>&nbsp;·&nbsp;</>}
+                      {FORMATS[id].width}×{FORMATS[id].height}
+                    </p>
+                  ))}
                 </div>
-              )}
-            </figure>
-          ))}
-        {!comparing && playback && (
-          <div className='absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2' style={{ width: strip }}>
-            <PlaybackBar playback={playback} wrap={narrow} className='flex-1' />
+              </>
+            }
+            beside={
+              // The same version at each format it ships at. The first is where it's composed.
+              showing.formats.length > 1 && (
+                <div role='group' aria-label='Formats' className='flex shrink-0 items-center gap-1'>
+                  {showing.formats.map(id => {
+                    const on = id === atFor(showing);
+                    return (
+                      <StageTip key={id} label={`${FORMATS[id].label}, ${FORMATS[id].width}×${FORMATS[id].height}`}>
+                        <button
+                          type='button'
+                          aria-pressed={on}
+                          onClick={() => showFormat(id)}
+                          className={stageChoice(on)}
+                        >
+                          {FORMATS[id].label}
+                        </button>
+                      </StageTip>
+                    );
+                  })}
+                </div>
+              )
+            }
+          >
+            {editable && adjustable && (
+              <UndoRedo
+                canUndo={adjusting.canUndo}
+                canRedo={adjusting.canRedo}
+                onUndo={adjusting.undo}
+                onRedo={adjusting.redo}
+              />
+            )}
+            <InUse
+              prototype={prototype}
+              visual={shownVisual}
+              version={showing}
+              visualType={visualType}
+              onMakeCurrent={editable ? () => makeCurrent(showing.studioId) : undefined}
+            />
+            {canExport() && (
+              // The version on the stage at each of its formats, downloaded (ExportDialog.tsx).
+              <StageTip label={`Download ${versionName(showing)}`}>
+                <Button
+                  variant='ghost'
+                  size='icon-sm'
+                  aria-label={`Download ${versionName(showing)}`}
+                  onClick={() => exportVersion(showing, 'download')}
+                >
+                  <HugeiconsIcon icon={Download01Icon} />
+                </Button>
+              </StageTip>
+            )}
+            {canExport() && canSave() && editable && (
+              <SaveToCloud prototype={prototype} version={showing} onSave={() => exportVersion(showing, 'save')} />
+            )}
+            {editable && <AdjustmentsRoom place={adjustments} />}
+          </StageHeader>
+          <div
+            ref={stage}
+            className='relative flex min-h-[280px] flex-1 items-center justify-center'
+            style={{ gap, paddingBottom: pillRoom }}
+          >
+            {cell.width > 0 &&
+              cell.height > 0 &&
+              shown.map(version => (
+                <figure
+                  key={version.studioId}
+                  data-version={version.studioId}
+                  className='flex flex-col items-center gap-2'
+                >
+                  {comparing && (
+                    <figcaption className='flex h-6 items-center gap-1 text-xs font-medium text-foreground tabular-nums'>
+                      {versionName(version)}
+                      {version === compared && (
+                        <StageTip label='Stop comparing' keys='Esc'>
+                          <button
+                            type='button'
+                            aria-label='Stop comparing'
+                            onClick={() => setComparedId(null)}
+                            className={cn(stageControl, 'size-5')}
+                          >
+                            <HugeiconsIcon icon={Cancel01Icon} size={12} />
+                          </button>
+                        </StageTip>
+                      )}
+                    </figcaption>
+                  )}
+                  <Staged
+                    visual={visual}
+                    version={version}
+                    proto={proto}
+                    box={cell}
+                    at={atFor(version)}
+                    onPlayback={onPlayback}
+                  />
+                  {comparing && (
+                    <div className='h-7' style={{ width: cell.width }}>
+                      {playbacks[version.studioId] && (
+                        <PlaybackBar playback={playbacks[version.studioId]!} keys={version === showing} />
+                      )}
+                    </div>
+                  )}
+                </figure>
+              ))}
+            {!comparing && playback && (
+              <div className='absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2' style={{ width: strip }}>
+                <PlaybackBar playback={playback} wrap={narrow} className='flex-1' />
+              </div>
+            )}
+            {stops.length > 1 && !comparing && (
+              <>
+                <StageTip label='Newer version' keys='←'>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    aria-label='Newer version'
+                    disabled={newest}
+                    onClick={() => step(-1)}
+                    className='absolute top-1/2 left-2 -translate-y-1/2 rounded-full text-muted-foreground'
+                  >
+                    <HugeiconsIcon icon={ArrowLeft01Icon} />
+                  </Button>
+                </StageTip>
+                <StageTip label='Older version' keys='→'>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    aria-label='Older version'
+                    disabled={oldest}
+                    onClick={() => step(1)}
+                    className='absolute top-1/2 right-2 -translate-y-1/2 rounded-full text-muted-foreground'
+                  >
+                    <HugeiconsIcon icon={ArrowRight01Icon} />
+                  </Button>
+                </StageTip>
+              </>
+            )}
           </div>
-        )}
-        {stops.length > 1 && !comparing && (
-          <>
-            <StageTip label='Newer version' keys='←'>
-              <Button
-                variant='ghost'
-                size='icon'
-                aria-label='Newer version'
-                disabled={newest}
-                onClick={() => step(-1)}
-                className='absolute top-1/2 left-2 -translate-y-1/2 rounded-full text-muted-foreground'
-              >
-                <HugeiconsIcon icon={ArrowLeft01Icon} />
-              </Button>
-            </StageTip>
-            <StageTip label='Older version' keys='→'>
-              <Button
-                variant='ghost'
-                size='icon'
-                aria-label='Older version'
-                disabled={oldest}
-                onClick={() => step(1)}
-                className='absolute top-1/2 right-2 -translate-y-1/2 rounded-full text-muted-foreground'
-              >
-                <HugeiconsIcon icon={ArrowRight01Icon} />
-              </Button>
-            </StageTip>
-          </>
+        </div>
+        {editable && (
+          <Adjustments
+            place={adjustments}
+            empty={
+              !adjustable &&
+              'Nothing in this version can be set by hand yet. Tell your agent what you’d like to adjust, such as how heavy its lines are.'
+            }
+            onBegin={adjusting.begin}
+          >
+            <AdjustmentList {...adjusting} />
+          </Adjustments>
         )}
       </div>
       <VersionsPanel

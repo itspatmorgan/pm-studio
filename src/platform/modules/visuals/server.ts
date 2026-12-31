@@ -6,6 +6,8 @@
 // one says `current: true` in its defineVisual({ … }). The version is found by the permanent id at the top of its file,
 // inside the prototype. For whoever may change the prototype.
 //
+// adjust: sets a version's adjustments, in its own file (node/adjust.ts). For whoever may change the prototype.
+//
 // create-visual: adds a visual to a prototype. It takes a name, a format, and a visual type that uses it or none, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
 // agent to draw (the use-visuals skill). The frame is a starting point, not content. For whoever may change
@@ -39,10 +41,12 @@ import { defineRoutes, objectInput, RouteError } from '#studio/module';
 import { createResourceId } from '#studio/files';
 import { loadVisualTypes, systemOf } from './visualTypes.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
+import type { Setting } from './lib/adjust.ts';
 import { typesFor } from './visuals.ts';
 import { readDeclaration, withDeclared } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, SAVED_NAME, withSaved, withoutSaved, type SavedFile } from './saved.ts';
 import { SAVED_TYPES, isFileType, isSavedType, type SavedType, type Scale, type Theme } from './exportPlan.ts';
+import { withAdjusted } from './node/adjust.ts';
 import { makerOf } from './node/made.ts';
 
 const STUDIO_ID = /^[a-z0-9]{16}$/;
@@ -212,6 +216,32 @@ export default function Visual() {
         if (says !== Boolean(readDeclaration(files.read(each.at) ?? '')?.current))
           files.update(each.at, source => withDeclared(source!, 'current', says || undefined));
       }
+      return { ok: true };
+    },
+  },
+  adjust: {
+    allow: 'item-editor',
+    item: itemOf,
+    input: (body: unknown) => {
+      const input = objectInput(body);
+      const { version } = input;
+      if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
+      const setting = objectInput(input.setting);
+      if (!Object.values(setting).every(value => typeof value === 'number' || typeof value === 'string'))
+        throw new RouteError('Set each adjustment to a number or a choice.');
+      return { item: itemOf(input), version, setting: setting as Setting };
+    },
+    run: ({ input: { version, setting }, item }) => {
+      const { files } = item!;
+      const target = versionsIn(files.dir).find(v => v.id === version);
+      if (!target) throw new RouteError('This version no longer exists.', 404);
+      files.update(target.at, source => {
+        try {
+          return withAdjusted(source!, setting);
+        } catch (error) {
+          throw new RouteError((error as Error).message);
+        }
+      });
       return { ok: true };
     },
   },

@@ -34,13 +34,18 @@
       ran.add(src);
     }
     const before = stage && [...stage.querySelectorAll('canvas')];
-    for (const old of document.querySelectorAll('[data-edit]')) old.remove();
+    const olds = document.querySelectorAll('[data-edit]');
+    // Its stylesheets are in before the old ones go, so it's never seen without them.
+    await Promise.all([...page.head.querySelectorAll('style, link[rel="stylesheet"]')].map(style => {
+      style.dataset.edit = '';
+      const own = document.importNode(style, true);
+      const arrived = own.matches('link') && new Promise(done => Object.assign(own, { onload: done, onerror: done }));
+      document.head.append(own);
+      return arrived;
+    }));
+    for (const old of olds) old.remove();
     const theme = page.documentElement.dataset.theme;
     if (theme) document.documentElement.dataset.theme = theme;
-    for (const style of page.head.querySelectorAll('style, link[rel="stylesheet"]')) {
-      style.dataset.edit = '';
-      document.head.append(document.importNode(style, true));
-    }
     stage = document.createElement('div');
     stage.dataset.edit = '';
     stage.style.transformOrigin = '0 0';
