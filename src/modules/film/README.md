@@ -297,6 +297,8 @@ With [Media](../../platform/modules/media/README.md#sources) on, `--rough` and `
 
 Dark footage, and a file over 100 MB, stay on the computer that made them.
 
+So do the full-size cuts. A cloud agent's computer is temporary, so a version finished there has only its web-size video afterwards: it can't be downloaded at full size or made current again later. Finish one that needs either on a computer that stays.
+
 When a round of videos is done, close it the same way each time:
 
 1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from its exports.
