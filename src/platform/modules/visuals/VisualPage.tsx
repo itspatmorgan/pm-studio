@@ -298,19 +298,19 @@ function VisualDetail({
   const actionsFor = (version: VisualVersion) => [
     [
       version !== showing && { label: 'Open', icon: ViewIcon, onSelect: () => open(version) },
+      version !== showing && {
+        label: `Compare with ${versionName(showing)}`,
+        icon: LayoutTwoColumnIcon,
+        onSelect: () => setComparedId(version.studioId),
+      },
+    ],
+    [
       editable &&
         version.studioId !== shownVisual.current.studioId && {
           label: 'Make current',
           icon: CheckmarkCircle02Icon,
           onSelect: () => makeCurrent(version.studioId),
         },
-    ],
-    [
-      version !== showing && {
-        label: `Compare with ${versionName(showing)}`,
-        icon: LayoutTwoColumnIcon,
-        onSelect: () => setComparedId(version.studioId),
-      },
     ],
     [
       canExport() && {
@@ -532,6 +532,7 @@ function VisualDetail({
         showing={showing}
         compared={compared}
         onShow={open}
+        onCompare={version => setComparedId(version?.studioId ?? null)}
         actionsFor={actionsFor}
       />
     </main>

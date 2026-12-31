@@ -90,6 +90,7 @@ export {
   useRemembered,
   useStagePanel,
 } from '../app/artifacts/Stage.tsx';
+
 /** Shared artifact preparation and presentation; callers retain mounting and visibility policy. */
 export { ArtifactHost } from '../app/artifacts/ArtifactHost.tsx';
 /** Artifact host layout, interaction, and admission inputs. */
