@@ -177,7 +177,7 @@ const useStopped = (live: Live | null) =>
   });
 const NOTHING = () => () => {};
 
-/** The version showing, as it was finished, at full size, or the copy everyone has where it wasn't made. */
+/** The version showing, as it was finished: its full version, or the web copy where that can't be had. */
 function Download({ file, name }: { file: string; name: string }) {
   return (
     <StageTip label={`Download ${name}`}>

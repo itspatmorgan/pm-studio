@@ -20,17 +20,18 @@ const MANIFEST = 'media.json';
 const readManifest = (folder: string) => JSON.parse(fs.readFileSync(path.join(folder, MANIFEST), 'utf8')) as Manifest;
 const hashFile = (file: string) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
-// Where the studio saves a visual's exports. They stay private, drafts among them: a page shows a copy outside this folder.
-const EXPORTS = 'exports/';
+// Where the studio saves a visual's exports, drafts among them, and what hosted files were made from. They stay private: a page shows a copy
+// outside these folders.
+const PRIVATE = ['exports/', 'sources/'];
 
-/** Every hosted file the shelf releases: the ones under its folders, by their manifests, but not saved exports. */
+/** Every hosted file the shelf releases: the ones under its folders, by their manifests, but not saved exports or sources. */
 function released(root: string, shelf: Shelf) {
   return shelf.folders
     .flatMap(folder => fs.globSync(`${folder}/**/${MANIFEST}`, { cwd: root }))
     .filter(file => path.basename(path.dirname(file)) === FOLDER)
     .map(file => path.join(root, path.dirname(file)))
     .flatMap(folder => Object.entries(readManifest(folder).files).map(([name, entry]) => ({ folder, name, entry })))
-    .filter(({ name }) => !name.startsWith(EXPORTS))
+    .filter(({ name }) => !PRIVATE.some(folder => name.startsWith(folder)))
     .map(({ folder, name, entry }) => {
       const full = path.join(folder, name);
       return { folder, name, entry, full, shown: path.relative(root, full), url: `${shelf.url}/${shelfKey(name, entry.sha256)}` };

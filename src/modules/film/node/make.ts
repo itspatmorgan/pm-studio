@@ -12,9 +12,10 @@ import { compose, ran } from './compose.ts';
 import { cutsSheet } from './cut.ts';
 import { type AsOf, type Edit, editsIn, editsOf, notesFor, visualOf } from './edits.ts';
 import { dropFootage, fetchFootage, shareFootage } from './footage.ts';
-import { addVersion, hostCut, makeCurrent, stillOf, videoFileOf } from './videos.ts';
+import { shareFull } from './full.ts';
+import { addVersion, hostCut, makeCurrent, remakeWeb, stillOf, videoFileOf } from './videos.ts';
 import { readRounds, recordRound, roundsOf, scriptHash, type Stage } from './rounds.ts';
-import { versionAfter } from '../video.ts';
+import { currentOf, versionAfter } from '../video.ts';
 import { readEdit, takeHash } from './scripts.ts';
 import { startVideo } from './start.ts';
 import { linkOf, statusOf } from './status.ts';
@@ -40,7 +41,8 @@ const HELP = `pnpm film <video> <stage>
                          A video with no .otio file gets each stage as a version of a visual instead
   --note "…"             with --add: why this version was made, which is the gist of what they said about the one before. For several videos
                          at once, one each, by how its name starts: --note "03: Only the tile's sounds" --note "08: Hear the guitar too"
-  --current v02          makes an older version of a video the current one again. Its full-size cut has to be on this computer
+  --current v02          makes an older version of a video the current one again. Its full version has to be on this computer
+  --web                  makes the current version's web copy again from its full version, and puts the full one in the cloud if only this computer has it
   --as v02               keeps this round under its own name, so the ones before it stay: <shape>-board-v02.json
   --to hero-v02          also puts what it made in its prototype's hosted-media/videos/, under that name: a final cut at the web's size. One shape at a time
   --shape wide,tall      only these edits (all of them unless set)
@@ -180,7 +182,7 @@ async function render(dir: string, { html, fps, ...edit }: Edit & { html: string
 const tracksProblems = (tracks: Record<string, Track>) => Object.entries(tracks).flatMap(([take, { problems }]) => problems.map(p => `  Look at this, in ${take}: ${p}`));
 
 /** Puts a round in its prototype's hosted-media/videos/, where a view imports it, and records what it was made from. A storyboard takes
- *  its pictures in with it. A final cut goes at the web's size, since that's all a review needs: Export works from the full one. */
+ *  its pictures in with it. A final cut goes at the web's size, since that's all a review needs, and its full version goes beside it. */
 async function place(dir: string, made: string, stage: Stage, { shape, at, cut, name: of, file: edit }: Edit, name: string, round = name) {
   const { prototype } = videoOfFolder(dir);
   const folder = path.join(ROOT, 'src', 'prototypes', prototype, 'hosted-media', 'videos');
@@ -197,6 +199,7 @@ async function place(dir: string, made: string, stage: Stage, { shape, at, cut, 
     if (file.endsWith('.mp4')) await stillOf(file, summaryOf(readEdit(edit)).still);
   }
   recordRound(dir, round, { stage, shape, ...(cut && { of }), script: scriptHash(dir, at), ...(stage === 'final cut' && { cut: path.basename(made) }) });
+  if (stage === 'final cut') await shareFull(dir, round);
   console.log(`${here(file)}, ${size(file)}.`);
 }
 
@@ -253,7 +256,7 @@ export async function makeFilm(args: string[]) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { as: { type: 'string' }, to: { type: 'string' }, shape: { type: 'string' }, cut: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, dark: { type: 'boolean', default: false }, add: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, captions: { type: 'boolean', default: false }, status: { type: 'boolean', default: false }, new: { type: 'boolean', default: false }, note: { type: 'string', multiple: true }, current: { type: 'string' }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
+    options: { as: { type: 'string' }, to: { type: 'string' }, shape: { type: 'string' }, cut: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, dark: { type: 'boolean', default: false }, add: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, captions: { type: 'boolean', default: false }, status: { type: 'boolean', default: false }, new: { type: 'boolean', default: false }, note: { type: 'string', multiple: true }, current: { type: 'string' }, web: { type: 'boolean', default: false }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
   });
   const [video] = positionals;
   if (values.help || !video) console.log(HELP);
@@ -261,8 +264,8 @@ export async function makeFilm(args: string[]) {
   else {
     const dir = videoNamed(video);
     const edits = editsOf(dir, { shapes: values.shape?.split(','), cuts: values.cut?.split(',') });
-    const stages = (['board', 'rough', 'final', 'clear', 'captions', 'status', 'current'] as const).filter(stage => values[stage]);
-    if (stages.length !== 1) throw new Error('Name one stage: --board, --rough or --final, or --status, --current, --clear, --captions or --new.');
+    const stages = (['board', 'rough', 'final', 'clear', 'captions', 'status', 'current', 'web'] as const).filter(stage => values[stage]);
+    if (stages.length !== 1) throw new Error('Name one stage: --board, --rough or --final, or --status, --current, --web, --clear, --captions or --new.');
     if (values.as && (values.clear || !/^[a-z][\w-]*$/.test(values.as))) throw new Error('--as names a round, such as --board --as v02.');
     if (values.dark && (values.to || values.add)) throw new Error('A dark video isn’t a version of its own: it’s exported from the light one’s.');
     if (values.note && !values.add) throw new Error('--note goes with --add: it says why the version being added was made.');
@@ -290,6 +293,10 @@ export async function makeFilm(args: string[]) {
       if (edits.length !== 1) throw new Error('--current is one video’s: name it with --cut or --shape.');
       await makeCurrent(dir, edits[0]!, values.current);
       console.log(`${edits[0]!.name} plays ${values.current} everywhere now.`);
+    } else if (values.web) {
+      const failed: string[] = [];
+      for (const edit of edits) await remakeWeb(dir, edit).then(version => console.log(`${edit.name}: made ${version}’s web copy again.`), error => failed.push((error as Error).message));
+      if (failed.length) throw new Error(failed.join('\n'));
     } else if (values.status) console.log(statusOf(dir, edits, values.url));
     else if (values.clear) await clear(dir);
     else if (values.captions)
@@ -298,7 +305,18 @@ export async function makeFilm(args: string[]) {
         const { about, length, still } = summaryOf(html);
         console.log(JSON.stringify({ name, about, length, still, captions: captionsOf(html) }, null, 2));
       }
-    else await make(dir, edits, { rough: values.rough, dark: values.dark, asOf, refilm, url: values.url });
+    else {
+      await make(dir, edits, { rough: values.rough, dark: values.dark, asOf, refilm, url: values.url });
+      // The current version made again, or in dark, from the script it was finished from. One that's being added is shared as it's placed.
+      if (values.final && values.as)
+        for (const edit of edits) {
+          const found = videoFileOf(dir, edit);
+          const round = `${found?.name}-${values.as}`;
+          if (!found || currentOf(found.video)?.name !== values.as || readRounds(dir)[round]?.script !== scriptHash(dir, edit.at)) continue;
+          if (values.dark) await shareFull(dir, round, true);
+          else await remakeWeb(dir, edit);
+        }
+    }
     if (values.to || values.add) {
       const stage: Stage = values.board ? 'storyboard' : values.rough ? 'rough cut' : 'final cut';
       for (const edit of edits) await keep(dir, edit, stage, { as: asOf(edit), to: values.to, note: notes.get(edit.name), url: values.url });
