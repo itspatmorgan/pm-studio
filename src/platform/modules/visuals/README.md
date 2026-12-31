@@ -80,9 +80,9 @@ The module comes with six, in `skills/`, for every prototype. **A team's own typ
 
 `VisualPage.tsx` is a visual's page, at any of its versions' addresses:
 
-- **The header** names the visual, its type (a link to the type's skill) and its size. Beside them are the version showing and a chip for each format when it has several, then what can be done with the version: Make current, Put to use, Download and Save to cloud, and where the visual is live.
-- **The list of versions** opens from the version's name, newest first: each with its picture, its note, and whether it's current or live. It stays open while someone looks through it. A version's menu makes it current, compares it with the one showing, adds it to a canvas, exports it or copies its link.
+- **The header** names the visual, its type (a link to the type's skill) and its size. Beside them is a chip for each format when it has several, then what can be done with the version: Make current, Put to use, Download and Save to cloud, and where the visual is live.
 - **The stage** plays the version, with its [playback](#playback) under it when it plays in steps, or two versions side by side.
+- **The versions panel** along the bottom has every version, newest first: a thumbnail of each, its note, and whether it's current or live. Selecting one puts it on the stage. A version's menu makes it current, compares it with the one showing, adds it to a canvas, exports it or copies its link. The panel drags taller, and folds to a line that still steps through them, with a preview of the version being pointed at.
 
 ← and → go to a newer and an older version, Space plays or pauses, and Esc stops comparing. Everything else is in a menu or a button, since most changes are asked for in the conversation.
 
@@ -90,7 +90,7 @@ The module comes with six, in `skills/`, for every prototype. **A team's own typ
 
 **Put to use**, on the current version while it isn't live, copies the job for an agent (`putToUsePrompt` in `shared.tsx`), since moving a drawing into a system or a site is code. Making a version current never changes what's in use by itself.
 
-Only the stage plays. A thumbnail of a version that moves is a picture, so a list of them runs and downloads nothing, and it plays while it's pointed at. Thumbnails and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`. A version with its video's still beside it (`hero-v01.mp4` and `hero-v01.jpg`) is pictured by that still, not by a moment caught while it plays (`atRest`), so nothing changes when the version itself takes over from its picture. Such a version shows its still to anyone who asked for less motion.
+Only the stage plays. A thumbnail of a version that moves is a picture, so a row of them runs and downloads nothing, and it plays while it's pointed at. Thumbnails and cards show pictures the platform takes ([Covers](../prototypes/README.md#covers)), asked for by `build.ts`. A version with its video's still beside it (`hero-v01.mp4` and `hero-v01.jpg`) is pictured by that still, not by a moment caught while it plays (`atRest`), so nothing changes when the version itself takes over from its picture. Such a version shows its still to anyone who asked for less motion.
 
 ### Earlier versions
 
@@ -139,4 +139,4 @@ Visuals works on its own. It declares what others add in `module.ts` (`worksWith
 - `build.ts` reads and validates every visual, places each as a folder artifact, names and sizes its versions for embeds and canvases, and asks for pictures.
 - `server.ts` holds the routes. `create-visual`, `make-current`, `save` and `remove-saved` are for whoever may change the prototype; `download` and `download-saved` for any contributor.
 - `artifact.tsx`, `NewVisualDialog.tsx` and `VisualMenu.tsx` are what the platform's Overview and navigation show of a visual.
-- The list of versions is the platform's (`StageVersions` in `#studio/ui`), so any module whose work has versions shows them the same way.
+- `VisualPage.tsx` is the page, `VersionsPanel.tsx` its panel, and `Fitted.tsx` a version drawn to fit a box. The panel's frame is the platform's (`StagePanel` in `#studio/ui`), so it folds and drags like any other.

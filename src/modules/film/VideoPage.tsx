@@ -7,13 +7,14 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Download01Icon, Undo03Icon, Redo03Icon, SlidersHorizontalIcon } from '@hugeicons/core-free-icons';
 import { Button, toast } from '#studio/components';
 import { artifactLabel, canChangePrototype, readSource, useMe, usePointing } from '#studio/data';
-import { StageHeader, StagePanelButton, StagePanelRoom, StageTip, StageVersions, useSize, useStagePanel } from '#studio/ui';
+import { StageHeader, StagePanelButton, StagePanelRoom, StageTip, useSize, useStagePanel } from '#studio/ui';
 import { Directing } from './directing.ts';
 import { currentOf, editAt, parseVideo, type VideoFile } from './video.ts';
 import { NotMade } from './NotMade';
 import { VideoDials } from './VideoDials';
 import { VideoStage, type Live, useLive } from './VideoStage';
 import type { Finished, LoadedVideo } from './load';
+import { VideoVersions } from './VideoVersions';
 import { VideoTimeline } from './VideoTimeline';
 
 const FRAME = 1 / 30;
@@ -52,7 +53,8 @@ export default function VideoPage({ proto, item, video: loaded, made, finished }
   // The one that's current until another is asked for. The newest is the one its script makes, so it's the one that plays from it.
   const [asked, setAsked] = useState<string>();
   const versions = video?.versions ?? [];
-  const version = versions.find(({ name }) => name === asked) ?? (video && currentOf(video));
+  const current = video ? currentOf(video) : undefined;
+  const version = versions.find(({ name }) => name === asked) ?? current;
   // Its cut isn't on this computer, so there's nothing to play or download.
   const [away, setAway] = useState<string>();
   const older = Boolean(version && version !== versions.at(-1));
@@ -71,12 +73,13 @@ export default function VideoPage({ proto, item, video: loaded, made, finished }
     <main ref={page} data-full-bleed='' className='flex min-h-0 min-w-0 flex-1 flex-col'>
       <div className='relative flex min-h-0 flex-1'>
         <div className='flex min-w-0 flex-1 flex-col'>
-          <StageHeader title={title} about={<About size={size} desk={desk} />} beside={video && version && <Versions video={video} showing={version.name} onShow={name => setAsked(name === currentOf(video)!.name ? undefined : name)} folder={editable && made ? folder : undefined} />}>
+          <StageHeader title={title} about={<About size={size} desk={desk} />} beside={version && <VideoVersions versions={versions} showing={version.name} current={current?.name} onShow={name => setAsked(name === current?.name ? undefined : name)} />}>
             {desk && <Steps {...desk} />}
-            {import.meta.env.DEV && edit && made && (!version || away !== version.name) && <Download file={`${import.meta.env.BASE_URL}__film/${folder}/${version && version !== currentOf(video) ? version.name : 'finished'}.mp4`} name={version ? `${title} ${version.name}` : title} />}
+            {import.meta.env.DEV && editable && made && version && version !== current && away !== version.name && <MakeCurrent key={version.name} version={version.name} folder={folder} />}
+            {import.meta.env.DEV && edit && made && (!version || away !== version.name) && <Download file={`${import.meta.env.BASE_URL}__film/${folder}/${version && version !== current ? version.name : 'finished'}.mp4`} name={version ? `${title} ${version.name}` : title} />}
             {desk && <StagePanelRoom needed={!beside || !panel.open} />}
           </StageHeader>
-          {missing ? <Said>{missing}</Said> : !made ? <NotMade path={`src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`} /> : <Stage key={older ? version!.name : 'live'} size={size} folder={folder} title={title} finished={!version || version === currentOf(video!) ? finished : import.meta.env.DEV ? { src: `${import.meta.env.BASE_URL}__film/${folder}/${version.name}.mp4` } : {}} older={older ? version!.name : undefined} stopped={stopped} onLive={setLive} onAway={() => setAway(version?.name)} desk={desk} />}
+          {missing ? <Said>{missing}</Said> : !made ? <NotMade path={`src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`} /> : <Stage key={older ? version!.name : 'live'} size={size} folder={folder} title={title} finished={version === current ? finished : import.meta.env.DEV ? { src: `${import.meta.env.BASE_URL}__film/${folder}/${version!.name}.mp4` } : {}} older={older ? version!.name : undefined} stopped={stopped} onLive={setLive} onAway={() => setAway(version?.name)} desk={desk} />}
         </div>
         {desk && <VideoDials {...desk} panel={dials} over={!beside} />}
         {desk && <StagePanelButton panel={dials} label='Dials' icon={SlidersHorizontalIcon} />}
@@ -127,20 +130,20 @@ function useNow(loaded: VideoFile | null, proto: LoadedVideo['proto'], path: str
   return video;
 }
 
-/** Its versions, as a visual's page lists them. `folder` is its edit's, for someone who can change the video. */
-function Versions({ video, showing, onShow, folder }: { video: VideoFile; showing: string; onShow(name: string): void; folder?: string }) {
-  // Shown as current while the finished copy is made, which takes a moment.
-  const [chosen, setChosen] = useState<string>();
-  const current = chosen ?? currentOf(video)?.name;
-  const versions = video.versions.map(({ name, note }) => ({ id: name, name, note, current: name === current }));
-  const makeCurrent = async (version: string) => {
-    setChosen(version);
-    onShow(version);
-    const answer = await fetch(`${import.meta.env.BASE_URL}__film/${folder}/current`, { method: 'POST', body: JSON.stringify({ version }) });
-    if (!answer.ok) toast.add({ title: ((await answer.json().catch(() => ({}))) as { error?: string }).error ?? `Couldn’t make ${version} current.` });
-    setChosen(undefined);
+/** Puts an older version back everywhere. The finished copy is made again, which takes a moment. */
+function MakeCurrent({ version, folder }: { version: string; folder: string }) {
+  const [making, setMaking] = useState(false);
+  const make = async () => {
+    setMaking(true);
+    const answer = await fetch(`${import.meta.env.BASE_URL}__film/${folder}/current`, { method: 'POST', body: JSON.stringify({ version }) }).catch(() => undefined);
+    if (!answer?.ok) toast.add({ title: ((await answer?.json().catch(() => ({}))) as { error?: string } | undefined)?.error ?? `Couldn’t make ${version} current.` });
+    setMaking(false);
   };
-  return <StageVersions versions={versions} showing={versions.find(({ name }) => name === showing)!} onShow={({ name }) => onShow(name)} onMakeCurrent={import.meta.env.DEV && folder ? ({ name }) => void makeCurrent(name) : undefined} />;
+  return (
+    <Button variant='secondary' size='sm' className='mr-1' disabled={making} onClick={() => void make()}>
+      {making ? 'Making current…' : 'Make current'}
+    </Button>
+  );
 }
 
 function Steps({ directing, editable }: Desk) {

@@ -95,10 +95,10 @@ What a hosted file was made from is kept for everyone and downloaded only when a
 
 ## 11. Versions, one of them current
 
-A visual is a list of versions: the newest is current unless an older one says so, and each can carry a note that says why it was made. This replaces picking, rejecting, directions, the versions panel, Tune on a visual, and the letter shortcuts. Any page whose work has versions lists them the same way. Documented in `src/platform/modules/visuals/README.md` (Reviewing versions).
+A visual is a list of versions: the newest is current unless an older one says so, and each can carry a note that says why it was made. This replaces picking, rejecting, directions, status filters, Tune on a visual, and the letter shortcuts. The panel of thumbnails along the bottom stays. Documented in `src/platform/modules/visuals/README.md` (Reviewing versions).
 
-- **The list**: `src/platform/app/artifacts/StageVersions.tsx`, on `#studio/ui`; submenus (`choices`) in `src/platform/app/items/ActionMenu.tsx`; and `Stage.tsx`, which loses the pill and sheet a direction was written in.
-- **Visuals** (`src/platform/modules/visuals/`): what a version declares (`lib/visual.ts`, `declaration.ts`, `visuals.ts`, `build.ts`), `VisualPage.tsx`, `server.ts`, `shared.tsx`, `words.ts`, `exportPlan.ts`, `node/drawing.ts`, their tests, the README, the `use-visuals` skill, and the Manual's `visuals.md` and `media.md`.
+- **Shared**: submenus (`choices`) in `src/platform/app/items/ActionMenu.tsx`; and `Stage.tsx`, which loses the pill and sheet a direction was written in.
+- **Visuals** (`src/platform/modules/visuals/`): what a version declares (`lib/visual.ts`, `declaration.ts`, `visuals.ts`, `build.ts`), `VisualPage.tsx`, `VersionsPanel.tsx`, `Fitted.tsx`, `server.ts`, `shared.tsx`, `words.ts`, `exportPlan.ts`, `node/drawing.ts`, their tests, the README, the `use-visuals` skill, and the Manual's `visuals.md` and `media.md`.
 - To settle first: a studio with visuals has `status` and `direction` in its files. A release needs to bring them over: drop a pick on the newest version, turn one on an older version into `current: true`, and move each `direction` to the next version's `note`. No drawing changes, so its pictures and exports stay valid.
 
 ## Stays here

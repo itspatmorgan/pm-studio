@@ -22,13 +22,13 @@ Visuals is on in a new studio. An Admin can turn it off in **Studio settings**.
 
 ## Review versions
 
-A visual is a folder of **versions**: the stops along the way to where it is now. Its page shows one, with its name beside the title. Select the name to see them all, newest first, each with a line on why it was made. The list stays open while you look through it.
+A visual is a folder of **versions**: the stops along the way to where it is now. Its page shows one, with all of them along the bottom, newest first, each with a line on why it was made. Select one to see it full size. Drag the panel taller for bigger thumbnails, or fold it away to give the visual more room.
 
 Tell your agent what you think of a version, in the conversation. It makes the next one and keeps the gist of what you said as its note, so anyone can see how the work got there. The version you reviewed stays as it was.
 
 The newest version is **current**: it's the one on the visual's card and wherever the visual is linked. To go back to an older one, open it and choose **Make current**, or ask your agent.
 
-A version's menu in the list also compares it with the one showing, side by side, and adds it to a canvas beside other work. **←** and **→** step between versions, and **Esc** stops comparing.
+A version's menu also compares it with the one showing, side by side, and adds it to a canvas beside other work. **←** and **→** step between versions, and **Esc** stops comparing.
 
 ## Put one to use
 

@@ -1,39 +1,40 @@
-// A visual's page, at any of its versions' addresses, inside its prototype's viewer. It shows the visual in two layers:
+// A visual's page, at any of its versions' addresses, inside its prototype's viewer. It shows the visual in three layers:
 //
-// - The header names the visual and the version showing, which opens the list of versions (StageVersions, the same on every
-//   stage), and holds what can be done with that version.
+// - The header names the visual and holds what can be done with the version showing.
 // - The stage plays the version at its true shape, with its playback bar under it when it plays in steps (Playback.tsx), or
 //   two versions side by side.
+// - The panel along the bottom has every version, to look through and compare (VersionsPanel.tsx).
 //
 // ← and → go to a newer and an older version. Making one current saves to the versions' own files through the module's route
 // (server.ts) and shows at once.
 //
-// Performance: only the stage plays. A thumbnail in the list is a picture, drawn once the list is open and it's in sight, and
-// one of a moving version plays while it's pointed at.
+// Performance: only the stage plays. A thumbnail is a picture, and one of a moving version plays while it's pointed at.
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
-  Alert02Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
+  CheckmarkCircle02Icon,
   CanvasIcon,
-  CloudIcon,
   CloudSavingDone01Icon,
   CloudUploadIcon,
   Download01Icon,
   Globe02Icon,
   LayoutTwoColumnIcon,
   Link01Icon,
+  ViewIcon,
 } from '@hugeicons/core-free-icons';
 import type { Artifact, Prototype } from '#studio/data';
 import { artifactLabel, callModule, canChangePrototype, useManifest, useMe, usePointing } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { StageHeader, StageTip, StageVersions, stageChoice, stageControl, useNear, useSize } from '#studio/ui';
+import { StageHeader, StageTip, stageChoice, stageControl, useSize } from '#studio/ui';
 import { Button, toast } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { Live, data, putToUsePrompt, skillLink, versionHref, versionName, visualName } from './shared.tsx';
+import { data, putToUsePrompt, skillLink, versionHref, versionName, visualName } from './shared.tsx';
+import { Fitted } from './Fitted.tsx';
+import { VersionsPanel } from './VersionsPanel.tsx';
 import { PlaybackBar, usePlayback } from './Playback.tsx';
 import type { Playback } from './lib/playback.ts';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
@@ -42,61 +43,6 @@ import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { exportsLink } from './SavedExports.tsx';
 import { prototypeDir } from './places.ts';
 import { typesFor, type Visual, type VisualPrototype, type VisualType, type VisualVersion } from './visuals.ts';
-
-// One version drawn to fit a box at its true shape. Thumbnails take no input, and a moving one plays while it's pointed at; the stage is
-// `interactive`, so the visual can be hovered, played and picked apart with an element selector to point an agent at one part of it.
-function Fitted({
-  visual,
-  version,
-  proto,
-  box,
-  still,
-  interactive = false,
-  at = version.format,
-  className,
-}: {
-  visual: Visual;
-  version: VisualVersion;
-  proto: Prototype;
-  box: { width: number; height: number };
-  still: boolean;
-  interactive?: boolean;
-  /** The format it's drawn at: its first, or one of its others (useFormat), asked for in the view's address. */
-  at?: FormatId;
-  className?: string;
-}) {
-  const format = FORMATS[at];
-  const scale = Math.min(box.width / format.width, box.height / format.height);
-  const item = proto.artifacts.find(a => a.studioId === version.studioId);
-  const width = Math.max(0, format.width * scale);
-  const height = Math.max(0, format.height * scale);
-  // Resting on it plays it. Passing over it doesn't start anything.
-  const [pointed, setPointed] = useState(false);
-  const rest = useRef<number>(undefined);
-  useEffect(() => () => window.clearTimeout(rest.current), []);
-  const plays = still && version.still !== undefined;
-  return (
-    <div
-      onPointerEnter={plays ? () => (rest.current = window.setTimeout(setPointed, 200, true)) : undefined}
-      onPointerLeave={plays ? () => (window.clearTimeout(rest.current), setPointed(false)) : undefined}
-      className={cn('shrink-0 overflow-hidden rounded-lg bg-muted/50 ring-1 ring-foreground/[0.07]', className)}
-      style={{ width, height }}
-    >
-      {item && width > 0 && (
-        <Live
-          visual={visual}
-          version={version}
-          origin={{ proto, item }}
-          width={width}
-          height={height}
-          still={still && !pointed}
-          interactive={interactive}
-          at={at}
-        />
-      )}
-    </div>
-  );
-}
 
 // A version on the stage, which tells the page about its playback.
 function Staged({
@@ -128,36 +74,6 @@ export function VisualPage({ proto, item }: { proto: Prototype; item: Artifact }
 }
 
 // ─── A visual ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-// A version in the list, small enough to tell it from the others, and as tall as its shape makes it.
-const THUMB = { width: 80, height: 56 };
-function Thumbnail({ visual, version, proto }: { visual: Visual; version: VisualVersion; proto: Prototype }) {
-  const [box] = useSize<HTMLSpanElement>();
-  const near = useNear(box);
-  const { width, height } = FORMATS[version.format];
-  return (
-    <span
-      ref={box}
-      className='mt-0.5 flex shrink-0 justify-center'
-      style={{ width: THUMB.width, height: Math.min(THUMB.height, (THUMB.width * height) / width) }}
-    >
-      {near && <Fitted visual={visual} version={version} proto={proto} box={THUMB} still className='rounded-sm' />}
-    </span>
-  );
-}
-
-// A version saved to the cloud: a cloud, or an alert once it has been redrawn since.
-function SavedGlyph({ prototype, version }: { prototype: VisualPrototype; version: VisualVersion }) {
-  const saved = prototype.saved.filter(entry => entry.version === version.studioId);
-  if (!saved.length) return null;
-  const changed = saved.some(entry => entry.changed);
-  const label = changed ? 'Changed since it was saved to the cloud' : 'Saved to the cloud';
-  return (
-    <span role='img' aria-label={label} title={label} className={changed ? 'text-foreground' : undefined}>
-      <HugeiconsIcon icon={changed ? Alert02Icon : CloudIcon} size={12} />
-    </span>
-  );
-}
 
 // Where the visual is in use, and the next step for the version showing. The live version (its defineVisual `live`) is what the
 // design system and the site draw now; the current one can be ahead of it while something new is explored. On the live
@@ -332,7 +248,7 @@ function VisualDetail({
       search: (format === showing.format ? {} : { format }) as never,
       replace: true,
     });
-  // Stepping follows the list, newest first, so → goes to an older version and ← to a newer one. It stops at either end rather
+  // Stepping follows the panel, newest first, so → goes to an older version and ← to a newer one. It stops at either end rather
   // than wrapping, so reaching the newest or the oldest says you've been through them all.
   const stops = [...versions].reverse();
   const at = stops.indexOf(showing);
@@ -350,8 +266,7 @@ function VisualDetail({
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'ArrowRight') step(1);
       else if (event.key === 'ArrowLeft') step(-1);
-      // The list of versions closes itself first.
-      else if (event.key === 'Escape' && !target.closest('[data-stage-versions]')) setComparedId(null);
+      else if (event.key === 'Escape') setComparedId(null);
       else return;
       event.preventDefault();
     };
@@ -368,14 +283,6 @@ function VisualDetail({
       comparedWith: { version: versionName(compared), file: `${prototypeDir(prototype.id)}/${compared.path}` },
     }),
   }));
-  const listed = versions.map(version => ({
-    id: version.studioId,
-    name: versionName(version),
-    note: version.note,
-    current: version.studioId === shownVisual.current.studioId,
-    live: version.live,
-    version,
-  }));
   const exportVersion = (version: VisualVersion, destination: 'download' | 'save') =>
     requestExport({
       destination,
@@ -387,16 +294,22 @@ function VisualDetail({
   const canvases = canvasesOf(proto);
   const addTo = (version: VisualVersion, canvas?: Artifact) =>
     void addVersionToCanvas(manifest, proto, visual, version, canvas);
-  // What a version's menu offers in the list: looking at it beside the one showing, and taking it somewhere.
-  const actionsFor = ({ version }: { version: VisualVersion }, close: () => void) => [
+  // What a version's menu offers in the panel: looking at it beside the one showing, and taking it somewhere.
+  const actionsFor = (version: VisualVersion) => [
+    [
+      version !== showing && { label: 'Open', icon: ViewIcon, onSelect: () => open(version) },
+      editable &&
+        version.studioId !== shownVisual.current.studioId && {
+          label: 'Make current',
+          icon: CheckmarkCircle02Icon,
+          onSelect: () => makeCurrent(version.studioId),
+        },
+    ],
     [
       version !== showing && {
         label: `Compare with ${versionName(showing)}`,
         icon: LayoutTwoColumnIcon,
-        onSelect: () => {
-          setComparedId(version.studioId);
-          close();
-        },
+        onSelect: () => setComparedId(version.studioId),
       },
     ],
     [
@@ -494,37 +407,21 @@ function VisualDetail({
           </>
         }
         beside={
-          <div className='flex min-w-0 items-center gap-2'>
-            <StageVersions
-              versions={listed}
-              showing={listed.find(({ version }) => version === showing)!}
-              onShow={({ version }) => open(version)}
-              onMakeCurrent={editable ? ({ id }) => makeCurrent(id) : undefined}
-              picture={({ version }) => <Thumbnail visual={visual} version={version} proto={proto} />}
-              mark={({ version }) => <SavedGlyph prototype={prototype} version={version} />}
-              actions={actionsFor}
-            />
-            {showing.formats.length > 1 && (
-              // The same version at each format it ships at. The first is where it's composed.
-              <div role='group' aria-label='Formats' className='flex shrink-0 items-center gap-1'>
-                {showing.formats.map(id => {
-                  const on = id === atFor(showing);
-                  return (
-                    <StageTip key={id} label={`${FORMATS[id].label}, ${FORMATS[id].width}×${FORMATS[id].height}`}>
-                      <button
-                        type='button'
-                        aria-pressed={on}
-                        onClick={() => showFormat(id)}
-                        className={stageChoice(on)}
-                      >
-                        {FORMATS[id].label}
-                      </button>
-                    </StageTip>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          // The same version at each format it ships at. The first is where it's composed.
+          showing.formats.length > 1 && (
+            <div role='group' aria-label='Formats' className='flex shrink-0 items-center gap-1'>
+              {showing.formats.map(id => {
+                const on = id === atFor(showing);
+                return (
+                  <StageTip key={id} label={`${FORMATS[id].label}, ${FORMATS[id].width}×${FORMATS[id].height}`}>
+                    <button type='button' aria-pressed={on} onClick={() => showFormat(id)} className={stageChoice(on)}>
+                      {FORMATS[id].label}
+                    </button>
+                  </StageTip>
+                );
+              })}
+            </div>
+          )
         }
       >
         <InUse
@@ -628,6 +525,15 @@ function VisualDetail({
           </>
         )}
       </div>
+      <VersionsPanel
+        prototype={prototype}
+        visual={shownVisual}
+        proto={proto}
+        showing={showing}
+        compared={compared}
+        onShow={open}
+        actionsFor={actionsFor}
+      />
     </main>
   );
 }

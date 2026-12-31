@@ -90,11 +90,6 @@ export {
   useRemembered,
   useStagePanel,
 } from '../app/artifacts/Stage.tsx';
-/** The versions of the work on a stage: which one shows, the list of them and why each was made. */
-export { StageVersions } from '../app/artifacts/StageVersions.tsx';
-/** What StageVersions says of each. */
-export type { StageVersion } from '../app/artifacts/StageVersions.tsx';
-
 /** Shared artifact preparation and presentation; callers retain mounting and visibility policy. */
 export { ArtifactHost } from '../app/artifacts/ArtifactHost.tsx';
 /** Artifact host layout, interaction, and admission inputs. */
