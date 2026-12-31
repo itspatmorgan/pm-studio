@@ -1,22 +1,16 @@
 // A video's footage, between computers. What a rough or final cut was made from goes in its prototype's hosted-media/sources/, which Media uploads
 // and nobody downloads until it's asked for, so the next computer to work on the video needn't film it again.
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { promisify } from 'node:util';
 import { moduleEnabled } from '#studio/server';
 import type { Track } from '../lib/take.ts';
-import { ROOT, videoOfFolder, workOf } from './workspace.ts';
+import { hostedOf, listedIn, media, MOST, saidBy } from './cloud.ts';
+import { videoOfFolder, workOf } from './workspace.ts';
 
 const FILES = ['clean.mp4', 'sound.wav', 'track.json'];
-/** The most Media takes in one file. */
-const MOST = 100 * 1000 * 1000;
 
-const hostedOf = (dir: string) => path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype, 'hosted-media');
-const sharedOf = (dir: string) => path.join(hostedOf(dir), 'sources/films', path.basename(videoOfFolder(dir).place));
-
-/** Media by its command, since a module can't import another that can be removed. */
-const media = (...args: string[]) => promisify(execFile)('pnpm', ['--silent', 'media', ...args], { cwd: ROOT });
+const folderOf = (dir: string) => `sources/films/${path.basename(videoOfFolder(dir).place)}`;
+const sharedOf = (dir: string) => path.join(hostedOf(dir), folderOf(dir));
 
 /** Copies what's there of a take, its track last, since footage with a track is footage that's whole. Takes no more room where the disk can share it. */
 function copyTake(from: string, to: string) {
@@ -28,14 +22,8 @@ function copyTake(from: string, to: string) {
   }
 }
 
-/** The takes the cloud has of a video, from the list Media keeps in Git. */
-function listed(dir: string) {
-  const list = path.join(hostedOf(dir), 'media.json');
-  if (!moduleEnabled('media') || !fs.existsSync(list)) return new Set<string>();
-  const { files } = JSON.parse(fs.readFileSync(list, 'utf8')) as { files: Record<string, unknown> };
-  const own = `${path.relative(hostedOf(dir), sharedOf(dir)).split(path.sep).join('/')}/`;
-  return new Set(Object.keys(files).flatMap(name => (name.startsWith(own) && name.endsWith('/track.json') ? [name.slice(own.length, -'/track.json'.length)] : [])));
-}
+/** The takes the cloud has of a video. */
+const listed = (dir: string) => new Set(listedIn(dir, folderOf(dir)).flatMap(name => (name.endsWith('/track.json') ? [name.slice(0, -'/track.json'.length)] : [])));
 
 /** When the list of what the cloud has last changed here. */
 export const listedAt = (dir: string) => fs.statSync(path.join(hostedOf(dir), 'media.json'), { throwIfNoEntry: false })?.mtimeMs;
@@ -81,7 +69,7 @@ export async function fetchFootage(dir: string, takes: string[], fits: (take: st
     for (const take of wanted) copyTake(at(take), path.join(workOf(dir).footage, take));
     return wanted;
   } catch (error) {
-    console.warn(`Footage in the cloud couldn’t be downloaded: ${((error as { stderr?: string }).stderr || (error as Error).message).trim()}`);
+    console.warn(`Footage in the cloud couldn’t be downloaded: ${saidBy(error)}`);
     return [];
   }
 }

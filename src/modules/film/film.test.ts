@@ -11,6 +11,7 @@ import { captionsOf, laidOut, loudnessOf, shotsOf, soundsOf, summaryOf, worries 
 import type { Step, Track } from './lib/take.ts';
 import { FRAMES, STEP } from './node/clock.ts';
 import { editsIn, editsOf, notesFor, visualOf } from './node/edits.ts';
+import { othersOf } from './node/full.ts';
 import { sizesOf } from './node/sizes.ts';
 import { versionSource } from './node/version.ts';
 import { videoNamed, videoOfFolder, ROOT } from './node/workspace.ts';
@@ -261,4 +262,11 @@ test('the page draws once for each frame of video, so nothing a script moves jum
   assert.deepEqual(drawn, times);
   assert.equal(failed.length, 1);
   assert.equal(calledOff, false);
+});
+
+test('a new full version replaces only its own video’s earlier ones', () => {
+  const files = ['hero-v01.mp4', 'hero-v02.mp4', 'hero-v02-dark.mp4', 'hero-v03.mp4', 'hero-v03-dark.mp4', 'hero-wide-v01.mp4', 'tile-v01.mp4'];
+  assert.deepEqual(othersOf(files, 'hero-v03'), ['hero-v01.mp4', 'hero-v02.mp4', 'hero-v02-dark.mp4']);
+  // One kept under a name of its own replaces nothing.
+  assert.deepEqual(othersOf(files, 'hero'), []);
 });

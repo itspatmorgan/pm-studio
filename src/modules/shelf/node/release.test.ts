@@ -36,12 +36,13 @@ test('writes the address of every file in its folders, and again when one change
   assert.equal(unrecorded(root, shelf).length, 1);
 });
 
-test('leaves saved exports private', () => {
+test('leaves saved exports, and what files were made from, private', () => {
   const { root, folder, add } = studio();
-  fs.mkdirSync(path.join(folder, 'exports'));
+  for (const each of ['exports', 'sources']) fs.mkdirSync(path.join(folder, each));
   add('exports/draft.jpg', 'a draft');
+  add('sources/hero-v01.mp4', 'a full version');
   assert.deepEqual(record(root, shelf), []);
-  assert.equal(readManifest(folder).files['exports/draft.jpg'].released, undefined);
+  for (const file of ['exports/draft.jpg', 'sources/hero-v01.mp4']) assert.equal(readManifest(folder).files[file].released, undefined);
 });
 
 test('publishes only what is not on the shelf, by hash', async () => {

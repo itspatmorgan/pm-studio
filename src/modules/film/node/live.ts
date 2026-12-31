@@ -13,7 +13,7 @@ import { type Heard, loudnessOf, shotsOf, soundsOf, trimsOf } from '../timeline.
 import { answering, fileAt, fromHere, placesOf } from './assets.ts';
 import { mix, ran } from './compose.ts';
 import { canFetch, fetchFootage, listedAt } from './footage.ts';
-import { cutOf as versionCut, makeCurrent, videoFileOf } from './videos.ts';
+import { fullVersion, makeCurrent, videoFileOf } from './videos.ts';
 import { dialsOf, readEdit, takeHash } from './scripts.ts';
 import { SHAPES } from './sizes.ts';
 import { videoOfFolder, ROOT, workOf } from './workspace.ts';
@@ -215,12 +215,13 @@ export function liveEdit(address: string) {
   return { folder, dir, shape: shape!, rest: rest! };
 }
 
-/** An edit's finished video: the current version's full-size cut where it was made, or the copy that everyone has. */
-function finishedOf(dir: string, folder: string) {
+/** An edit's finished video: the current version's full one, or its web copy where that can't be had. */
+async function finishedOf(dir: string, folder: string) {
   const video = videoFileOf(dir, { at: path.relative(dir, folder) });
   if (!video) return;
   const copy = path.join(ROOT, 'src/prototypes', videoOfFolder(dir).prototype, 'hosted-media/videos', `${video.name}.mp4`);
-  return versionCut(dir, video) ?? (fs.existsSync(copy) ? copy : undefined);
+  const full = await fullVersion(dir, video).catch(error => void console.warn((error as Error).message));
+  return full ?? (fs.existsSync(copy) ? copy : undefined);
 }
 
 /** A video, or the part of it that's asked for, which is how a browser moves around in one. */
@@ -263,7 +264,7 @@ export async function answerLive({ folder, dir, shape, rest }: NonNullable<Retur
   const [, named] = /^(finished|v\d+)\.mp4$/.exec(rest) ?? [];
   if (named) {
     const video = videoFileOf(dir, { at: path.relative(dir, folder) });
-    const finished = named === 'finished' ? finishedOf(dir, folder) : video && versionCut(dir, video, named);
+    const finished = named === 'finished' ? await finishedOf(dir, folder) : video && (await fullVersion(dir, video, named).catch(() => undefined));
     if (!finished) return send('', 'text/plain', 404);
     return sendVideo(finished, request, response);
   }

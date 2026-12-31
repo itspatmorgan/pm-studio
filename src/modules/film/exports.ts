@@ -1,17 +1,18 @@
 // What Videos adds to a version's Export (ModuleExports): a final cut as a video, or a still of it, at full size or for the
-// web, in light and dark. It's made from the full-size cut in the cutting room that was approved, never filmed again to export it.
+// web, in light and dark. It's made from the full version that was approved (node/full.ts), never filmed again to export it.
 // Dark is the same script in the other theme, filmed the first time it's asked for.
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ExportChoice, ExportedFile, ModuleExports } from '#studio/module';
+import type { ExportedFile, ModuleExports } from '#studio/module';
 import { currentOf, parseVideo } from './video.ts';
 import { editsIn } from './node/edits.ts';
+import { fullOf, whereFull } from './node/full.ts';
 import { readRounds, scriptHash, type Round } from './node/rounds.ts';
 import { SHAPES, sizesOf, toWeb } from './node/sizes.ts';
-import { workOf } from './node/workspace.ts';
 
+/** `name` is the round's, such as hero-v03. */
 type Made = { dir: string; name: string; round: Round };
 
 /** The round that's exported: a video's current version, or the one a visual's version imports from hosted-media/videos/. */
@@ -19,9 +20,9 @@ function roundOf({ root, file, source }: ExportedFile): Made | null {
   if (file.endsWith('.otio')) {
     const video = parseVideo(source);
     if (!video) return null;
-    const name = path.basename(file, '.otio');
     const dir = path.join(root, path.dirname(file), /^.*?_film\/[\w-]+/.exec(video.edit)![0]);
-    const round = readRounds(dir)[`${name}-${currentOf(video)?.name}`];
+    const name = `${path.basename(file, '.otio')}-${currentOf(video)?.name}`;
+    const round = readRounds(dir)[name];
     return round?.cut ? { dir, name, round } : null;
   }
   const name = /hosted-media\/videos\/([\w-]+)\.mp4['"?]/.exec(source)?.[1];
@@ -37,9 +38,6 @@ function roundOf({ root, file, source }: ExportedFile): Made | null {
   }
   return null;
 }
-
-const cutOf = ({ dir, round }: Made, theme: ExportChoice['theme']) =>
-  path.join(workOf(dir).renders, theme === 'dark' ? round.cut!.replace(/\.mp4$/, '-dark.mp4') : round.cut!);
 
 /** Its edit's folder in the video's. */
 const atOf = ({ dir, round }: Made) => (round.of ? (editsIn(dir).find(edit => edit.name === round.of)?.at ?? round.shape) : round.shape);
@@ -69,13 +67,13 @@ export default {
   ready(file, { theme }) {
     const made = roundOf(file);
     if (!made) return { ready: false, why: 'This version isn’t a final cut.' };
-    if (fs.existsSync(cutOf(made, theme))) return { ready: true };
+    if (whereFull(made.dir, made.name, theme === 'dark')) return { ready: true };
     // Filming a script that has moved on would make another video than the one that was approved.
     if (scriptHash(made.dir, atOf(made)) !== made.round.script)
-      return { ready: false, why: `${theme === 'dark' ? 'The dark version hasn’t been filmed' : 'The full-size cut isn’t on this computer'}, and the script has changed since this version. Make a new final cut first.` };
+      return { ready: false, why: `${theme === 'dark' ? 'The dark version hasn’t been filmed' : 'The full version is only on the computer that made it'}, and the script has changed since this version. Make a new final cut first.` };
     return theme === 'dark'
       ? { ready: false, why: 'The dark version hasn’t been filmed yet. It takes about five minutes, and you can watch it before you export.', prepare: 'Film it in dark' }
-      : { ready: false, why: 'The full-size cut isn’t on this computer. Filming it again takes about five minutes, and it may differ slightly.', prepare: 'Film it again' };
+      : { ready: false, why: 'The full version is only on the computer that made it. Filming it again takes about five minutes, and it may differ slightly.', prepare: 'Film it again' };
   },
   async prepare(file, { theme }, { base }) {
     const made = roundOf(file)!;
@@ -85,7 +83,8 @@ export default {
   },
   async make(file, { type, width, height, theme, still }) {
     const made = roundOf(file)!;
-    const cut = cutOf(made, theme);
+    const cut = await fullOf(made.dir, made.name, theme === 'dark');
+    if (!cut) throw new Error('The full version isn’t on this computer or in the cloud.');
     if (type !== 'mp4') return run('ffmpeg', ['-v', 'error', '-ss', String(still), '-i', cut, '-frames:v', '1', '-vf', `scale=${width}:${height}:flags=lanczos`, '-c:v', 'png', '-f', 'image2pipe', '-']);
     const full = SHAPES[made.round.shape];
     if (width === full.width) return fs.promises.readFile(cut);

@@ -5,7 +5,7 @@ files UADS's parts and the site's pages show are released: copied to a public bu
 
 `config.json` names the bucket, its domain, and the folders whose hosted files are all released (`folders`). **Every hosted
 file in those folders becomes public** once it's on `main`. Nothing is ever deleted from the shelf.
-Exports saved from Visuals (`hosted-media/exports/`) are the exception: they stay private, since drafts are among them. To show one on a page,
+Exports saved from Visuals (`hosted-media/exports/`) and what files were made from (`hosted-media/sources/`) are the exceptions: they stay private, since drafts are among them. To show one on a page,
 copy it into `hosted-media/` itself.
 
 ## Releasing a file

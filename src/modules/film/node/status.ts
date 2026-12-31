@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { currentOf, idIn as videoIdIn } from '../video.ts';
 import { type Edit, visualOf } from './edits.ts';
-import { videoFileOf } from './videos.ts';
+import { fullMissing, videoFileOf } from './videos.ts';
 import { readRounds, scriptHash } from './rounds.ts';
 import { ROOT } from './workspace.ts';
 
@@ -26,13 +26,16 @@ function addressOf(file: string, url: string) {
 }
 
 /** Where a video stands: its versions, and whether its script has moved on since the newest. */
-function videoStatus(dir: string, edit: Edit, { name, file, video }: NonNullable<ReturnType<typeof videoFileOf>>, url: string) {
+function videoStatus(dir: string, edit: Edit, found: NonNullable<ReturnType<typeof videoFileOf>>, url: string) {
+  const { name, file, video } = found;
+  const missing = fullMissing(dir, found);
   const newest = video.versions.at(-1);
   const round = newest && readRounds(dir)[`${name}-${newest.name}`];
   return [
     `${edit.name}: ${newest ? `${currentOf(video)?.name ?? 'nothing'} is current` : 'not finished yet'}`,
     ...video.versions.toReversed().map(({ name: version, note, finished, setting }) => `  ${version}${finished === false ? ', set by hand and not finished yet' : setting ? ', set by hand since it was finished' : ''}${note ? `: ${note}` : ''}`),
     ...(round && scriptHash(dir, edit.at) !== round.script ? ['  Its script has changed since. Finish it again to see it everywhere.'] : []),
+    ...(missing ? [`  ${missing}`] : []),
     `  ${addressOf(file, url) ?? path.relative(process.cwd(), file)}`,
   ].join('\n');
 }

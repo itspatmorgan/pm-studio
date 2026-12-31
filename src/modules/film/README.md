@@ -94,7 +94,7 @@ pnpm film ada/launch/videos/hero --board
 - **`--final --add` finishes it.** The finished video goes in `hosted-media/videos/hero.mp4`, with its still beside it. The video's card, its page where the footage isn't, the thread it's in and the published studio all play that one.
   It's the video's next version, such as v04, and the current one. `rounds.json` has what it was made from.
   `--note "…"` says why it was made, which is the gist of what they said about the version before, and shows beside it in the video's list of versions.
-- **Only the current version is online,** at the web's size. Every finished version's full-size cut stays in the cutting room, where the video's page plays and downloads it. `--current v02` makes an older one current again, as **Make current** on that version does, on the computer that has its cut.
+- **Two files of the current version are online:** the full one, which is the one that's kept, and a web copy made from it ([Full and web](#full-and-web)). An earlier version's full one stays in the cutting room, where the video's page plays and downloads it. `--current v02` makes an older one current again, as **Make current** on that version does, on a computer that has it.
 - **A video made before videos were artifacts** has no `.otio` file. Its versions are a visual's, one for each stage it was added at, and `--add` makes the next one. Give it a video file when it's next worked on.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
@@ -255,17 +255,30 @@ Before building something new here, see how others did it: [What Videos learns f
 ### Made for the web
 
 Videos are for sites and social posts: H.264 at 1080p, which every browser plays and every network asks for. 30 frames a
-second, unless the edit's root has `data-fps="60"` for motion that needs it, at twice the frames to film. One file serves
-both: it can't be told from what was rendered, at under half the size.
+second, unless the edit's root has `data-fps="60"` for motion that needs it, at twice the frames to film.
+
+### Full and web
+
+Every finished video is two files, and only the first matters:
+
+| | Full | Web |
+| --- | --- | --- |
+| What it is | The video, 1920 pixels wide (each shape's size is in `node/sizes.ts`). It can't be told from what was rendered, at under half the size | A copy made from the full one: 1600 pixels on its longer side, about a quarter of the weight |
+| What uses it | Download, exports, posts, and the web copy | Every page that plays the video, here and published, so it starts at once on a phone |
+| Where it is | `hosted-media/sources/videos/hero-v03.mp4`, and `hero-v03-dark.mp4` once it's been finished in dark. Downloaded only when it's asked for | `hosted-media/videos/hero.mp4`, with its still |
+| If it's lost | It can't be made again exactly | `--web` makes it again |
+
+`--final --add` makes both and uploads the full one before it's done, on any computer, a cloud agent's too. The version before it leaves the cloud once its full one is on this computer. `--status` says when a current version's full one isn't in the cloud, and `--web`, on the computer that has it, puts it there.
 
 ### Exporting a video
 
-Download on a video's page hands over the finished video at full size. A video whose versions are a visual is exported from its version, as any visual is: Download, or Save to cloud. There, `exports.ts` offers a video or a still, at full size or for the web
-(1600 pixels on its longer side, about a quarter of the weight), in light and dark. The Exports page lists what's been saved of either, and says when a video has been finished again since.
+Download on a video's page hands over the full version, from any computer. A video whose versions are a visual is exported from its version, as any visual is: Download, or Save to cloud. There, `exports.ts` offers a video or a still, at full size or for the web
+([Full and web](#full-and-web)), in light and dark. The Exports page lists what's been saved of either, and says when a video has been finished again since.
 
-- It works from the full-size cut that was approved, named in `rounds.json`. Nothing is filmed again to export it.
+- It works from the full version that was approved, named in `rounds.json`, and downloads it if it isn't here. Nothing is filmed again to export it.
+- The full version is kept already, so save an export to the cloud only for another size or type.
 - Dark is filmed the first time it's asked for, in about five minutes, and can be watched in the dialog before it's saved. `--final --as v03 --dark` does the same.
-- Once the script has moved on, an older version's missing cut can't be filmed again as it was, so the dialog asks for a new final cut.
+- Once the script has moved on, an older version's missing full one can't be filmed again as it was, so the dialog asks for a new final cut.
 
 ### Where files go
 
@@ -274,12 +287,13 @@ Download on a video's page hands over the finished video at full size. A video w
 | Takes and edits | `_film/`, in the prototype | In Git, as they're text |
 | The video, and how its edit is set | `<name>.otio` in the prototype, and `dials.json` beside the edit | In Git |
 | Footage, and the edits as assembled | The [cutting room](../cutting-room/README.md), at `<prototype>/films/<video>/` | Until `--clear`, since it can be filmed again (about 250 MB for a 27-second video in two shapes) |
-| Full-size cuts and storyboards | There too, in `renders/` | On this computer only. An approved video can't be made again exactly, so export the current one |
+| Full versions and storyboards | There too, in `renders/` | On the computer that made them |
+| The current version's full one | `hosted-media/sources/videos/<name>-<version>.mp4`, in the prototype | Online, and downloaded when it's asked for ([Full and web](#full-and-web)) |
 | A copy of the footage, for other computers | `hosted-media/sources/films/<video>/`, in the prototype | Online, until `--clear` ([Working from another computer](#working-from-another-computer)) |
-| The finished video, 1600 pixels wide | `hosted-media/videos/<name>.mp4`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
-| Earlier versions | Their full-size cuts, in `renders/` | On the computer that made them. A visual's are in `hosted-media/videos/` there, and everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
+| Its web copy | `hosted-media/videos/<name>.mp4`, in the prototype | Online, in [Media](../../platform/modules/media/README.md) |
+| Earlier versions | Their full ones, in `renders/` | On the computer that made them, or finished the next one. A visual's are in `hosted-media/videos/` there, and everywhere else each shows its still and its note ([Earlier versions](../../platform/modules/visuals/README.md#earlier-versions)) |
 
-With Cutting room off, the footage and the full-size cuts go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
+With Cutting room off, the footage and the full versions go to `node_modules/.cache/studio-film/`, so save what you want to keep with `--to`.
 
 `--as v02 --to visuals-v02` puts a round in `hosted-media/videos/` under a name of your own, for a view you've written: a cut, or a storyboard with its pictures inside. With
 [Media](../../platform/modules/media/README.md) on, the dev server uploads what's there, so everyone has it and the published studio plays it.
@@ -297,13 +311,13 @@ With [Media](../../platform/modules/media/README.md#sources) on, `--rough` and `
 
 Dark footage, and a file over 100 MB, stay on the computer that made them.
 
-So do the full-size cuts. A cloud agent's computer is temporary, so a version finished there has only its web-size video afterwards: it can't be downloaded at full size or made current again later. Finish one that needs either on a computer that stays.
+A finished version's full one comes along too, so a video finished by a cloud agent can be downloaded, exported and worked on from any computer. Once a newer version replaces it, it's only on the computer that finished that one: if that was a cloud agent's, which is temporary, it can't be made current again later.
 
 When a round of videos is done, close it the same way each time:
 
-1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from its exports.
+1. **Take the captions from the edit**, with `--captions`, for the page that plays it, and the files from Download or its exports.
 2. **Keep every cut in the cutting room.** Never delete an earlier version's file: it's the only copy.
-3. **Clear the footage** with `--clear` on each video, which takes it out of the cloud too. It can be filmed again from its takes. The sheets go with it; the cuts and each round's storyboard stay in the cutting room.
+3. **Clear the footage** with `--clear` on each video, which takes it out of the cloud too. It can be filmed again from its takes. The sheets go with it; the full versions and each round's storyboard stay.
 4. **Learn from it.** Read back the note on every version, and everything done by hand or twice. What a script can catch becomes a check in `timeline.ts`,
    with a test; what a command can do becomes part of it; what takes judgment goes under [What we've learned](#what-weve-learned), or in the Reel type if it's about composing. Change what's there before adding to it.
 
