@@ -22,15 +22,12 @@ import { NotFound } from '@/platform/app/shell/NotFound';
 import Home from '@/platform/app/pages/home/Home';
 import PrototypeLayout from '@/platform/modules/prototypes/viewer/PrototypeLayout';
 import PrototypeOverview from '@/platform/modules/prototypes/viewer/PrototypeOverview';
-import { isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
+import { rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
 import {
-  findArtifact,
   findArtifactByIdentity,
-  firstArtifact,
   artifactLabel,
   prototypeLink,
   loadManifest,
-  loadPrototype,
   loadPrototypeByIdentity,
   setManifest,
 } from '@/platform/app/data/manifest';
@@ -260,26 +257,11 @@ type ItemSearch = { mode?: 'source' | 'viewer' };
 // one is ready. Its file type (<module folder>/) loads the file. An unknown address, or a type
 // that isn't installed, shows the not-found page.
 async function itemLoader(
-  {
-    contributor,
-    prototype,
-    _splat,
-    artifact,
-  }: { contributor?: string; prototype: string; _splat?: string; artifact?: string },
+  { prototype, artifact }: { prototype: string; artifact: string },
   mode?: ItemSearch['mode'],
-  retainedPath?: string,
 ): Promise<ItemData> {
-  const proto = await (contributor ? loadPrototype(contributor, prototype) : loadPrototypeByIdentity(prototype));
-  // No path in the URL, which only a section's item has: the file that was open, or its first.
-  const item =
-    proto &&
-    (artifact
-      ? findArtifactByIdentity(proto, artifact)
-      : _splat
-        ? findArtifact(proto, _splat)
-        : (proto.artifacts.find(item => item.studioId === retainedPath) ??
-          proto.artifacts.find(item => item.path === retainedPath) ??
-          firstArtifact(proto)));
+  const proto = await loadPrototypeByIdentity(prototype);
+  const item = proto && findArtifactByIdentity(proto, artifact);
   const type = item && fileTypeModules[item.fileType];
   const title = proto && item && [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — ');
   // Source view: just the text, so a file that doesn't compile can still be read and fixed.
@@ -350,15 +332,6 @@ type ItemData = {
   filePath: string;
 };
 
-// Reordering changes the opening artifact for the next visit, not the page being viewed.
-const retainedIndexPath = (routeId: string, cause: string): string | undefined =>
-  cause === 'stay'
-    ? (() => {
-        const data = router.state.matches.find(match => match.routeId === routeId)?.loaderData as ItemData | undefined;
-        return data?.artifactId ?? data?.artifactPath;
-      })()
-    : undefined;
-
 // Dev only: import.meta.env.DEV is false in the build, so the editor isn't in the deployed site.
 const ArtifactSource = import.meta.env.DEV
   ? lazyRouteComponent(() => import('@/platform/app/source/ArtifactSource'))
@@ -421,11 +394,9 @@ function ItemPage({ data }: { data: ItemData | undefined }) {
   );
 }
 
-// The routes that open an item in the viewer: one set for a prototype (/prototypes/<person>/<id>) and one for an item
-// of a section (/examples/<id>, /systems/<system>/<section>). They do the same thing and are written twice, not made by a
-// function, because the router's types need each path written out to check links to it.
-const loadProto = async ({ contributor, prototype }: { contributor?: string; prototype: string }) => {
-  const proto = await (contributor ? loadPrototype(contributor, prototype) : loadPrototypeByIdentity(prototype));
+// The routes that open an item in the viewer.
+const loadProto = async ({ prototype }: { prototype: string }) => {
+  const proto = await loadPrototypeByIdentity(prototype);
   if (!proto) throw notFound();
   return { proto };
 };
@@ -513,38 +484,6 @@ const itemRoute = createRoute({
   notFoundComponent: NotFound,
 });
 
-// Only registered module sections use these routes. Old contributor routes fail.
-const sectionItemRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '$contributor/$prototype',
-  beforeLoad: ({ params }) => {
-    if (!isSectionKey(params.contributor)) throw notFound();
-  },
-  validateSearch: searchOf,
-  loader: ({ params }) => loadProto(params),
-  component: () => <PrototypeLayout proto={sectionItemRoute.useLoaderData().proto} />,
-  notFoundComponent: NotFound,
-});
-const sectionItemIndexRoute = createRoute({
-  getParentRoute: () => sectionItemRoute,
-  path: '/',
-  loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps, cause }): Promise<ItemData> =>
-    itemLoader(params, deps.mode, retainedIndexPath(sectionItemIndexRoute.id, cause)),
-  head: titleOf,
-  component: () => <ItemPage data={sectionItemIndexRoute.useLoaderData()} />,
-  notFoundComponent: NotFound,
-});
-const sectionItemSplatRoute = createRoute({
-  getParentRoute: () => sectionItemRoute,
-  path: '$',
-  loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }) => itemLoader(params, deps.mode),
-  head: titleOf,
-  component: () => <ItemPage data={sectionItemSplatRoute.useLoaderData()} />,
-  notFoundComponent: NotFound,
-});
-
 // The app's own routes are typed, so links to them are checked. The modules' routes (Systems, the
 // system content, the Manual, in <module folder>/app.tsx) are added at run time, and the types leave
 // them out: a link to one is written loosely.
@@ -553,7 +492,6 @@ const coreRoutes = [
   documentationRoute,
   contextRoute.addChildren([contextIndexRoute, ownerRoute, ownerReferenceRoute, contextPageRoute, contextItemRoute]),
   prototypeRoute.addChildren([prototypeIndexRoute, prototypePageRoute, itemRoute]),
-  sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemSplatRoute]),
 ] as const;
 const routeTree = rootRoute.addChildren([
   ...coreRoutes,

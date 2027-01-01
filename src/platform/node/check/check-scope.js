@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { changedFiles, git } from './changed-files.js';
 import { resolveContributor, keyForGithub } from '../cli/resolve-contributor.js';
-import { studioRole, canPerform, sameSystemIdentity, parseMaintainers } from '../../core/permissions.ts';
+import { studioRole, canPerform, sameSystemIdentity } from '../../core/permissions.ts';
 import { readDeclaration } from '../../core/declarations.ts';
 import { CONFIG_FILE } from '../../core/config.ts';
 import { parseConfigFile } from '../../core/config-file.ts';
@@ -104,10 +104,7 @@ if (/^[0-9abcdefghjkmnpqrstvwxyz]{16}$/.test(baseConfig.defaultSystem ?? '')) {
 const key = mode === '--ci' ? keyForGithub(actor, baseProfiles) : resolveContributor();
 const prefix = key ? `src/prototypes/${key}/` : null;
 
-// An item in a section whose policy is "maintainers" (a section item, src/examples/<id>/) is changed by the people
-// listed in its meta.json. The list that counts is the one before the change, so a change can't make its
-// author a maintainer of someone else's. An item that is new in the change (a prototype just published)
-// has no earlier list, so its own is used.
+// The modules as the change found them, so a change can't grant itself authority.
 const beforeModules = [];
 try {
   // The trusted declarations are read from the base tree's module roots, wherever that tree kept its modules.
@@ -132,40 +129,6 @@ const OWNED = new Set(
       : [],
   ),
 );
-const MAINTAINED = beforeModules
-  .filter(m => m?.section?.policy === 'maintainers' && m.section.items === 'prototypes' && m.section.folder)
-  .map(m => m.section.folder);
-function toolMeta(ref, folder, id) {
-  const file = `${folder}/${id}/meta.json`;
-  try {
-    const text =
-      ref === null && mode === '--staged'
-        ? git('show', `:${file}`)
-        : git('show', `${ref ?? (mode === '--ci' ? after : 'HEAD')}:${file}`);
-    return parseMaintainers(JSON.parse(text).maintainers);
-  } catch {
-    return null;
-  }
-}
-const maintained = new Map();
-function maintains(folder, id) {
-  if (!key) return false;
-  const name = `${folder}/${id}`;
-  if (!maintained.has(name))
-    maintained.set(
-      name,
-      (((baseRef && toolMeta(baseRef, folder, id)) || toolMeta(null, folder, id)) ?? []).includes(key),
-    );
-  return maintained.get(name);
-}
-// The maintained section and item a file is in, like ["src/examples", "sample"], or null.
-function maintainedItem(f) {
-  for (const folder of MAINTAINED) {
-    const [id, ...rest] = f.startsWith(`${folder}/`) ? f.slice(folder.length + 1).split('/') : [];
-    if (id && rest.length) return [folder, id];
-  }
-  return null;
-}
 
 const studioAdmin = studioRole(baseConfig, key, Object.keys(baseProfiles)) === 'admin';
 const systemScope = f => {
@@ -202,11 +165,7 @@ const systemScope = f => {
   }
 };
 const isInScope = f =>
-  studioAdmin ||
-  systemScope(f) ||
-  (prefix && f.startsWith(prefix)) ||
-  (key && f === `contributors/${key}.json`) ||
-  (m => Boolean(m) && maintains(...m))(maintainedItem(f));
+  studioAdmin || systemScope(f) || (prefix && f.startsWith(prefix)) || (key && f === `contributors/${key}.json`);
 const inScope = files.filter(isInScope);
 const platform = files.filter(f => !isInScope(f));
 

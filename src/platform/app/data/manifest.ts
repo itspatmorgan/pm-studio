@@ -3,10 +3,9 @@ import { systemPath } from '#studio/systems';
 import { contentParts } from '@/platform/core/roots';
 import { linkOptions } from '@tanstack/react-router';
 import { artifactSlug } from '@/platform/core/fileTypes';
-import { leadOf } from '@/platform/core/modules';
 import { nameFrom } from '@/platform/core/names';
 import { resourceId } from '@/platform/core/resourceIdentity';
-import { SYSTEM_CONTENT_KEY, isSectionKey, contentSection, addressOf } from '@/platform/core/roots';
+import { SYSTEM_CONTENT_KEY, contentSection, addressOf } from '@/platform/core/roots';
 import type { Artifact, Manifest, Prototype, PrototypeInfo, PrototypeRef } from '@/platform/app/data/types';
 import { embeddedManifest } from '@/platform/app/data/downloaded';
 
@@ -34,17 +33,13 @@ export function loadManifest(): Promise<Manifest> {
 // or adds nothing. The caller names the shape its own build.ts produces.
 export const contribution = <T>(m: Manifest, id: string): T | undefined => m.contributions?.[id] as T | undefined;
 
-// What a module's build says about one of its section items' files, for the places that show it elsewhere (its name, and
+// What a module's build says about one of its files, for the places that show it elsewhere (its name, and
 // a fixed size for a file drawn at one), or nothing. The canvas command line reads the same entries from the manifest it builds.
 export const describedArtifact = (m: Manifest, item: { studioId?: string }) =>
   item.studioId ? m.artifactDescriptions[item.studioId] : undefined;
 
-// Everything that opens like a prototype: prototypes, the artifacts of the modules' sections, the system content's sections.
-export const allPrototypes = (m: Manifest): PrototypeRef[] => [
-  ...m.prototypes,
-  ...Object.values(m.sections).flat(),
-  ...m.systemContent,
-];
+// Everything that opens like a prototype: prototypes, and the system content's sections.
+export const allPrototypes = (m: Manifest): PrototypeRef[] => [...m.prototypes, ...m.systemContent];
 
 export const findPrototype = (m: Manifest, contributor: string, prototype: string): PrototypeRef | undefined =>
   allPrototypes(m).find(p => p.contributorKey === contributor && p.id === prototype);
@@ -74,12 +69,7 @@ export function withItems(ref: PrototypeRef): Promise<Prototype> {
   return pending;
 }
 
-// The prototype at an address, with its artifacts loaded, or undefined.
-export async function loadPrototype(contributor: string, prototype: string): Promise<Prototype | undefined> {
-  const ref = findPrototype(await loadManifest(), contributor, prototype);
-  return ref && withItems(ref);
-}
-
+// The prototype with a permanent ID, with its artifacts loaded, or undefined.
 export async function loadPrototypeByIdentity(id: string): Promise<Prototype | undefined> {
   const matches = (await loadManifest()).prototypes.filter(proto => proto.studioId === id);
   if (matches.length > 1)
@@ -95,12 +85,6 @@ export function findArtifactByIdentity(proto: Prototype, id: string): Artifact |
 }
 
 export { artifactSlug };
-
-// What a section's item opens on: its first available file in navigation order, or for a folder that is one artifact, its
-// lead. A prototype opens on its Overview.
-export function firstArtifact(p: Prototype): Artifact | undefined {
-  return p.artifacts[0] && leadOf(p, p.artifacts[0]);
-}
 
 // The artifact at a URL path ("lofi/main"), or undefined.
 export const findArtifact = (p: Prototype, slug: string) => p.artifacts.find(i => artifactSlug(i.path) === slug);
@@ -138,28 +122,20 @@ export function formatDate(date: string | null) {
 
 export const newestFirst = (a: PrototypeInfo, b: PrototypeInfo) => (b.created ?? '').localeCompare(a.created ?? '');
 
-// Where a prototype's links go. The prototype's own URL is its Overview: /prototypes/<id>. A section's item is at
-// /examples/<id>.
+// Where a prototype's links go. The prototype's own URL is its Overview: /prototypes/<id>.
 export const prototypeLink = (p: Pick<PrototypeInfo, 'contributorKey' | 'id' | 'studioId'>) =>
   p.contributorKey === SYSTEM_CONTENT_KEY
     ? ({ to: contentAddress(p.contributorKey, p.id) } as never)
-    : isSectionKey(p.contributorKey)
-      ? linkOptions({ to: '/$contributor/$prototype', params: { contributor: p.contributorKey, prototype: p.id } })
-      : linkOptions({ to: '/prototypes/$prototype', params: { prototype: resourceId(p.studioId) } });
+    : linkOptions({ to: '/prototypes/$prototype', params: { prototype: resourceId(p.studioId) } });
 
 // An artifact's URL: the prototype's, plus the artifact's path without its extension.
 export const artifactLink = (p: PrototypeInfo, item: Artifact) =>
   p.contributorKey === SYSTEM_CONTENT_KEY
     ? ({ to: contentAddress(p.contributorKey, p.id) + '/' + artifactSlug(item.path) } as never)
-    : isSectionKey(p.contributorKey)
-      ? linkOptions({
-          to: '/$contributor/$prototype/$',
-          params: { contributor: p.contributorKey, prototype: p.id, _splat: artifactSlug(item.path) },
-        })
-      : linkOptions({
-          to: '/prototypes/$prototype/artifacts/$artifact',
-          params: { prototype: resourceId(p.studioId), artifact: resourceId(item.studioId) },
-        });
+    : linkOptions({
+        to: '/prototypes/$prototype/artifacts/$artifact',
+        params: { prototype: resourceId(p.studioId), artifact: resourceId(item.studioId) },
+      });
 
 export { matchesSystem, systemUsage } from './prototypeUsage';
 

@@ -121,6 +121,15 @@ Each prototype has a page of the static files it keeps outside Git: captures sav
 - **The selection bar**: `src/platform/app/items/SelectionBar.tsx`, on `#studio/ui`, taken out of `PrototypeOverview.tsx` for both to use.
 - **Visuals** (`src/platform/modules/visuals/`): `node/saved.ts`, `node/drafts.ts`, `build.ts`, `artifact.tsx`, `app.tsx`, `server.ts`, `exporting.ts`, `shared.tsx`, the menus and dialog that say Save to Media, the README, and the Manual's `visuals.md`. `SavedExports.tsx` goes.
 
+## 14. Prototypes live in one place
+
+A module could once keep prototype-shaped folders in a section of its own (`section.items`, `byPerson`, and `policy: 'maintainers'`), with its own addresses, permissions and place in the manifest. Nothing has used it since Visuals moved into prototypes, so it's gone, and who may change what is one rule: a prototype is its owner's and the Admins'.
+
+- **The declaration**: `section` in `src/platform/core/modules/index.ts`, `globs.ts` and `routes.ts` beside it, and `src/platform/context/modules.md`.
+- **Permissions and places**: `permissions.ts` and `roots.ts` in `src/platform/core/`, `src/platform/node/build/files/`, `module-routes.ts`, `modules.js` and `scope.js` in `src/platform/node/lib/`, and `check-scope.js` and `check-modules.js` in `src/platform/node/check/`.
+- **The index and what reads it**: `manifest.sections` in `build-manifest.js`, the Vite plugins beside it, `src/platform/app/data/`, the `/$contributor/$prototype` addresses in `src/platform/app/router.tsx`, and Prototypes, Canvas, DialKit and Systems.
+- To settle first: a team's own module may declare these fields. `pnpm check` names each one and says to delete it, and the changelog needs to say where its folders go: into `src/prototypes/<person>/`.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

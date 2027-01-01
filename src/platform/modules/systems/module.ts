@@ -14,5 +14,5 @@ export default {
   version: '0.1.0',
   requires: '0.10.0',
   description: 'Theme, components, assets, context, and skills for prototypes.',
-  section: { key: 'systems', folder: 'src/systems', policy: 'open' },
+  section: { key: 'systems', folder: 'src/systems' },
 } satisfies ModuleSpec;

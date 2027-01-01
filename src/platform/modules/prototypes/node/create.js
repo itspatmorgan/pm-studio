@@ -5,7 +5,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildManifest } from '../../../node/build/build-manifest.js';
 import { rootOf } from '../../../core/roots.ts';
-import { PROTOTYPE_SECTIONS } from '../../../node/lib/modules.js';
 import { resolveContributor } from '../../../node/cli/resolve-contributor.js';
 import { moveWithLinks, personAddress } from '../../../node/lib/prototype-links.js';
 import { DEFAULT_SYSTEM, PROTOTYPE_SYSTEMS } from '../../systems/node/systems.js';
@@ -83,13 +82,11 @@ export function renamePrototype({ key, id, title }) {
   if (!title) throw new Error('Add a title.');
   const slug = slugify(title);
   if (!slug) throw new Error('Use at least one letter or number in the title.');
-  // An item of a module's section (a section item) has its folder name as its address (/examples/<id>), which people rely on, so it keeps its name.
-  const sectionItem = PROTOTYPE_SECTIONS.some(s => s.key === key);
   const from = path.join(ROOT, 'src', rootOf(key, id));
   const metaFile = path.join(from, 'meta.json');
   const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
   // Only a new title renames a folder named differently from its title.
-  const rename = !sectionItem && title !== meta.title && slug !== id;
+  const rename = title !== meta.title && slug !== id;
   const to = path.join(ROOT, 'src', 'prototypes', key, slug);
   if (rename && fs.existsSync(to))
     throw new Error(`You already have a prototype in a folder called “${slug}”. Choose a different title.`);

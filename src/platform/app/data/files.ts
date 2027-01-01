@@ -6,9 +6,8 @@ import { SourceChanged } from '@/platform/core/source/access';
 // deployed site these return null, and the prototype navigation lists views from the manifest.
 import { useEffect, useState } from 'react';
 import type { Manifest, PrototypeInfo } from '@/platform/app/data/types';
-import { rootOf } from '@/platform/core/roots';
-import { MODULES } from '@/platform/app/data/modules';
-import { canOwn, policyFor, canPerform, pathResource } from '@/platform/core/permissions';
+import { isSectionKey, rootOf } from '@/platform/core/roots';
+import { canOwn, canPerform, pathResource } from '@/platform/core/permissions';
 import type { Status } from '@/platform/core/archive';
 import { toast } from '@/platform/systems/studio/components/toast';
 import { requestJson } from './client';
@@ -168,20 +167,18 @@ export const useMe = () => useWho().key;
 // Your name, as their profile declares it; undefined until the dev server has answered.
 export const useMyName = () => useWho().name;
 
-// Whether you own a prototype (so you may archive or delete it): your own, or a section item you maintain. The
-// policy of its section decides (src/platform/core/permissions.ts); the dev server checks again on every change.
+// Who may change what (src/platform/core/permissions.ts); the dev server checks again on every change.
 export const canEditSource = (path: string, me: string | null) =>
   canPerform(CONFIG, me, me ? [me] : [], pathResource(path, SYSTEM_SPECS), 'edit');
-const subject = (p: PrototypeInfo, me: string | null) => ({ me, key: p.contributorKey, maintainers: p.maintainers });
-const policyOf = (p: PrototypeInfo) => policyFor(p.contributorKey, MODULES);
+// Whether you own a prototype, so you may archive or delete it. Shared files are nobody's.
 export const ownsPrototype = (p: PrototypeInfo, me: string | null) =>
-  policyOf(p) !== 'open' && (canOwn(policyOf(p), subject(p, me)) || isAdmin(me));
+  !isSectionKey(p.contributorKey) && (canOwn(p.contributorKey, me) || isAdmin(me));
 // Whether someone is one of this studio's Admins (everyone in a personal studio): the platform's own edit permission. For
 // what changes the whole studio rather than one item, such as what its front page features.
 export const isAdmin = (me: string | null) => canPerform(CONFIG, me, me ? [me] : [], { kind: 'platform' }, 'edit');
 // Shared source requires resource grants in addition to artifact ownership.
 export const canChangePrototype = (p: PrototypeInfo, me: string | null) =>
-  canOwn(policyOf(p), subject(p, me)) || canEditSource('src/' + rootOf(p.contributorKey, p.id), me);
+  canOwn(p.contributorKey, me) || canEditSource('src/' + rootOf(p.contributorKey, p.id), me);
 
 export type FileOp =
   | { op: 'create'; path: string; name: string; dir?: boolean }

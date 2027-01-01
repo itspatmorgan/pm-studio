@@ -12,12 +12,11 @@
 export type RouteAsker = { key: string | null; id: string | null; role: 'admin' | 'contributor' | null };
 
 /** Who may call a route. `anyone`: no one needs to be set up. `contributor`: a registered contributor.
- * `item-editor`: whoever may change the item the route names (its `item`), as it stood before the change: a section
- * item's maintainers (its meta.json), or a prototype's owner and the Admins. `admin`: one of the studio's Admins. */
+ * `item-editor`: whoever may change the prototype the route names (its `item`): its owner and the Admins. `admin`: one of the studio's Admins. */
 export type RouteAllow = 'anyone' | 'contributor' | 'item-editor' | 'admin';
 
-/** The item a route is about, found by its permanent ID: one of the module's section items or, for a module with a folder
- * artifact (ModuleSpec.folderArtifact), a prototype. */
+/** The prototype a route is about, found by its permanent ID, for a module with a folder artifact or a page on prototypes
+ * (ModuleSpec). */
 export type RouteItem = {
   /** Its permanent ID (meta.json studioId). */
   id: string;
@@ -33,9 +32,8 @@ export type RouteItem = {
 
 /** The files of a folder a route works in: the module's section, or one item (RouteItem.files). For the section, paths are
  * relative to the section folder, and reading is open;
- * writing follows the section's authority: a file the module declares it owns at the section's top (ModuleSpec
- * section.owns) is changed by Admins; a file inside an item by that item's maintainers; a new item's folder by any
- * contributor, who must list themself as a maintainer in its meta.json. Writes are atomic. */
+ * only the files the module declares it owns at the section's top (ModuleSpec section.owns) are written, by Admins.
+ * Writes are atomic. */
 export type RouteContent = {
   /** The folder's absolute path, for reading. */
   dir: string;

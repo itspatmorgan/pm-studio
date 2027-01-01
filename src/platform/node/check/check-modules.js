@@ -40,7 +40,6 @@ import {
   ENABLED_MODULES,
   LIBRARY_MODULES,
   SECTION_KEYS,
-  PROTOTYPE_DIRS,
   declarationProblems,
 } from '../lib/modules.js';
 import {
@@ -101,11 +100,10 @@ const themePrototypePolicy = scopePolicy({
   systems: PROTOTYPE_SYSTEMS,
   defaultSystem: DEFAULT_SYSTEM,
   modules: LIBRARY_MODULES,
-  prototypeDirs: PROTOTYPE_DIRS,
 });
-const prototypeThemeFiles = [path.join(ROOT, 'src/prototypes'), ...PROTOTYPE_DIRS.map(dir => path.join(ROOT, dir))]
-  .flatMap(dir => [...sourceFiles(dir)])
-  .filter(file => /\.[cm]?[jt]sx?$/.test(file));
+const prototypeThemeFiles = [...sourceFiles(path.join(ROOT, 'src/prototypes'))].filter(file =>
+  /\.[cm]?[jt]sx?$/.test(file),
+);
 const customPrototypeTheme = {
   role: 'prototype',
   styling: 'tailwind',
@@ -171,7 +169,6 @@ const runtimePolicy = scopePolicy({
   systems: PROTOTYPE_SYSTEMS,
   defaultSystem: DEFAULT_SYSTEM,
   modules: LIBRARY_MODULES,
-  prototypeDirs: PROTOTYPE_DIRS,
   keep: true,
 });
 problems.push(...runtimePolicy.apiEntryProblems());

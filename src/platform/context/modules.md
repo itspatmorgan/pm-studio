@@ -120,7 +120,7 @@ A page that fills the window by itself marks its element `data-full-bleed`. With
 
 Every module declares `optional` and `lib` as booleans. Omission cannot silently determine removability or expose a public library.
 
-A section can declare a content folder, prototype-shaped items, contributor grouping, editing policy, and the studio-wide files it keeps at its top (`owns`, changed only by Admins). How its pages open is the studio's `frame` setting ([Frames](../modules/prototypes/README.md#frames)), not the section's.
+A section can declare a content folder and the studio-wide files it keeps at its top (`owns`, changed only by Admins). Prototypes live only in `src/prototypes/`; a module adds to them with a [file type](file-types.md), a [folder artifact](#folder-artifacts) or a page, not with a section of its own. How its pages open is the studio's `frame` setting ([Frames](../modules/prototypes/README.md#frames)), not the section's.
 
 The core page key `settings` is reserved. Modules and contributors cannot use it as a section or contributor key.
 
@@ -158,18 +158,14 @@ The Export dialog shows the module's types and sizes in place of the pictures', 
 
 A module's `server.ts` exports `defineRoutes({ … })` from `#studio/module`. The dev server serves each route at `POST /__studio/<module>/<route>` while the app runs locally; the published site has no server, so anything a route changes reaches it only through the files it writes. Each route declares:
 
-- `allow`: who may call it. `anyone`, `contributor` (a registered contributor), `item-editor` (someone who may change the item it names, as its `meta.json` says before the change: a section item's maintainers, or a prototype's owner and the Admins), or `admin`.
+- `allow`: who may call it. `anyone`, `contributor` (a registered contributor), `item-editor` (someone who may change the prototype it names: its owner and the Admins), or `admin`.
 - `input(body: unknown)`: a plain check that returns the request typed or throws a `RouteError`. Annotate the parameter so the input's type reaches `run`.
-- `item(input)`: optionally, the permanent ID of the item it is about: one of its section's or, for a module with a [folder artifact](#folder-artifacts), a prototype. The platform finds the item and hands it to `run`, with its `path` in the repository and `files`, which reads and writes inside its folder.
+- `item(input)`: optionally, the permanent ID of the prototype it is about, for a module with a [folder artifact](#folder-artifacts) or a page on prototypes. The platform finds it and hands it to `run`, with its `path` in the repository and `files`, which reads and writes inside its folder.
 - `run({ input, asker, item, content, root, isEnabled })`: its work. It returns the JSON to answer with, or throws `RouteError(sentence, status, fields)`.
 
-`content` holds the module's section files. Reading is open. Writes are atomic, stay inside the section folder, and follow the section's authority, the same rules CI checks (`check-scope.js`):
+`content` holds the module's section files. Reading is open. Only the files the module owns at the section's top (`section.owns`) are written, by Admins, as CI checks too (`check-scope.js`). Writes are atomic.
 
-- a file the module owns at the section's top (`section.owns`) is the Admins';
-- a file inside an item belongs to its maintainers;
-- any contributor may start a new item by writing its `meta.json` with themself as a maintainer.
-
-`item.files` follows the same rules for the one item, and never writes its `meta.json`, which is the platform's to change.
+`item.files` holds the prototype's files, written by its owner and the Admins. It never writes its `meta.json`, which is the platform's to change.
 
 Editing `server.ts`, or code it imports, takes effect on the next request; declarations still restart the dev server. A module tests its routes with `callRoute` from `#studio/server`, with a made-up asker and a temporary repository folder.
 

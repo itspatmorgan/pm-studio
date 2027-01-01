@@ -95,14 +95,6 @@ export const contentSection = (id: string) => contentParts(id).section;
 // files too: changed in the repo and reviewed.
 export const SYSTEMS_KEY = 'systems';
 
-// A module can hold prototype-shaped folders of its own, one per id (a section item is src/examples/<id>/): its section
-// key stands where a contributor's would, so an item opens at /examples/<id>. The app and the build register the
-// keys from the module list at startup (src/platform/core/modules/index.ts), and rootOf reads them.
-let sectionKeys: ReadonlySet<string> = new Set();
-export const setSections = (keys: Iterable<string>) => {
-  sectionKeys = new Set(keys);
-};
-
 // The system content's sections: the folders in each system, in the order they're shown. The shape of
 // each is checked by src/platform/modules/systems/content/node/content-check.js.
 export const SYSTEM_CONTENT_SECTIONS = {
@@ -122,12 +114,11 @@ export const isSystemContentSection = (id: string): id is keyof typeof SYSTEM_CO
 // The key of the section that holds everyone's prototypes (the Prototypes module): /prototypes.
 export const PROTOTYPES_KEY = 'prototypes';
 
-// Whether a key names a section (systemContent, systems, or a module section) rather than a person. The first part of an item's
-// address is a section's key, or, for a prototype, "prototypes" and then the person's.
-export const isSectionKey = (key: string) => key === SYSTEM_CONTENT_KEY || key === SYSTEMS_KEY || sectionKeys.has(key);
+// Whether a key names shared files (the system content, or a system's components) rather than a person.
+export const isSectionKey = (key: string) => key === SYSTEM_CONTENT_KEY || key === SYSTEMS_KEY;
 
 // An item's address in the app, up to its id and without a base path: "/prototypes/samples/hello-world"
-// for a prototype, "/examples/sample" for a section item.
+// for a prototype, "/systems/product/context" for a system's context.
 export const addressOf = (contributor: string, id: string) =>
   contributor === SYSTEM_CONTENT_KEY
     ? `${contentParts(id).system === 'platform.core' || contentParts(id).system.startsWith('module.') ? '/documentation/context' : '/systems'}/${contentParts(id).system}/${contentParts(id).section}`
@@ -161,8 +152,6 @@ export function canonicalPath(path: string): string {
 export const rootOf = (contributor: string, id: string) =>
   contributor === SYSTEM_CONTENT_KEY
     ? `${systemRoot(contentParts(id).system)}/${contentParts(id).section}`
-    : sectionKeys.has(contributor)
-      ? `${contributor}/${id}`
-      : contributor === SYSTEMS_KEY
-        ? `${systemFolder(id)}/components`
-        : `prototypes/${contributor}/${id}`;
+    : contributor === SYSTEMS_KEY
+      ? `${systemFolder(id)}/components`
+      : `prototypes/${contributor}/${id}`;

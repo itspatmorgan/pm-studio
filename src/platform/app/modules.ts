@@ -14,7 +14,7 @@ import { MODULES } from '@/platform/app/data/modules';
 import { installModuleApps } from '@/platform/app/extensions';
 import { isEnabled } from '@/platform/app/data/config';
 
-// What the palette gives a module to draw its entries: the manifest, the open prototype or section item and the open
+// What the palette gives a module to draw its entries: the manifest, the open prototype and the open
 // file (so the entry for the page you're on can be marked current), and a function that goes somewhere and closes the
 // palette. A module draws its entries with PaletteItem (#studio/ui), and its group without dividers: the shell adds those.
 export type PaletteContext = {

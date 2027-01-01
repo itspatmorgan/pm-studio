@@ -1,4 +1,4 @@
-// What you can do to a prototype or section item from a menu: the prototype's "…" menu in its navigation
+// What you can do to a prototype from a menu: the prototype's "…" menu in its navigation
 // (PrototypeHeader.tsx) and the "…" on its card (PrototypeCardMenu.tsx) share this, so they offer the same
 // things. Reaching it (copy its link; locally, open it in your editor) is open to everyone. Changing it
 // (rename, duplicate, archive, delete, and whatever a module adds, like publish) is only for its owner, or the maintainers
@@ -28,7 +28,6 @@ import {
 } from '@/platform/app/data/files';
 import { downloaded } from '@/platform/app/data/downloaded';
 import type { MenuAction } from '@/platform/app/items/ActionMenu';
-import { isSectionKey } from '@/platform/core/roots';
 import { prototypeLink } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { extensions } from '@/platform/app/extensions';
@@ -111,8 +110,7 @@ export function usePrototypeActions(proto: PrototypeInfo) {
             },
           },
           // Anyone running Studio can download any prototype; it needs the dev server, not ownership.
-          import.meta.env.DEV &&
-            !isSectionKey(proto.contributorKey) && { label: 'Download', icon: Download01Icon, onSelect: download },
+          import.meta.env.DEV && { label: 'Download', icon: Download01Icon, onSelect: download },
         ],
         [
           editable && { label: 'Rename', icon: PencilEdit02Icon, onSelect: () => setRenaming(true) },

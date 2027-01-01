@@ -20,69 +20,48 @@ const module = (id: string, section?: ModuleSpec['section']): ModuleSpec => ({
   requires: '0.2.0',
   section,
 });
-// The supplied modules are found in the supplied root and the team's examples in the team root, where discovery
+// The supplied modules are found in the supplied root and the team's research in the team root, where discovery
 // registers them (src/platform/node/lib/modules.js).
 setModuleFolders([
   ['prototypes', 'src/platform/modules/prototypes'],
   ['documentation', 'src/platform/modules/documentation'],
   ['systems', 'src/platform/modules/systems'],
 ]);
-const examples = module('examples', { key: 'examples', folder: 'src/examples', items: 'prototypes' });
+const research = module('research', { key: 'research', folder: 'src/research' });
 const modules = [
-  module('prototypes', { key: 'prototypes', folder: 'src/prototypes', items: 'prototypes', byPerson: true }),
+  module('prototypes', { key: 'prototypes', folder: 'src/prototypes' }),
   module('documentation', { key: 'documentation', folder: 'src/platform/modules/documentation/pages' }),
   module('systems', { key: 'systems', folder: 'src/systems' }),
-  examples,
+  research,
 ];
 
-// Written out, not derived from the registry: the supplied modules in /platform/modules, the team's examples in /modules.
+// Written out, not derived from the registry: the supplied modules in /platform/modules, the team's research in /modules.
 const moduleContentRoots = modules.flatMap(m => {
-  const base = m.id === 'examples' ? '/modules' : '/platform/modules';
+  const base = m.id === 'research' ? '/modules' : '/platform/modules';
   return [`${base}/${m.id}/context`, `${base}/${m.id}/skills`];
 });
 
 // These are the lists the loaders were written with by hand, before they were worked out from the modules.
 const sorted = (list: string[]) => [...list].sort();
 
-test('views are listed in prototypes and examples, skipping helpers', needs('view'), () => {
+test('views are listed in prototypes, skipping helpers', needs('view'), () => {
   assert.deepEqual(
     sorted(globsFor('view', types, modules)),
-    sorted([
-      '/prototypes/**/*.{tsx,jsx}',
-      '!/prototypes/**/_*/**',
-      '!/prototypes/**/_*',
-      '/examples/**/*.{tsx,jsx}',
-      '!/examples/**/_*/**',
-      '!/examples/**/_*',
-    ]),
+    sorted(['/prototypes/**/*.{tsx,jsx}', '!/prototypes/**/_*/**', '!/prototypes/**/_*']),
   );
 });
 
-test('canvases are listed in prototypes and examples, skipping helpers', needs('canvas'), () => {
+test('canvases are listed in prototypes, skipping helpers', needs('canvas'), () => {
   assert.deepEqual(
     sorted(globsFor('canvas', types, modules)),
-    sorted([
-      '/prototypes/**/*.excalidraw',
-      '!/prototypes/**/_*/**',
-      '!/prototypes/**/_*',
-      '/examples/**/*.excalidraw',
-      '!/examples/**/_*/**',
-      '!/examples/**/_*',
-    ]),
+    sorted(['/prototypes/**/*.excalidraw', '!/prototypes/**/_*/**', '!/prototypes/**/_*']),
   );
 });
 
-test('prototype documents stay within prototype-shaped sections', needs('document'), () => {
+test('prototype documents stay within prototypes', needs('document'), () => {
   assert.deepEqual(
     sorted(globsFor('document', types, modules)),
-    sorted([
-      '/prototypes/**/*.md',
-      '!/prototypes/**/_*/**',
-      '!/prototypes/**/_*',
-      '/examples/**/*.md',
-      '!/examples/**/_*/**',
-      '!/examples/**/_*',
-    ]),
+    sorted(['/prototypes/**/*.md', '!/prototypes/**/_*/**', '!/prototypes/**/_*']),
   );
 });
 
@@ -101,29 +80,9 @@ test('the fallback type lists the SystemContent files no other type opens', need
   );
 });
 
-test('without the examples module, nothing looks in /examples', () => {
-  const without = modules.filter(m => m !== examples);
-  for (const id of Object.keys(types)) assert.ok(!globsFor(id, types, without).some(g => g.includes('/examples/')));
+test('a module’s section folder holds no prototype files', () => {
+  for (const id of Object.keys(types)) assert.ok(!globsFor(id, types, modules).some(g => g.startsWith('/research/')));
 });
-
-test(
-  'a new section that holds prototypes is listed by every type that opens prototype files',
-  needs('view', 'document', 'text'),
-  () => {
-    const playbooks: ModuleSpec = {
-      optional: false,
-      lib: false,
-      id: 'playbooks',
-      label: 'Playbooks',
-      version: '0.1.0',
-      requires: '0.2.0',
-      section: { key: 'playbooks', folder: 'src/playbooks', items: 'prototypes' },
-    };
-    assert.ok(globsFor('view', types, [...modules, playbooks]).includes('/playbooks/**/*.{tsx,jsx}'));
-    assert.ok(globsFor('document', types, [...modules, playbooks]).includes('!/playbooks/**/_*'));
-    assert.ok(!globsFor('text', types, [...modules, playbooks]).some(g => g.startsWith('/playbooks/')));
-  },
-);
 
 test('an unknown type is named', () => {
   assert.throws(() => globsFor('nope', types, modules), /no "nope" file type/);
@@ -212,9 +171,9 @@ test('a module lists its context and skills from the root it is in', needs('text
     '/platform/modules/prototypes',
     '/platform/modules/documentation',
     '/platform/modules/systems',
-    '/modules/examples',
+    '/modules/research',
   ])
     for (const folder of ['context', 'skills']) assert.ok(globs.includes(`${root}/${folder}/**/*`), root);
   assert.ok(!globs.includes('/modules/systems/context/**/*'));
-  assert.ok(!globs.includes('/platform/modules/examples/context/**/*'));
+  assert.ok(!globs.includes('/platform/modules/research/context/**/*'));
 });

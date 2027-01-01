@@ -372,21 +372,6 @@ async function remove() {
         }
       }
     }
-    for (const module of Object.values(MODULES)) {
-      if (module?.section?.items !== 'prototypes' || module.section.byPerson || !module.section.folder) continue;
-      const folder = rel(module.section.folder);
-      for (const item of fs.existsSync(folder)
-        ? fs.readdirSync(folder, { withFileTypes: true }).filter(entry => entry.isDirectory())
-        : []) {
-        try {
-          const meta = JSON.parse(fs.readFileSync(path.join(folder, item.name, 'meta.json'), 'utf8'));
-          if (meta.systemId === SYSTEM_SPECS[id].studioId || meta.rebuild?.targetSystemId === SYSTEM_SPECS[id].studioId)
-            users.push(`${module.section.key}/${item.name}`);
-        } catch {
-          /* not an item */
-        }
-      }
-    }
     const references = [];
     const scan = dir => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -4,8 +4,7 @@ import { createLoader } from '@/platform/app/data/createLoader';
 // A view file's default export.
 export type ViewModule = { default: ComponentType };
 
-// Every view file, .tsx or .jsx, at any depth, in prototypes and in the modules that hold prototype-shaped
-// folders (custom sections). Helpers (names starting with an underscore) aren't views. ['/__studio_globs__/*'] is replaced by
+// Every view file, .tsx or .jsx, at any depth, in prototypes. Helpers (names starting with an underscore) aren't views. ['/__studio_globs__/*'] is replaced by
 // the list of patterns when Vite reads this file (src/platform/node/build/vite-globs-plugin.js).
 export const views = createLoader<ViewModule>(import.meta.glob<ViewModule>(['/__studio_globs__/*']), import.meta.hot);
 

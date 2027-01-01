@@ -3,7 +3,7 @@
 // src/platform/core/roots.ts; Vite needs the glob patterns literal, so this spells both out.
 // (src/platform/node/lib/modules.js finds the same folders for the build.)
 import { moduleRootProblems, type ModuleSpec } from '@/platform/core/modules';
-import { setModuleFolders, setSections } from '@/platform/core/roots';
+import { setModuleFolders } from '@/platform/core/roots';
 
 const specs = import.meta.glob<ModuleSpec>(['/platform/modules/*/module.ts', '/modules/*/module.ts'], {
   eager: true,
@@ -22,7 +22,3 @@ setModuleFolders(found.map(({ id, dir }) => [id, dir]));
 
 export const MODULES: ModuleSpec[] = Object.values(specs);
 export const moduleById = (id: string) => MODULES.find(m => m.id === id);
-
-// rootOf (src/platform/core/roots.ts) needs the sections of prototype-shaped folders; this runs before anything asks. (The systems' folders are registered by
-// src/platform/app/data/systemServices.ts, which the app's file and manifest data import.)
-setSections(MODULES.filter(m => m.section?.items === 'prototypes' && !m.section.byPerson).map(m => m.section!.key));

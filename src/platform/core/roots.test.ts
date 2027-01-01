@@ -9,18 +9,14 @@ import {
   parseAddress,
   rootOf,
   setModuleFolders,
-  setSections,
   setSystemFolders,
   systemFolder,
   systemIdOfPath,
   systemRoot,
 } from './roots.ts';
 
-setSections(['examples']);
-
-test('a prototype opens under /prototypes, a section item under its section', () => {
+test('a prototype opens under /prototypes, and a system’s files under /systems', () => {
   assert.equal(addressOf('samples', 'hello-world'), '/prototypes/samples/hello-world');
-  assert.equal(addressOf('examples', 'sample'), '/examples/sample');
   assert.equal(addressOf('system-content', 'studio:rules'), '/systems/studio/rules');
   assert.equal(isSectionKey('samples'), false);
   assert.equal(isSectionKey('systems'), true);
@@ -37,14 +33,12 @@ test('an address reads back in the new and the older form', () => {
     id: 'hello-world',
     rest: ['lofi', 'main'],
   });
-  assert.deepEqual(parseAddress('/examples/sample'), { contributor: 'examples', id: 'sample', rest: [] });
   assert.equal(parseAddress('/prototypes'), null);
   assert.equal(parseAddress('/prototypes/samples'), null);
 });
 
 test('files are still found by contributor and id', () => {
   assert.equal(rootOf('samples', 'hello-world'), 'prototypes/samples/hello-world');
-  assert.equal(rootOf('examples', 'sample'), 'examples/sample');
 });
 
 test('SystemContent Context addresses resolve to the docs folder', () => {

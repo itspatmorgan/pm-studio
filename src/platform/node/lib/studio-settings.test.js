@@ -43,7 +43,7 @@ function fixture(t) {
         label: 'Notes',
         optional: true,
         instructions: [{ path: 'rules/notes.md', when: 'When making notes' }],
-        section: { items: 'prototypes', folder: 'src/notes' },
+        section: { key: 'notes', folder: 'src/notes' },
       },
     ],
   };

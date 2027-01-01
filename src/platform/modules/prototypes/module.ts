@@ -22,8 +22,6 @@ export default {
   section: {
     key: 'prototypes',
     folder: 'src/prototypes',
-    items: 'prototypes',
-    byPerson: true,
     // What the front page's board shows (featured/featured.ts): the Admins'.
     owns: ['featured.json'],
   },

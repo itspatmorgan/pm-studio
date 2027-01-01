@@ -68,7 +68,7 @@ export default {
   label: "Quote's card",
   version: '0.1.0',
   optional: true,
-  section: { key: 'quote', folder: 'src/quote', items: 'prototypes' },
+  section: { key: 'quote', folder: 'src/quote' },
   instructions: [{ path: 'context/quote.md', when: 'wants a quote' },],
   dependencies: { 'left-pad': '^1.0.0' },
 } satisfies ModuleSpec;
@@ -79,7 +79,7 @@ export default {
       label: "Quote's card",
       version: '0.1.0',
       optional: true,
-      section: { key: 'quote', folder: 'src/quote', items: 'prototypes' },
+      section: { key: 'quote', folder: 'src/quote' },
       instructions: [{ path: 'context/quote.md', when: 'wants a quote' }],
       dependencies: { 'left-pad': '^1.0.0' },
     },

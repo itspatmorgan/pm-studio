@@ -11,7 +11,7 @@ Some files hold the team's work and outlive any one release: the studio's settin
 | Format | File | Version field | Validator |
 | --- | --- | --- | --- |
 | Settings | `studio.config.json` | `formatVersion` | `configProblems` in `src/platform/core/config.ts` |
-| Prototype metadata | `meta.json` in each prototype and section item | `formatVersion` | `readPrototype` in `src/platform/node/build/build-manifest.js` |
+| Prototype metadata | `meta.json` in each prototype | `formatVersion` | `readPrototype` in `src/platform/node/build/build-manifest.js` |
 | Contributor profile | `contributors/<key>.json` | `formatVersion` | `readContributors` in `src/platform/node/lib/contributors.js` |
 
 The current versions are one exported constant, `FORMAT_VERSIONS` in `src/platform/core/formats.ts`. The settings schema lists `formatVersion` as required and as the first property after `$schema`, and `CONFIG_KEYS` keeps it in that place.

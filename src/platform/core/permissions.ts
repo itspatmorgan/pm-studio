@@ -1,53 +1,19 @@
-// Section policies describe artifact ownership. Shared source writes additionally
-// require resource authority through canPerform. Local identity is workflow policy,
-// not filesystem authentication. Runtime import boundaries are independent.
+// Who may change what. A prototype is its owner's (canOwn) and the Admins'; shared source needs resource authority
+// through canPerform. Local identity is workflow policy, not filesystem authentication. Runtime import boundaries are
+// independent.
 export { studioRole } from './config.ts';
 import { systemRegistered } from './config.ts';
-import { MODULE_ROOTS, SYSTEM_CONTENT_KEY, systemIdOfPath } from './roots.ts';
-import type { ModuleSpec } from './modules/index.ts';
+import { MODULE_ROOTS, isSectionKey, systemIdOfPath } from './roots.ts';
 
-export type Policy = 'owner' | 'maintainers' | 'open' | 'none';
+// Whether a prototype under `key` is `me`'s own (a contributor key, or null when nobody is set up). Shared files, under a
+// section's key, are nobody's.
+export const canOwn = (key: string, me: string | null) => !isSectionKey(key) && me !== null && key === me;
 
-// What the policy needs to know: who is asking (their contributor key, or null), the key the item
-// is under, and its maintainers if it has any.
-export type Subject = { me: string | null; key: string; maintainers?: readonly string[] };
-
-// meta.json "maintainers" if it's a list of at least one key, else null. Keys repeat nothing.
-export const parseMaintainers = (value: unknown): string[] | null => {
-  if (!Array.isArray(value) || !value.length) return null;
-  if (!value.every(k => typeof k === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(k))) return null;
-  return [...new Set(value as string[])];
-};
-
-// Whether `key` (your contributor key, or null) is one of these maintainers.
-export const canMaintain = (maintainers: readonly string[] | undefined, key: string | null) =>
-  Boolean(key && maintainers?.includes(key));
-
-// The policy of the section a key opens: a module's, else "owner" (a contributor's folder).
-export function policyFor(key: string, modules: readonly ModuleSpec[]): Policy {
-  if (key === SYSTEM_CONTENT_KEY) return 'open';
-  const section = modules.find(m => m.section?.key === key)?.section;
-  return section ? (section.policy ?? 'none') : 'owner';
-}
-
-// Whether you own it: its contributor, or one of its maintainers. Owning is what lets you archive,
-// delete, publish or unpublish, and it is never true of open files.
-export function canOwn(policy: Policy, { me, key, maintainers }: Subject): boolean {
-  if (policy === 'owner') return me !== null && key === me;
-  if (policy === 'maintainers') return canMaintain(maintainers, me);
-  return false;
-}
-
-// Whether you may change its files.
-export const canChange = (policy: Policy, subject: Subject) => canOwn(policy, subject);
-
-// The sentence for why you can't, when you can't.
-export function whyNot(policy: Policy, me: string | null): string {
-  if (policy === 'none') return "This can't be changed from the app.";
-  if (!me) return "You're not set up as a contributor yet. Ask your agent to add you.";
-  if (policy === 'maintainers') return 'Only its maintainers can change it.';
-  return 'This prototype belongs to someone else. You can change only your own.';
-}
+// The sentence for why you can't change a prototype, when you can't.
+export const whyNot = (me: string | null) =>
+  me
+    ? 'This prototype belongs to someone else. You can change only your own.'
+    : "You're not set up as a contributor yet. Ask your agent to add you.";
 
 import { studioRole as roleOf, type StudioConfig } from './config.ts';
 

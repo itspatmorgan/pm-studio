@@ -17,7 +17,6 @@ const proto = {
 };
 const manifest = () => ({
   prototypes: [proto],
-  sections: {},
   systemContent: [],
   contributions: {},
   systemContentMaps: {},

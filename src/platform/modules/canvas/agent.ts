@@ -71,9 +71,7 @@ export function createCanvasAgent({ api, proto, item, manifest, editable, persis
       };
     },
     artifacts() {
-      const own = [...manifest().prototypes, ...Object.values(manifest().sections).flat()].find(
-        p => p.contributorKey === proto.contributorKey && p.id === proto.id,
-      );
+      const own = manifest().prototypes.find(p => p.contributorKey === proto.contributorKey && p.id === proto.id);
       return (own?.artifacts ?? proto.artifacts)
         .map(i => ctx.artifact(artifactPath(proto, i)) as ArtifactInfo)
         .filter(Boolean);
