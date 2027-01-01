@@ -95,6 +95,45 @@ test('push uploads once, records the file and ignores it in Git; pull restores i
   );
 });
 
+test('a download that stops partway is asked for again, and one that always does fails by name', async t => {
+  const gw = await gateway();
+  const { root, clip } = studio();
+  await push(root, { gateway: gw.url, log: quiet });
+  const whole = fs.readFileSync(clip);
+  let asked = 0;
+  let stalls = 1;
+  const server = http.createServer((_, res) => {
+    res.writeHead(200, { 'content-length': whole.length });
+    if (asked++ < stalls) res.write(whole.subarray(0, 1000));
+    else res.end(whole);
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => {
+    gw.close();
+    server.closeAllConnections();
+    server.close();
+  });
+  const options = {
+    gateway: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    log: quiet,
+    wait: () => 300,
+  };
+  fs.rmSync(clip);
+  assert.equal(await pull(root, options), 1);
+  assert.equal(asked, 2);
+  assert.deepEqual(fs.readFileSync(clip), whole);
+
+  fs.rmSync(clip);
+  asked = 0;
+  stalls = Infinity;
+  await assert.rejects(pull(root, options), /clip\.mp4 stalled 3 times/);
+  assert.equal(asked, 3);
+  assert.deepEqual(
+    fs.readdirSync(path.dirname(clip)).filter(name => name.startsWith('.media-')),
+    [],
+  );
+});
+
 test('pull refuses a file that comes back different from its manifest', async t => {
   const good = await gateway();
   t.after(good.close);
