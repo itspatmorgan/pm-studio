@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { inside, realFile } from './imports.js';
+import { dependencyResolver, inside, realFile, remembered } from './imports.js';
 import { moduleDirOf } from './module-folders.js';
 import { apiEntryOf, apiSpecifier, isTeamCode } from '../../core/modules/boundaries.ts';
 import { apiEnvironmentPolicy } from './api-environments.js';
@@ -30,6 +30,16 @@ const prototypeImportAdvice = (name, system) =>
 
 export function scopePolicy({ root, systems, modules, keep = false }) {
   root = realFile(root);
+  // With `keep`, what the disk says of a file is asked once, until `forget`.
+  const kept = [];
+  const once = (answer, keyOf) => {
+    if (!keep) return answer;
+    const ask = remembered(answer, keyOf);
+    kept.push(ask);
+    return ask;
+  };
+  const real = once(realFile);
+  const resolve = once(dependencyResolver(root), (source, importer) => `${path.dirname(importer)}\0${source}`);
   const src = path.join(root, 'src');
   const protos = path.join(src, 'prototypes');
   const shared = path.join(src, 'lib');
@@ -57,7 +67,7 @@ export function scopePolicy({ root, systems, modules, keep = false }) {
     libraries.find(
       m => source === `@module/${m.id}` && /^(?:index|off)\.(?:[cm]?[jt]sx?)$/.test(path.relative(m.dir, target)),
     );
-  const scopeOf = file => {
+  const scopeOf = once(file => {
     const proto = prototypeRoot(file);
     if (proto) {
       let system = null;
@@ -84,16 +94,16 @@ export function scopePolicy({ root, systems, modules, keep = false }) {
     if (inside(file, shared)) return { kind: 'Shared utility', dir: shared };
     const lib = libraries.find(m => inside(file, m.dir));
     return lib ? { kind: 'Module library', ...lib } : null;
-  };
+  });
   const packageProblem = (source, importer) => {
     const name = packageName(source);
     // A system's own package is governed by its own declarations, like any installed package.
-    if (!name || ownPackage(realFile(importer))) return null;
-    const scope = scopeOf(realFile(importer));
+    if (!name || ownPackage(real(importer))) return null;
+    const scope = scopeOf(real(importer));
     // Documentation examples also belong to their system's package workspace.
-    const owner = entries.find(s => inside(realFile(importer), s.dir));
+    const owner = entries.find(s => inside(real(importer), s.dir));
     if (owner) {
-      if (systemDocumentation(realFile(importer), owner.dir) && !/\.(?:examples|stories)\.[jt]sx?$/.test(importer))
+      if (systemDocumentation(real(importer), owner.dir) && !/\.(?:examples|stories)\.[jt]sx?$/.test(importer))
         return null;
       if (SYSTEM_RUNTIME_PACKAGES.includes(name)) return null;
       let pkg;
@@ -114,21 +124,25 @@ export function scopePolicy({ root, systems, modules, keep = false }) {
       return `Shared utility scope: ${source} belongs in a system, not a shared utility.`;
     return null;
   };
-  const api = apiEnvironmentPolicy({ root, scopeOf, keep });
+  const api = apiEnvironmentPolicy({ root, scopeOf, resolve, keep });
   return {
     scopeOf,
     packageProblem,
     apiEntryProblems: api.entryProblems,
     computedImportProblem: api.computedImportProblem,
-    /** With `keep`, verdicts on API use are kept until this is called: when a file changes, comes or goes. */
-    forget: api.forget,
+    resolve,
+    /** With `keep`, verdicts and what the disk says are kept until this is called: when a file changes, comes or goes. */
+    forget() {
+      api.forget();
+      for (const ask of kept) ask.forget();
+    },
     apiProblems(file) {
       // Follow helpers in the caller's environment, even when their own filename has no environment marker.
       return isTeamCode(path.relative(root, file).split(path.sep).join('/')) || scopeOf(file) ? api.problems(file) : [];
     },
     problem(source, importer, target, { typeOnly = false } = {}) {
-      importer = realFile(importer);
-      target = realFile(target);
+      importer = real(importer);
+      target = real(target);
       const environmentProblem = api.edgeProblem(source, importer, target, { typeOnly });
       if (environmentProblem) {
         const scope = scopeOf(importer);
@@ -153,7 +167,7 @@ export function scopePolicy({ root, systems, modules, keep = false }) {
         system &&
         inside(target, path.join(system.dir, 'libraries')) &&
         !(systems[system.id].libraries ?? []).some(
-          library => library.entry && realFile(path.join(system.dir, library.entry)) === target,
+          library => library.entry && real(path.join(system.dir, library.entry)) === target,
         )
       )
         return 'Prototype scope: use a declared public library entry from the assigned system.';

@@ -90,4 +90,6 @@ jobs:
         env:
           # Design Studio's own checks build under a path, so links that only work at a site's root fail here.
           STUDIO_BASE_PATH: ${{ github.repository_id == '1401250166' && '/studio/' || '/' }}
+          # Nobody opens this build, so its cards need no pictures. A deploy's do (deploy.yml).
+          STUDIO_PICTURES: none
       - run: pnpm build:inspect

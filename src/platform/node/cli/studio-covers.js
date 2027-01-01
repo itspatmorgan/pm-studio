@@ -59,8 +59,12 @@ try {
     process.exit(0);
   }
   let take = coverRequests;
+  // Every picture that may not be kept yet: ones here may have been taken before there was a module to keep them.
+  let unsaved = [...new Set(coverRequests.flatMap(pictureNames))];
   if (!all) {
     await fetchKept(coverRequests, out);
+    // A build's pictures came from what's kept, so only the ones it lacks can need keeping.
+    if (into) unsaved = missingPictures(coverRequests);
     if (published) {
       const came = await fetchPublished(coverRequests, published, out);
       if (came) console.log(`covers: ${came} came from the published studio.`);
@@ -87,14 +91,12 @@ try {
       await served?.close();
     }
   }
-  // Then any others here that aren't kept yet, such as ones taken before there was a module to keep them.
-  if (await saving.done()) {
-    const names = new Set(coverRequests.flatMap(pictureNames));
+  // Then any others here that aren't kept yet, such as ones the published studio had.
+  if (await saving.done())
     await saveForAll(
-      [...names].filter(name => fs.existsSync(path.join(COVERS_DIR, name))),
+      unsaved.filter(name => fs.existsSync(path.join(COVERS_DIR, name))),
       out,
     );
-  }
   if (into) {
     const tried = new Set(failed);
     const waiting = coverRequests.filter(r => !tried.has(r));

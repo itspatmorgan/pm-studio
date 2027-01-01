@@ -19,7 +19,7 @@ Documents and Canvases are optional modules. The system context and Manual keep 
 | Project | Purpose |
 | --- | --- |
 | [React](https://react.dev) | User interface. |
-| [TypeScript](https://www.typescriptlang.org) | Type checking for `.tsx` views and platform code. Plain `.jsx` views are also supported. |
+| [TypeScript](https://www.typescriptlang.org) | Type checking for `.tsx` views and platform code. Plain `.jsx` views are also supported. The check runs the native compiler, installed as `typescript-native`. |
 | [Vite](https://vite.dev) | Local dev server and production build. |
 | [TanStack Router](https://tanstack.com/router/latest/docs/framework/react/overview) | App routes and URLs. |
 | [react-error-boundary](https://github.com/bvaughn/react-error-boundary) | Recovery from view rendering errors. |

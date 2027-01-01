@@ -514,8 +514,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   const { manifest, coverRequests, ...built } = buildManifest({ deploy });
   let { errors } = built;
-  // Cards' pictures a module keeps for everyone (ModuleBuild.pictures) come before anything shows a card.
-  if (await fetchKept(coverRequests, console))
+  // Cards' pictures a module keeps for everyone (ModuleBuild.pictures) come before anything shows a card. A build nobody
+  // will open, such as one that only checks a change, says it needs none with STUDIO_PICTURES=none.
+  if (process.env.STUDIO_PICTURES !== 'none' && (await fetchKept(coverRequests, console)))
     writeManifest({ ...manifest, covers: readyCovers(coverRequests), pages: pageHeights(coverRequests) });
   if (process.argv.includes('--strict')) {
     // CI applies the same policy between commits; checking uncommitted edits here reports it before a commit.

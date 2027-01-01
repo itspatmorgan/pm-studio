@@ -9,7 +9,7 @@ import { entryPaths } from '../build/vite-module-entries-plugin.js';
 import { moduleDirOf } from './module-folders.js';
 import { writeProfiles } from './fixtures/contributors.js';
 import { deleteConsumers, releaseKeptFiles } from './fixtures/kept-files.js';
-import { linkSystemDependencies } from './fixtures/workspace-dependencies.js';
+import { copyStudio } from './fixtures/studio.js';
 
 // The ordinary build covers enabled modules; these fixtures cover the two unavailable states.
 for (const mode of ['disabled', 'removed'])
@@ -17,12 +17,7 @@ for (const mode of ['disabled', 'removed'])
     const root = process.cwd();
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), `studio-${mode}-`));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    fs.cpSync(root, dir, {
-      recursive: true,
-      filter: file => !['.git', 'node_modules', 'dist'].includes(path.basename(file)),
-    });
-    fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'));
-    linkSystemDependencies(root, dir);
+    copyStudio(root, dir);
     writeProfiles(dir, { availability: { name: 'Availability Fixture', email: 'availability@example.test' } });
     const env = {
       ...process.env,

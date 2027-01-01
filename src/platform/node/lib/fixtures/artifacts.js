@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { writeProfiles } from './contributors.js';
-import { linkSystemDependencies } from './workspace-dependencies.js';
+import { copyStudio } from './studio.js';
 
 // Disposable mixed-artifact studios exercise the public extension boundary.
 // Never register test modules or content in the person's checkout.
@@ -15,12 +15,7 @@ export function artifactFixture(original = process.cwd()) {
     fs.writeFileSync(target, source);
     return target;
   };
-  fs.cpSync(original, root, {
-    recursive: true,
-    filter: file => !['node_modules', 'dist', '.git'].includes(path.basename(file)),
-  });
-  fs.symlinkSync(path.join(original, 'node_modules'), path.join(root, 'node_modules'));
-  linkSystemDependencies(original, root);
+  copyStudio(original, root);
   writeProfiles(root, {
     'artifact-fixture': {
       name: 'Artifact Fixture',

@@ -13,7 +13,29 @@ export const realFile = file => {
   }
 };
 
+/** `answer`, asked once for each key until `forget` is called. Only for a caller whose files hold still, such as a build. */
+export function remembered(answer, keyOf = file => file) {
+  const known = new Map();
+  const ask = (...args) => {
+    const key = keyOf(...args);
+    if (!known.has(key)) known.set(key, answer(...args));
+    return known.get(key);
+  };
+  return Object.assign(ask, { forget: () => known.clear() });
+}
+
+// Each file's imports, parsed again only when its text changes: a check, and the graphs it follows, pass through the same
+// files many times.
+const lastRead = new Map();
 export function importsOf(code, file = 'source.tsx') {
+  const last = lastRead.get(file);
+  if (last?.code === code) return last.imports;
+  const imports = parseImports(code, file);
+  lastRead.set(file, { code, imports });
+  return imports;
+}
+
+function parseImports(code, file) {
   const tree = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
   const imports = [];
   const add = (node, typeOnly = false) =>
@@ -68,9 +90,14 @@ export function importsOf(code, file = 'source.tsx') {
 }
 
 export function dependencyResolver(root) {
-  const config = ts.readConfigFile(path.join(root, 'tsconfig.app.json'), ts.sys.readFile);
-  const options = ts.parseJsonConfigFileContent(config.config ?? {}, ts.sys, root).options;
-  const cache = ts.createModuleResolutionCache(root, s => s, options);
+  // Read when a first import needs it. Only the options matter here, so TypeScript isn't asked to list the files too.
+  let compiler;
+  const compilerOf = () => {
+    if (compiler) return compiler;
+    const { config } = ts.readConfigFile(path.join(root, 'tsconfig.app.json'), ts.sys.readFile);
+    const { options } = ts.parseJsonConfigFileContent({ ...config, files: [], include: [] }, ts.sys, root);
+    return (compiler = { options, cache: ts.createModuleResolutionCache(root, s => s, options) });
+  };
   return (source, importer) => {
     if (!source) return null;
     const clean = source.split('?')[0];
@@ -89,6 +116,7 @@ export function dependencyResolver(root) {
         if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return realFile(candidate);
       }
     }
+    const { options, cache } = compilerOf();
     const resolved = ts.resolveModuleName(clean, importer, options, ts.sys, cache).resolvedModule?.resolvedFileName;
     return resolved ? realFile(resolved) : local ? path.resolve(local) : null;
   };
@@ -110,14 +138,15 @@ export function moduleConsumers(studioRoot, id) {
   const dir = path.join(root, moduleDirOf(root, id));
   const resolve = dependencyResolver(root);
   return [...sourceFiles(path.join(root, 'src')), path.join(root, 'vite.config.ts')]
-    .filter(
-      file =>
-        !inside(file, dir) &&
-        fs.existsSync(file) &&
-        importsOf(fs.readFileSync(file, 'utf8'), file).some(({ source }) => {
-          const target = resolve(source, file);
-          return target && inside(target, dir);
-        }),
-    )
+    .filter(file => {
+      if (inside(file, dir) || !fs.existsSync(file)) return false;
+      const code = fs.readFileSync(file, 'utf8');
+      // An import of the module names its folder, and few files do, so the rest needn't be parsed.
+      if (!code.includes(path.basename(dir))) return false;
+      return importsOf(code, file).some(({ source }) => {
+        const target = resolve(source, file);
+        return target && inside(target, dir);
+      });
+    })
     .map(file => path.relative(root, file));
 }
