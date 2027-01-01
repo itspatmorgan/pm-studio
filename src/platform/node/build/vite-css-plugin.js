@@ -10,13 +10,13 @@ import { ownPackageOf } from '../lib/system-dependencies.js';
 // so adding a design system or a module needs no edit to it. fonts.css beside it takes the themes too, for their fonts. CSS can't be given a list at run time, so the stylesheet
 // has a marker where each goes and this puts the lines in as the file is read:
 //   /* @studio:system-themes */   an @import of each design system's styles/theme.css (in either system root, src/platform/core/roots.ts)
-//   /* @studio:data-files */      an @source not for the data in each folder of prototype-shaped folders: their meta.json
+//   /* @studio:data-files */      an @source not for the data in prototypes: their meta.json
 //                                  files, their documents (HTML in Markdown shows as text, so it has no classes), artifacts kept as JSON (a canvas), and the JSON and HTML in their helper
 //                                  folders (`_data/`). Tailwind would otherwise scan it for class names, and rebuild
 //                                  every style and reload the page each time something is saved there
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONFIG, PROTOTYPE_DIRS } from '../lib/modules.js';
+import { CONFIG } from '../lib/modules.js';
 import { PROTOTYPE_SYSTEMS } from '../../modules/systems/node/systems.js';
 import { systemRegistered } from '../../core/config.ts';
 import { INSTALLED_FILE_TYPES } from '../lib/installed-file-types.js';
@@ -170,9 +170,8 @@ export default function css() {
         '_*/**/*.html',
         ...jsonTypes.map(extension => `*${extension}`),
       ];
-      const sources = ['prototypes', ...PROTOTYPE_DIRS.map(dir => path.basename(dir))]
-        .flatMap(name => dataFiles.map(data => [name, data]))
-        .map(([name, data]) => `@source not "${rel(path.join(ROOT, 'src', name))}/**/${data}";`)
+      const sources = dataFiles
+        .map(data => `@source not "${rel(path.join(ROOT, 'src/prototypes'))}/**/${data}";`)
         .join('\n');
       return {
         code: code

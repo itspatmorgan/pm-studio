@@ -25,7 +25,6 @@ import { isShareSetting, resolveShare } from '../../core/share.ts';
 import { embedRequests, moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
 import { fetchKept, pageHeights, readyCovers } from '../lib/cover-pictures.ts';
 import { once } from '../lib/drawn-from.ts';
-import { parseMaintainers } from '../../core/permissions.ts';
 import {
   FILE_TYPES,
   INSTALLED_FILE_TYPES,
@@ -36,7 +35,7 @@ import {
 } from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
 import { folderArtifactOf, folderArtifactProblems, leadOf } from '../../core/modules/index.ts';
-import { ENABLED_MODULES, MODULES, MODULE_DIRS, PROTOTYPE_SECTIONS, SECTION_KEYS } from '../lib/modules.js';
+import { ENABLED_MODULES, MODULES, MODULE_DIRS, SECTION_KEYS } from '../lib/modules.js';
 import { frontmatter } from '../lib/frontmatter.js';
 import { moduleBuilds } from '../lib/module-builds.js';
 import { contributorsSignature, loadContributors } from '../lib/contributors.js';
@@ -163,11 +162,9 @@ function archivedLinkWarnings(kept, archived) {
   return warnings;
 }
 
-// Reads one prototype's folder (a person's in src/prototypes/, or an item of a module's section, with one folder per item
-// in src/examples/) into its manifest entry, or null when it can't be used. Problems are printed; `errors` counts
-// them. A section whose policy is "maintainers" lists them in each item's meta.json.
-function readPrototype(dir, contributorKey, id, out, contributors, policy = 'owner') {
-  const maintained = policy === 'maintainers';
+// Reads one prototype's folder into its manifest entry, or null when it can't be used. Problems are printed; `errors`
+// counts them.
+function readPrototype(dir, contributorKey, id, out, contributors) {
   let errors = 0;
   const metaFile = path.relative(ROOT, path.join(dir, 'meta.json'));
   const skip = why => {
@@ -190,15 +187,6 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
         : `has "formatVersion": ${JSON.stringify(meta.formatVersion)}, but this studio reads version ${FORMAT_VERSIONS.prototype}`,
     );
   if (typeof meta?.title !== 'string' || !meta.title.trim()) return skip('needs a "title"');
-  // "maintainers" (required where the section's policy is maintainers): the contributor keys of the people who may change it.
-  let maintainers;
-  if (maintained) {
-    maintainers = parseMaintainers(meta.maintainers);
-    if (!maintainers) return skip('needs "maintainers": a list with at least one contributor key, like ["samples"]');
-    for (const key of maintainers)
-      if (!(key in contributors))
-        out.warn(`[manifest] ${metaFile}: maintainer "${key}" isn't registered in contributors/`);
-  }
   // "order" (optional) lists paths to put first, in sequence (src/platform/core/order.ts).
   let order;
   if (meta.order !== undefined) {
@@ -263,15 +251,10 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
       ...(studioId && { studioId }),
       ...(meta.ownerContributorId && { ownerContributorId: meta.ownerContributorId }),
       title: meta.title,
-      ...(SECTION_KEYS.has(contributorKey) && { description: meta.description ?? '' }),
-      contributor: maintained
-        ? maintainers.map(k => contributors[k]?.name ?? k).join(', ')
-        : (contributors[contributorKey]?.name ?? ''),
-      ...(!maintained && contributors[contributorKey]?.sample === true && { contributorSample: true }),
-      ...(!maintained &&
-        contributors[contributorKey]?.avatar && { contributorAvatar: contributors[contributorKey].avatar }),
-      ...(!maintained &&
-        typeof contributors[contributorKey]?.github === 'string' &&
+      contributor: contributors[contributorKey]?.name ?? '',
+      ...(contributors[contributorKey]?.sample === true && { contributorSample: true }),
+      ...(contributors[contributorKey]?.avatar && { contributorAvatar: contributors[contributorKey].avatar }),
+      ...(typeof contributors[contributorKey]?.github === 'string' &&
         contributors[contributorKey].github.trim() && {
           contributorGithub: contributors[contributorKey].github.trim(),
         }),
@@ -285,7 +268,6 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
       artifacts,
       ...(meta.systemMissing && { systemMissing: meta.systemMissing }),
       ...(rebuild !== undefined && { rebuild }),
-      ...(maintained && { maintainers }),
       ...(status === 'archived' && { status }),
     },
   };
@@ -417,9 +399,6 @@ function writeManifest(manifest) {
     };
   };
   const prototypes = manifest.prototypes.map(split);
-  const sections = Object.fromEntries(
-    Object.entries(manifest.sections).map(([key, artifacts]) => [key, artifacts.map(split)]),
-  );
   for (const dir of fs.existsSync(ARTIFACTS_DIR) ? fs.readdirSync(ARTIFACTS_DIR, { withFileTypes: true }) : []) {
     if (!dir.isDirectory()) continue;
     for (const f of fs.readdirSync(path.join(ARTIFACTS_DIR, dir.name))) {
@@ -428,7 +407,7 @@ function writeManifest(manifest) {
     }
     if (!fs.readdirSync(path.join(ARTIFACTS_DIR, dir.name)).length) fs.rmdirSync(path.join(ARTIFACTS_DIR, dir.name));
   }
-  writeIfChanged(OUT, JSON.stringify({ ...manifest, prototypes, sections }) + '\n');
+  writeIfChanged(OUT, JSON.stringify({ ...manifest, prototypes }) + '\n');
 }
 
 // Scans src/prototypes/, src/platform/, and src/platform/modules/documentation/pages/, writes public/prototypes/ (manifest.json, and artifacts/), and returns the whole manifest.
@@ -451,8 +430,6 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   const contributors = loadContributors();
 
   const prototypes = [];
-  // Items of the modules' sections of prototype-shaped folders, by section key.
-  const sections = Object.fromEntries(PROTOTYPE_SECTIONS.map(s => [s.key, []]));
   let errors = 0;
   const identityAudit = auditResourceIdentities(ROOT, INSTALLED_FILE_TYPES);
   for (const missing of identityAudit.missing) {
@@ -481,19 +458,18 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     cachedFor = people;
   }
   const seen = new Set();
-  const read = (dir, contributorKey, id, policy) => {
+  const read = (dir, contributorKey, id) => {
     const key = `${contributorKey}/${id}`;
     seen.add(key);
     let hit = cache.get(key);
-    const unchanged =
-      hit && hit.policy === policy && touched && !touched.some(f => f === dir || f.startsWith(dir + path.sep));
+    const unchanged = hit && touched && !touched.some(f => f === dir || f.startsWith(dir + path.sep));
     const signature = unchanged ? hit.signature : signatureOf(dir);
-    if (!hit || hit.signature !== signature || hit.policy !== policy) {
+    if (!hit || hit.signature !== signature) {
       const messages = [];
       const sink = Object.fromEntries(
         ['log', 'warn', 'error'].map(level => [level, text => messages.push([level, text])]),
       );
-      hit = { signature, policy, messages, ...readPrototype(dir, contributorKey, id, sink, contributors, policy) };
+      hit = { signature, messages, ...readPrototype(dir, contributorKey, id, sink, contributors) };
       cache.set(key, hit);
     }
     for (const [level, text] of hit.messages) out[level](text);
@@ -513,15 +489,6 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
       if (entry) prototypes.push(entry);
     }
   }
-  // A module's section of prototype-shaped folders (src/examples/<id>/, artifacts provided by a module): shaped
-  // the same, one folder per id, with maintainers where the section's policy says so.
-  for (const section of PROTOTYPE_SECTIONS) {
-    for (const id of dirs(section.dir)) {
-      const entry = read(path.join(section.dir, id), section.key, id, section.policy);
-      if (entry) sections[section.key].push(entry);
-    }
-  }
-
   for (const key of cache.keys()) if (!seen.has(key)) cache.delete(key);
 
   // Context and skills belong to the platform, each enabled module, or a registered system.
@@ -677,10 +644,9 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   const artifactDescriptions = {};
   // What the deployed site leaves out (src/platform/core/archive.ts). A download build
   // (src/platform/modules/prototypes/node/download.js) keeps only its prototype.
-  const items = () => [...prototypes, ...Object.values(sections).flat()];
   const { kept: included, archived } = deploy
-    ? forDeploy(items(), process.env.STUDIO_DOWNLOAD || undefined)
-    : { kept: items(), archived: [] };
+    ? forDeploy(prototypes, process.env.STUDIO_DOWNLOAD || undefined)
+    : { kept: prototypes, archived: [] };
   const shown = new Set(included.map(entry => entry.studioId));
   const asked = [];
   for (const [id, build] of moduleBuilds()) {
@@ -715,11 +681,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   }
 
   // Without what the build leaves out, now that every folder is placed.
-  const kept = items().filter(entry => shown.has(entry.studioId));
-  const keptPrototypes = kept.filter(p => !(p.contributorKey in sections));
-  const keptSections = Object.fromEntries(
-    Object.keys(sections).map(key => [key, kept.filter(p => p.contributorKey === key)]),
-  );
+  const keptPrototypes = prototypes.filter(entry => shown.has(entry.studioId));
 
   // The front page's board (src/platform/modules/prototypes/featured/).
   const board = featuredItems({ root: ROOT, prototypes: keptPrototypes, describes: artifactDescriptions, out });
@@ -746,7 +708,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   // A canvas or document that stays on the deployed site but links to an archived prototype would show
   // a placeholder there: say which, so the link can be fixed or the prototype unarchived. Never an error.
   if (archived.length) {
-    const links = archivedLinkWarnings(kept, archived);
+    const links = archivedLinkWarnings(keptPrototypes, archived);
     for (const line of links.slice(0, DOC_WARNINGS)) out.warn(line);
     if (links.length > DOC_WARNINGS)
       out.warn(`[manifest] and ${links.length - DOC_WARNINGS} more file(s) that link to an archived prototype.`);
@@ -754,7 +716,6 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
 
   const manifest = {
     prototypes: keptPrototypes,
-    sections: keptSections,
     contributions,
     artifactDescriptions,
     systemContent,
@@ -775,11 +736,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   };
   if (write) writeManifest(manifest);
   out.log(
-    `[manifest] ${manifest.prototypes.length} prototype(s), ${
-      Object.entries(manifest.sections)
-        .map(([key, artifacts]) => `${artifacts.length} in ${key}`)
-        .join(', ') || 'no sections'
-    }, ${systemContent.length} systemContent section(s)${errors ? `, ${errors} problem(s) above` : ''}`,
+    `[manifest] ${manifest.prototypes.length} prototype(s), ${systemContent.length} systemContent section(s)${errors ? `, ${errors} problem(s) above` : ''}`,
   );
   if (archived.length) out.log(`[manifest] Left out of the deployed site: ${archived.length} archived prototype(s)`);
   return { manifest, errors, archived, coverRequests };

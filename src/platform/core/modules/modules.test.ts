@@ -80,25 +80,8 @@ test('modules cannot replace the core settings page', () => {
   assert.match(listProblems([{ ...examples, section: { key: 'settings' } }]).join(' '), /reserved core page key/);
 });
 
-test('a policy must be one a section can have', () => {
-  assert.deepEqual(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'maintainers' } },
-      'examples',
-    ),
-    [],
-  );
-  assert.match(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'owner' as 'open' } },
-      'examples',
-    )[0],
-    /section\.policy/,
-  );
-});
-
 test('a section that still declares standalone is told where that moved', () => {
-  const section = { key: 'examples', folder: 'src/examples', items: 'prototypes', standalone: true };
+  const section = { key: 'examples', folder: 'src/examples', standalone: true };
   assert.match(
     moduleProblems({ ...examples, section: section as typeof examples.section }, 'examples').join(' '),
     /standalone was removed.*"frame"/,
@@ -117,42 +100,14 @@ test('files a section owns are named once each, at the top of its folder', () =>
   assert.match(owning(['featured.json'], '').join(' '), /section\.owns/);
 });
 
-test('items must be a known kind, in a folder directly under src', () => {
-  assert.deepEqual(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'prototypes' } },
-      'examples',
-    ),
-    [],
-  );
-  assert.match(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'files' as 'prototypes' } },
-      'examples',
-    )[0],
-    /section\.items/,
-  );
-  assert.deepEqual(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'prototypes', byPerson: true } },
-      'examples',
-    ),
-    [],
-  );
-  assert.match(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', byPerson: true } },
-      'examples',
-    )[0],
-    /byPerson/,
-  );
-  assert.match(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/platform/examples', items: 'prototypes' } },
-      'examples',
-    )[0],
-    /directly under src/,
-  );
+test('a section that still declares prototypes of its own is told they live in src/prototypes', () => {
+  for (const field of [{ items: 'prototypes' }, { byPerson: true }, { policy: 'maintainers' }]) {
+    const section = { key: 'examples', folder: 'src/examples', ...field };
+    assert.match(
+      moduleProblems({ ...examples, section }, 'examples').join(' '),
+      new RegExp(`section\\.${Object.keys(field)[0]} was removed.*src/prototypes`),
+    );
+  }
 });
 
 test('a module says the oldest platform it works with', () => {

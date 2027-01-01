@@ -17,7 +17,7 @@ import { FILE_TYPES, INSTALLED_FILE_TYPES, fileTypeOf } from '../lib/file-types.
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
 import { identifyAuthored, prototypeFolderOf } from '../lib/prototype-identification.js';
 import { resolveContributor } from '../cli/resolve-contributor.js';
-import { ENABLED_MODULES, PROTOTYPE_DIRS } from '../lib/modules.js';
+import { ENABLED_MODULES } from '../lib/modules.js';
 import { CONTRIBUTORS_DIR } from '../lib/contributors.js';
 import { contributedWatchDirs } from '../lib/module-builds.js';
 
@@ -75,7 +75,7 @@ function relevant(file, kind) {
   if (MODULE_ROOT_DIRS.some(dir => inside(dir, file))) return file.endsWith('.md');
   if (inside(SYSTEM_CONTENT, file)) return kind !== 'change' || file.endsWith('.md');
   if (file.endsWith('.md') && /src[\\/]platform[\\/]core[\\/]/.test(file)) return true;
-  if (![PROTOS, ...PROTOTYPE_DIRS].some(dir => inside(dir, file))) return false;
+  if (!inside(PROTOS, file)) return false;
   return (
     kind !== 'change' ||
     path.basename(file) === 'meta.json' ||
@@ -139,15 +139,7 @@ export default function manifestWatch() {
         );
         buildManifest();
       }
-      server.watcher.add([
-        PROTOS,
-        ...PROTOTYPE_DIRS,
-        SYSTEM_CONTENT,
-        ...HOOK_DIRS,
-        ...SYSTEMS,
-        CONTRIBUTORS_DIR,
-        AGENTS,
-      ]);
+      server.watcher.add([PROTOS, SYSTEM_CONTENT, ...HOOK_DIRS, ...SYSTEMS, CONTRIBUTORS_DIR, AGENTS]);
       let timer = null;
       let due = 0;
       // Every file that changed since the last build, even ones that don't ask for a rebuild: the next one tells the

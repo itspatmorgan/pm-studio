@@ -1,51 +1,33 @@
 import { ROOT, prototypeDir, safeScope } from './paths.js';
 import { SYSTEM_CONTENT_NOTE } from './ops.js';
-// Who may change a prototype's files: the policy of its section (src/platform/core/permissions.ts).
+// Who may change a prototype's files, or shared ones (src/platform/core/permissions.ts).
 // Part of the dev server's file layer (src/platform/node/build/vite-files-plugin.js).
 import fs from 'node:fs';
 import path from 'node:path';
-import { canOwn, parseMaintainers, policyFor, whyNot } from '../../../core/permissions.ts';
 import { readContributors } from '../../lib/contributors.js';
 import { readSettings } from '../../lib/studio-settings.js';
-import { canPerform, pathResource, sameSystemIdentity } from '../../../core/permissions.ts';
+import { canOwn, canPerform, pathResource, sameSystemIdentity, whyNot } from '../../../core/permissions.ts';
 import { readDeclaration } from '../../../core/declarations.ts';
 import { systemRegistered } from '../../../core/config.ts';
-import { MODULES } from '../../lib/modules.js';
 import { jsonIdentity, resourceId } from '../../../core/resourceIdentity.ts';
 import { prototypeOwnershipMatches } from '../../lib/prototype-ownership.js';
-import { SYSTEM_CONTENT_KEY, systemIdOfPath } from '../../../core/roots.ts';
+import { SYSTEM_CONTENT_KEY, isSectionKey, systemIdOfPath } from '../../../core/roots.ts';
 import { systemDirOf } from '../../lib/system-folders.js';
 
 // Artifact ownership composes with current resource grants. Shared system content
 // requires an assigned maintainer; Admin authority also covers other contributors' prototypes.
-export const maintainersOf = dir => {
-  try {
-    return parseMaintainers(JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8')).maintainers) ?? [];
-  } catch {
-    return [];
-  }
-};
-export const policyOf = contributor => policyFor(contributor, Object.values(MODULES));
-export const subjectOf = (contributor, me, dir) => ({
-  me,
-  key: contributor,
-  maintainers: policyOf(contributor) === 'maintainers' ? maintainersOf(dir) : undefined,
-});
-export const owns = (contributor, me, dir) =>
-  Boolean(safeScope(dir)) &&
-  prototypeOwnershipMatches(contributor, dir, ROOT) &&
-  policyOf(contributor) !== 'open' &&
-  (canOwn(policyOf(contributor), subjectOf(contributor, me, dir)) || canWriteSource(me, path.relative(ROOT, dir)));
 export const canChange = (contributor, me, dir) =>
   Boolean(safeScope(dir)) &&
   prototypeOwnershipMatches(contributor, dir, ROOT) &&
-  (canOwn(policyOf(contributor), subjectOf(contributor, me, dir)) || canWriteSource(me, path.relative(ROOT, dir)));
+  (canOwn(contributor, me) || canWriteSource(me, path.relative(ROOT, dir)));
+// Shared files can be changed, but are never anyone's to rename, archive or delete as a whole.
+export const owns = (contributor, me, dir) => !isSectionKey(contributor) && canChange(contributor, me, dir);
 
-// Why you can't change a prototype: it's someone else's, you aren't a maintainer, or you aren't set up yet.
+// Why you can't change a prototype: it's someone else's, or you aren't set up yet.
 export const ownerError = (contributor, me) =>
-  policyOf(contributor) === 'open'
+  isSectionKey(contributor)
     ? 'Only an Admin or an assigned system maintainer can change this shared resource. You can propose changes in a pull request.'
-    : whyNot(policyOf(contributor), me);
+    : whyNot(me);
 
 // A whole prototype you may rename, duplicate, archive, restore, or delete: its folder, or why not (and the HTTP
 // status for it). The dev server's routes and pnpm studio both check this, so the menu and the agent agree.

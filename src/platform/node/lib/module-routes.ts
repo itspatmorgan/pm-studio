@@ -4,16 +4,15 @@
 // temporary folder for the repository (#studio/server).
 //
 // The authority is the one CI checks (check-scope.js): a file at the top of a section that the module owns
-// (section.owns) is the Admins'; a file inside an item is its maintainers', as its meta.json says before the change;
-// and a contributor may start a new item by writing its meta.json with themself as a maintainer. A prototype, which a
-// module with a folder artifact or a page on prototypes (ModuleSpec) may be asked about, is its owner's and the Admins'.
+// (section.owns) is the Admins', and a prototype, which a module with a folder artifact or a page on prototypes
+// (ModuleSpec) may be asked about, is its owner's and the Admins'.
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { canonicalDirectory } from './safe-paths.js';
 import { moduleEnabled } from './modules.js';
 import { prototypeOwnershipMatches } from './prototype-ownership.js';
-import { canMaintain, parseMaintainers, whyNot } from '../../core/permissions.ts';
+import { whyNot } from '../../core/permissions.ts';
 import {
   RouteError,
   type ModuleRoutes,
@@ -73,12 +72,12 @@ function foldersIn(dir: string): string[] {
   }
 }
 
-/** An item a route names: what the route sees, and why this asker may not change it, or null when they may. */
+/** The prototype a route names: what the route sees, and why this asker may not change it, or null when they may. */
 type Found = { item: RouteItem; refusal: string | null };
 
-// An item by its permanent ID: one of the section's, changed by its maintainers, or a prototype, changed by the person
-// whose folder it's in and the Admins (core/permissions.ts canPerform).
-function findItem({ root, section, prototypes, asker }: RouteCall, id: string): Found | null {
+// A prototype by its permanent ID, changed by the person whose folder it's in and the Admins (core/permissions.ts
+// canPerform).
+function findItem({ root, asker }: RouteCall, id: string): Found | null {
   if (!STUDIO_ID.test(id)) return null;
   const named = (folder: string) => itemsIn(path.join(root, folder)).find(item => item.meta.studioId === id);
   const found = (
@@ -96,12 +95,6 @@ function findItem({ root, section, prototypes, asker }: RouteCall, id: string): 
     });
     return { item: { id, folder, path: at, meta, files }, refusal };
   };
-  const inSection = section && named(section.folder);
-  if (inSection) {
-    const mine = canMaintain(maintainersOf(inSection.meta), asker.key);
-    return found(section.folder, inSection, mine ? null : 'Only this item’s maintainers can change it.');
-  }
-  if (!prototypes) return null;
   for (const person of foldersIn(path.join(root, PROTOTYPES))) {
     const place = `${PROTOTYPES}/${person}`;
     const prototype = named(place);
@@ -109,12 +102,10 @@ function findItem({ root, section, prototypes, asker }: RouteCall, id: string): 
     if (!prototypeOwnershipMatches(person, path.join(root, place, prototype.folder), root))
       return found(place, prototype, 'This prototype’s owner isn’t the person whose folder it’s in.');
     const mine = asker.role === 'admin' || (asker.role !== null && asker.key === person);
-    return found(place, prototype, mine ? null : whyNot('owner', asker.key));
+    return found(place, prototype, mine ? null : whyNot(asker.key));
   }
   return null;
 }
-
-const maintainersOf = (meta: Record<string, unknown> | null) => parseMaintainers(meta?.maintainers) ?? [];
 
 function atomicWrite(file: string, text: string) {
   const temporary = `${file}.studio-${randomUUID()}.tmp`;
@@ -130,54 +121,15 @@ function atomicWrite(file: string, text: string) {
 function sectionContent(root: string, section: RouteSection, asker: RouteAsker): RouteContent {
   const dir = path.join(root, section.folder);
   const owns = new Set(section.owns ?? []);
-  // Each item's maintainers as they were when this request first touched it, so a change can't grant itself.
-  const before = new Map<string, readonly string[] | null>();
-  const maintainersBefore = (folder: string) => {
-    if (!before.has(folder)) {
-      const meta = readJson(path.join(dir, folder, 'meta.json'));
-      before.set(folder, meta ? maintainersOf(meta) : null);
-    }
-    return before.get(folder)!;
-  };
-  // Items this request started, by writing their meta.json.
-  const started = new Set<string>();
-
-  const mayWrite = (parts: string[], text: string) => {
-    if (parts.length === 1) {
-      if (!owns.has(parts[0]!)) throw new RouteError(`${parts[0]} isn’t a file this module owns (section.owns).`, 403);
-      if (asker.role !== 'admin') throw new RouteError(`Only this studio’s Admins can change ${parts[0]}.`, 403);
-      return;
-    }
-    const folder = parts[0]!;
-    if (!ITEM_FOLDER.test(folder)) throw new RouteError(`“${folder}” isn’t an item’s folder.`);
-    if (started.has(folder)) return;
-    const maintainers = maintainersBefore(folder);
-    if (maintainers) {
-      if (!asker.key || !maintainers.includes(asker.key))
-        throw new RouteError('Only this item’s maintainers can change it.', 403);
-      return;
-    }
-    // A new item: started by writing its meta.json, listing whoever starts it as a maintainer.
-    if (fs.existsSync(path.join(dir, folder)))
-      throw new RouteError(`${folder} isn’t an item this route can change.`, 403);
-    if (!asker.key || !asker.role) throw new RouteError('Set yourself up as a contributor first.', 403);
-    if (parts.length !== 2 || parts[1] !== 'meta.json') throw new RouteError(`Start ${folder} with its meta.json.`);
-    let meta: unknown;
-    try {
-      meta = JSON.parse(text);
-    } catch {
-      throw new RouteError(`${folder}/meta.json isn’t JSON.`);
-    }
-    if (!maintainersOf(meta as Record<string, unknown>).includes(asker.key))
-      throw new RouteError(`List yourself as a maintainer of ${folder}.`, 403);
-    started.add(folder);
-  };
-
-  return contentOf(dir, mayWrite);
+  return contentOf(dir, parts => {
+    const file = parts.join('/');
+    if (!owns.has(file)) throw new RouteError(`${file} isn’t a file this module owns (section.owns).`, 403);
+    if (asker.role !== 'admin') throw new RouteError(`Only this studio’s Admins can change ${file}.`, 403);
+  });
 }
 
 // One folder's files. `mayWrite` throws for a file this request may not change.
-function contentOf(dir: string, mayWrite: (parts: string[], text: string) => void): RouteContent {
+function contentOf(dir: string, mayWrite: (parts: string[]) => void): RouteContent {
   // The file's absolute path, for a path inside the folder with no way out of it.
   const resolve = (file: string) => {
     const parts = typeof file === 'string' ? file.split('/') : [];
@@ -199,7 +151,7 @@ function contentOf(dir: string, mayWrite: (parts: string[], text: string) => voi
   const write = (file: string, text: string) => {
     if (typeof text !== 'string') throw new RouteError(`Write text to ${file}.`);
     const { parts, absolute } = resolve(file);
-    mayWrite(parts, text);
+    mayWrite(parts);
     fs.mkdirSync(path.dirname(absolute), { recursive: true });
     // Every folder on the way is a real folder inside this one, and the file isn't a link out of it.
     if (!canonicalDirectory(path.dirname(absolute), dir))
@@ -254,7 +206,7 @@ export async function callRoute(routes: ModuleRoutes, name: string, call: RouteC
     const content = call.section ? sectionContent(call.root, call.section, call.asker) : null;
     let item: RouteItem | null = null;
     if (route.item) {
-      if (!content && !call.prototypes) throw new RouteError('This module has no items.', 500);
+      if (!call.prototypes) throw new RouteError('This module has no routes about prototypes.', 500);
       const found = findItem(call, route.item(input));
       if (!found) throw new RouteError('This item no longer exists.', 404);
       item = found.item;

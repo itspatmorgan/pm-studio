@@ -81,7 +81,7 @@ export default function SystemMenu({
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
   const [allowed, setAllowed] = useState(false);
-  const dependents = [...manifest.prototypes, ...Object.values(manifest.sections).flat()].filter(
+  const dependents = manifest.prototypes.filter(
     proto => proto.system === system || proto.rebuild?.targetSystemKey === system,
   );
   const archiveTargets = dependents.filter(proto => proto.status !== 'archived');

@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ModuleBuild } from '../../core/modules/index.ts';
-import { PROTOTYPE_DIRS } from '../../node/lib/modules.js';
 import { LIBRARY } from './node/source.ts';
 import type { DialKitContribution } from './contribution.ts';
 
@@ -21,7 +20,8 @@ export default {
           views.push(path.relative(root, file).split(path.sep).join('/'));
       }
     };
-    for (const dir of [path.join(root, 'src', 'prototypes'), ...PROTOTYPE_DIRS]) if (fs.existsSync(dir)) walk(dir);
+    const prototypes = path.join(root, 'src', 'prototypes');
+    if (fs.existsSync(prototypes)) walk(prototypes);
     return { data: { views } satisfies DialKitContribution, errors: 0 };
   },
 } satisfies ModuleBuild;

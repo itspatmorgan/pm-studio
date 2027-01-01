@@ -100,7 +100,7 @@ Identity is not web authentication or filesystem isolation. Runtime dependency b
 
 Run `pnpm studio identity-audit --json` to inspect current identity declarations, missing metadata, and malformed or duplicate identities. The audit includes archived prototypes and file types retained in installed modules even when disabled. It excludes prototype helpers and does not assign identities, generate a manifest, repair references, or change authority.
 
-The audit scope is contributor profiles, system declarations, and contributor-owned prototype trees. Custom module-owned prototype-shaped sections retain their own identity and ownership contracts.
+The audit scope is contributor profiles, system declarations, and contributor-owned prototype trees.
 
 The public foundation uses the current permanent identity and relationship declarations exclusively. There is no bulk pre-release conversion command or historical format reader. Preserve an older pilot's original files and perform any one-time conversion separately in an isolated copy using reviewed historical tooling before transferring its work into the current foundation.
 

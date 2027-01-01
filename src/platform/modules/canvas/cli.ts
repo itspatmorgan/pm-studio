@@ -12,7 +12,6 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { artifactSlug, type FileTypeSpec } from '../../core/fileTypes.ts';
 import { prototypeAddress, artifactAddress, parsePrototypeAddress, resourceId } from '#studio/files';
-import { addressOf, canonicalPath, parseAddress } from '../../core/roots.ts';
 import { embedPictureId } from '../../core/cover.ts';
 import type { ArtifactDescription } from '../../core/modules/index.ts';
 import { fitPages } from './pageFit.ts';
@@ -41,23 +40,11 @@ if (!fs.existsSync(file))
     `${first} doesn't exist. Make a canvas with + → New canvas in the app, or write an empty one (src/platform/modules/canvas/skills/use-canvas/SKILL.md).`,
   );
 const real = fs.realpathSync(file);
-// A prototype is src/prototypes/<contributor>/<prototype>/; an artifact of a module's section of prototype-shaped
-// folders (a section artifact, src/examples/<id>/) is opened under the section's key (src/platform/core/roots.ts).
-const { PROTOTYPE_SECTIONS } = (await import(
-  pathToFileURL(path.join(ROOT, 'src', 'platform', 'node', 'lib', 'modules.js')).href
-)) as {
-  PROTOTYPE_SECTIONS: { key: string; dir: string }[];
-};
-const inSection = PROTOTYPE_SECTIONS.map(s => ({
-  key: s.key,
-  rel: fs.existsSync(s.dir) ? path.relative(fs.realpathSync(s.dir), real).split(path.sep) : ['..'],
-})).find(s => s.rel[0] !== '..' && !path.isAbsolute(s.rel[0]) && s.rel.length >= 2);
+// A prototype is src/prototypes/<contributor>/<prototype>/.
 const inProtos = path.relative(fs.realpathSync(PROTOS), real).split(path.sep);
-if (!inSection && (inProtos[0] === '..' || path.isAbsolute(path.relative(PROTOS, real)) || inProtos.length < 3))
-  fail(
-    `${first} isn't in a prototype. A canvas is at src/prototypes/<contributor>/<prototype>/….excalidraw or inside an installed module's prototype section.`,
-  );
-const [contributor, prototype] = inSection ? [inSection.key, inSection.rel[0]] : inProtos;
+if (inProtos[0] === '..' || path.isAbsolute(path.relative(PROTOS, real)) || inProtos.length < 3)
+  fail(`${first} isn't in a prototype. A canvas is at src/prototypes/<contributor>/<prototype>/….excalidraw.`);
+const [contributor, prototype] = inProtos;
 
 const tool = second ?? fail("Usage: pnpm canvas <file.excalidraw> <tool> '<json>'. Tools: pnpm canvas help");
 let args: unknown = {};
@@ -105,17 +92,15 @@ const [{ identifyAuthored }, { INSTALLED_FILE_TYPES }, { resolveContributor }, {
     buildManifest: (options: { quiet: boolean }) => {
       manifest: {
         prototypes: PrototypeRef[];
-        sections?: Record<string, PrototypeRef[]>;
         pages: Record<string, number>;
         artifactDescriptions: Record<string, ArtifactDescription>;
       };
     };
   },
 ];
-if (!inSection)
-  identifyAuthored(ROOT, INSTALLED_FILE_TYPES, [`src/prototypes/${contributor}/${prototype}`], resolveContributor);
+identifyAuthored(ROOT, INSTALLED_FILE_TYPES, [`src/prototypes/${contributor}/${prototype}`], resolveContributor);
 const { manifest } = buildManifest({ quiet: true });
-const everything = [...manifest.prototypes, ...Object.values(manifest.sections ?? {}).flat()];
+const { prototypes } = manifest;
 // A prototype's artifacts are in a file of their own (src/platform/node/build/build-manifest.js).
 const itemsOf = (x: PrototypeRef): { path: string; fileType: string; studioId?: string }[] => {
   const file = path.join(ROOT, 'public', 'prototypes', 'artifacts', x.contributorKey, `${x.id}.json`);
@@ -135,39 +120,24 @@ const title = (p: string) =>
     .map(w => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
 const current =
-  everything.find(x => x.contributorKey === contributor && x.id === prototype) ??
+  prototypes.find(x => x.contributorKey === contributor && x.id === prototype) ??
   fail('This canvas prototype is missing from the manifest. Check its meta.json.');
 // Identity was assigned above when this contributor may edit the prototype; otherwise its owner or an Admin has to.
 const identified = (id: string | undefined, what: string) =>
   id
     ? resourceId(id)
     : fail(`${what} has no identity yet. Its owner or an Admin can assign it with pnpm studio identify.`);
-const base = inSection
-  ? addressOf(contributor, prototype)
-  : prototypeAddress(identified(current.studioId, 'This canvas prototype'));
+const base = prototypeAddress(identified(current.studioId, 'This canvas prototype'));
 const linkOf = (x: PrototypeRef, item: { path: string; studioId?: string }) =>
-  inSection
-    ? `${addressOf(x.contributorKey, x.id)}/${artifactSlug(item.path)}`
-    : artifactAddress(identified(x.studioId, `Prototype ${x.id}`), identified(item.studioId, item.path));
+  artifactAddress(identified(x.studioId, `Prototype ${x.id}`), identified(item.studioId, item.path));
 const ctx: Ctx = {
   base,
   artifact(appPath) {
     // A canvas shows only its own prototype's artifacts.
     if (!appPath.startsWith(`${base}/`)) return null;
-    const identityAddress = !inSection && parsePrototypeAddress(appPath);
-    const address = inSection && parseAddress(appPath.split('/').map(decodeURIComponent).join('/'));
-    const proto = identityAddress
-      ? everything.find(x => x.studioId === identityAddress.prototypeId)
-      : address
-        ? everything.find(x => x.contributorKey === address.contributor && x.id === address.id)
-        : undefined;
-    const artifact =
-      proto &&
-      itemsOf(proto).find(i =>
-        identityAddress
-          ? i.studioId === identityAddress.artifactId
-          : address && artifactSlug(i.path) === address.rest.join('/'),
-      );
+    const address = parsePrototypeAddress(appPath);
+    const proto = address && prototypes.find(x => x.studioId === address.prototypeId);
+    const artifact = proto && itemsOf(proto).find(i => i.studioId === address.artifactId);
     if (!artifact) return null;
     const type = FILE_TYPES[artifact.fileType];
     const preview = Boolean(type?.capabilities.embeds.includes('canvas'));
@@ -187,19 +157,12 @@ const ctx: Ctx = {
     };
   },
   artifacts: () =>
-    everything
+    prototypes
       .filter(x => x.contributorKey === contributor && x.id === prototype)
       .flatMap(x => itemsOf(x).map(i => linkOf(x, i)))
       .map(p => ctx.artifact(p))
       .filter((i): i is ArtifactInfo => i !== null),
-  linkPath: link =>
-    inSection
-      ? link.startsWith('/') && !link.startsWith('//')
-        ? canonicalPath(link)
-        : null
-      : parsePrototypeAddress(link)?.artifactId
-        ? link
-        : null,
+  linkPath: link => (parsePrototypeAddress(link)?.artifactId ? link : null),
 };
 
 try {
@@ -222,9 +185,7 @@ try {
       pathToFileURL(path.join(ROOT, 'src/platform/node/cli/resolve-contributor.js')).href
     );
     const { canChange } = await import(pathToFileURL(path.join(ROOT, 'src/platform/node/build/files/policy.js')).href);
-    const prototypeRoot = inSection
-      ? path.join(PROTOTYPE_SECTIONS.find(section => section.key === contributor)!.dir, prototype)
-      : path.join(PROTOS, contributor, prototype);
+    const prototypeRoot = path.join(PROTOS, contributor, prototype);
     if (!canChange(contributor, resolveContributor(), prototypeRoot))
       fail('Only the prototype owner or an Admin can change this canvas.');
     const metadata = JSON.parse(fs.readFileSync(path.join(prototypeRoot, 'meta.json'), 'utf8'));

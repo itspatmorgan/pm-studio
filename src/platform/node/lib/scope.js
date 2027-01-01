@@ -28,7 +28,7 @@ const prototypeImportAdvice = (name, system) =>
         ? `Import it through a declared library entry of the assigned system (${system}), such as '@/systems/${system}/libraries/<entry>' (icons come from its icons library).`
         : 'A prototype with no system can import only React and React DOM; assign a system to use its libraries.';
 
-export function scopePolicy({ root, systems, modules, prototypeDirs = [], keep = false }) {
+export function scopePolicy({ root, systems, modules, keep = false }) {
   root = realFile(root);
   const src = path.join(root, 'src');
   const protos = path.join(src, 'prototypes');
@@ -38,14 +38,10 @@ export function scopePolicy({ root, systems, modules, prototypeDirs = [], keep =
     .filter(m => m.lib)
     .map(m => ({ ...m, dir: path.join(root, moduleDirOf(root, m.id), 'lib') }));
   const prototypeRoot = file => {
-    for (const dir of [protos, ...prototypeDirs.map(realFile)]) {
-      if (!inside(file, dir)) continue;
-      const parts = path.relative(dir, file).split(path.sep);
-      const depth = dir === protos ? 2 : 1;
-      if (parts.length <= depth || parts.slice(0, depth).some(p => !/^[a-z0-9][a-z0-9._-]*$/i.test(p))) return null;
-      return path.join(dir, ...parts.slice(0, depth));
-    }
-    return null;
+    if (!inside(file, protos)) return null;
+    const [person, id, ...rest] = path.relative(protos, file).split(path.sep);
+    if (!rest.length || ![person, id].every(p => /^[a-z0-9][a-z0-9._-]*$/i.test(p))) return null;
+    return path.join(protos, person, id);
   };
   // A package a system keeps in its own folder: its files and the packages it names, and nothing else in the studio.
   const ownPackage = file => {

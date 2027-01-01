@@ -46,7 +46,6 @@ export type PrototypeInfo = {
   }; // IDs persist; paths/selectors are generated
   status?: 'archived'; // meta.json "status", when archived; absent means active
   folders?: PlacedFolderArtifact[]; // folders that are one artifact, from the modules that add them (ModuleSpec.folderArtifact)
-  maintainers?: string[]; // meta.json "maintainers" (contributor keys), where a section's policy is maintainers; prototypes don't have them
 };
 
 // A prototype with its artifacts loaded, which everything that shows a prototype's files needs.
@@ -63,8 +62,6 @@ export type PrototypeRef = PrototypeInfo & {
   artifactsHash?: string; // changes when the items do, so a changed list is fetched again
 };
 
-// `sections` holds the artifacts of the modules' sections of prototype-shaped folders, by section key: the
-// module section artifacts (src/examples/, as `sections.examples`), shaped like prototypes.
 // `systemContent` holds the system content's sections (a system's folder in either system root, see src/platform/core/roots.ts), shaped like
 // prototypes.
 // `systemContentMaps` inventories declared instruction routes; it does not record agent reads.
@@ -81,10 +78,9 @@ export type PlatformReferenceGroup = {
 
 export type Manifest = {
   prototypes: PrototypeRef[];
-  sections: Record<string, PrototypeRef[]>;
   // What each enabled module's build.ts adds, by module ID (src/platform/core/modules/index.ts, ModuleBuild). Read it with `contribution`.
   contributions: Record<string, unknown>;
-  // What modules say about their section items' files, by the file's permanent ID (ModuleBuild.manifest's `describes`):
+  // What modules say about their files, by the file's permanent ID (ModuleBuild.manifest's `describes`):
   // a name and fixed size for the places that show a file elsewhere. Read it with `describedArtifact`.
   artifactDescriptions: Record<string, ArtifactDescription>;
   systemContent: Prototype[];

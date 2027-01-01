@@ -30,7 +30,7 @@ export function preferenceProblems(value: unknown, schema: PreferenceSpec): stri
 
 export type ModuleSpec = {
   id: string; // the folder's name
-  label: string; // "Examples"
+  label: string; // "Research"
   version: string; // this module's own version, like "0.1.0"
   description?: string; // one sentence on what it adds, shown when you list or add modules
   // The oldest platform version the module works with, like "0.2.0". Every module declares it. A module that needs
@@ -45,25 +45,14 @@ export type ModuleSpec = {
   optimizeDependencies?: readonly string[];
   // Where Studio settings lists the module: one of its groups and a place within it, low first. Without one it is listed with the other modules.
   settings?: { group: 'prototyping' | 'systems' | 'team'; order: number };
-  // The top-level area the module adds: its address in the app (/examples) and, if it keeps content, the folder
+  // The top-level area the module adds: its address in the app (/research) and, if it keeps content, the folder
   // that content lives in, relative to the repo root. The key can't also be a contributor's folder, since both are addresses.
-  // `items` says the folder holds files the app opens as items, so each file type lists them (globs.ts):
-  // "prototypes" for a folder of prototype-shaped folders, one per id (src/examples/<id>/).
-  // Leave it out when the module reads its own files.
-  // `policy` says who may change the section's files from the app (src/platform/core/permissions.ts): "maintainers"
-  // (the people listed in an item's meta.json) or "open" (anyone running the app; a pull request reviews
-  // it). Without one, nobody can: the module's files are changed in the repo.
-  // `byPerson` is for the one section whose folders are grouped by the person who owns them
-  // (src/prototypes/<person>/<id>/, opening at /prototypes/<person>/<id>), where the others have one folder per id.
   // `owns` names files at the top of the section folder that the module keeps, such as what it features: studio-wide
   // files only the studio's Admins change, in the app, in its routes (content, routes.ts) and in CI (check-scope.js).
   // An edit to one rebuilds the manifest in the dev server, as an edit to an item's meta.json does.
   section?: {
     key: string;
     folder?: string;
-    items?: 'prototypes';
-    policy?: 'maintainers' | 'open';
-    byPerson?: boolean;
     owns?: readonly string[];
   };
   // An artifact type the module adds to prototypes that is a folder of files rather than one file, such as an animation
@@ -155,7 +144,7 @@ export type BuildAsset = {
   watch: readonly string[];
   load(context: { root: string; enabled: string[] }): unknown | Promise<unknown>;
 };
-/** What one of a section item's files is where it's shown elsewhere (an embed, a canvas): its name, and for a file
+/** What one of a prototype's files is where it's shown elsewhere (an embed, a canvas): its name, and for a file
  *  drawn at one fixed size, that size. A module's build gives them by the file's permanent ID (ModuleBuild.manifest). */
 export type ArtifactDescription = {
   /** The file's name where it's shown on its own, such as "Hero · Frame 02". */
@@ -229,7 +218,7 @@ export type ModuleBuild<Data = unknown> = {
   manifest?(context: {
     root: string;
     enabled: string[];
-    /** Whether what's being built has a prototype or section item, by its permanent ID: the published site leaves archived
+    /** Whether what's being built has a prototype, by its permanent ID: the published site leaves archived
      *  ones out, and a download has one prototype. What a module adds about one goes out with it. */
     includes(studioId: string): boolean;
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
@@ -437,23 +426,7 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
     if (typeof key !== 'string' || !KEY.test(key))
       problems.push(`${where}: section.key should be lowercase letters, numbers, and dashes.`);
     if (dir !== undefined && (typeof dir !== 'string' || !dir || dir.startsWith('/') || dir.split('/').includes('..')))
-      problems.push(`${where}: section.folder should be a folder inside the repo, like src/examples.`);
-    const policy = (m.section as { policy?: unknown }).policy;
-    if (policy !== undefined && policy !== 'maintainers' && policy !== 'open')
-      problems.push(`${where}: section.policy should be "maintainers" or "open", or left out.`);
-    const items = (m.section as { items?: unknown }).items;
-    if (items !== undefined && items !== 'prototypes') problems.push(`${where}: section.items should be "prototypes".`);
-    else if (items !== undefined && dir === undefined)
-      problems.push(`${where}: a section with items needs a folder to keep them in, like src/examples.`);
-    else if (items !== undefined && !(typeof dir === 'string' && /^src\/[a-z0-9][a-z0-9-]*$/.test(dir)))
-      problems.push(`${where}: a section with items keeps them in a folder directly under src/, like src/examples.`);
-    else if (items === 'prototypes' && dir !== `src/${(m.section as { key?: string }).key}`)
-      problems.push(
-        `${where}: a section of prototype-shaped folders keeps them in src/ under its own key, like src/examples for "examples".`,
-      );
-    const byPerson = (m.section as { byPerson?: unknown }).byPerson;
-    if (byPerson !== undefined && (byPerson !== true || items !== 'prototypes'))
-      problems.push(`${where}: section.byPerson is true, and only for a section with items: "prototypes".`);
+      problems.push(`${where}: section.folder should be a folder inside the repo, like src/research.`);
     const owns = (m.section as { owns?: unknown }).owns;
     if (
       owns !== undefined &&
@@ -468,6 +441,11 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
       problems.push(
         `${where}: section.owns lists file names at the top of the section folder, like ["featured.json"], once each.`,
       );
+    for (const field of ['items', 'byPerson', 'policy'])
+      if (field in m.section)
+        problems.push(
+          `${where}: section.${field} was removed: prototypes live only in src/prototypes, and a module adds to them with a file type, a folder artifact or a page. Delete the field.`,
+        );
     if ('standalone' in m.section)
       problems.push(
         `${where}: section.standalone was removed: a page opens on its own in the immersive frame, which studio.config.json "frame" declares.`,
@@ -533,10 +511,6 @@ export function listProblems(specs: readonly ModuleSpec[]): string[] {
 // The section keys of a list of modules: addresses that no contributor's folder can use.
 export const sectionKeys = (specs: readonly ModuleSpec[]): string[] =>
   specs.flatMap(m => (m.section ? [m.section.key] : []));
-
-// The folders (relative to the repo) of the modules whose sections hold items of this kind.
-export const itemFolders = (specs: readonly ModuleSpec[], items: 'prototypes'): string[] =>
-  specs.flatMap(m => (m.section?.items === items && m.section.folder ? [m.section.folder] : []));
 
 const parts = (v: string) => v.split('.').map(Number);
 // Whether a module works with this platform: it asks for no newer a version than the platform's.

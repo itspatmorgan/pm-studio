@@ -10,7 +10,7 @@ import { isHelper } from '../../../core/fileTypes.ts';
 import { byOrder, parseOrder } from '../../../core/order.ts';
 import { SYSTEM_CONTENT_KEY, SYSTEMS_KEY, isSystemContentSection, contentParts, rootOf } from '../../../core/roots.ts';
 import { knowledgeOwners } from '../../lib/agent-skills.js';
-import { ENABLED_MODULES, PROTOTYPE_SECTIONS } from '../../lib/modules.js';
+import { ENABLED_MODULES } from '../../lib/modules.js';
 import { SYSTEM_SOURCES } from '../../../modules/systems/node/systems.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
@@ -48,13 +48,6 @@ export function prototypeDir(contributor, prototype) {
       typeof prototype === 'string' && Object.hasOwn(SYSTEM_SOURCES, prototype)
         ? path.join(ROOT, SYSTEM_SOURCES[prototype].components)
         : null;
-    return safeScope(dir);
-  }
-  // An item of a module's section of prototype-shaped folders (a section item, src/examples/<id>/): found by its folder name.
-  const section = PROTOTYPE_SECTIONS.find(s => s.key === contributor);
-  if (section) {
-    if (!NAME.test(prototype ?? '')) return null;
-    const dir = path.join(section.dir, prototype);
     return safeScope(dir);
   }
   if (contributor === SYSTEM_CONTENT_KEY)

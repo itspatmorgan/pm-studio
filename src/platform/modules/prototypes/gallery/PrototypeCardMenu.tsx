@@ -1,6 +1,6 @@
-// The "…" on a prototype or section item's card: the same actions as its menu in the navigation
+// The "…" on a prototype's card: the same actions as its menu in the navigation
 // (usePrototypeActions.ts), in the shared ActionMenu. Only what you may do is offered: everyone can copy the link, and
-// the owner (or the section item's maintainers) can also change it. Place it beside the card's link, in a wrapper with
+// the owner can also change it. Place it beside the card's link, in a wrapper with
 // the group class "card-wrap", not inside the link.
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { usePrototypeActions } from '@/platform/modules/prototypes/viewer/usePrototypeActions';

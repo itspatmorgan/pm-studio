@@ -3,8 +3,8 @@
 //
 // Vite needs a glob written out literally, so a loader says import.meta.glob(['/__studio_globs__/*']), a placeholder
 // that is a valid glob (it matches nothing, so Vite's dependency scan, which reads the file before this runs,
-// is satisfied), and this puts the patterns in its place as the file is read: the type's extensions in every folder that holds items, which come from
-// the modules' sections (src/platform/core/modules/globs.ts). In a production build it adds a negated pattern
+// is satisfied), and this puts the patterns in its place as the file is read: the type's extensions in every folder that holds its files
+// (src/platform/core/modules/globs.ts). In a production build it adds a negated pattern
 // for each archived file, prototype, or system, so those never become chunks. Dev can show archived work;
 // system-dependent loaders exclude prototypes waiting to replace a deleted system in dev. All loaders
 // exclude those prototypes in production. The deployed manifest

@@ -24,15 +24,7 @@ export function requestMutation<T extends { manifest: Manifest }>(
     .then(async () => {
       const reply = await requestJson<T>(url, init);
       const manifest = reply?.manifest;
-      if (
-        !manifest ||
-        !Array.isArray(manifest.prototypes) ||
-        !Array.isArray(manifest.systemContent) ||
-        !manifest.sections ||
-        typeof manifest.sections !== 'object' ||
-        Array.isArray(manifest.sections) ||
-        !Object.values(manifest.sections).every(Array.isArray)
-      )
+      if (!manifest || !Array.isArray(manifest.prototypes) || !Array.isArray(manifest.systemContent))
         throw new ClientError('invalid_response', 'Studio mutation reply is missing a valid content inventory.');
       let result: T;
       try {

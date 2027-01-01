@@ -1,93 +1,25 @@
 // Who may change what (permissions.ts). Run with `pnpm test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canChange, canMaintain, canOwn, parseMaintainers, pathResource, policyFor, whyNot } from './permissions.ts';
-import type { ModuleSpec } from './modules/index.ts';
-
-const modules: ModuleSpec[] = [
-  {
-    optional: false,
-    lib: false,
-    id: 'examples',
-    label: 'Examples',
-    version: '0.1.0',
-    requires: '0.2.0',
-    section: { key: 'examples', folder: 'src/examples', items: 'prototypes', policy: 'maintainers' },
-  },
-  {
-    optional: false,
-    lib: false,
-    id: 'documentation',
-    label: 'Manual',
-    version: '0.1.0',
-    requires: '0.2.0',
-    section: { key: 'documentation', folder: 'src/platform/modules/documentation/pages' },
-  },
-  { optional: false, lib: false, id: 'extra', label: 'Extra', version: '0.1.0', requires: '0.2.0' },
-];
-
-test('maintainers are a list of at least one contributor key', () => {
-  assert.deepEqual(parseMaintainers(['samples']), ['samples']);
-  assert.deepEqual(parseMaintainers(['samples', 'abigail', 'samples']), ['samples', 'abigail']);
-  assert.equal(parseMaintainers([]), null);
-  assert.equal(parseMaintainers('samples'), null);
-  assert.equal(parseMaintainers(undefined), null);
-  assert.equal(parseMaintainers([3]), null);
-});
-
-test('a key that could climb out of a folder is not a maintainer', () => {
-  assert.equal(parseMaintainers(['../samples']), null);
-  assert.equal(parseMaintainers(['a/b']), null);
-  assert.equal(parseMaintainers(['']), null);
-});
-
-test('only a listed maintainer may maintain', () => {
-  assert.equal(canMaintain(['samples', 'abigail'], 'abigail'), true);
-  assert.equal(canMaintain(['samples'], 'abigail'), false);
-  assert.equal(canMaintain(['samples'], null), false);
-  assert.equal(canMaintain(undefined, 'samples'), false);
-});
-
-test('a key no module claims is a contributor, and a section says its own policy', () => {
-  assert.equal(policyFor('samples', modules), 'owner');
-  assert.equal(policyFor('examples', modules), 'maintainers');
-  assert.equal(policyFor('system-content', modules), 'open');
-  assert.equal(policyFor('documentation', modules), 'none');
-});
+import { canOwn, pathResource, whyNot } from './permissions.ts';
 
 test("you own your own prototypes and nobody else's", () => {
-  assert.equal(canOwn('owner', { me: 'samples', key: 'samples' }), true);
-  assert.equal(canOwn('owner', { me: 'abigail', key: 'samples' }), false);
-  assert.equal(canOwn('owner', { me: null, key: 'samples' }), false);
+  assert.equal(canOwn('samples', 'samples'), true);
+  assert.equal(canOwn('samples', 'abigail'), false);
+  assert.equal(canOwn('samples', null), false);
 });
 
-test('a maintained section item is owned by its maintainers, whoever started it', () => {
-  assert.equal(canOwn('maintainers', { me: 'abigail', key: 'examples', maintainers: ['samples', 'abigail'] }), true);
-  assert.equal(canOwn('maintainers', { me: 'sam', key: 'examples', maintainers: ['samples'] }), false);
-  assert.equal(canOwn('maintainers', { me: 'samples', key: 'examples' }), false);
-});
-
-test('open section files require resource authority and have no artifact owner', () => {
-  assert.equal(canChange('open', { me: null, key: 'system-content' }), false);
-  assert.equal(canOwn('open', { me: 'samples', key: 'system-content' }), false);
-});
-
-test('nobody changes a section with no policy', () => {
-  assert.equal(canChange('none', { me: 'samples', key: 'documentation' }), false);
-});
-
-test('section-level changing needs ownership', () => {
-  assert.equal(canChange('owner', { me: 'samples', key: 'samples' }), true);
-  assert.equal(canChange('owner', { me: 'abigail', key: 'samples' }), false);
-  assert.equal(canChange('maintainers', { me: 'sam', key: 'examples', maintainers: ['samples'] }), false);
+test('shared files are nobody’s own, even under a contributor key spelled like theirs', () => {
+  for (const key of ['system-content', 'systems']) {
+    assert.equal(canOwn(key, 'samples'), false);
+    assert.equal(canOwn(key, key), false);
+    assert.equal(canOwn(key, null), false);
+  }
 });
 
 test('the reason says what to do', () => {
-  assert.match(whyNot('owner', null), /not set up/);
-  assert.match(whyNot('maintainers', null), /not set up/);
-  assert.match(whyNot('owner', 'abigail'), /belongs to someone else/);
-  assert.match(whyNot('maintainers', 'abigail'), /maintainers/);
-  assert.match(whyNot('none', 'abigail'), /can't be changed/);
+  assert.match(whyNot(null), /not set up/);
+  assert.match(whyNot('abigail'), /belongs to someone else/);
 });
 
 test('resource grants separate prototype ownership, assigned systems, and platform administration', async () => {

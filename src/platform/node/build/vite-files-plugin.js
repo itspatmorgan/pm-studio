@@ -63,7 +63,7 @@ import {
   contentId,
   SYSTEM_CONTENT_SECTIONS,
 } from '../../core/roots.ts';
-import { PROTOTYPE_SECTIONS, SERVER_FILES } from '../lib/modules.js';
+import { SERVER_FILES } from '../lib/modules.js';
 import { CONTRIBUTORS_DIR, loadContributors } from '../lib/contributors.js';
 import { SKILL_FILE, skillProblems } from '../../modules/systems/content/skills.ts';
 import { frontmatter } from '../lib/frontmatter.js';
@@ -136,12 +136,7 @@ export default function filesPlugin() {
         }
         if (
           type === 'update' ||
-          !(
-            file.startsWith(PROTOS + path.sep) ||
-            PROTOTYPE_SECTIONS.some(s => file.startsWith(s.dir + path.sep)) ||
-            file.startsWith(SYSTEM_CONTENT + path.sep) ||
-            systemOf(file)
-          )
+          !(file.startsWith(PROTOS + path.sep) || file.startsWith(SYSTEM_CONTENT + path.sep) || systemOf(file))
         )
           return;
         for (const m of modules) if (m.file === file) this.environment.moduleGraph.invalidateModule(m);
@@ -192,13 +187,6 @@ export default function filesPlugin() {
                 dir,
                 contributor: path.basename(person),
                 address: `/prototypes/${path.basename(person)}/${path.basename(dir)}`,
-              })),
-            ),
-            ...PROTOTYPE_SECTIONS.flatMap(section =>
-              folders(section.dir).map(dir => ({
-                dir,
-                contributor: section.key,
-                address: `/${section.key}/${path.basename(dir)}`,
               })),
             ),
           ].filter(
@@ -320,11 +308,7 @@ export default function filesPlugin() {
               publishManifest(server, manifest, req.headers['x-studio-tab']);
               if (result.movedPaths?.length) {
                 const address =
-                  body.contributor === SYSTEM_CONTENT_KEY
-                    ? null
-                    : PROTOTYPE_SECTIONS.some(section => section.key === body.contributor)
-                      ? `/${body.contributor}/${body.prototype}`
-                      : `/prototypes/${body.contributor}/${body.prototype}`;
+                  body.contributor === SYSTEM_CONTENT_KEY ? null : `/prototypes/${body.contributor}/${body.prototype}`;
                 if (address)
                   server.ws.send({
                     type: 'custom',
@@ -489,11 +473,6 @@ export default function filesPlugin() {
             prototype: system[0],
             rel: path.relative(system[1], file).split(path.sep).join('/'),
           };
-        const section = PROTOTYPE_SECTIONS.find(s => file.startsWith(s.dir + path.sep));
-        if (section) {
-          const [id, ...rest] = path.relative(section.dir, file).split(path.sep);
-          return rest.length ? { contributor: section.key, prototype: id, rel: rest.join('/') } : null;
-        }
         const [contributor, prototype, ...rest] = path.relative(PROTOS, file).split(path.sep);
         return contributor && !contributor.startsWith('..') && prototype
           ? { contributor, prototype, rel: rest.join('/') }

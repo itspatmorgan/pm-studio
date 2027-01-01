@@ -251,7 +251,7 @@ test('two package versions resolve through assigned library entries in TypeScrip
     root,
     configFile: false,
     logLevel: 'silent',
-    plugins: [importGuard({ root, systems, modules: [], prototypeDirs: [] }), publicApi({ root })],
+    plugins: [importGuard({ root, systems, modules: [] }), publicApi({ root })],
     resolve: { alias: { '@': path.join(root, 'src') } },
   };
   const server = await createServer({

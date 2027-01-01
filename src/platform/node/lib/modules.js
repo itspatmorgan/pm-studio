@@ -10,7 +10,6 @@ import { compatible } from '../../core/modules/index.ts';
 import { MODULES, MODULE_DIRS } from './module-catalog.js';
 import { offLibraryOf } from './module-folders.js';
 export { MODULES, MODULE_DIRS, SECTION_KEYS, declarationProblems } from './module-catalog.js';
-import { setSections } from '../../core/roots.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const { config: CONFIG } = readPersistedStudioConfig(ROOT);
@@ -26,27 +25,6 @@ export { CONFIG, isEnabled };
 export const LIBRARY_MODULES = Object.values(MODULES).flatMap(m =>
   !m?.lib ? [] : ENABLED_MODULES.includes(m) ? [m] : offLibraryOf(ROOT, m.id) ? [{ ...m, off: true }] : [],
 );
-
-// App page addresses (/examples, /documentation, ...), so they can't be a contributor's folder.
-
-// Absolute folders of the modules that hold prototype-shaped folders, one per id (src/examples/), and the
-// system content's. src/prototypes/, where the folders are grouped by person, is the Prototypes module's own and isn't listed.
-const oneFolderPerId = m => m.section?.items === 'prototypes' && !m.section.byPerson;
-export const PROTOTYPE_DIRS = ENABLED_MODULES.filter(oneFolderPerId).map(m => path.join(ROOT, m.section.folder));
-
-// Sections of prototype-shaped folders (custom sections), registered so rootOf can find their folders. Installed ones
-// count even when off, so their files are still found.
-setSections(
-  Object.values(MODULES)
-    .filter(m => m && oneFolderPerId(m))
-    .map(m => m.section.key),
-);
-// Their keys and folders, for the code that scans or watches them.
-export const PROTOTYPE_SECTIONS = ENABLED_MODULES.filter(oneFolderPerId).map(m => ({
-  key: m.section.key,
-  dir: path.join(ROOT, m.section.folder),
-  policy: m.section.policy,
-}));
 
 // The server.ts files of the enabled modules (routes they add to the dev server), as [id, file]. The dev
 // server loads them itself, since they use the build scripts that use this file.
