@@ -38,10 +38,9 @@ export const COVERS_DIR = path.join(ROOT, 'node_modules', '.cache', 'studio-cove
 const PICTURE_WIDTH = 800;
 // How long a page is given to draw, and then to settle (fonts, its entrance).
 const DRAW_MS = 45_000;
-const SETTLE_MS = 2500;
 const QUIET_MS = 15_000;
-// How long a page is given to change colour mode, any fade included.
-const THEME_MS = 600;
+// `theme` is how long a page is given to change colour mode, any fade included.
+const WAITS = { settle: 2500, theme: 600 };
 
 // Something on a page that is still drawing (PreviewHost, a canvas or its embed).
 const DRAWING = '[data-preview-state="loading"], [data-canvas-opening="loading"]';
@@ -294,6 +293,8 @@ type Capture = {
   taken?: (name: string) => void;
   /** Starts no more pages after this many milliseconds. */
   within?: number;
+  /** How long pages are given, in milliseconds. A page with nothing to settle, such as a test's, needs less. */
+  waits?: typeof WAITS;
 };
 
 // A page to open, and the colour modes to take it in.
@@ -307,7 +308,7 @@ export async function captureCovers(
   base: string,
   requests: CoverRequest[],
   out: Out,
-  { atOnce = PAGES_AT_ONCE, taken, within = Infinity }: Capture = {},
+  { atOnce = PAGES_AT_ONCE, taken, within = Infinity, waits = WAITS }: Capture = {},
 ): Promise<{ written: string[]; failed: CoverRequest[] }> {
   const written: string[] = [];
   const failed = new Set<CoverRequest>();
@@ -337,15 +338,15 @@ export async function captureCovers(
     try {
       await page.setViewportSize({ width: request.width, height: request.height });
       await page.emulateMedia({ colorScheme: themes[0]!, reducedMotion: request.atRest ? 'reduce' : null });
-      await openDrawn(page, request, themes[0]!, root);
+      await openDrawn(page, request, themes[0]!, root, waits);
       if (request.whole) {
-        await showWhole(page, request);
-        await page.waitForTimeout(SETTLE_MS);
+        await showWhole(page, request, waits);
+        await page.waitForTimeout(waits.settle);
         // What came in late, such as a picture, can have made it longer.
-        if (page.viewportSize()!.height < EMBED_PICTURE_MOST) await showWhole(page, request);
+        if (page.viewportSize()!.height < EMBED_PICTURE_MOST) await showWhole(page, request, waits);
       }
       for (const theme of themes) {
-        if (theme !== themes[0]) await changeTheme(page, theme);
+        if (theme !== themes[0]) await changeTheme(page, theme, waits);
         const shot = await page.screenshot({ type: 'png', timeout: DRAW_MS });
         const files = [[nameOf(request, theme), await encode(shot, request)] as const];
         if (request.kind === 'embed') files.push([smallPictureName(request.key, theme), await encodeSmall(shot)]);
@@ -393,10 +394,10 @@ export async function captureCovers(
 }
 
 // Shows an open page in the other colour mode, as switching it in the studio does: everything on it follows this class.
-async function changeTheme(page: Page, theme: CoverTheme) {
+async function changeTheme(page: Page, theme: CoverTheme, waits: typeof WAITS) {
   await page.emulateMedia({ colorScheme: theme });
   await page.evaluate(`document.documentElement.classList.toggle('dark', ${theme === 'dark'})`);
-  await page.waitForTimeout(THEME_MS);
+  await page.waitForTimeout(waits.theme);
 }
 
 // Clears what a page saved in the browser, so the next one opens as if for the first time. Downloaded files stay.
@@ -419,7 +420,7 @@ const ALONE = `
 `;
 
 // Opens what a request draws, and waits until it has drawn and settled.
-async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, root: URL) {
+async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, root: URL, waits: typeof WAITS) {
   if (request.page) {
     // The file's own page in the studio, with nothing of the studio around it and without a way to change a file. It has
     // drawn when the network goes quiet, or it's been given long enough.
@@ -450,13 +451,13 @@ async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, r
   }
   await page.evaluate('document.fonts.ready');
   // One shown whole settles once it's as tall as its page.
-  await page.waitForTimeout(request.whole ? THEME_MS : Math.max(SETTLE_MS, (request.still ?? 0) * 1000));
+  await page.waitForTimeout(request.whole ? waits.theme : Math.max(waits.settle, (request.still ?? 0) * 1000));
   // The dev server lays an error in any file over every open page. A page that has one itself has said so by now.
   await page.addStyleTag({ content: 'vite-error-overlay { display: none !important; }' });
 }
 
 // Makes the window as tall as the page.
-async function showWhole(page: Page, { width, height: screen }: CoverRequest) {
+async function showWhole(page: Page, { width, height: screen }: CoverRequest, waits: typeof WAITS) {
   let height = page.viewportSize()!.height;
   for (let look = 1; ; look++) {
     const more = await page.evaluate(pageOverflow);
@@ -464,7 +465,7 @@ async function showWhole(page: Page, { width, height: screen }: CoverRequest) {
     if (next.height !== height) {
       height = next.height;
       await page.setViewportSize({ width, height });
-      await page.waitForTimeout(THEME_MS);
+      await page.waitForTimeout(waits.theme);
     }
     if (next.done) return;
   }

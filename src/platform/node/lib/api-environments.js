@@ -15,7 +15,7 @@ import {
   platformImportProblem,
 } from '../../core/modules/boundaries.ts';
 import { moduleIdOfPath, systemIdOfPath } from '../../core/roots.ts';
-import { dependencyResolver, importsOf, inside, realFile } from './imports.js';
+import { dependencyResolver, importsOf, inside, realFile, remembered } from './imports.js';
 
 const BROWSER_GLOBALS = new Set([
   'window',
@@ -29,7 +29,11 @@ const BROWSER_GLOBALS = new Set([
   'DOMParser',
 ]);
 
+// Most files name none of what this looks for, in any spelling, and needn't be parsed to know it.
+const MAY_NEED_BROWSER = new RegExp(['meta', 'globalThis', '\\\\u', ...BROWSER_GLOBALS].join('|'));
+
 function browserFeatures(code, file) {
+  if (!MAY_NEED_BROWSER.test(code)) return [];
   const tree = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
   // A file-local checker distinguishes an actual browser global from a parameter/local declaration.
   const host = ts.createCompilerHost({});
@@ -80,19 +84,10 @@ function browserFeatures(code, file) {
   return [...features];
 }
 
-// The imports of a file as it is now, parsed again only when its text changes: many graphs pass through the same files.
-const lastRead = new Map();
-function importsIn(code, file) {
-  const last = lastRead.get(file);
-  if (last?.code === code) return last.imports;
-  const imports = importsOf(code, file);
-  lastRead.set(file, { code, imports });
-  return imports;
-}
-
 export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolver(root), keep = false }) {
   root = realFile(root);
-  const relative = file => path.relative(root, realFile(file)).split(path.sep).join('/');
+  const real = keep ? remembered(realFile) : realFile;
+  const relative = file => path.relative(root, real(file)).split(path.sep).join('/');
   const environmentOf = file => {
     const rel = relative(file);
     const entry = apiEntryOf(rel);
@@ -169,7 +164,7 @@ export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolv
     const seen = new Set();
     const failures = [];
     const visit = (file, chain) => {
-      file = realFile(file);
+      file = real(file);
       if (seen.has(file) || known.has(file) || !inside(file, root) || file.split(path.sep).includes('node_modules'))
         return;
       seen.add(file);
@@ -179,7 +174,7 @@ export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolv
       if (environment === 'node')
         for (const feature of browserFeatures(code, file))
           report(`${feature} requires a browser in a Node dependency graph.`);
-      for (const { source, typeOnly } of importsIn(code, file)) {
+      for (const { source, typeOnly } of importsOf(code, file)) {
         if (typeOnly) continue;
         if (source === null) {
           // Supplied application globs and the bounded installed-module loader own discovery.
@@ -217,7 +212,10 @@ export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolv
     edgeProblem,
     problems,
     computedImportProblem,
-    forget: () => sound.clear(),
+    forget() {
+      sound.clear();
+      real.forget?.();
+    },
     entryProblems: (entries = API_ENTRIES) =>
       entries.flatMap(entry =>
         API_POLICY[entry].flatMap(environment => problems(path.join(root, API_FOLDER, `${entry}.ts`), environment)),

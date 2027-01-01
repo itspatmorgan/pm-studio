@@ -14,7 +14,10 @@ const defaultTokens = new Map();
 postcss.parse(defaults).walkDecls(d => {
   if (d.prop.startsWith('--')) defaultTokens.set(d.prop, { ref: d.prop, value: d.value });
 });
+// Where a class name can be written, so a file without one needn't be parsed.
+const NAMES_CLASSES = /className|\b(?:cn|cva|clsx|classNames|twMerge)\b/;
 export function literalCandidates(code, file) {
+  if (!NAMES_CLASSES.test(code)) return [];
   const ast = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
   const candidates = new Set();
   const collect = node => {

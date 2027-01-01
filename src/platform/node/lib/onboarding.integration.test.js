@@ -1,4 +1,4 @@
-import { linkSystemDependencies } from './fixtures/workspace-dependencies.js';
+import { copyStudio } from './fixtures/studio.js';
 import { writeFixtureConfig } from './fixtures/identities.js';
 import { writeProfiles, ensureTeamManagement } from './fixtures/contributors.js';
 import { test } from 'node:test';
@@ -16,12 +16,7 @@ test('local personal setup resumes, then a second clone joins a team without cha
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-onboarding-'));
   const clone = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-contributor-'));
   const copy = (from, to) => {
-    fs.cpSync(from, to, {
-      recursive: true,
-      filter: file => !['.git', 'node_modules', 'dist'].includes(path.basename(file)),
-    });
-    fs.symlinkSync(path.join(root, 'node_modules'), path.join(to, 'node_modules'));
-    linkSystemDependencies(root, to);
+    copyStudio(from, to);
   };
   const run = (cwd, file, ...args) =>
     execFileSync(process.execPath, [file, ...args], {

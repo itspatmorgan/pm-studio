@@ -1,4 +1,4 @@
-import { linkSystemDependencies } from './fixtures/workspace-dependencies.js';
+import { copyStudio } from './fixtures/studio.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,12 +23,7 @@ test('private module consumers and symlink scopes are rejected; disabled app and
   const root = temporary();
   const original = path.resolve('.');
   try {
-    fs.cpSync(original, root, {
-      recursive: true,
-      filter: file => !['node_modules', 'dist', '.git'].includes(path.basename(file)),
-    });
-    fs.symlinkSync(path.join(original, 'node_modules'), path.join(root, 'node_modules'));
-    linkSystemDependencies(original, root);
+    copyStudio(original, root);
     writeProfiles(root, { 'boundary-fixture': { name: 'Boundary Fixture', email: 'boundary@example.test' } });
     const configFile = path.join(root, 'studio.config.json');
     fs.writeFileSync(
@@ -136,24 +131,32 @@ test('private module consumers and symlink scopes are rejected; disabled app and
         /only through its public API/,
       ],
     ];
-    for (const [file, source, diagnostic] of cases) {
-      const target = write(root, file, source);
-      const result = attempt('src/platform/node/check/check-modules.js');
-      assert.equal(result.status, 1, result.stdout + result.stderr);
-      assert.match(result.stderr, diagnostic, file + ': ' + source);
+    // Each in a file of its own, so one run answers for all of them.
+    const probes = (list, name) =>
+      list.map(([file, source, diagnostic], i) => {
+        const at = file.replace(/\.ts$/, `-${name}-${i}.ts`);
+        return { at, target: write(root, at, source), source, diagnostic };
+      });
+    const refused = probes(cases, 'refused');
+    const refusal = attempt('src/platform/node/check/check-modules.js');
+    assert.equal(refusal.status, 1, refusal.stdout + refusal.stderr);
+    for (const { at, target, source, diagnostic } of refused) {
+      const said = refusal.stderr.split('\n').filter(line => line.includes(at));
+      assert.match(said.join('\n'), diagnostic, at + ': ' + source);
       fs.rmSync(target);
     }
-    for (const [file, source] of [
-      [probe, "export {value} from '@module/extra';"],
-      [probe, "import '@/platform/modules/prototypes/lib';"],
-      [probe, "import '@/platform/modules/documentation/module';"],
-      ['src/modules/extra/boundary-probe.ts', "import type {ModuleSpec} from '#studio/module';"],
-    ]) {
-      const target = write(root, file, source);
-      const result = attempt('src/platform/node/check/check-modules.js');
-      assert.equal(result.status, 0, file + ': ' + source + '\n' + result.stdout + result.stderr);
-      fs.rmSync(target);
-    }
+    const allowed = probes(
+      [
+        [probe, "export {value} from '@module/extra';"],
+        [probe, "import '@/platform/modules/prototypes/lib';"],
+        [probe, "import '@/platform/modules/documentation/module';"],
+        ['src/modules/extra/boundary-probe.ts', "import type {ModuleSpec} from '#studio/module';"],
+      ],
+      'allowed',
+    );
+    const result = attempt('src/platform/node/check/check-modules.js');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    for (const { target } of allowed) fs.rmSync(target);
     // Real checker and production guard reject a Node API laundered through a browser helper.
     write(root, 'src/modules/extra/app.tsx', "import './environment-helper'; export default {};");
     write(root, 'src/modules/extra/environment-helper.ts', "export {moveCode} from '#studio/references';");

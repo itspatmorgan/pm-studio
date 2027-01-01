@@ -127,6 +127,8 @@ test('pictures taken after a build are added to it, beside the ones it had', t =
 });
 
 // Drawn in a real browser, where there is one.
+// The pages here draw at once.
+const waits = { settle: 50, theme: 50 };
 const browser = await import('playwright')
   .then(({ chromium }) =>
     chromium
@@ -170,7 +172,7 @@ test('a document gives both colour modes from one load, a view one each, and eac
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const [view, broken] = [request('view', keys[0]), request('broken', keys[1])];
   const document = { ...request('document', keys[2]), href: '/index.html?document', page: true as const };
-  const { written, failed } = await captureCovers(url, [view, document, broken], quiet, { atOnce: 1 });
+  const { written, failed } = await captureCovers(url, [view, document, broken], quiet, { atOnce: 1, waits });
   assert.equal(written.length, 4);
   assert.deepEqual(failed, [broken]);
   assert.equal(opened, 4, 'two for the view, one for the document, and one for the view that fails');
@@ -215,7 +217,10 @@ test('a view shown whole is pictured as tall as its page, and one that only fill
       for (const end of ['light', 'lightsmall', 'dark', 'darksmall'])
         fs.rmSync(path.join(COVERS_DIR, `${key}-${end}.webp`), { force: true });
   });
-  await captureCovers(`http://127.0.0.1:${(server.address() as AddressInfo).port}`, wanted, quiet, { atOnce: 4 });
+  await captureCovers(`http://127.0.0.1:${(server.address() as AddressInfo).port}`, wanted, quiet, {
+    atOnce: 4,
+    waits,
+  });
   const heights = pageHeights(wanted);
   assert.ok(Math.abs(heights['page@1440']! - 2222) <= 3, `${heights['page@1440']}`);
   assert.equal(heights['app@1440'], 900);

@@ -139,6 +139,17 @@ An edit inside a prototype rebuilds that prototype's part of the manifest, and t
 - **A fix**: a prototype follows an edit to its system's screens without restarting the dev server.
 - To settle first: it follows package 14, which touches the same file.
 
+## 16. Faster checks
+
+The type check, the other checks and the tests do less work for the same answers, and GitHub stops fetching what nobody sees. Nothing about a studio changes.
+
+- **Types**: `typecheck.js` runs TypeScript's native compiler (7), installed as `typescript-native`. `typescript` stays at 6 for the code that reads source through its API.
+- **What's read once**: `imports.js`, `scope.js`, `api-environments.js` and `theme-usage.js` in `src/platform/node/lib/`, and `check-modules.js`, keep what they parsed and resolved, and parse only files that can hold what they look for.
+- **Cards' pictures**: `STUDIO_PICTURES=none` (`build-manifest.js`, `checks.yml`, `publishing.md`) builds without them, and `studio covers --into` saves only pictures the build lacked.
+- **Tests**: `fixtures/studio.js` copies a studio without its prototypes or its saved type check, `fixtures/vite-server.js` leaves out what a loaded module doesn't need, and `captureCovers` takes its waits as an option.
+- **A fix**: release tests no longer overwrite the studio's own saved type check.
+- To settle first: `typescript-native` goes, and `typescript` moves to 7, once 7 has an API for reading source.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

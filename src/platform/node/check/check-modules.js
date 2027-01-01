@@ -4,7 +4,7 @@ import { contributorPreferenceProblems } from '../../core/modules/preferences.ts
 import { fileTypeDeclarationProblems } from '../lib/file-type-declarations.js';
 import { installedReferenceAdapters } from '../lib/reference-adapters.js';
 import { scopePolicy } from '../lib/scope.js';
-import { dependencyResolver, importsOf, sourceFiles } from '../lib/imports.js';
+import { importsOf, sourceFiles } from '../lib/imports.js';
 // Checks the modules in the module roots, src/platform/modules/ and src/modules/ (src/platform/core/roots.ts, src/platform/core/modules/index.ts):
 //   - each module.ts is well formed, and its id is its folder's name
 //   - no id is in both roots: a team module can't reuse a supplied module's id
@@ -100,6 +100,7 @@ const themePrototypePolicy = scopePolicy({
   systems: PROTOTYPE_SYSTEMS,
   defaultSystem: DEFAULT_SYSTEM,
   modules: LIBRARY_MODULES,
+  keep: true,
 });
 const prototypeThemeFiles = [...sourceFiles(path.join(ROOT, 'src/prototypes'))].filter(file =>
   /\.[cm]?[jt]sx?$/.test(file),
@@ -163,7 +164,6 @@ for (const key of SECTION_KEYS) {
 }
 
 // Imports, as written: from '...', import('...'), import '...'.
-const resolveDependency = dependencyResolver(ROOT);
 const runtimePolicy = scopePolicy({
   root: ROOT,
   systems: PROTOTYPE_SYSTEMS,
@@ -196,7 +196,7 @@ for (const file of [...sourceFiles(path.join(ROOT, 'src')), path.join(ROOT, 'vit
       problems.push(dependencyProblem);
       continue;
     }
-    const resolved = resolveDependency(specifier, file);
+    const resolved = runtimePolicy.resolve(specifier, file);
     if (!resolved) continue;
     const problem = runtimePolicy.problem(specifier, file, resolved, { typeOnly });
     if (problem) problems.push(problem);
