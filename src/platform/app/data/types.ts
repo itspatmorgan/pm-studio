@@ -1,14 +1,15 @@
-import type { FeaturedItem } from '../../modules/prototypes/featured/featured';
-import type { ArtifactDescription, PlacedFolderArtifact } from '@/platform/core/modules';
+import type { FeaturedItem } from '../../modules/prototypes/featured/featured.ts';
+import type { ArtifactDescription, PlacedFolderArtifact } from '../../core/modules/index.ts';
 import type { ReactNode } from 'react';
-import type { SystemContentMap } from '@/platform/modules/systems/content/map';
-import type { SystemComponentDoc } from '@/platform/modules/systems/docs';
-import type { ThemeToken } from '@/platform/modules/systems/themeTokens';
-import type { DocsMode } from '@/platform/modules/systems/sources';
-import type { ShareSource } from '@/platform/core/share';
-import type { SystemLibrary, SystemScreen } from '@/platform/modules/systems/spec';
+import type { SystemContentMap } from '../../modules/systems/content/map.ts';
+import type { SystemComponentDoc } from '../../modules/systems/docs.ts';
+import type { ThemeToken } from '../../modules/systems/themeTokens.ts';
+import type { DocsMode } from '../../modules/systems/sources.ts';
+import type { ShareSource } from '../../core/share.ts';
+import type { SystemLibrary, SystemScreen } from '../../modules/systems/spec.ts';
 
-// public/prototypes/manifest.json, written by src/platform/node/build/build-manifest.js, with each prototype's artifacts
+// public/prototypes/manifest.json, written by src/platform/node/build/build-manifest.js, whose parts are checked against
+// these types, with each prototype's artifacts
 // in public/prototypes/artifacts/<contributor>/<prototype>.json.
 // A navigable artifact backed by a file. Shared readers use the same record shape (see src/platform/context/file-types.md).
 export type Artifact = {

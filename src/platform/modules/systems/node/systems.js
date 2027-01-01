@@ -11,11 +11,15 @@ import { setSystemFolders } from '../../../core/roots.ts';
 import { discoverSystemFolders } from '../../../node/lib/system-folders.js';
 import { systemDependencyProblems, systemPeerProblems } from '../../../node/lib/system-dependencies.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
+/** @type {Record<string, import('../spec.ts').SystemSpec & { dir: string }>} */
 export let SYSTEM_SPECS = {};
+/** @type {string} */
 export let PLATFORM_ID;
 export let PLATFORM_SOURCE;
+/** @type {Record<string, import('../spec.ts').SystemSpec & { dir: string }>} */
 export let PROTOTYPE_SYSTEMS = {};
 export let DEFAULT_SYSTEM;
+/** @type {Record<string, import('../sources.ts').SystemSource>} */
 export let SYSTEM_SOURCES = {};
 export let SYSTEM_IDS = [];
 export function refreshSystems() {

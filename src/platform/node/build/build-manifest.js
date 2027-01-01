@@ -1,51 +1,32 @@
-import { cssProblems } from '../lib/css-scope.js';
-import { systemTheme } from '../lib/css-fit.js';
-import { systemLibraryInventory } from '../lib/system-dependencies.js';
-import { scopePolicy } from '../lib/scope.js';
 import { prototypeAssignment } from '../lib/prototype-assignment.js';
 import { prototypeSourceForIdentity } from '../lib/resource-directory.js';
 // Usage: node src/platform/node/build/build-manifest.js [--strict] [--deploy]
 //   --strict  exits 1 if any meta.json is invalid
 //   --deploy  leaves archived prototypes and views out (src/platform/core/archive.ts), for the deployed site
 import crypto from 'node:crypto';
-import { knowledgeOwners, skillCatalog } from '../lib/agent-skills.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROTOTYPE_SYSTEMS, SYSTEM_SOURCES, SYSTEM_SPECS, refreshSystems } from '../../modules/systems/node/systems.js';
-import { PLATFORM_ID } from '../../modules/systems/node/systems.js';
-import { isHelper, artifactSlug } from '../../core/fileTypes.ts';
+import { PLATFORM_ID, PROTOTYPE_SYSTEMS, SYSTEM_SPECS, refreshSystems } from '../../modules/systems/node/systems.js';
 import { featuredItems } from '../../modules/prototypes/node/featured.ts';
 import { jsonIdentity } from '../../core/resourceIdentity.ts';
-import { SYSTEM_CONTENT_KEY, SYSTEM_CONTENT_SECTIONS, TEAM_SYSTEMS_ROOT, rootOf, contentId } from '../../core/roots.ts';
+import { rootOf } from '../../core/roots.ts';
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
-import { byOrder, parseOrder } from '../../core/order.ts';
+import { parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
 import { isShareSetting, resolveShare } from '../../core/share.ts';
-import { embedRequests, moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
 import { fetchKept, pageHeights, readyCovers } from '../lib/cover-pictures.ts';
-import { once } from '../lib/drawn-from.ts';
-import {
-  FILE_TYPES,
-  INSTALLED_FILE_TYPES,
-  coverOf,
-  fileTypeOf,
-  systemContentTypeOf,
-  isTextFile,
-} from '../lib/file-types.js';
+import { FILE_TYPES, INSTALLED_FILE_TYPES, coverOf } from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
-import { folderArtifactOf, folderArtifactProblems, leadOf } from '../../core/modules/index.ts';
-import { ENABLED_MODULES, MODULES, MODULE_DIRS, SECTION_KEYS } from '../lib/modules.js';
-import { frontmatter } from '../lib/frontmatter.js';
+import { folderArtifactProblems, leadOf } from '../../core/modules/index.ts';
+import { ENABLED_MODULES, MODULES, SECTION_KEYS } from '../lib/modules.js';
 import { moduleBuilds } from '../lib/module-builds.js';
 import { contributorsSignature, loadContributors } from '../lib/contributors.js';
-import { systemContentProblems } from '../../modules/systems/content/node/content-check.js';
-import { systemDocs } from '../../modules/systems/node/docs.js';
-import { themeTokens } from '../../modules/systems/themeTokens.ts';
 import { FORMAT_VERSIONS } from '../../core/formats.ts';
-import { platformReferences } from '../lib/platform-references.js';
-import { systemInstructions } from '../../modules/systems/content/node/instructions.js';
-import { systemContentMap } from '../../modules/systems/content/map.ts';
+import { artifactsIn, checkArtifacts, inPrototype } from './manifest/artifacts.ts';
+import { readLibrary } from './manifest/library.ts';
+import { allPictureRequests } from './manifest/pictures.ts';
+import { record, replay } from './manifest/recorded.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PROTOS = path.join(ROOT, 'src', 'prototypes');
@@ -56,8 +37,8 @@ const OUT = path.join(OUT_DIR, 'manifest.json');
 // prototype's when it opens it, so the manifest every visitor downloads stays small however many
 // files prototypes hold.
 const ARTIFACTS_DIR = path.join(OUT_DIR, 'artifacts');
-// How many component doc gaps the build lists before summarizing the rest.
-const DOC_WARNINGS = 5;
+// How many links to archived prototypes the build lists before summarizing the rest.
+const LINK_WARNINGS = 5;
 
 const dirs = p =>
   fs.existsSync(p)
@@ -67,66 +48,6 @@ const dirs = p =>
         .map(d => d.name)
         .sort()
     : [];
-
-// A prototype's artifacts (see src/platform/context/file-types.md), in the order the file tree shows them: at each
-// level, files first, then folders, each alphabetical, unless meta.json "order" says otherwise
-// (src/platform/core/order.ts). Hidden files and helpers (names starting with an underscore) are skipped.
-// `typeOf` says which type opens a file (or null for a plain file), and `skip` which folders are
-// left out. Links are never followed: a symlink is neither a file nor a folder here.
-const inPrototype = { typeOf: name => (isHelper(name) ? null : fileTypeOf(name)), skip: isHelper };
-function artifactsIn(dir, base = '', { typeOf, skip, order } = inPrototype) {
-  const entries = fs.readdirSync(dir, { withFileTypes: true }).filter(e => !e.name.startsWith('.'));
-  const files = entries
-    .filter(e => e.isFile())
-    .flatMap(e => {
-      const fileType = typeOf(e.name, path.join(dir, e.name));
-      return fileType ? [{ name: e.name, path: base + e.name, dir: false, fileType }] : [];
-    });
-  const folders = entries
-    .filter(e => e.isDirectory() && !skip(e.name))
-    .map(e => ({ name: e.name, path: base + e.name, dir: true }));
-  return byOrder([...files, ...folders], order).flatMap(e =>
-    e.dir
-      ? artifactsIn(path.join(dir, e.name), `${e.path}/`, { typeOf, skip, order })
-      : [{ path: e.path, fileType: e.fileType }],
-  );
-}
-
-// In the system content, a document opens as a document and every other text file opens as text (a
-// script in a skill's folder). Binary and very large files are left out.
-const inSystemContent = {
-  typeOf: (name, file) => {
-    const id = systemContentTypeOf(name);
-    return id && (!FILE_TYPES[id].fallback || isTextFile(file)) ? id : null;
-  },
-  skip: name => name === 'node_modules',
-};
-
-// Problems with a folder's artifacts: two sharing a URL, or a file its type rejects (a view needs a
-// default export, and so on: <module folder>/type.ts). Printed; returns how many.
-function checkArtifacts(dir, artifacts, out = console, prototype) {
-  let errors = 0;
-  const seen = new Set();
-  for (const item of artifacts) {
-    const file = path.relative(ROOT, path.join(dir, item.path));
-    if (seen.has(artifactSlug(item.path))) {
-      out.error(`[manifest] ${file}: another file here has the same name. Rename one; they'd share a URL.`);
-      errors++;
-    }
-    seen.add(artifactSlug(item.path));
-    const { check, fidelity } = FILE_TYPES[item.fileType];
-    if (!check && !fidelity) continue;
-    const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
-    if (check) {
-      for (const problem of check({ source, frontmatter: frontmatter(source), prototype })) {
-        out.error(`[manifest] ${file}: ${problem}`);
-        errors++;
-      }
-    }
-    if (fidelity?.isLofi(source)) item.lofi = true;
-  }
-  return errors;
-}
 
 // Canvases and documents that stay on the deployed site but link to an archived prototype, which
 // isn't there. `archived` is forDeploy's list of what it left out (paths in the app's file globs).
@@ -170,7 +91,7 @@ function readPrototype(dir, contributorKey, id, out, contributors) {
   const skip = why => {
     out.error(`[manifest] Skipped ${contributorKey}/${id}: ${metaFile} ${why}`);
     errors++;
-    return { entry: null, errors };
+    return { value: null, errors };
   };
   if (!fs.existsSync(path.join(dir, 'meta.json'))) return skip('is missing');
   let meta;
@@ -245,7 +166,7 @@ function readPrototype(dir, contributorKey, id, out, contributors) {
     out.warn(`[manifest] ${metaFile}: "cover" names a file that isn't a view here, so the card shows its first one.`);
   return {
     errors,
-    entry: {
+    value: {
       id,
       contributorKey,
       ...(studioId && { studioId }),
@@ -284,35 +205,6 @@ export function placeFolders(entry, folders) {
     ...(entry.cover && { cover: leadId(entry.cover) }),
     ...(entry.share?.view && { share: { ...entry.share, view: leadId(entry.share.view) } }),
   };
-}
-
-// The pictures of prototypes with the ones modules ask for (ModuleBuild.manifest `covers`, `shares`) in place of the
-// platform's: a file has one picture for its card, and a prototype one for its link.
-function withModuleRequests(requests, prototypes, asked) {
-  const all = [...requests];
-  const replace = (request, same) => {
-    if (!request) return;
-    const at = all.findIndex(same);
-    if (at < 0) all.push(request);
-    else all[at] = request;
-  };
-  for (const { id, covers, shares } of asked) {
-    for (const wanted of covers) {
-      const entry = prototypes.find(p => p.studioId === wanted.prototype);
-      if (!entry) continue;
-      const request = moduleCoverRequest(entry, wanted);
-      replace(request, r => !r.kind && r.target.artifactId === wanted.artifact.studioId);
-    }
-    for (const wanted of shares) {
-      // Only where meta.json leaves "share" to the studio, and what it would show is one of this module's artifacts.
-      const entry = prototypes.find(p => p.studioId === wanted.prototype);
-      const lead = entry?.share?.auto && entry.artifacts.find(a => a.studioId === entry.share.view);
-      if (!lead || folderArtifactOf(entry.folders, lead.path)?.module !== id) continue;
-      const request = moduleShareRequest(entry, wanted);
-      replace(request, r => r.kind === 'share' && r.target.prototypeId === entry.studioId);
-    }
-  }
-  return all;
 }
 
 // "share" (optional) is "auto", a view's permanent ID, an image in the folder, or null (src/platform/core/share.ts). An
@@ -358,6 +250,18 @@ function writeIfChanged(file, text) {
 // (each file's name, modified time and size) or any contributor has (their names are in the entries).
 const cache = new Map();
 let cachedFor = '';
+// What isn't a prototype's (manifest/library.ts), as the last build for this dev server had it.
+let keptLibrary;
+// The files at the top of the repository the manifest follows, which the dev server doesn't watch: an installed package
+// shows in these.
+const SETTINGS = ['studio.config.json', 'package.json', 'pnpm-lock.yaml', 'tsconfig.app.json'];
+const signatureOfFiles = names =>
+  names
+    .map(name => fs.statSync(path.join(ROOT, name), { throwIfNoEntry: false }))
+    .map(s => `${s?.mtimeMs}:${s?.size}`)
+    .join();
+// Those files as the last build had them.
+let builtWith = '';
 function signatureOf(dir) {
   const parts = [];
   const visit = (abs, base) => {
@@ -415,8 +319,8 @@ function writeManifest(manifest) {
 // (vite-manifest-watch-plugin.js), so it's kept fast: one pass, no subprocesses.
 // Options: `deploy` leaves archived prototypes and views out (see src/platform/core/archive.ts), `write: false`
 // skips writing the file, and `quiet` prints nothing. `touched` is the files the dev server saw change since the last
-// build: a prototype with none of them is reused without a look at its files, so a rebuild costs what changed, not
-// how many prototypes there are. `archived` in the result lists what deploy
+// build: a prototype with none of them is reused without a look at its files, and when all of them are in prototypes,
+// so is everything else, so a rebuild costs what changed, not how much the studio holds. `archived` in the result lists what deploy
 // leaves out, as paths in the app's file globs (src/platform/node/build/vite-globs-plugin.js).
 export function buildManifest({ deploy = false, write = true, quiet = false, touched: touchedPaths } = {}) {
   refreshSystems();
@@ -425,6 +329,11 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   const touched = touchedPaths?.every(f => path.resolve(f).startsWith(ROOT + path.sep))
     ? touchedPaths.map(f => path.resolve(f))
     : undefined;
+  const untouched = dir => Boolean(touched) && !touched.some(f => f === dir || f.startsWith(dir + path.sep));
+  // Whether every change since the last build is inside a prototype, which nothing outside that prototype is made from.
+  const settings = signatureOfFiles(SETTINGS);
+  const onlyPrototypes =
+    !deploy && Boolean(touched) && settings === builtWith && touched.every(f => f.startsWith(PROTOS + path.sep));
   const out = quiet ? { log() {}, warn() {}, error() {} } : console;
   // Display names come from the contributors/<key>.json profiles, so they live in one place.
   const contributors = loadContributors();
@@ -452,29 +361,25 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
       errors++;
     }
   }
-  const people = contributorsSignature();
-  if (people !== cachedFor) {
+  // An entry says who it's by and has its system's screens, so it's read again when either could have changed.
+  const readWith = JSON.stringify([contributorsSignature(), SYSTEM_SPECS, Object.keys(PROTOTYPE_SYSTEMS)]);
+  if (readWith !== cachedFor) {
     cache.clear();
-    cachedFor = people;
+    cachedFor = readWith;
   }
   const seen = new Set();
   const read = (dir, contributorKey, id) => {
     const key = `${contributorKey}/${id}`;
     seen.add(key);
     let hit = cache.get(key);
-    const unchanged = hit && touched && !touched.some(f => f === dir || f.startsWith(dir + path.sep));
-    const signature = unchanged ? hit.signature : signatureOf(dir);
+    const signature = hit && untouched(dir) ? hit.signature : signatureOf(dir);
     if (!hit || hit.signature !== signature) {
-      const messages = [];
-      const sink = Object.fromEntries(
-        ['log', 'warn', 'error'].map(level => [level, text => messages.push([level, text])]),
-      );
-      hit = { signature, messages, ...readPrototype(dir, contributorKey, id, sink, contributors) };
+      hit = { signature, ...record(sink => readPrototype(dir, contributorKey, id, sink, contributors)) };
       cache.set(key, hit);
     }
-    for (const [level, text] of hit.messages) out[level](text);
+    replay(hit, out);
     errors += hit.errors;
-    return hit.entry;
+    return hit.value;
   };
   for (const contributorKey of dirs(PROTOS)) {
     if (SECTION_KEYS.has(contributorKey)) {
@@ -491,152 +396,10 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   }
   for (const key of cache.keys()) if (!seen.has(key)) cache.delete(key);
 
-  // Context and skills belong to the platform, each enabled module, or a registered system.
-  const systemContent = [];
-  const maps = {};
-  for (const owner of knowledgeOwners(ENABLED_MODULES, SYSTEM_SOURCES)) {
-    const system = owner.id;
-    if (deploy && owner.kind === 'system' && SYSTEM_SPECS[system]?.status === 'archived') continue;
-    const base = path.join(ROOT, owner.root);
-    for (const [section, { title, description }] of Object.entries(SYSTEM_CONTENT_SECTIONS)) {
-      const dir = path.join(base, section);
-      const artifacts = fs.existsSync(dir) ? artifactsIn(dir, '', inSystemContent) : [];
-      for (const item of artifacts) {
-        if (!item.path.endsWith('.md')) continue;
-        const declared = frontmatter(fs.readFileSync(path.join(dir, item.path), 'utf8'))?.title;
-        if (typeof declared === 'string' && declared.trim()) item.title = declared;
-      }
-      if (fs.existsSync(dir)) errors += checkArtifacts(dir, artifacts, out);
-      systemContent.push({
-        id: contentId(system, section),
-        contributorKey: SYSTEM_CONTENT_KEY,
-        title,
-        description,
-        contributor: '',
-        created: null,
-        system,
-        owner,
-        artifacts,
-      });
-    }
-    for (const problem of systemContentProblems(base, { scoped: true })) {
-      out.error('[manifest] ' + problem);
-      errors++;
-    }
-    const contextDir = path.join(base, 'context');
-    const context = {};
-    const collect = (dir, prefix = '') => {
-      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (e.name.startsWith('.')) continue;
-        if (e.isDirectory()) collect(path.join(dir, e.name), prefix + e.name + '/');
-        else if (e.isFile() && e.name.endsWith('.md'))
-          context[prefix + e.name] = fs.readFileSync(path.join(dir, e.name), 'utf8');
-      }
-    };
-    if (fs.existsSync(contextDir)) collect(contextDir);
-    const skillsDir = path.join(base, 'skills');
-    const skills = fs.existsSync(skillsDir)
-      ? fs
-          .readdirSync(skillsDir, { withFileTypes: true })
-          .filter(
-            e => e.isDirectory() && !e.name.startsWith('.') && fs.existsSync(path.join(skillsDir, e.name, 'SKILL.md')),
-          )
-          .map(e => {
-            const fm = frontmatter(fs.readFileSync(path.join(skillsDir, e.name, 'SKILL.md'), 'utf8')) ?? {};
-            return { folder: e.name, name: String(fm.name ?? e.name), description: String(fm.description ?? '') };
-          })
-      : [];
-    const instructions = systemInstructions({
-      root: ROOT,
-      systemRoot: owner.root,
-      platform: owner.kind !== 'system',
-      moduleDirs: Object.values(MODULE_DIRS),
-    });
-    maps[system] = systemContentMap({
-      agents: instructions.agents,
-      context,
-      skills,
-      root: owner.root,
-    });
-    maps[system].missing = [...new Set([...maps[system].missing, ...instructions.missing])];
-    for (const file of maps[system].missing) {
-      out.error('[manifest] Agent instructions link to ' + file + ', which is missing.');
-      errors++;
-    }
-  }
-  // Each prototype system's theme.css may only set values under its own class, like
-  // .product-theme, so it can't leak into the app UI or another system.
-  for (const [id, sys] of Object.entries(PROTOTYPE_SYSTEMS)) {
-    const file = path.join(ROOT, sys.dir, 'styles', 'theme.css');
-    if (!fs.existsSync(file)) {
-      out.error(`[manifest] ${path.relative(ROOT, file)} is missing (the ${id} system's theme)`);
-      errors++;
-      continue;
-    }
-    const packageProblem = scopePolicy({
-      root: ROOT,
-      systems: PROTOTYPE_SYSTEMS,
-      modules: ENABLED_MODULES,
-    }).packageProblem;
-    // A system with cssFitting: 'fit' is checked as Studio loads it, after fitting (src/platform/node/lib/css-fit.js).
-    const theme = systemTheme({ root: ROOT, spec: sys, packageProblem });
-    for (const problem of [
-      ...theme.problems,
-      ...cssProblems(fs.readFileSync(theme.file, 'utf8'), {
-        file: theme.file,
-        themeClass: sys.themeClass,
-        packagePolicy: packageProblem,
-      }),
-    ]) {
-      out.error(`[manifest] ${problem}`);
-      errors++;
-    }
-  }
-
-  // Each system's components and tokens, for the Systems pages, and what its component pages lack
-  // (src/platform/modules/systems/docs.ts, themeTokens.ts). The app's own system (Platform) is one of them. By
-  // default a gap is a warning, and the first few are listed; docs: 'strict' fails the build and
-  // 'off' says nothing.
-  if (PLATFORM_ID in PROTOTYPE_SYSTEMS) {
-    out.error(
-      `[manifest] ${TEAM_SYSTEMS_ROOT}/${PLATFORM_ID}/: "${PLATFORM_ID}" is the app's own system, so a prototype system can't use that name`,
-    );
-    errors++;
-  }
-  const systems = {};
-  for (const [id, sys] of Object.entries(SYSTEM_SOURCES)) {
-    const dir = path.join(ROOT, sys.components);
-    if (deploy && SYSTEM_SPECS[id]?.status === 'archived') continue;
-    const { components, problems } = systemDocs(dir, sys);
-    const themeFile = path.join(ROOT, sys.theme);
-    const tokens = fs.existsSync(themeFile)
-      ? themeTokens(
-          SYSTEM_SPECS[id]
-            ? systemTheme({ root: ROOT, spec: SYSTEM_SPECS[id] }).tokens
-            : fs.readFileSync(themeFile, 'utf8'),
-          sys.scope,
-        )
-      : [];
-    systems[id] = {
-      docs: sys.docs,
-      origin: sys.origin,
-      components,
-      tokens,
-      libraries: systemLibraryInventory(ROOT, id, SYSTEM_SPECS[id]),
-    };
-    if (sys.docs === 'off') continue;
-    const lines = problems.map(p => `${path.relative(ROOT, path.join(dir, p.file))}: ${p.message}`);
-    if (sys.docs === 'strict') {
-      for (const line of lines) out.error(`[manifest] ${line}`);
-      errors += lines.length;
-    } else {
-      for (const line of lines.slice(0, DOC_WARNINGS)) out.warn(`[manifest] ${line}`);
-      if (lines.length > DOC_WARNINGS)
-        out.warn(
-          `[manifest] ${id}: and ${lines.length - DOC_WARNINGS} more component doc gap(s). Set docs: 'strict' in the system's system.ts to fail the build on them.`,
-        );
-    }
-  }
+  const library = onlyPrototypes && keptLibrary ? keptLibrary : readLibrary({ deploy });
+  if (!deploy) keptLibrary = library;
+  replay(library, out);
+  errors += library.errors;
 
   // What the enabled modules contribute through their build.ts (src/platform/core/modules/index.ts, ModuleBuild),
   // such as the Documentation module's Manual.
@@ -687,20 +450,13 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   const board = featuredItems({ root: ROOT, prototypes: keptPrototypes, describes: artifactDescriptions, out });
   errors += board.errors;
 
-  // The pictures cards want (src/platform/node/lib/covers.ts): each prototype's artifacts', its cover's among them, and the
-  // one a link to it shows. Their keys are worked out every time, not kept with the entry: they read its system and the
-  // app's styles too. The gallery's own cards come first, since more people meet them than any one prototype's Overview,
-  // and a run may be cut short.
+  // The pictures cards want (manifest/pictures.ts). The gallery's own cards come first, since more people meet them than
+  // any one prototype's Overview, and a run may be cut short.
   const covers = new Set(keptPrototypes.map(entry => entry.cover));
-  const coverRequests = once(() =>
-    withModuleRequests(
-      keptPrototypes.flatMap(entry => {
-        const dir = path.join(ROOT, 'src', rootOf(entry.contributorKey, entry.id));
-        return [...pictureRequests(entry, dir), ...embedRequests(entry, dir), shareRequest(entry, dir) ?? []].flat();
-      }),
-      keptPrototypes,
-      asked,
-    ),
+  const coverRequests = allPictureRequests(
+    keptPrototypes,
+    asked,
+    entry => onlyPrototypes && untouched(path.join(PROTOS, entry.contributorKey, entry.id)),
   )
     .map(r => (!r.kind && covers.has(r.target.artifactId) ? { ...r, first: true } : r))
     .sort((a, b) => Number(b.first ?? false) - Number(a.first ?? false));
@@ -709,34 +465,25 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   // a placeholder there: say which, so the link can be fixed or the prototype unarchived. Never an error.
   if (archived.length) {
     const links = archivedLinkWarnings(keptPrototypes, archived);
-    for (const line of links.slice(0, DOC_WARNINGS)) out.warn(line);
-    if (links.length > DOC_WARNINGS)
-      out.warn(`[manifest] and ${links.length - DOC_WARNINGS} more file(s) that link to an archived prototype.`);
+    for (const line of links.slice(0, LINK_WARNINGS)) out.warn(line);
+    if (links.length > LINK_WARNINGS)
+      out.warn(`[manifest] and ${links.length - LINK_WARNINGS} more file(s) that link to an archived prototype.`);
   }
 
   const manifest = {
     prototypes: keptPrototypes,
     contributions,
     artifactDescriptions,
-    systemContent,
-    systemContentMaps: maps,
-    platformReferences: platformReferences({
-      root: ROOT,
-      modules: Object.values(MODULES).filter(Boolean),
-      enabled: ENABLED_MODULES.map(m => m.id),
-      systemContent,
-      systemIdentities: Object.fromEntries(Object.entries(SYSTEM_SPECS).map(([key, spec]) => [key, spec.studioId])),
-    }),
-    systems,
+    ...library.value,
     featured: board.featured,
-    skillCatalog: skillCatalog(ROOT, knowledgeOwners(ENABLED_MODULES, SYSTEM_SOURCES)),
     // The cover keys with a picture here, which cards show instead of drawing the page (ItemCover).
     covers: readyCovers(coverRequests),
     pages: pageHeights(coverRequests),
   };
+  if (!deploy) builtWith = settings;
   if (write) writeManifest(manifest);
   out.log(
-    `[manifest] ${manifest.prototypes.length} prototype(s), ${systemContent.length} systemContent section(s)${errors ? `, ${errors} problem(s) above` : ''}`,
+    `[manifest] ${manifest.prototypes.length} prototype(s), ${manifest.systemContent.length} systemContent section(s)${errors ? `, ${errors} problem(s) above` : ''}`,
   );
   if (archived.length) out.log(`[manifest] Left out of the deployed site: ${archived.length} archived prototype(s)`);
   return { manifest, errors, archived, coverRequests };
