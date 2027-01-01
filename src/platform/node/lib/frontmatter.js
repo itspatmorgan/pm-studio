@@ -2,6 +2,8 @@
 // (a double-quoted one with \" escapes, a single-quoted one with '' for a quote); true, false, and
 // numbers are converted; a `>` or `|` block holds a longer text on the indented lines below it.
 // Nested values (a `metadata:` map) are skipped. Returns null when there's no closed block.
+/** @param {string} text
+ * @returns {Record<string, unknown> | null} */
 export function frontmatter(text) {
   const block = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!block) return null;

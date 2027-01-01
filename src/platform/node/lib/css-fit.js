@@ -230,6 +230,7 @@ export function fitPackageCss(code, { file, themeClasses }) {
  * Where a system's theme loads from, and the CSS its tokens are read from. A system with `cssFitting: 'strict'` loads
  * styles/theme.css as written and declares its tokens there; one with 'fit' loads the fitted copy, and its tokens
  * include those declared in the stylesheets it imports.
+ * @param {{ root: string, spec: { dir: string, themeClass: string, cssFitting: string }, packageProblem?: unknown }} options
  */
 export function systemTheme({ root, spec, packageProblem }) {
   const systemDir = path.join(root, spec.dir);

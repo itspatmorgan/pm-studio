@@ -130,6 +130,15 @@ A module could once keep prototype-shaped folders in a section of its own (`sect
 - **The index and what reads it**: `manifest.sections` in `build-manifest.js`, the Vite plugins beside it, `src/platform/app/data/`, the `/$contributor/$prototype` addresses in `src/platform/app/router.tsx`, and Prototypes, Canvas, DialKit and Systems.
 - To settle first: a team's own module may declare these fields. `pnpm check` names each one and says to delete it, and the changelog needs to say where its folders go: into `src/prototypes/<person>/`.
 
+## 15. The index is rebuilt in parts
+
+An edit inside a prototype rebuilds that prototype's part of the manifest, and the rest is used as it was. Nothing in the manifest or its format changes.
+
+- **The parts**: `src/platform/node/build/manifest/` (files as artifacts, everything that isn't a prototype, pictures, and what a kept part printed), split out of `build-manifest.js`, and `build-manifest.integration.test.js`, which holds a rebuild to what a whole build gives.
+- **Types**: the parts are checked against `src/platform/app/data/types.ts`, whose imports are relative so Node's type check can read it, with JSDoc types in `systems.js`, `frontmatter.js` and `css-fit.js`.
+- **A fix**: a prototype follows an edit to its system's screens without restarting the dev server.
+- To settle first: it follows package 14, which touches the same file.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.
