@@ -1,13 +1,13 @@
 {
   "formatVersion": 1,
   "gateway": "https://pm-studio-media.itspatmorgan.workers.dev",
-  "repo": "itspatmorgan/pm-studio",
-  "branch": "main",
   "visibility": "private",
   "keepDays": 7,
+  "repo": "itspatmorgan/pm-studio",
+  "branch": "main",
   "cloudflare": {
     "account": "d4aa899a45d106bffba8be16b015b614",
-    "bucket": "pm-studio-media",
+    "bucket": "pm-studio-media-enam",
     "worker": "pm-studio-media"
   }
 }

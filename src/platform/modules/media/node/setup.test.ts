@@ -133,7 +133,7 @@ function studio(t: TestContext) {
   execFileSync('git', ['remote', 'add', 'origin', `git@github.com:${REPO}.git`], { cwd: root });
   return root;
 }
-const quiet = { log: () => {}, patience: 0 };
+const quiet = { log: () => {}, patience: 0, location: 'enam' };
 
 test('setup makes the bucket and the gateway, tests them, and does nothing twice', async t => {
   const { gateways } = world(t);
@@ -170,6 +170,12 @@ test('setup makes the bucket and the gateway, tests them, and does nothing twice
   await assert.rejects(setup(root, { ...quiet, run, check: true }), /out of date/);
   await setup(root, { ...quiet, run });
   assert.equal(state.deploys, 2);
+
+  // So is another bucket, which is how the files move to one kept somewhere else.
+  state.buckets.set('nearer', bucket());
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('"bucket": "my-studio-media"', '"bucket": "nearer"'));
+  await setup(root, { ...quiet, run });
+  assert.equal(state.deploys, 3);
 });
 
 test('setup stops at each thing only a person can do, and carries on from there', async t => {
@@ -195,7 +201,12 @@ test('setup stops at each thing only a person can do, and carries on from there'
   await stops(/Turn on R2.*dash\.cloudflare\.com\/a{32}\/r2/s);
   assert.equal(readConfig(root), undefined);
   state.r2 = true;
+  // Left to itself, Cloudflare keeps a bucket near whatever computer made it.
+  for (const location of [undefined, 'the moon'])
+    await assert.rejects(setup(root, { ...quiet, run, location }), /--location <location>.*enam {2}Eastern/s);
+  assert.equal(state.buckets.size, 0);
   await stops(/workers\.dev name.*onboarding/s);
+  assert.ok(state.calls.includes('r2 bucket create my-studio-media --location enam'));
   assert.equal(readConfig(root)!.gateway, '');
   state.subdomain = true;
   await setup(root, { ...quiet, run });

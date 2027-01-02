@@ -12,6 +12,7 @@ import {
   gatewayVersion,
   hasBucket,
   hasWorker,
+  LOCATIONS,
   Stop,
   wrangler,
   type Wrangler,
@@ -29,6 +30,8 @@ type Options = {
   account?: string;
   /** What to call the bucket and the gateway; the repository's name and "-media" otherwise. */
   name?: string;
+  /** Where a new bucket is kept: one of LOCATIONS. */
+  location?: string;
   /** The address of a gateway already running somewhere, in place of one on Cloudflare. */
   gateway?: string;
   log?: (message: string) => void;
@@ -96,8 +99,17 @@ export async function setup(root: string, options: Options = {}) {
         `This Cloudflare account already has something named ${name}. Choose another name: pnpm media setup --name <name>`,
       );
     if (check && !there) throw todo('There’s no bucket for the media yet.');
+    const { location = '' } = options;
+    if (!there && !Object.hasOwn(LOCATIONS, location))
+      throw new Stop(
+        `Choose where the media is kept, near the people and the builds that use it. It can't be changed later: pnpm media setup --location <location>\n${Object.entries(
+          LOCATIONS,
+        )
+          .map(([id, place]) => `  ${id}  ${place}`)
+          .join('\n')}\nGitHub's own build machines are mostly in North America.`,
+      );
     save({ ...config, cloudflare: { account: account.id, bucket, worker } });
-    if (!there) createBucket(run, account.id, bucket);
+    if (!there) createBucket(run, account.id, bucket, location);
     done(`Bucket: ${bucket}`);
 
     const version = gatewayVersion(config);

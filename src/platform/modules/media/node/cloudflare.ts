@@ -65,8 +65,19 @@ export function hasBucket(run: Wrangler, account: string, bucket: string): boole
   throw failed(`looking for the bucket ${bucket}`, output);
 }
 
-export function createBucket(run: Wrangler, account: string, bucket: string) {
-  const { ok, output } = run(['r2', 'bucket', 'create', bucket], { account });
+/** Where Cloudflare can keep a bucket. */
+export const LOCATIONS: Record<string, string> = {
+  enam: 'Eastern North America',
+  wnam: 'Western North America',
+  weur: 'Western Europe',
+  eeur: 'Eastern Europe',
+  apac: 'Asia-Pacific',
+  oc: 'Oceania',
+};
+
+/** Makes the bucket. Its location is for good, and without one Cloudflare picks the nearest to whatever runs this. */
+export function createBucket(run: Wrangler, account: string, bucket: string, location: string) {
+  const { ok, output } = run(['r2', 'bucket', 'create', bucket, '--location', location], { account });
   if (!ok) throw failed(`making the bucket ${bucket}`, output);
 }
 
@@ -80,7 +91,13 @@ export function hasWorker(run: Wrangler, account: string, worker: string): boole
 
 /** Which gateway these settings deploy: it changes with the gateway's code and with every setting it runs with. */
 export function gatewayVersion(config: Config): string {
-  const parts = [fs.readFileSync(WORKER, 'utf8').replace(/\r\n/g, '\n'), config.repo, config.branch, config.visibility];
+  const parts = [
+    fs.readFileSync(WORKER, 'utf8').replace(/\r\n/g, '\n'),
+    config.repo,
+    config.branch,
+    config.visibility,
+    config.cloudflare?.bucket,
+  ];
   return crypto.createHash('sha256').update(parts.join('\0')).digest('hex').slice(0, 12);
 }
 

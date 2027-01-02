@@ -148,6 +148,8 @@ The type check, the other checks and the tests do less work for the same answers
 - **Cards' pictures**: `STUDIO_PICTURES=none` (`build-manifest.js`, `checks.yml`, `publishing.md`) builds without them, and `studio covers --into` saves only pictures the build lacked.
 - **Tests**: `fixtures/studio.js` copies a studio without its prototypes or its saved type check, `fixtures/vite-server.js` leaves out what a loaded module doesn't need, and `captureCovers` takes its waits as an option.
 - **A fix**: release tests no longer overwrite the studio's own saved type check.
+- **Downloads that stall**: `pull` in `src/platform/modules/media/node/media.ts`, with its test, asks again for a hosted file that stops partway, which once held up a deploy for good.
+- **Where media is kept**: setup (`node/setup.ts`, `node/cloudflare.ts`, `node/cli.ts` and the test, the README and the `set-up-media` skill, all in `src/platform/modules/media/`) asks for a location before making a bucket, since Cloudflare otherwise picks the nearest to whatever computer runs it, for good. Naming another bucket in `media.config.json` counts as a different gateway, so setup deploys it.
 - To settle first: `typescript-native` goes, and `typescript` moves to 7, once 7 has an API for reading source.
 
 ## Stays here

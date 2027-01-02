@@ -307,9 +307,22 @@ export async function eachAtOnce<T>(items: T[], run: (item: T) => Promise<void>)
   );
 }
 
+// A download can stop partway without ever ending, and would hold up a build for good. Each has a minute, and a second more
+// for every 50 KB, to arrive before it's asked for again.
+const TRIES = 3;
+const allowed = (size: number) => 60_000 + Math.ceil(size / 50);
+
 /** Downloads hosted files that are missing here, or older than their manifest says. One changed here since stays as it is.
  * What others were made from (SOURCES) comes only when `only` names it: files or folders, as absolute paths. */
-export async function pull(root: string, { gateway, log = console.log }: Options, only?: readonly string[]) {
+export async function pull(
+  root: string,
+  {
+    gateway,
+    log = console.log,
+    wait = allowed,
+  }: Options & { /** How long a file of this size has, in milliseconds. */ wait?: typeof allowed },
+  only?: readonly string[],
+) {
   const missing: { folder: string; name: string; entry: Entry }[] = [];
   const here: { file: string; sha256: string }[] = [];
   const kept = wasKept(root);
@@ -338,14 +351,25 @@ export async function pull(root: string, { gateway, log = console.log }: Options
   if (!missing.length) return 0;
   await eachAtOnce(missing, async ({ folder, name, entry }) => {
     const full = path.join(folder, name);
-    const res = await send(`${gateway}/files/${entry.sha256}`, { headers: await authorization(gateway) });
-    if (!res.ok || !res.body) {
-      throw new Error(`Downloading ${path.relative(root, full)} failed: ${res.status}. ${accessHint(res.status)}`);
-    }
     fs.mkdirSync(path.dirname(full), { recursive: true });
     // Named for the file, not only its contents: two files alike in one folder arrive at the same time.
     const partial = path.join(path.dirname(full), `.media-${entry.sha256.slice(0, 16)}-${path.basename(full)}`);
-    await pipeline(Readable.fromWeb(res.body as never), fs.createWriteStream(partial));
+    for (let left = TRIES - 1; ; left--) {
+      const signal = AbortSignal.timeout(wait(entry.size));
+      try {
+        const headers = await authorization(gateway);
+        const res = await send(`${gateway}/files/${entry.sha256}`, { headers, signal });
+        if (!res.ok || !res.body)
+          throw new Error(`Downloading ${path.relative(root, full)} failed: ${res.status}. ${accessHint(res.status)}`);
+        await pipeline(Readable.fromWeb(res.body as never), fs.createWriteStream(partial), { signal });
+        break;
+      } catch (e) {
+        if (!signal.aborted) throw e;
+        fs.rmSync(partial, { force: true });
+        if (!left) throw new Error(`Downloading ${path.relative(root, full)} stalled ${TRIES} times.`);
+        log(`media: ${path.relative(root, full)} stalled, so it's asked for again`);
+      }
+    }
     if ((await hashFile(partial)) !== entry.sha256) {
       fs.rmSync(partial);
       throw new Error(`${path.relative(root, full)} came back different from its manifest.`);
