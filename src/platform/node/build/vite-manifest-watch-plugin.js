@@ -98,9 +98,9 @@ const onlyDrawing = file => hasFidelity(file) && !OWNED.has(file) && !isPrototyp
 // (`_notes/plan.md`) never has one, so an edit to it isn't a reason to rebuild.
 const lacksIdentity = file => {
   if (relativePath(file).split('/').some(isHelper)) return false;
-  const identity = FILE_TYPES[fileTypeOf(file)]?.identity;
+  const identity = FILE_TYPES[fileTypeOf(file) ?? '']?.identity;
   try {
-    return Boolean(identity) && identity.read(fs.readFileSync(file, 'utf8')) === null;
+    return identity !== undefined && identity.read(fs.readFileSync(file, 'utf8')) === null;
   } catch {
     return false;
   }
@@ -140,13 +140,14 @@ export default function manifestWatch() {
         buildManifest();
       }
       server.watcher.add([PROTOS, SYSTEM_CONTENT, ...HOOK_DIRS, ...SYSTEMS, CONTRIBUTORS_DIR, AGENTS]);
-      let timer = null;
+      /** @type {NodeJS.Timeout | undefined} */
+      let timer;
       let due = 0;
       // Every file that changed since the last build, even ones that don't ask for a rebuild: the next one tells the
       // build which prototypes to look at again, so an edit that waited for it is never missed.
       const touched = new Set();
       const flush = () => {
-        timer = null;
+        timer = undefined;
         if (fs.existsSync(path.join(ROOT, '.studio-system-operation'))) {
           timer = setTimeout(flush, BATCH_MS);
           return;

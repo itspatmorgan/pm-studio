@@ -7,9 +7,9 @@ import path from 'node:path';
 import { readContributors } from '../../lib/contributors.js';
 import { readSettings } from '../../lib/studio-settings.js';
 import { canOwn, canPerform, pathResource, sameSystemIdentity, whyNot } from '../../../core/permissions.ts';
-import { readDeclaration } from '../../../core/declarations.ts';
+import { readSystemDeclaration } from '../../lib/system-declaration.js';
 import { systemRegistered } from '../../../core/config.ts';
-import { jsonIdentity, resourceId } from '../../../core/resourceIdentity.ts';
+import { jsonIdentity } from '../../../core/resourceIdentity.ts';
 import { prototypeOwnershipMatches } from '../../lib/prototype-ownership.js';
 import { SYSTEM_CONTENT_KEY, isSectionKey, systemIdOfPath } from '../../../core/roots.ts';
 import { systemDirOf } from '../../lib/system-folders.js';
@@ -78,11 +78,13 @@ export function canWriteSource(me, file, root = ROOT, content) {
   const id = systemIdOfPath(file);
   if (id) {
     try {
-      const declaration = readDeclaration(fs.readFileSync(path.join(root, systemDirOf(root, id), 'system.ts'), 'utf8'));
+      const declaration = readSystemDeclaration(
+        fs.readFileSync(path.join(root, systemDirOf(root, id), 'system.ts'), 'utf8'),
+      );
       if ('error' in declaration || !systemRegistered(config, id, declaration.value.role)) return false;
       systems[id] = declaration.value;
       if (file === systemDirOf(root, id) + '/system.ts' && typeof content === 'string') {
-        const next = readDeclaration(content);
+        const next = readSystemDeclaration(content);
         if ('error' in next || !sameSystemIdentity(declaration.value, next.value)) return false;
       }
     } catch {

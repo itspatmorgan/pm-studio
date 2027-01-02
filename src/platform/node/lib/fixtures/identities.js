@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createResourceId } from '../../../core/resourceIdentity.ts';
-import { readDeclaration } from '../../../core/declarations.ts';
+import { readSystemDeclaration } from '../system-declaration.js';
 import { persistStudioReferences } from '../../../core/resourceReferences.ts';
 import { ASSET_LIMIT_KB, CONFIG_FILE, DEFAULT_FRAME } from '../../../core/config.ts';
 import { FORMAT_VERSIONS } from '../../../core/formats.ts';
@@ -25,17 +25,19 @@ export function writeFixtureConfig(root, config) {
         `export default { role: '${key === 'studio' ? 'platform' : 'prototype'}', status: 'active', label: '${key}' };\n`,
       );
     const source = fs.readFileSync(file, 'utf8'),
-      declaration = readDeclaration(source);
+      declaration = readSystemDeclaration(source);
     if ('error' in declaration) throw new Error(declaration.error);
     if (!declaration.value.studioId) fs.writeFileSync(file, editDeclaration(source, { studioId: createResourceId() }));
   }
   const directory = readResourceDirectory(root);
   const persisted = persistStudioReferences(
-    withSettings(config, {
-      formatVersion: config.formatVersion ?? FORMAT_VERSIONS.config,
-      frame: config.frame ?? DEFAULT_FRAME,
-      assetLimitKB: config.assetLimitKB ?? ASSET_LIMIT_KB,
-    }),
+    /** @type {import('../../../core/config.ts').StudioConfig} */ (
+      withSettings(config, {
+        formatVersion: config.formatVersion ?? FORMAT_VERSIONS.config,
+        frame: config.frame ?? DEFAULT_FRAME,
+        assetLimitKB: config.assetLimitKB ?? ASSET_LIMIT_KB,
+      })
+    ),
     directory,
   );
   fs.writeFileSync(path.join(root, CONFIG_FILE), serializeConfig(persisted));

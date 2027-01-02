@@ -39,8 +39,7 @@ export function ensureTeamManagement(root) {
     );
   }
   const config = path.join(root, CONFIG_FILE);
-  fs.writeFileSync(
-    config,
-    serializeConfig(withModule(parseConfigFile(fs.readFileSync(config, 'utf8')).value, 'contributors', true)),
-  );
+  const parsed = parseConfigFile(fs.readFileSync(config, 'utf8'));
+  if ('error' in parsed) throw new Error(parsed.error);
+  fs.writeFileSync(config, serializeConfig(withModule(parsed.value, 'contributors', true)));
 }

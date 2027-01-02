@@ -11,8 +11,9 @@ import { createServer, loadConfigFromFile } from 'vite';
 const IDLE = /^(?:prototype-manifest-watch|studio-covers|prototype-import-guard|@tailwindcss\/.*)$/;
 export async function studioViteServer() {
   const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-test-vite-'));
+  /** @type {import('vite').ConfigEnv} */
   const command = { command: 'serve', mode: 'development' };
-  const { config } = await loadConfigFromFile(
+  const loaded = await loadConfigFromFile(
     command,
     path.resolve('vite.config.ts'),
     undefined,
@@ -20,10 +21,13 @@ export async function studioViteServer() {
     undefined,
     'native',
   );
+  if (!loaded) throw new Error('vite.config.ts did not load.');
+  const { config } = loaded;
+  const plugins = /** @type {import('vite').Plugin[]} */ ((config.plugins ?? []).flat());
   const server = await createServer({
     ...config,
     configFile: false,
-    plugins: config.plugins.flat().filter(plugin => !IDLE.test(plugin?.name)),
+    plugins: plugins.filter(plugin => !IDLE.test(plugin?.name)),
     cacheDir,
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },

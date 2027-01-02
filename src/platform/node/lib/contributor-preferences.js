@@ -25,10 +25,10 @@ export function readPreferenceProfile(root, actor, contributor = actor, options 
   const file = path.join(directory, `${contributor}.json`);
   if (!fs.existsSync(file)) throw fail('Contributor is not registered.', 422);
   const validateFile = () => {
-    for (const [target, directoryExpected] of [
+    for (const [target, directoryExpected] of /** @type {const} */ ([
       [directory, true],
       [file, false],
-    ]) {
+    ])) {
       const stat = fs.lstatSync(target);
       if (stat.isSymbolicLink() || !(directoryExpected ? stat.isDirectory() : stat.isFile()))
         throw fail('Contributor profiles must use ordinary files and directories.', 422);

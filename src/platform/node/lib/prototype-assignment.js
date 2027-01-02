@@ -4,9 +4,11 @@ import { resourceId } from '../../core/resourceIdentity.ts';
 import { systemKeyFromDeclarations } from '../../core/resourceReferences.ts';
 
 export function prototypeAssignment(meta, systems) {
-  let system = null,
-    systemId = null,
-    rebuild;
+  /** @type {string | null} */
+  let system = null;
+  /** @type {string | null} */
+  let systemId = null;
+  let rebuild;
   const problems = [];
   try {
     if (!Object.hasOwn(meta, 'systemId'))

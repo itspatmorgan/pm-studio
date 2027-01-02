@@ -106,7 +106,7 @@ export default function artifactRevisions() {
       apply: 'serve',
       transform: {
         order: 'post',
-        handler(code, id) {
+        handler(code) {
           const versions = inputs.get(this);
           if (!versions) return null;
           return {
@@ -131,7 +131,7 @@ export default function artifactRevisions() {
             const sources = sourceInputs(server.environments.client.moduleGraph, entry);
             return send(res, 200, {
               entry: keyOf(entry),
-              source: sources.find(([file]) => file === keyOf(entry))[1],
+              source: sources.find(([file]) => file === keyOf(entry))?.[1],
               inputs: inputDigest(sources),
               sources,
             });

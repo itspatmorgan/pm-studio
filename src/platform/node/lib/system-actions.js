@@ -5,7 +5,7 @@ import { readContributors } from './contributors.js';
 import { readSettings } from './studio-settings.js';
 import { editorFile, openEditor } from '../build/files/editor.js';
 import { reveal } from '../build/files/ops.js';
-import { readDeclaration } from '../../core/declarations.ts';
+import { readSystemDeclaration } from './system-declaration.js';
 import { canPerform, studioRole } from '../../core/permissions.ts';
 import { systemRegistered } from '../../core/config.ts';
 import { planSystemLifecycle, systemDependents } from './system-lifecycle.js';
@@ -17,6 +17,7 @@ function fail(message, status = 400) {
 }
 function cli(root, args, apply = false) {
   const command = [path.join(root, 'src/platform/node/cli/studio.js'), ...args];
+  /** @type {import('node:child_process').ExecFileSyncOptionsWithStringEncoding} */
   const options = { cwd: root, encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'] };
   try {
     execFileSync(process.execPath, command, options);
@@ -39,7 +40,9 @@ export async function systemAction(root, actor, body) {
     fail('Only an Admin can change shared systems.', 403);
   if (action === 'archived') {
     const items = config.systems.flatMap(id => {
-      const declaration = readDeclaration(fs.readFileSync(path.join(root, systemDirOf(root, id), 'system.ts'), 'utf8'));
+      const declaration = readSystemDeclaration(
+        fs.readFileSync(path.join(root, systemDirOf(root, id), 'system.ts'), 'utf8'),
+      );
       if ('error' in declaration || declaration.value.status !== 'archived') return [];
       return [
         {
@@ -62,7 +65,7 @@ export async function systemAction(root, actor, body) {
   const dir = editorFile(root, systemDirOf(root, system)),
     file = editorFile(root, `${systemDirOf(root, system)}/system.ts`);
   if (!dir || !file) fail('This system must use regular source files.', 404);
-  const declaration = readDeclaration(fs.readFileSync(file, 'utf8'));
+  const declaration = readSystemDeclaration(fs.readFileSync(file, 'utf8'));
   if ('error' in declaration) fail(declaration.error);
   const spec = declaration.value;
   // The platform system is always registered; any other must be listed in `systems`.

@@ -41,7 +41,7 @@ export function skillCatalog(root, owners) {
           throw new Error(`${entry}: skill entry must be an ordinary file.`);
         const fm = frontmatter(fs.readFileSync(entry, 'utf8'));
         const problems = skillProblems(e.name, fm);
-        if (problems.length) throw new Error(problems.join('\n'));
+        if (!fm || problems.length) throw new Error(problems.join('\n'));
         const name = `studio-${owner.kind}-${owner.kind === 'platform' ? '' : owner.id.replace(/^module\./, '') + '-'}${fm.name}`;
         if (!/^[a-z0-9-]+$/.test(name))
           throw new Error(`${entry}: exposed names must use lowercase letters, digits, and hyphens.`);

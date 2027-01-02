@@ -12,6 +12,7 @@ export function frontmatter(text) {
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^([\w-]+):\s*(.*)$/);
     if (!m) continue;
+    /** @type {any} */
     let v = m[2].trim();
     if (/^[>|][+-]?$/.test(v)) {
       const folded = v[0] === '>';

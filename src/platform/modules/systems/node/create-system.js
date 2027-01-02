@@ -1,4 +1,4 @@
-import { readDeclaration } from '../../../core/declarations.ts';
+import { readSystemDeclaration } from '../../../node/lib/system-declaration.js';
 import { resourceId } from '../../../core/fileTypes.ts';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -45,7 +45,9 @@ export function createSystem(root, me, body) {
       const options = { cwd: root, encoding: 'utf8', timeout: 30000 };
       await execute(process.execPath, args, options);
       await execute(process.execPath, [...args, '--yes'], options);
-      const declaration = readDeclaration(fs.readFileSync(path.join(root, newSystemDir(id), 'system.ts'), 'utf8'));
+      const declaration = readSystemDeclaration(
+        fs.readFileSync(path.join(root, newSystemDir(id), 'system.ts'), 'utf8'),
+      );
       if ('error' in declaration) throw new Error(declaration.error);
       return { id, studioId: resourceId(declaration.value.studioId) };
     } catch (error) {

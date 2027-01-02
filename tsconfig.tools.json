@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tools.tsbuildinfo",
+    "checkJs": true,
+    "maxNodeModuleJsDepth": 0,
+
+    /* Plain JavaScript says a type where it helps, so a parameter without one may be anything, and so may what's caught. */
+    "noImplicitAny": false,
+    "useUnknownInCatchVariables": false
+  },
+  "include": ["src/platform/**/*.js"],
+  "exclude": [
+    "src/platform/**/*.test.js",
+    "src/platform/node/templates",
+    "src/platform/modules/media/gateway/worker.js"
+  ]
+}

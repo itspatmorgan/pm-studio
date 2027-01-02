@@ -25,7 +25,7 @@ export function artifactFixture(original = process.cwd()) {
   });
   const configFile = path.join(root, 'studio.config.json');
   const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
-  const contributor = JSON.parse(fs.readFileSync(path.join(root, 'contributors/artifact-fixture.json')));
+  const contributor = JSON.parse(fs.readFileSync(path.join(root, 'contributors/artifact-fixture.json'), 'utf8'));
   config.usage = 'personal';
   config.admins = [contributor.studioId];
   config.modules.fixture = true;

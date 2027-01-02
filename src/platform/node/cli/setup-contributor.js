@@ -36,7 +36,7 @@ const flag = name => {
 };
 const yes = args.includes('--yes');
 
-if (RESERVED.has(flag('key'))) {
+if (RESERVED.has(flag('key') ?? '')) {
   console.error(`Key "${flag('key')}" is reserved (it's an app page URL, /${flag('key')}). Pass a different --key.`);
   process.exit(1);
 }

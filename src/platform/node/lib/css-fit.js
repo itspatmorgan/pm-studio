@@ -180,7 +180,7 @@ export function fitTheme({ systemDir: dir, themeClass, packageProblem }) {
     for (const { rule, result, rest } of imports) rule.params = `"${relative(out, result)}"${rest}`;
     root.walkDecls(decl => {
       if (!decl.value.includes('url(')) return;
-      decl.value = decl.value.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (whole, quote, url) => {
+      decl.value = decl.value.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (whole, _quote, url) => {
         if (/^(?:data:|#|[a-z][\w+.-]*:|\/)/i.test(url)) return whole;
         return `url("${relative(out, path.resolve(path.dirname(file), url))}")`;
       });

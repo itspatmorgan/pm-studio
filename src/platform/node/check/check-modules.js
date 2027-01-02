@@ -88,7 +88,7 @@ for (const id of SYSTEM_IDS) {
   }
 }
 
-for (const [id, spec] of Object.entries(SYSTEM_SPECS)) {
+for (const spec of Object.values(SYSTEM_SPECS)) {
   const file = path.join(ROOT, spec.dir, 'styles/theme.css');
   // Read the theme as Studio uses it, so tokens a fitted system imports (cssFitting 'fit') count as declared.
   if (fs.existsSync(file)) problems.push(...tailwindThemeProblems(themeOf(spec).tokens, { file, ...spec }));
@@ -98,7 +98,6 @@ const themeSystems = inventories();
 const themePrototypePolicy = scopePolicy({
   root: ROOT,
   systems: PROTOTYPE_SYSTEMS,
-  defaultSystem: DEFAULT_SYSTEM,
   modules: LIBRARY_MODULES,
   keep: true,
 });
@@ -167,7 +166,6 @@ for (const key of SECTION_KEYS) {
 const runtimePolicy = scopePolicy({
   root: ROOT,
   systems: PROTOTYPE_SYSTEMS,
-  defaultSystem: DEFAULT_SYSTEM,
   modules: LIBRARY_MODULES,
   keep: true,
 });

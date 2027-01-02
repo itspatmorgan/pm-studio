@@ -7,9 +7,10 @@ import { unavailablePrototypeRoots } from '../lib/system-lifecycle.js';
 
 const root = process.cwd();
 const tsc = path.join(root, 'node_modules/typescript-native/bin/tsc');
-// The app; Node-run tooling (nodenext resolution); and tests, under the app's settings plus Node types. The app's config
-// excludes src/**/*.test.ts: its types are Vite's, so node:test and node:assert do not resolve there.
-const projects = [await appProject(), 'tsconfig.node.json', 'tsconfig.test.json'];
+// The app; Node-run tooling (nodenext resolution), its TypeScript and its JavaScript; and tests, under the app's settings
+// plus Node types. The app's config excludes src/**/*.test.ts: its types are Vite's, so node:test and node:assert do not
+// resolve there.
+const projects = [await appProject(), 'tsconfig.node.json', 'tsconfig.tools.json', 'tsconfig.test.json'];
 const codes = await Promise.all(
   projects.map(
     project =>

@@ -24,7 +24,8 @@ export function platformReferences({ root, modules, enabled, systemContent, syst
           return [path.posix.normalize(path.posix.join(path.posix.dirname(source), target))];
         });
         const fm = frontmatter(text);
-        const title = fm?.title ?? (fm?.name ? skillTitle(fm.name) : (text.match(/^#\s+(.+)$/m)?.[1] ?? item.path));
+        const title =
+          fm?.title ?? (fm?.name ? skillTitle(String(fm.name)) : (text.match(/^#\s+(.+)$/m)?.[1] ?? item.path));
         const parts = contentParts(section.id);
         const address = systemIdentities[parts.system]
           ? '/systems/' + systemIdentities[parts.system] + '/' + parts.section

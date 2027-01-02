@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { changedFiles, git } from './changed-files.js';
 import { resolveContributor, keyForGithub } from '../cli/resolve-contributor.js';
 import { studioRole, canPerform, sameSystemIdentity } from '../../core/permissions.ts';
-import { readDeclaration } from '../../core/declarations.ts';
+import { readSystemDeclaration } from '../lib/system-declaration.js';
 import { CONFIG_FILE } from '../../core/config.ts';
 import { parseConfigFile } from '../../core/config-file.ts';
 import { INSTALLED_FILE_TYPES } from '../lib/installed-file-types.js';
@@ -26,7 +26,7 @@ if (worktree)
     console.warn(`Scope warning skipped: ${error.message}`);
     process.exit(0);
   });
-const platformMaintainer = mode === '--ci' && ['admin', 'maintain'].includes(process.env.STUDIO_PLATFORM_ROLE);
+const platformMaintainer = mode === '--ci' && ['admin', 'maintain'].includes(process.env.STUDIO_PLATFORM_ROLE ?? '');
 let changed;
 try {
   changed = changedFiles(mode, before, after);
@@ -59,6 +59,7 @@ try {
   console.error(`Resource identity inventory could not be verified: ${error.message}`);
   if (mode === '--ci') process.exit(2);
 }
+/** @type {any} what the base's studio.config.json said, or nothing it can be trusted with */
 let baseConfig = (() => {
   try {
     const result = parseConfigFile(git('show', `${baseRef ?? 'HEAD'}:${CONFIG_FILE}`));
@@ -114,7 +115,7 @@ try {
       .filter(
         file => file.startsWith(`${modulesRoot}/`) && /^[^/]+\/module\.ts$/.test(file.slice(modulesRoot.length + 1)),
       )) {
-      const declaration = readDeclaration(git('show', `${baseRef ?? 'HEAD'}:${file}`));
+      const declaration = readSystemDeclaration(git('show', `${baseRef ?? 'HEAD'}:${file}`));
       if (!('error' in declaration)) beforeModules.push(declaration.value);
     }
 } catch {
@@ -137,7 +138,7 @@ const systemScope = f => {
   if (!match) return false;
   try {
     const declarationFile = folder + '/' + match[1] + '/system.ts';
-    const spec = readDeclaration(git('show', `${baseRef ?? 'HEAD'}:${declarationFile}`));
+    const spec = readSystemDeclaration(git('show', `${baseRef ?? 'HEAD'}:${declarationFile}`));
     if (
       'error' in spec ||
       !canPerform(
@@ -150,7 +151,7 @@ const systemScope = f => {
     )
       return false;
     if (f === declarationFile) {
-      const next = readDeclaration(
+      const next = readSystemDeclaration(
         worktree
           ? fs.readFileSync(f, 'utf8')
           : mode === '--staged'

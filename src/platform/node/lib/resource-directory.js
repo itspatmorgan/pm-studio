@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readContributors } from './contributors.js';
 import { canonicalDirectory } from './safe-paths.js';
-import { readDeclaration } from '../../core/declarations.ts';
+import { readSystemDeclaration } from './system-declaration.js';
 import { resourceDirectory } from '../../core/resourceReferences.ts';
 import { SYSTEM_ROOTS } from '../../core/roots.ts';
 import { jsonIdentity } from '../../core/resourceIdentity.ts';
@@ -38,7 +38,7 @@ export function readResourceDirectory(root, options = {}) {
         throw new Error(
           `${file}: system ${entry.name} is also in another system root; a system's id is its folder name.`,
         );
-      const declaration = readDeclaration(fs.readFileSync(file, 'utf8'));
+      const declaration = readSystemDeclaration(fs.readFileSync(file, 'utf8'));
       if ('error' in declaration) throw new Error(`${file}: ${declaration.error}`);
       systems[entry.name] = declaration.value;
     }

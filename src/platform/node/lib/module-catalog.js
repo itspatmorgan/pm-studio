@@ -17,16 +17,14 @@ export const DECLARATIONS = installedModuleDeclarations(ROOT);
 // This registers when the file loads, which is before anything asks for a module's files.
 setModuleFolders(DECLARATIONS.map(({ id, dir }) => [id, dir]));
 const ids = [...new Set(DECLARATIONS.map(({ id }) => id))].sort();
+// Two folders can declare the same id, which pnpm check reports; the first is the one used.
+const firstDeclaration = id => DECLARATIONS.filter(declaration => declaration.id === id)[0];
 
 // Every module, by id. Problems with a declaration are reported by src/platform/node/check/check-modules.js.
-export const MODULES = Object.fromEntries(
-  ids.map(id => [id, DECLARATIONS.find(declaration => declaration.id === id).spec]),
-);
+export const MODULES = Object.fromEntries(ids.map(id => [id, firstDeclaration(id).spec]));
 
 // The folder of each module under the repository root ("src/platform/modules/canvas/"), by id.
-export const MODULE_DIRS = Object.fromEntries(
-  ids.map(id => [id, DECLARATIONS.find(declaration => declaration.id === id).dir]),
-);
+export const MODULE_DIRS = Object.fromEntries(ids.map(id => [id, firstDeclaration(id).dir]));
 
 export const declarationProblems = () => installedDeclarationProblems(DECLARATIONS);
 

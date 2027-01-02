@@ -1,6 +1,5 @@
 import ts from 'typescript';
 import fs from 'node:fs';
-import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 // Edit properties of a TypeScript declaration (a system.ts or module.ts) in place; preserve all other properties and
@@ -14,7 +13,7 @@ export function editDeclaration(text, changes) {
     (ts.isSatisfiesExpression(object) || ts.isAsExpression(object) || ts.isParenthesizedExpression(object))
   )
     object = object.expression;
-  if (!object || !ts.isObjectLiteralExpression(object) || source.parseDiagnostics.length)
+  if (!object || !ts.isObjectLiteralExpression(object) || /** @type {any} */ (source).parseDiagnostics.length)
     throw new Error('The declaration must default-export an object. Edit custom computed declarations in your editor.');
   if (object.properties.some(ts.isSpreadAssignment))
     throw new Error('Declare a plain object without spreads so the applied values are unambiguous.');
@@ -53,7 +52,7 @@ export function editDeclaration(text, changes) {
         property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
           ? property.name.text
           : null;
-      if (!remaining.has(key)) continue;
+      if (key === null || !remaining.has(key)) continue;
       if (!ts.isPropertyAssignment(property)) throw new Error(`Configure ${key} as a plain property first.`);
       const value = remaining.get(key);
       remaining.delete(key);
@@ -92,6 +91,10 @@ export function editDeclaration(text, changes) {
 }
 
 // Prepare all reads before applying any changes. Same-folder renames prevent truncated files.
+/**
+ * @param {{ file: string, before: string, after: string }[]} changes
+ * @param {{ beforeWrite?: (change: any, index: number) => void, validateFile?: (file: string) => void }} [checks]
+ */
 export function applySetupChanges(changes, { beforeWrite, validateFile } = {}) {
   const unchanged = (file, content) => {
     validateFile?.(file);

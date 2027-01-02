@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG } from '../../../node/lib/modules.js';
 import { readPersistedStudioConfig } from '../../../node/lib/persisted-studio-config.js';
-import { readDeclaration } from '../../../core/declarations.ts';
+import { readSystemDeclaration } from '../../../node/lib/system-declaration.js';
 import { platformSourceOf, sourceOf } from '../sources.ts';
 import { platformSystemId, systemProblems, systemRootProblems, themeClassProblems } from '../spec.ts';
 import { setSystemFolders } from '../../../core/roots.ts';
@@ -26,7 +26,7 @@ export function refreshSystems() {
   Object.assign(CONFIG, readPersistedStudioConfig(ROOT).config);
   const found = discoverSystemFolders(ROOT);
   const read = found.map(({ id, dir }) => {
-    const declaration = readDeclaration(fs.readFileSync(path.join(ROOT, dir, 'system.ts'), 'utf8'));
+    const declaration = readSystemDeclaration(fs.readFileSync(path.join(ROOT, dir, 'system.ts'), 'utf8'));
     if ('error' in declaration) throw new Error(`${dir}system.ts: ${declaration.error}`);
     return { id, dir, spec: declaration.value };
   });

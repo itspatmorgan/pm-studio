@@ -159,6 +159,13 @@ The dev server's 14 routes for files and prototypes each declare who may call th
 - **The routes**: `src/platform/node/build/files/routes.ts`, out of `vite-files-plugin.js`, which serves them. Who may change what stays in `files/policy.js`.
 - **Their test**: `src/platform/node/lib/file-routes.integration.test.js` asks for them as the app does, as an owner, someone else and nobody.
 
+## 18. Type checks for the platform's JavaScript
+
+`pnpm build` and `pnpm check:types` check the types in the platform's own `.js` tooling too. A parameter that doesn't say its type may still be anything.
+
+- **The check**: `tsconfig.tools.json`, run by `src/platform/node/check/typecheck.js`. It leaves out tests, templates, and Media's gateway, which runs on Cloudflare with Cloudflare's types.
+- **Reading a system's declaration**: `src/platform/node/lib/system-declaration.js`, so its readers know what one holds.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

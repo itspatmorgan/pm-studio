@@ -83,10 +83,8 @@ export function scaffold(system, only, moved = []) {
       exportName: exported?.name,
       required: exported?.required,
     });
-    for (const [kind, file] of [
-      ['examples', templates.examples],
-      ['doc', templates.doc],
-    ]) {
+    for (const kind of /** @type {const} */ (['examples', 'doc'])) {
+      const file = templates[kind];
       if (c.files[kind]) continue;
       try {
         fs.writeFileSync(path.join(dir, file.file), file.content, { flag: 'wx' });

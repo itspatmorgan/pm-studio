@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { resourceId, jsonIdentity } from '../../core/resourceIdentity.ts';
 import { isHelper } from '../../core/fileTypes.ts';
-import { readDeclaration } from '../../core/declarations.ts';
+import { readSystemDeclaration } from './system-declaration.js';
 import { canonicalDirectory } from './safe-paths.js';
 import { SYSTEM_ROOTS } from '../../core/roots.ts';
 
@@ -66,7 +66,7 @@ export function auditResourceIdentities(root, types) {
           'system',
           path.join(systems, entry.name, 'system.ts'),
           text => {
-            const declaration = readDeclaration(text);
+            const declaration = readSystemDeclaration(text);
             if ('error' in declaration) throw new Error(declaration.error);
             return declaration.value.studioId === undefined ? null : resourceId(declaration.value.studioId);
           },

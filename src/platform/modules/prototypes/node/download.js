@@ -31,6 +31,7 @@ export async function downloadPrototype({ key, id }) {
   }
 }
 
+/** @returns {Promise<void>} */
 function run(out, only) {
   return new Promise((resolve, reject) => {
     // Started with -e, not as a script: Vite bundles its config, plugins and this file into one, so a check for
