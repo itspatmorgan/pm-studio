@@ -13,7 +13,7 @@ import { knowledgeOwners, skillCatalog, syncSkillAdapters } from '../lib/agent-s
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compatible, PLATFORM_VERSION } from '../../core/modules/index.ts';
-import { readDeclaration } from '../../core/declarations.ts';
+import { readSystemDeclaration } from '../lib/system-declaration.js';
 import { MODULES, ENABLED_MODULES, CONFIG } from '../lib/modules.js';
 import {
   PLATFORM_ID,
@@ -90,13 +90,6 @@ const titleOf = id =>
     .split('-')
     .map(w => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
-const slug = text =>
-  text
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .replace(/^[^a-z]+/, '');
 
 // ---- places that must never be deleted, whatever a command or a flag says
 const PROTECTED = new Set([
@@ -152,6 +145,7 @@ const syncSkills = () => {
   say(`Project skills synchronized (.agents/skills, .claude/skills; ${result.changed} changes).`);
 };
 const syncInFreshProcess = () => run('node', ['src/platform/node/cli/studio.js', 'sync']);
+/** @param {(said: string) => void} [onSuccess] */
 const checkInFreshProcess = (onSuccess = () => {}) => {
   try {
     onSuccess(run('node', ['src/platform/node/check/check-modules.js']).trim());
@@ -213,6 +207,7 @@ function setEnabled(id, on) {
 }
 
 // Installation and registration are one operation. Rollback restores both.
+/** @param {(file: string) => void} [remember] */
 function registerCapability(kind, id, present, remember = () => {}) {
   const file = rel(CONFIG_FILE);
   const parsed = parseConfigFile(fs.readFileSync(file, 'utf8'));
@@ -229,7 +224,7 @@ function registerCapability(kind, id, present, remember = () => {}) {
     if (present) systems.push(id);
     const systemMaintainers = { ...config.systemMaintainers };
     const spec = present
-      ? readDeclaration(fs.readFileSync(rel(systemDirOf(ROOT, id), 'system.ts'), 'utf8'))
+      ? readSystemDeclaration(fs.readFileSync(rel(systemDirOf(ROOT, id), 'system.ts'), 'utf8'))
       : { value: SYSTEM_SPECS[id] };
     if ('error' in spec) throw new Error(spec.error);
     const permanentId = resourceId(spec.value.studioId);
@@ -637,7 +632,7 @@ function context() {
 function prototypeArg(usage) {
   const match = /^src\/prototypes\/([^/]+)\/([^/]+)\/?$/.exec(positional[0] ?? '');
   if (positional.length !== 1 || !match)
-    fail(`Usage: pnpm studio ${command} src/prototypes/<contributor>/<prototype>${usage}`);
+    return fail(`Usage: pnpm studio ${command} src/prototypes/<contributor>/<prototype>${usage}`);
   return { key: match[1], id: match[2], folder: `src/prototypes/${match[1]}/${match[2]}` };
 }
 

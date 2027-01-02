@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { readDeclaration } from '../../core/declarations.ts';
+import { readSystemDeclaration } from './system-declaration.js';
 import { editDeclaration, applySetupChanges } from './studio-setup.js';
 import { CONFIG_FILE, systemRegistered } from '../../core/config.ts';
 import { parseConfigFile, serializeConfig, withSettings } from '../../core/config-file.ts';
@@ -48,6 +48,13 @@ export function unavailablePrototypeRoots(root) {
     )
     .map(({ file }) => path.dirname(file));
 }
+/**
+ * @param {string} root
+ * @param {import('../../core/config.ts').StudioConfig} config
+ * @param {string} action
+ * @param {string} id
+ * @param {{ name?: unknown, restorePrototypes?: boolean }} [options]
+ */
 export function planSystemLifecycle(root, config, action, id, { name, restorePrototypes = false } = {}) {
   if (!/^[a-z][a-z0-9-]*$/.test(id ?? '') || !fs.existsSync(path.join(root, systemDirOf(root, id), 'system.ts')))
     throw new Error('Choose a registered system.');
@@ -55,7 +62,7 @@ export function planSystemLifecycle(root, config, action, id, { name, restorePro
     file = path.join(dir, 'system.ts');
   if (!canonicalDirectory(dir, root) || !fs.lstatSync(file).isFile() || fs.lstatSync(file).isSymbolicLink())
     throw new Error('This system must use regular source files.');
-  const declaration = readDeclaration(fs.readFileSync(file, 'utf8'));
+  const declaration = readSystemDeclaration(fs.readFileSync(file, 'utf8'));
   if ('error' in declaration) throw new Error(declaration.error);
   const spec = declaration.value;
   // The platform system is always part of the studio and is never in `systems`; it is protected, not unregistered.
@@ -71,8 +78,10 @@ export function planSystemLifecycle(root, config, action, id, { name, restorePro
   const dependents = systemDependents(root, systemIdentity);
   const edits = [];
   let nextId = id;
-  let move = null,
-    remove = null;
+  /** @type {{ from: string, to: string } | null} */
+  let move = null;
+  /** @type {string | null} */
+  let remove = null;
   if (action === 'rename') {
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 120 || /[\n\r<>`$\\]/.test(name))
       throw new Error('Use a plain name between 1 and 120 characters.');

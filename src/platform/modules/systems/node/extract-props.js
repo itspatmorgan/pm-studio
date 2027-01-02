@@ -23,6 +23,7 @@ function program(files, root) {
 function defaultsOf(checker, exported) {
   const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
   const decl = symbol.valueDeclaration;
+  /** @type {ts.SignatureDeclaration | null} */
   let fn = null;
   if (decl && ts.isFunctionDeclaration(decl)) fn = decl;
   else if (decl && ts.isVariableDeclaration(decl) && decl.initializer) {
@@ -56,7 +57,7 @@ export function extractProps(files, root) {
       const param = signature.getParameters()[0];
       const all = param ? checker.getPropertiesOfType(checker.getTypeOfSymbolAtLocation(param, source)) : [];
       const own = all.filter(
-        p => !(p.declarations ?? []).length || !p.declarations.every(d => NATIVE.test(d.getSourceFile().fileName)),
+        p => !(p.declarations ?? []).length || !p.declarations?.every(d => NATIVE.test(d.getSourceFile().fileName)),
       );
       const defaults = defaultsOf(checker, exported);
       result[file].push({

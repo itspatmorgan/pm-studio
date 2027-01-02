@@ -37,7 +37,7 @@ export default function startup() {
   return {
     name: 'studio-startup',
     // A downloaded prototype is one page, with nothing left to download.
-    apply: (config, { command }) => command === 'build' && !process.env.STUDIO_DOWNLOAD,
+    apply: (_config, { command }) => command === 'build' && !process.env.STUDIO_DOWNLOAD,
     configResolved(config) {
       base = config.base;
     },

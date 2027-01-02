@@ -8,7 +8,7 @@ import { canonicalDirectory } from './safe-paths.js';
 import { resourceId, jsonIdentity, createResourceId, jsonIdentityMetadata } from '../../core/resourceIdentity.ts';
 import { canPerform } from '../../core/permissions.ts';
 import { prototypeAssignment } from './prototype-assignment.js';
-import { readDeclaration } from '../../core/declarations.ts';
+import { readSystemDeclaration } from './system-declaration.js';
 import { auditResourceIdentities } from './resource-identity-audit.js';
 import { applySetupChanges } from './studio-setup.js';
 import { systemDirOf } from './system-folders.js';
@@ -46,11 +46,11 @@ export function planPrototypeIdentification(
   const systems = Object.fromEntries(
     current.config.systems
       .map(key => {
-        const declaration = readDeclaration(
+        const declaration = readSystemDeclaration(
           fs.readFileSync(path.join(root, systemDirOf(root, key), 'system.ts'), 'utf8'),
         );
         if ('error' in declaration) throw new Error(declaration.error);
-        return [key, declaration.value];
+        return /** @type {const} */ ([key, declaration.value]);
       })
       .filter(([, spec]) => spec.role === 'prototype'),
   );
@@ -125,6 +125,7 @@ export const prototypeFolderOf = file => /^src\/prototypes\/[^/]+\/[^/]+(?=\/)/.
 // them one here, as the app does for the files it creates, so links and tools see them with no separate step. Only the
 // given folders that have missing identities are touched, with the same owner/Admin check as pnpm studio identify.
 // Returns one entry per folder it tried: { folder, changed } or { folder, error }.
+/** @returns {{ folder: string, changed?: number, error?: Error }[]} */
 export function identifyAuthored(root, types, folders, resolveActor) {
   const candidates = new Set(folders.filter(Boolean));
   if (!candidates.size) return [];

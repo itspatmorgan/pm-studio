@@ -74,12 +74,14 @@ export default function covers() {
       // The files whose pictures someone is waiting for: a canvas they have open is missing them (askForPictures).
       let asked = [];
       let lastChange = 0;
-      let timer = null;
+      /** @type {NodeJS.Timeout | undefined} */
+      let timer;
       let running = false;
       let again = false;
       const refresh = () => publishManifest(server, buildManifest({ quiet: true }).manifest);
       // One refresh for the pictures that arrive together.
-      let shown = null;
+      /** @type {NodeJS.Timeout | undefined} */
+      let shown;
       const showSoon = () => {
         clearTimeout(shown);
         shown = setTimeout(refresh, 500).unref();

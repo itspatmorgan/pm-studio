@@ -49,7 +49,7 @@ const systemClasses = () => [
 export function inventories(deploy = false) {
   return Object.entries(SYSTEM_SPECS)
     .filter(([id, spec]) => systemRegistered(CONFIG, id, spec.role) && (!deploy || spec.status !== 'archived'))
-    .map(([id, spec]) => ({
+    .map(([, spec]) => ({
       ...spec,
       inventory: inventoryOf(themeOf(spec), spec),
     }));

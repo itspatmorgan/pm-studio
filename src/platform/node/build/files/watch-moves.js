@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { fileMoves, repairReferences, snapshotFiles } from '../../lib/artifact-moves.js';
 
 // The caller supplies only current owned/maintained prototypes. No content is cached or guessed.
+/** @param {(dir: string, moved: { movedPaths: string[][], relinkedFiles: string[] }) => void} [onMove] */
 export function watchMoves(server, scopes, onMove = () => {}) {
   let previous = new Map(),
     timer;

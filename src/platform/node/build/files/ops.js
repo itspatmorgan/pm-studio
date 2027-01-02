@@ -19,7 +19,7 @@ import { PROTOTYPE_SYSTEMS } from '../../../modules/systems/node/systems.js';
 // The contents of a new file: its file type's template, by extension (<module folder>/type.ts).
 // Files of no type start empty.
 export const templateFor = (name, systemContent = false) => {
-  const spec = FILE_TYPES[(systemContent ? systemContentTypeOf : fileTypeOf)(name)];
+  const spec = FILE_TYPES[(systemContent ? systemContentTypeOf : fileTypeOf)(name) ?? ''];
   return spec?.capabilities.create ? spec.template(name) : '';
 };
 
@@ -122,7 +122,7 @@ export function runOp(dir, { op, path: rel = '', name, dir: isDir, to, before, t
     if (isDir) fs.mkdirSync(target);
     else {
       let source = templateFor(name, Boolean(section));
-      const type = FILE_TYPES[fileTypeOf(name)];
+      const type = FILE_TYPES[fileTypeOf(name) ?? ''];
       if (!section && ![...rel.split('/'), name].some(part => part.startsWith('_')) && type?.inPrototype) {
         if (!type.identity) throw new Error('This artifact file type needs an identity adapter.');
         source = type.identity.write(source, allocateResourceIdentity(retainedResourceIds(ROOT, INSTALLED_FILE_TYPES)));

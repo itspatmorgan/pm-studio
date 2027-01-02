@@ -56,6 +56,10 @@ function expand(selector, parents) {
   return result;
 }
 
+/**
+ * @param {string} code
+ * @param {{ file: string, themeClass?: string, mode?: 'theme' | 'module', seen?: Set<string>, packagePolicy?: Function }} options
+ */
 export function cssProblems(code, { file, themeClass, mode = 'theme', seen = new Set(), packagePolicy }) {
   if (seen.has(file)) return [];
   seen.add(file);
@@ -63,6 +67,7 @@ export function cssProblems(code, { file, themeClass, mode = 'theme', seen = new
   const fail = message => problems.push(`${file}: ${message}`);
   try {
     const tree = postcss.parse(code, { from: file });
+    /** @param {string[] | null} [parents] */
     function walk(container, parents = null, keyframes = false) {
       for (const node of container.nodes ?? []) {
         if (node.type === 'rule') {

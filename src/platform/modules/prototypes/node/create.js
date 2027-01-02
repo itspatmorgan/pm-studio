@@ -124,7 +124,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const { slug } = createPrototype({ title, key, system });
     console.log(`Created src/prototypes/${key}/${slug}/`);
-    const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/prototypes', key, slug, 'meta.json'), 'utf8'));
+    const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/prototypes', String(key), slug, 'meta.json'), 'utf8'));
     console.log(`Open it with pnpm dev, at ${prototypeAddress(resourceId(meta.studioId))}`);
   } catch (e) {
     console.error(e.message);

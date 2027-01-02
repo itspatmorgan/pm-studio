@@ -151,6 +151,7 @@ function readPrototype(dir, contributorKey, id, out, contributors) {
     }
   }
   // "status" (optional) is 'active' (the default) or 'archived'.
+  /** @type {ReturnType<typeof parseStatus>} */
   let status = null;
   if (meta.status !== undefined) {
     status = parseStatus(meta.status);
@@ -185,7 +186,7 @@ function readPrototype(dir, contributorKey, id, out, contributors) {
       system,
       systemId,
       // The screens its views are laid out at: its system's, or the app's own without one (spec.ts).
-      screens: (SYSTEM_SPECS[system] ?? SYSTEM_SPECS[PLATFORM_ID]).screens,
+      screens: ((system && SYSTEM_SPECS[system]) || SYSTEM_SPECS[PLATFORM_ID]).screens,
       artifacts,
       ...(meta.systemMissing && { systemMissing: meta.systemMissing }),
       ...(rebuild !== undefined && { rebuild }),
@@ -322,6 +323,7 @@ function writeManifest(manifest) {
 // build: a prototype with none of them is reused without a look at its files, and when all of them are in prototypes,
 // so is everything else, so a rebuild costs what changed, not how much the studio holds. `archived` in the result lists what deploy
 // leaves out, as paths in the app's file globs (src/platform/node/build/vite-globs-plugin.js).
+/** @param {{ deploy?: boolean, write?: boolean, quiet?: boolean, touched?: string[] }} [options] */
 export function buildManifest({ deploy = false, write = true, quiet = false, touched: touchedPaths } = {}) {
   refreshSystems();
   // Only trusted if every path is inside this repo as this script sees it. A path spelled another way (a linked folder)
@@ -329,11 +331,11 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   const touched = touchedPaths?.every(f => path.resolve(f).startsWith(ROOT + path.sep))
     ? touchedPaths.map(f => path.resolve(f))
     : undefined;
-  const untouched = dir => Boolean(touched) && !touched.some(f => f === dir || f.startsWith(dir + path.sep));
+  const untouched = dir => touched !== undefined && !touched.some(f => f === dir || f.startsWith(dir + path.sep));
   // Whether every change since the last build is inside a prototype, which nothing outside that prototype is made from.
   const settings = signatureOfFiles(SETTINGS);
   const onlyPrototypes =
-    !deploy && Boolean(touched) && settings === builtWith && touched.every(f => f.startsWith(PROTOS + path.sep));
+    !deploy && touched !== undefined && settings === builtWith && touched.every(f => f.startsWith(PROTOS + path.sep));
   const out = quiet ? { log() {}, warn() {}, error() {} } : console;
   // Display names come from the contributors/<key>.json profiles, so they live in one place.
   const contributors = loadContributors();

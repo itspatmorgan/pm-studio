@@ -44,7 +44,8 @@ const option = name => {
 };
 const all = args.includes('--all');
 const deploy = args.includes('--deploy');
-const into = option('into') && path.resolve(option('into'));
+const folder = option('into');
+const into = folder && path.resolve(folder);
 const published = option('published') ?? process.env.STUDIO_PUBLIC_URL;
 const out = { log: message => console.log(message), warn: message => console.warn(message) };
 

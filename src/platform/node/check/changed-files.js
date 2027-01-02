@@ -16,6 +16,12 @@ export const gitPaths = (command, ...args) =>
     .filter(Boolean);
 const ZERO = /^0+$/;
 
+/**
+ * @param {string | undefined} mode
+ * @param {string} [before]
+ * @param {string} [after]
+ * @param {{ filter?: string }} [options]
+ */
 export function changedFiles(mode, before, after, { filter } = {}) {
   const f = filter ? [`--diff-filter=${filter}`] : [];
   if (mode === '--worktree') {
@@ -27,6 +33,8 @@ export function changedFiles(mode, before, after, { filter } = {}) {
   }
   if (mode === '--staged') return { files: gitPaths('diff', '--cached', '--name-only', ...f), baseRef: 'HEAD' };
   if (mode === '--push') {
+    // None yet stays null, so what reads baseRef falls back to HEAD.
+    /** @type {string | null} */
     let upstream = null;
     try {
       upstream = git('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}');

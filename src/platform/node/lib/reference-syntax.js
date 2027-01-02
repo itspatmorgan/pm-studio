@@ -48,6 +48,11 @@ export function moveCode(text, file, { appTarget, navigation, importedTarget, li
   return text;
 }
 
+/**
+ * @param {string} text
+ * @param {string} file
+ * @param {{ target: any, sceneUpdate?: { computed?: (source: string) => void } & Record<string, any> }} options
+ */
 export function copyCode(text, file, { target, sceneUpdate = {} }) {
   const source = ts.createSourceFile(
     file,
@@ -56,7 +61,8 @@ export function copyCode(text, file, { target, sceneUpdate = {} }) {
     true,
     file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
-  if (source.parseDiagnostics.length) throw new Error(`${file}: fix syntax before migrating browser references.`);
+  if (/** @type {any} */ (source).parseDiagnostics.length)
+    throw new Error(`${file}: fix syntax before migrating browser references.`);
   const edits = [];
   const visit = node => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {

@@ -121,7 +121,7 @@ export function itemFile(dir, rel, contributor) {
   const file = resolveInside(dir, rel);
   if (!file || !fs.statSync(file).isFile()) return null;
   // Text only: the system content's plain-text fallback mustn't hand out binary files.
-  return systemContent && FILE_TYPES[typeOf(rel)].fallback && !isTextFile(file) ? null : file;
+  return systemContent && FILE_TYPES[typeOf(rel) ?? ''].fallback && !isTextFile(file) ? null : file;
 }
 
 // A file's version is a hash of its text, so the Source view can tell when it changed on disk.

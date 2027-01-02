@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { canonicalDirectory } from '../../lib/safe-paths.js';
 
 const execute = promisify(execFile);
+/** @returns {Promise<void>} */
 const launchApplication = (command, args) =>
   new Promise((resolve, reject) => {
     const child = spawn(command, args, { detached: true, stdio: 'ignore', shell: false });
@@ -53,7 +54,7 @@ export function installedEditors({
   const preferred = EDITORS.find(e => env.LAUNCH_EDITOR && [e.command, e.name, e.formerly].includes(env.LAUNCH_EDITOR));
   const editors = preferred ? [preferred, ...EDITORS.filter(e => e !== preferred)] : EDITORS;
   return editors.flatMap(editor => {
-    const names = [editor.name, editor.formerly].filter(Boolean);
+    const names = [editor.name, editor.formerly].filter(name => name !== undefined);
     if (platform === 'darwin') {
       const app = ['/Applications', path.join(home, 'Applications')]
         .flatMap(folder => names.map(name => path.join(folder, `${name}.app`)))
@@ -62,7 +63,9 @@ export function installedEditors({
     }
     // Windows launcher scripts need a shell; use installed applications there instead.
     if (platform === 'win32') {
-      const roots = [env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Programs'), env.ProgramFiles].filter(Boolean);
+      const roots = [env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Programs'), env.ProgramFiles].flatMap(folder =>
+        folder ? [folder] : [],
+      );
       const app = roots
         .flatMap(folder =>
           names.map(name =>

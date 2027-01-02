@@ -70,6 +70,7 @@ export function scopePolicy({ root, systems, modules, keep = false }) {
   const scopeOf = once(file => {
     const proto = prototypeRoot(file);
     if (proto) {
+      /** @type {string | null} */
       let system = null;
       let missing = false;
       try {

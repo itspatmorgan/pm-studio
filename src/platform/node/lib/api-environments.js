@@ -66,7 +66,7 @@ function browserFeatures(code, file) {
         : ts.isStringLiteralLike(node.argumentExpression)
           ? node.argumentExpression.text
           : undefined;
-      if (BROWSER_GLOBALS.has(name)) features.add(`globalThis.${name}`);
+      if (name && BROWSER_GLOBALS.has(name)) features.add(`globalThis.${name}`);
     }
     if (
       ts.isIdentifier(node) &&
@@ -86,6 +86,7 @@ function browserFeatures(code, file) {
 
 export function apiEnvironmentPolicy({ root, scopeOf, resolve = dependencyResolver(root), keep = false }) {
   root = realFile(root);
+  /** @type {((file: string) => string) & { forget?: () => void }} */
   const real = keep ? remembered(realFile) : realFile;
   const relative = file => path.relative(root, real(file)).split(path.sep).join('/');
   const environmentOf = file => {

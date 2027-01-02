@@ -216,7 +216,8 @@ export default function filesPlugin() {
       });
 
       // Tell the app which prototypes' (or the system content's) files changed, batched.
-      let timer = null;
+      /** @type {NodeJS.Timeout | undefined} */
+      let timer;
       const changed = new Set();
       // A file's contributor, prototype, and path in it: a prototype's, the system content's, or a system's components.
       const locate = file => {

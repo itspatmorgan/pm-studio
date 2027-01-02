@@ -42,7 +42,7 @@ export function systemDocs(componentsDir, { stories = false } = {}) {
       description: str(fm?.description),
       category: str(fm?.category) || null,
       docsUrl: str(fm?.docs) || null,
-      ...(str(fm?.source) ? { sourceNote: str(fm.source) } : {}),
+      ...(str(fm?.source) ? { sourceNote: str(fm?.source) } : {}),
       files: component.files,
     };
   });

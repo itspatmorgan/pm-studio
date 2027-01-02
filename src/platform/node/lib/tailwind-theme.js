@@ -10,7 +10,7 @@ export function themeInventory(code, themeClass) {
   const modes = new Map();
   const tree = postcss.parse(code);
   tree.walkRules(rule => {
-    if (rule.parent.type !== 'root') return;
+    if (rule.parent?.type !== 'root') return;
     const selectors = rule.selector.split(',').map(s => s.trim());
     if (selectors.includes(`.${themeClass}`))
       for (const d of rule.nodes ?? []) if (d.type === 'decl' && d.prop.startsWith('--')) base.set(d.prop, d.value);
