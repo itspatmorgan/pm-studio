@@ -9,8 +9,11 @@ import { ENABLED_MODULES, MODULE_DIRS } from './modules.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const require = createRequire(import.meta.url);
 
+/** @typedef {import('../../core/modules/index.ts').ModuleBuild<any>} ModuleBuild */
+/** @type {[string, ModuleBuild][] | undefined} */
 let loaded;
-// [id, hook] for each enabled module with a build.ts, in module order.
+/** [id, hook] for each enabled module with a build.ts, in module order.
+ * @returns {[string, ModuleBuild][]} */
 export function moduleBuilds() {
   loaded ??= ENABLED_MODULES.flatMap(m => {
     const file = path.join(ROOT, MODULE_DIRS[m.id], 'build.ts');

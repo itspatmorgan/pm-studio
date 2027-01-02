@@ -84,11 +84,13 @@ export function renameSkillInFile(file, name) {
 
 // One file operation. Returns { path } (the new path, for create, rename, and move) or throws a message.
 // `section` is the system content section the folder is (context, skills), or null for a prototype.
-export function runOp(
-  dir,
-  { op, path: rel = '', name, dir: isDir, to, before, title, description, status, cover },
-  section = null,
-) {
+/**
+ * @param {string} dir
+ * @param {Record<string, any>} change what the app sent: each operation checks the fields it uses
+ * @param {string | null} [section]
+ * @returns {{ path?: string, movedPaths?: string[][], relinkedFiles?: string[], trashedTo?: string }}
+ */
+export function runOp(dir, { op, path: rel = '', name, dir: isDir, to, before, title, status, cover }, section = null) {
   const inside = r => resolveInside(dir, r);
   const relOf = abs => path.relative(fs.realpathSync(dir), abs).split(path.sep).join('/');
   // The system content has a fixed shape: check the change against it first (src/platform/modules/systems/content/rules.ts).

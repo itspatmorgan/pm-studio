@@ -642,7 +642,7 @@ function prototypeArg(usage) {
 }
 
 // The prototype menu's Rename and Duplicate, with the same checks as the dev server's routes
-// (src/platform/node/build/vite-files-plugin.js): only a prototype you own. They get commands because they
+// (src/platform/node/build/files/routes.ts): only a prototype you own. They get commands because they
 // repair links and assign identities, which hand edits get wrong; simpler actions are in the organize-prototype skill.
 function organize(action) {
   const usage = action === 'rename' ? ' --title "..."' : ' [--title "..."] [--system <id> | --no-system]';
