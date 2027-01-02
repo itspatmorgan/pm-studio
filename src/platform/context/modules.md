@@ -169,6 +169,8 @@ A module's `server.ts` exports `defineRoutes({ … })` from `#studio/module`. Th
 
 Editing `server.ts`, or code it imports, takes effect on the next request; declarations still restart the dev server. A module tests its routes with `callRoute` from `#studio/server`, with a made-up asker and a temporary repository folder.
 
+The platform's own routes for files and prototypes, such as saving a source or renaming a prototype, are declared the same way in `src/platform/node/build/files/routes.ts`: who may call each, its input check, and its work. A module calls them through `#studio/data`.
+
 ## Extension points
 
 Every point where a module adds to Design Studio, with where it runs and how settled its contract is. Use the TypeScript declarations for exact signatures; update this list when one changes.

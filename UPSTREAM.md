@@ -152,6 +152,13 @@ The type check, the other checks and the tests do less work for the same answers
 - **Where media is kept**: setup (`node/setup.ts`, `node/cloudflare.ts`, `node/cli.ts` and the test, the README and the `set-up-media` skill, all in `src/platform/modules/media/`) asks for a location before making a bucket, since Cloudflare otherwise picks the nearest to whatever computer runs it, for good. Naming another bucket in `media.config.json` counts as a different gateway, so setup deploys it.
 - To settle first: `typescript-native` goes, and `typescript` moves to 7, once 7 has an API for reading source.
 
+## 17. File routes that say who may call them
+
+The dev server's 14 routes for files and prototypes each declare who may call them, check their input and do their work, as modules' routes do. What the app sends and gets back stays the same.
+
+- **The routes**: `src/platform/node/build/files/routes.ts`, out of `vite-files-plugin.js`, which serves them. Who may change what stays in `files/policy.js`.
+- **Their test**: `src/platform/node/lib/file-routes.integration.test.js` asks for them as the app does, as an owner, someone else and nobody.
+
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.

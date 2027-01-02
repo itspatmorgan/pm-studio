@@ -1,5 +1,5 @@
 // Usage: pnpm new "Prototype Name"
-// Also used by the app's "New prototype" button in dev (src/platform/node/build/vite-files-plugin.js).
+// Also used by the app's "New prototype" button in dev (src/platform/node/build/files/routes.ts).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,89 +1,34 @@
-import { SYSTEM_SOURCES } from '../../modules/systems/node/systems.js';
-import { editorFile, openEditor } from './files/editor.js';
-import { watchMoves } from './files/watch-moves.js';
-import { moveUpdates } from './files/move-updates.js';
-import { canonicalDirectory } from '../lib/safe-paths.js';
-import { configurationRestartPending } from './vite-settings-plugin.js';
-import { readPersistedStudioConfig } from '../lib/persisted-studio-config.js';
-import { documentationSources, sourceFile } from './files/source.js';
 // The file layer behind the prototype navigation's file tree, during `pnpm dev` only.
 // (The deployed site is static, so this doesn't exist there.)
 //
-//   GET  /__studio/me                                       your contributor key and name
-//   GET  /__studio/files?contributor=<key>&prototype=<id>   the prototype's files and folders
-//        (reserved contributor "system-content" reads a system-owned Context or Skills section)
-//   GET  /__studio/file?contributor=<key>&prototype=<id>&path=<file>   an item's text and its version
-//   POST /__studio/write   { contributor, prototype, path, content, base }  save an item you own, or a system content file (Source view)
-//   POST /__studio/image?contributor=<key>&prototype=<id>&name=<name>   save the image in the body into a prototype you own
-//   POST /__studio/reveal   { contributor, prototype, path }  show a file in Finder
-//   POST /__studio/op       { contributor, prototype, op, ... }  change files, in your folder only:
-//        create   { path: folder, name, dir? }   a new file (from its type's template, by extension) or folder
-//        rename   { path, name }
-//        move     { path, to: folder }           "" is the prototype's top level
-//        delete   { path }                        to the Trash (or .trash/ at the repo root)
-//        reorder  { path, to?, before? }         put a file or folder before another in its folder ("before" empty: last), moving it to folder "to" first if given; saved in meta.json "order"
-//        meta     { title?, status? }  edit meta.json (status is "active" or "archived")
-//      (In the system content, anyone can change files, but only in its fixed shape: src/platform/modules/systems/content/rules.ts.)
-//      (contributor "systems" opens a system's components, <system folder>/components/ in either system root. Anyone can
-//      read and save its text files, and it has one operation of its own:
-//   POST /__studio/prototype { title, system? }   a new prototype in your folder, like pnpm new
-//   POST /__studio/prototype-duplicate { contributor, prototype, title, system }   copy an owned personal prototype
-//   POST /__studio/prototype-rename { contributor, prototype, title }   retitle a prototype you own; a new title renames its folder too
-//   POST /__studio/prototype-delete { contributor, prototype }   move a prototype you own to the Trash
-//   POST /__studio/prototype-download { contributor, prototype }   any prototype as one HTML file (prototypes/node/download.js)
-//     It replies with the new path and the updated manifest, so the app can follow a renamed view.
+// It serves the platform's own routes (files/routes.ts) and the modules' (a module's server.ts) at /__studio, for the
+// app's own page alone, and keeps the app in step with the disk: when anything under src/prototypes/ is added or removed,
+// it sends "studio:files" with the prototypes that changed, so an open file tree refreshes itself.
 //
-// POST /__studio/editor opens an installed editor or explains its Finder fallback.
-// When anything under src/prototypes/ is added or removed, it sends "studio:files" with the
-// prototypes that changed, so an open file tree refreshes itself.
-//
-// Requests must come from the app's own page, and every path is checked to stay inside
-// the prototype's folder.
-//
-// This file wires the requests to the pieces in src/platform/node/build/files/: paths.js (where files are, and reading them), policy.js (who
-// may change what), ops.js (the changes), and http.js (reading and answering requests).
+// The pieces are in src/platform/node/build/files/: routes.ts (what the app can ask for), paths.js (where files are, and
+// reading them), policy.js (who may change what), ops.js (the changes), and http.js (reading and answering requests).
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from './files/paths.js';
+import { RouteError } from '../../core/modules/routes.ts';
 import { studioRole } from '../../core/permissions.ts';
-import { callRoute } from '../lib/module-routes.ts';
-import { buildManifest } from './build-manifest.js';
-import { createPrototype, renamePrototype } from '../../modules/prototypes/node/create.js';
-import { downloadPrototype } from '../../modules/prototypes/node/download.js';
-import { duplicatePrototype } from '../../modules/prototypes/node/duplicate.js';
-import { publishManifest } from './vite-manifest-watch-plugin.js';
+import { SYSTEM_CONTENT_KEY, SYSTEMS_KEY, contentId, SYSTEM_CONTENT_SECTIONS } from '../../core/roots.ts';
+import { SYSTEM_SOURCES } from '../../modules/systems/node/systems.js';
 import { resolveContributor } from '../cli/resolve-contributor.js';
-import { FILE_TYPES, fileTypeOf, systemContentTypeOf } from '../lib/file-types.js';
 import { knowledgeOwners } from '../lib/agent-skills.js';
-import { ENABLED_MODULES } from '../lib/modules.js';
-import {
-  SYSTEM_CONTENT_KEY,
-  SYSTEMS_KEY,
-  contentSection,
-  contentId,
-  SYSTEM_CONTENT_SECTIONS,
-} from '../../core/roots.ts';
-import { SERVER_FILES } from '../lib/modules.js';
 import { CONTRIBUTORS_DIR, loadContributors } from '../lib/contributors.js';
-import { SKILL_FILE, skillProblems } from '../../modules/systems/content/skills.ts';
-import { frontmatter } from '../lib/frontmatter.js';
-import {
-  BATCH_MS,
-  SYSTEM_CONTENT,
-  MAX_SOURCE_BYTES,
-  PROTOS,
-  itemFile,
-  prototypeDir,
-  readTree,
-  resolveInside,
-  systemOf,
-  versionOf,
-} from './files/paths.js';
-import { IMAGE_FOLDER, MAX_IMAGE_BYTES, saveImage } from './files/images.js';
-import { moduleBuilds } from '../lib/module-builds.js';
+import { fileTypeOf, systemContentTypeOf } from '../lib/file-types.js';
+import { callRoute } from '../lib/module-routes.ts';
+import { ENABLED_MODULES, SERVER_FILES } from '../lib/modules.js';
+import { readPersistedStudioConfig } from '../lib/persisted-studio-config.js';
+import { canonicalDirectory } from '../lib/safe-paths.js';
 import { readBytes, readJson, sameOrigin, send } from './files/http.js';
-import { canChange, canWriteSource, ownedPrototype, ownerError, owns } from './files/policy.js';
-import { reveal, runOp, trash } from './files/ops.js';
+import { moveUpdates } from './files/move-updates.js';
+import { BATCH_MS, PROTOS, ROOT, SYSTEM_CONTENT, systemOf } from './files/paths.js';
+import { owns } from './files/policy.js';
+import { FILE_ROUTES, answer } from './files/routes.ts';
+import { watchMoves } from './files/watch-moves.js';
+import { publishManifest } from './vite-manifest-watch-plugin.js';
+import { configurationRestartPending } from './vite-settings-plugin.js';
 
 export default function filesPlugin() {
   let moves;
@@ -199,154 +144,42 @@ export default function filesPlugin() {
         try {
           if (!sameOrigin(req)) return send(res, 403, { error: 'Only the app can use this.' });
           const url = new URL(req.url ?? '/', 'http://localhost');
-          if (req.method === 'POST' && url.pathname === '/editor') {
-            const file = editorFile(ROOT, (await readJson(req)).path);
-            if (!file) return send(res, 404, { error: 'This source file no longer exists.' });
+          const route = `${req.method} ${url.pathname}`;
+          if (Object.hasOwn(FILE_ROUTES, route)) {
+            const declared = FILE_ROUTES[route];
+            const bytes = declared.reads ? await readBytes(req, declared.reads) : null;
+            const body = declared.reads || req.method === 'GET' ? {} : await readJson(req);
+            const origin = req.headers['x-studio-tab'];
             try {
-              return send(res, 200, await openEditor(file, { reveal }));
-            } catch {
-              return send(res, 500, {
-                error: "Couldn't open an editor or Finder. Use Edit source in Studio, or copy the file path.",
-              });
-            }
-          }
-          if (req.method === 'GET' && url.pathname === '/files') {
-            const dir = prototypeDir(url.searchParams.get('contributor'), url.searchParams.get('prototype'));
-            if (!dir) return send(res, 404, { error: 'This prototype no longer exists.' });
-            return send(res, 200, { files: readTree(dir) });
-          }
-          if (req.method === 'GET' && url.pathname === '/me')
-            return send(res, 200, { key: me(), name: (me() && loadContributors()[me()]?.name) || null });
-          if (req.method === 'GET' && url.pathname === '/file') {
-            const dir = prototypeDir(url.searchParams.get('contributor'), url.searchParams.get('prototype'));
-            const file = dir && itemFile(dir, url.searchParams.get('path'), url.searchParams.get('contributor'));
-            if (!file) return send(res, 404, { error: 'This file no longer exists.' });
-            if (fs.statSync(file).size > MAX_SOURCE_BYTES)
-              return send(res, 413, { error: 'This file is too large to show here. Open it in your editor.' });
-            const content = fs.readFileSync(file, 'utf8');
-            return send(res, 200, { content, version: versionOf(content) });
-          }
-          if (req.method === 'POST' && url.pathname === '/write') {
-            const { contributor, prototype, path: rel, content, base } = await readJson(req);
-            const dir = prototypeDir(contributor, prototype);
-            const file = dir && itemFile(dir, rel, contributor);
-            if (!file) return send(res, 404, { error: 'This file no longer exists.' });
-            // Contributor scope: you can change only your own folder (and the system content's, for review).
-            if (!canChange(contributor, me(), dir)) return send(res, 403, { error: ownerError(contributor, me()) });
-            if (typeof content !== 'string' || Buffer.byteLength(content) > MAX_SOURCE_BYTES)
-              return send(res, 413, { error: 'This file is too large to save here. Keep files under 750 KB.' });
-            // Never overwrite a version you haven't seen: if it changed on disk since you opened it, say so.
-            const previousSource = fs.readFileSync(file, 'utf8');
-            if (versionOf(previousSource) !== base)
-              return send(res, 409, { error: 'This file changed on disk since you opened it.', code: 'changed' });
-            if (contributor !== SYSTEM_CONTENT_KEY && contributor !== SYSTEMS_KEY) {
-              const identity = FILE_TYPES[fileTypeOf(rel)]?.identity;
-              if (identity) {
-                try {
-                  if (identity.read(previousSource) !== identity.read(content))
-                    return send(res, 409, {
-                      error: 'Keep the artifact’s permanent studio ID when editing its source.',
-                      code: 'identity',
-                    });
-                } catch (error) {
-                  return send(res, 400, { error: error.message, code: 'identity' });
-                }
-              }
-            }
-            fs.writeFileSync(file, content);
-            // Saving is never blocked, but a skill that's out of the format is said so now, not at the next build.
-            const skill =
-              contributor === SYSTEM_CONTENT_KEY &&
-              contentSection(prototype) === 'skills' &&
-              rel.split('/').length === 2 &&
-              rel.endsWith(`/${SKILL_FILE}`);
-            const warnings = skill ? skillProblems(rel.split('/')[0], frontmatter(content)) : [];
-            return send(res, 200, { version: versionOf(content), warnings });
-          }
-          if (req.method === 'POST' && url.pathname === '/image') {
-            const bytes = await readBytes(req, MAX_IMAGE_BYTES);
-            const [contributor, prototype, name] = ['contributor', 'prototype', 'name'].map(k =>
-              url.searchParams.get(k),
-            );
-            const owned = ownedPrototype(contributor, prototype, me());
-            if (owned.error) return send(res, owned.status, { error: owned.error });
-            if (!bytes) return send(res, 413, { error: 'This image is over 25 MB. Make it smaller and add it again.' });
-            // A module that keeps files outside Git takes it when it can; otherwise it's committed like any other file.
-            const kept = moduleBuilds().find(([, build]) => build.keeps?.takesFiles())?.[1].keeps;
-            try {
-              const saved = saveImage(owned.dir, {
-                folder: kept?.folder ?? IMAGE_FOLDER,
-                name,
-                bytes,
-                limitKB: kept ? MAX_IMAGE_BYTES / 1024 : readPersistedStudioConfig(ROOT).config.assetLimitKB,
-              });
-              return send(res, 200, { path: saved });
-            } catch (e) {
-              return send(res, 400, { error: e.message });
-            }
-          }
-          if (req.method === 'POST' && url.pathname === '/op') {
-            const body = await readJson(req);
-            if (body.contributor === SYSTEMS_KEY)
-              return send(res, 400, { error: 'Use the Systems owner routes for component operations.' });
-            const dir = prototypeDir(body.contributor, body.prototype);
-            if (!dir) return send(res, 404, { error: 'This prototype no longer exists.' });
-            // Contributor scope: you can change only your own folder (and the system content's, for review).
-            if (!canChange(body.contributor, me(), dir))
-              return send(res, 403, { error: ownerError(body.contributor, me()) });
-            try {
-              moves.flush();
-              const result = runOp(
-                dir,
-                body,
-                body.contributor === SYSTEM_CONTENT_KEY ? contentSection(body.prototype) : null,
+              const reply = await answer(
+                declared,
+                { query: url.searchParams, body, bytes },
+                {
+                  // Asked only when a route needs it: working it out can take a command.
+                  get me() {
+                    return me();
+                  },
+                  // Other tabs update now; the tab that asked (X-Studio-Tab) handles it from the reply.
+                  publish: manifest => publishManifest(server, manifest, origin),
+                  moves: {
+                    flush: moves.flush,
+                    capture: moves.capture,
+                    record: movedUpdates.record,
+                    send: routes =>
+                      server.ws.send({
+                        type: 'custom',
+                        event: 'studio:moves',
+                        data: routes.map(moved => ({ origin, ...moved })),
+                      }),
+                  },
+                },
               );
-              movedUpdates.record(dir, result);
-              moves.capture();
-              const { manifest } = buildManifest();
-              // Other tabs update now; the tab that asked (X-Studio-Tab) handles it from the reply.
-              publishManifest(server, manifest, req.headers['x-studio-tab']);
-              if (result.movedPaths?.length) {
-                const address =
-                  body.contributor === SYSTEM_CONTENT_KEY ? null : `/prototypes/${body.contributor}/${body.prototype}`;
-                if (address)
-                  server.ws.send({
-                    type: 'custom',
-                    event: 'studio:moves',
-                    data: result.movedPaths.map(([from, to]) => ({
-                      origin: req.headers['x-studio-tab'],
-                      from:
-                        address +
-                        '/' +
-                        from
-                          .replace(/\.[^./]+$/, '')
-                          .split('/')
-                          .map(encodeURIComponent)
-                          .join('/'),
-                      to:
-                        address +
-                        '/' +
-                        to
-                          .replace(/\.[^./]+$/, '')
-                          .split('/')
-                          .map(encodeURIComponent)
-                          .join('/'),
-                    })),
-                  });
-              }
-              return send(res, 200, { ...result, manifest });
-            } catch (e) {
-              return send(res, 400, { error: e.message });
-            }
-          }
-          if (req.method === 'POST' && url.pathname === '/prototype') {
-            const { title, system } = await readJson(req);
-            try {
-              const { slug, manifest } = createPrototype({ title, system, key: me() });
-              publishManifest(server, manifest, req.headers['x-studio-tab']);
-              return send(res, 200, { contributor: me(), prototype: slug, manifest });
-            } catch (e) {
-              return send(res, 400, { error: e.message });
+              if (typeof reply !== 'string') return send(res, 200, reply);
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              return res.end(reply);
+            } catch (error) {
+              if (!(error instanceof RouteError)) throw error;
+              return send(res, error.status, { ...error.detail, error: error.message });
             }
           }
           // A route a module adds (its server.ts): POST /__studio/<module>/<route>, for modules that are on, run through
@@ -373,72 +206,6 @@ export default function filesPlugin() {
             } catch (e) {
               return send(res, 500, { error: e.message });
             }
-          }
-          if (req.method === 'POST' && url.pathname === '/prototype-rename') {
-            const { contributor, prototype, title } = await readJson(req);
-            const owned = ownedPrototype(contributor, prototype, me());
-            if (owned.error) return send(res, owned.status, { error: owned.error });
-            try {
-              const { id, manifest } = renamePrototype({ key: contributor, id: prototype, title });
-              moves.flush();
-              moves.capture();
-              publishManifest(server, manifest, req.headers['x-studio-tab']);
-              return send(res, 200, { prototype: id, manifest });
-            } catch (e) {
-              return send(res, 400, { error: e.message });
-            }
-          }
-          if (req.method === 'POST' && url.pathname === '/prototype-duplicate') {
-            const { contributor, prototype, title, system } = await readJson(req);
-            const owned = ownedPrototype(contributor, prototype, me());
-            if (owned.error) return send(res, owned.status, { error: owned.error });
-            try {
-              const { id, manifest } = duplicatePrototype({ key: contributor, id: prototype, title, system });
-              publishManifest(server, manifest, req.headers['x-studio-tab']);
-              return send(res, 200, { prototype: id, manifest });
-            } catch (e) {
-              return send(res, 400, { error: e.message });
-            }
-          }
-          if (req.method === 'POST' && url.pathname === '/prototype-download') {
-            const { contributor, prototype } = await readJson(req);
-            try {
-              const html = await downloadPrototype({ key: contributor, id: prototype });
-              res.setHeader('Content-Type', 'text/html; charset=utf-8');
-              return res.end(html);
-            } catch (e) {
-              return send(res, 400, { error: e.message });
-            }
-          }
-          if (req.method === 'POST' && url.pathname === '/prototype-delete') {
-            const { contributor, prototype } = await readJson(req);
-            const owned = ownedPrototype(contributor, prototype, me());
-            if (owned.error) return send(res, owned.status, { error: owned.error });
-            const trashedTo = trash(owned.dir);
-            const { manifest } = buildManifest();
-            publishManifest(server, manifest, req.headers['x-studio-tab']);
-            return send(res, 200, { trashedTo, manifest });
-          }
-          if (req.method === 'POST' && url.pathname === '/documentation') {
-            const manifest = buildManifest({ write: false, quiet: true }).manifest;
-            const allowed = documentationSources(ROOT, manifest);
-            const request = await readJson(req);
-            if (request.action === 'write' && !canWriteSource(me(), request.path, ROOT, request.content))
-              return send(res, 403, {
-                error:
-                  'Only an Admin can edit platform and module documentation. You can propose changes in a pull request.',
-              });
-            const result = sourceFile(ROOT, allowed, request);
-            if (result.reveal) await reveal(result.reveal);
-            return send(res, result.status ?? 200, result.body);
-          }
-          if (req.method === 'POST' && url.pathname === '/reveal') {
-            const { contributor, prototype, path: rel } = await readJson(req);
-            const dir = prototypeDir(contributor, prototype);
-            const file = dir && resolveInside(dir, rel ?? '');
-            if (!file) return send(res, 404, { error: 'This file no longer exists.' });
-            await reveal(file);
-            return send(res, 200, { ok: true });
           }
           next();
         } catch (error) {

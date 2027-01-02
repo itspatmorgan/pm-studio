@@ -91,9 +91,13 @@ export function installedEditors({
   });
 }
 
+/**
+ * @param {string} file
+ * @param {{ editors?: { name: string, command: string, args: string[], detached?: boolean }[], run?: Function, launch?: Function, reveal: (file: string) => unknown }} options
+ */
 export async function openEditor(
   file,
-  { editors = installedEditors(), run = execute, launch = launchApplication, reveal } = {},
+  { editors = installedEditors(), run = execute, launch = launchApplication, reveal },
 ) {
   for (const editor of editors) {
     try {
