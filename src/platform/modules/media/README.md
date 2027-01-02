@@ -84,7 +84,8 @@ One person does this once, with `pnpm media setup`; everyone else needs nothing.
 
 1. Sign in to Cloudflare. Setup shows a link and a code to approve in any browser within 5 minutes, so it works from a cloud agent too. A free account is enough.
 2. Turn on R2, Cloudflare's storage. The first 10 GB are free, and Cloudflare asks for a payment method.
-3. On a new Cloudflare account, choose its workers.dev name.
+3. Choose where the files are kept, with `--location`: near the people and the builds that use them. Every download makes the trip, and GitHub's own build machines are mostly in North America. Cloudflare can't move a bucket later; a studio moves by copying everything in it, `keys/` included, to a new one, naming that in `media.config.json` and running setup again.
+4. On a new Cloudflare account, choose its workers.dev name.
 
 Setup finds the repository and its default branch, makes a private bucket, deploys the gateway, tries it with a small file, writes `media.config.json` and the cleanup workflow, and turns Media on. Commit those. It names the bucket and the gateway after the repository, and never takes over one it didn't make; `--name` picks another name, and `--account <id>` picks between Cloudflare accounts.
 

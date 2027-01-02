@@ -1,6 +1,6 @@
 // pnpm media            lists hosted files and whether each is uploaded, missing here, or changed here
 // pnpm media setup      sets up where the files are kept, as far as it can, and says what a person has to do; run it again to
-//                       carry on. --check looks and makes nothing; --account, --name and --gateway are in the README
+//                       carry on. --check looks and makes nothing; --location, --account, --name and --gateway are in the README
 // pnpm media push       uploads hosted files the manifests don't have yet (what the dev server does on its own)
 //                       A file named after it goes up whatever its state
 // pnpm media pull       downloads hosted files missing here (what the dev server and the build do on their own)
@@ -44,7 +44,7 @@ const commands: Record<string, () => Promise<void>> = {
       console.log(`${row.state.padEnd(13)} ${(row.size / 1024 / 1024).toFixed(1).padStart(7)} MB  ${row.file}`);
   },
   async setup() {
-    const { check, account, name, gateway } = values;
+    const { check, account, name, location, gateway } = values;
     // First, since only an Admin may: better to hear that before anything is made on Cloudflare.
     if (!check && !on())
       try {
@@ -52,7 +52,7 @@ const commands: Record<string, () => Promise<void>> = {
       } catch {
         throw new Error('Media couldn’t be turned on (above), so nothing was set up.');
       }
-    await setup(root, { check, account, name, gateway });
+    await setup(root, { check, account, name, location, gateway });
     console.log(
       check
         ? 'media: everything is set up.'
@@ -136,7 +136,15 @@ const commands: Record<string, () => Promise<void>> = {
   },
 };
 
-let values: { check?: boolean; apply?: boolean; yes?: boolean; account?: string; name?: string; gateway?: string } = {};
+let values: {
+  check?: boolean;
+  apply?: boolean;
+  yes?: boolean;
+  account?: string;
+  name?: string;
+  location?: string;
+  gateway?: string;
+} = {};
 let target: string | undefined;
 let targets: string[] = [];
 try {
@@ -148,6 +156,7 @@ try {
       yes: { type: 'boolean' },
       account: { type: 'string' },
       name: { type: 'string' },
+      location: { type: 'string' },
       gateway: { type: 'string' },
     },
   });
